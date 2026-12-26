@@ -3,10 +3,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/platform.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/domain/reminders/reminder_settings.dart';
-import 'package:tawaq/feature/prayer/presentation/localized_digits.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -30,14 +29,12 @@ class ReminderSettingsSection extends ConsumerWidget {
       required String description,
       required bool value,
       required ReminderSettings Function(ReminderSettings, bool) set,
-    }) => NonSelectable(
-      child: FSwitch(
-        enabled: saved != null,
-        value: value,
-        onChange: (on) => change((s) => set(s, on)),
-        label: Text(label),
-        description: Text(description),
-      ),
+    }) => SettingsSwitch(
+      enabled: saved != null,
+      value: value,
+      onChange: (on) => change((s) => set(s, on)),
+      label: label,
+      description: description,
     );
 
     return SettingsSection(
@@ -45,57 +42,57 @@ class ReminderSettingsSection extends ConsumerWidget {
       subtitle: l10n.reminderSectionSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
+        spacing: AppSpacing.lg,
         children: [
-          SettingsGroup(
-            title: l10n.reminderBeforeAdhan,
-            child: FSelect<int>(
-              enabled: saved != null,
-              contentConstraints: selectPopoverPortalConstraints(context),
-              control: .lifted(
-                value: settings.beforeAdhanMinutes,
-                onChange: (value) {
-                  if (value == null) return;
-                  change((s) => s.copyWith(beforeAdhanMinutes: value));
-                },
+          SettingsRows(
+            children: [
+              SettingsRow(
+                title: l10n.reminderBeforeAdhan,
+                control: FSelect<int>(
+                  enabled: saved != null,
+                  contentConstraints: selectPopoverPortalConstraints(context),
+                  control: .lifted(
+                    value: settings.beforeAdhanMinutes,
+                    onChange: (value) {
+                      if (value == null) return;
+                      change((s) => s.copyWith(beforeAdhanMinutes: value));
+                    },
+                  ),
+                  items: {
+                    for (final minutes in kBeforeAdhanChoices)
+                      minutes == 0
+                              ? l10n.reminderOff
+                              : l10n.reminderMinutesBefore(
+                                  minutes,
+                                  number(minutes),
+                                ):
+                          minutes,
+                  },
+                ),
               ),
-              items: {
-                for (final minutes in kBeforeAdhanChoices)
-                  minutes == 0
-                          ? l10n.reminderOff
-                          : l10n.reminderMinutesBefore(
-                              minutes,
-                              number(minutes),
-                            ):
-                      minutes,
-              },
-            ),
+              toggle(
+                label: l10n.reminderMorningAdhkar,
+                description: l10n.reminderMorningAdhkarHint(number(30)),
+                value: settings.morningAdhkar,
+                set: (s, on) => s.copyWith(morningAdhkar: on),
+              ),
+              toggle(
+                label: l10n.reminderEveningAdhkar,
+                description: l10n.reminderEveningAdhkarHint(number(30)),
+                value: settings.eveningAdhkar,
+                set: (s, on) => s.copyWith(eveningAdhkar: on),
+              ),
+              toggle(
+                label: l10n.reminderKahf,
+                description: l10n.reminderKahfHint(number(30), number(6470)),
+                value: settings.fridayKahf,
+                set: (s, on) => s.copyWith(fridayKahf: on),
+              ),
+            ],
           ),
-          const FDivider(),
-          toggle(
-            label: l10n.reminderMorningAdhkar,
-            description: l10n.reminderMorningAdhkarHint(number(30)),
-            value: settings.morningAdhkar,
-            set: (s, on) => s.copyWith(morningAdhkar: on),
-          ),
-          toggle(
-            label: l10n.reminderEveningAdhkar,
-            description: l10n.reminderEveningAdhkarHint(number(30)),
-            value: settings.eveningAdhkar,
-            set: (s, on) => s.copyWith(eveningAdhkar: on),
-          ),
-          toggle(
-            label: l10n.reminderKahf,
-            description: l10n.reminderKahfHint(number(30), number(6470)),
-            value: settings.fridayKahf,
-            set: (s, on) => s.copyWith(fridayKahf: on),
-          ),
-          const FDivider(),
           SettingsGroup(
             title: l10n.reminderFastingGroup,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
+            child: SettingsRows(
               children: [
                 toggle(
                   label: l10n.reminderFastMondayThursday,

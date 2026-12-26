@@ -16,6 +16,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_trans
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 Widget _wrap(Widget child) => FTheme(
   data: buildAppTheme(
@@ -117,7 +118,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byIcon(FLucideIcons.play));
+    await tester.tap(find.byIcon(TawaqIcons.play));
     await tester.pump(const Duration(milliseconds: 100));
     expect(pressed, isFalse);
   });
@@ -180,9 +181,7 @@ void main() {
     expect(
       recitationTransportPlaybackLabel(
         l10n: l10n,
-        state: recitationTransportPlaybackState(
-          _view(const RecitationState()),
-        ),
+        state: recitationTransportPlaybackState(_view(const RecitationState())),
       ),
       contains('Choose a reciter'),
     );
@@ -199,9 +198,7 @@ void main() {
       recitationTransportPlaybackLabel(
         l10n: l10n,
         state: recitationTransportPlaybackState(
-          _view(
-            const RecitationState(reciter: _reciter, moshaf: _timedMoshaf),
-          ),
+          _view(const RecitationState(reciter: _reciter, moshaf: _timedMoshaf)),
         ),
       ),
       contains('Choose a surah'),
@@ -211,9 +208,7 @@ void main() {
         l10n: l10n,
         state: recitationTransportPlaybackState(
           _view(
-            const RecitationState(
-              rangeFrom: AyahReference(surah: 2, ayah: 1),
-            ),
+            const RecitationState(rangeFrom: AyahReference(surah: 2, ayah: 1)),
           ),
         ),
       ),
@@ -266,9 +261,7 @@ void main() {
       recitationTransportPlaybackLabel(
         l10n: l10n,
         state: recitationTransportPlaybackState(
-          _view(
-            const RecitationState(status: RecitationStatus.loading),
-          ),
+          _view(const RecitationState(status: RecitationStatus.loading)),
         ),
       ),
       contains('Loading'),

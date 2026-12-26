@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
@@ -70,27 +71,43 @@ class HadithTopics extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        Text(
-          context.l10n.hadithTopics,
-          style: context.theme.typography.body.lg.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        FTextField(
-          control: .managed(controller: query),
-          hint: context.l10n.hadithTopicSearch,
-          onSubmit: (value) {
-            if (value.trim().length <= 500) submitted.value = value.trim();
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final title = Text(
+              context.l10n.hadithTopics,
+              style: context.theme.typography.body.lg.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            );
+            final search = FTextField(
+              control: .managed(controller: query),
+              hint: context.l10n.hadithTopicSearch,
+              onSubmit: (value) {
+                if (value.trim().length <= 500) submitted.value = value.trim();
+              },
+              suffixBuilder: (_, _, _) => FButton.icon(
+                variant: .ghost,
+                semanticsTooltip: context.l10n.hadithSearchAction,
+                onPress: () {
+                  if (query.text.trim().length <= 500)
+                    submitted.value = query.text.trim();
+                },
+                child: const Icon(FLucideIcons.search, size: 16),
+              ),
+            );
+            return constraints.maxWidth >= 560
+                ? Row(
+                    children: [
+                      Expanded(child: title),
+                      SizedBox(width: 260, child: search),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: [title, search],
+                  );
           },
-          suffixBuilder: (_, _, _) => FButton.icon(
-            variant: .ghost,
-            semanticsTooltip: context.l10n.hadithSearchAction,
-            onPress: () {
-              if (query.text.trim().length <= 500)
-                submitted.value = query.text.trim();
-            },
-            child: const Icon(FLucideIcons.search, size: 16),
-          ),
         ),
         if (submitted.value.isNotEmpty)
           HadithAsyncDetailsSection<ApiResponse<List<ThematicCategory>>>(
@@ -153,8 +170,8 @@ class HadithTopics extends HookConsumerWidget {
                   ? const HadithSectionPlaceholder()
                   : LayoutBuilder(
                       builder: (context, constraints) {
-                        final columns = constraints.maxWidth >= 540
-                            ? 3
+                        final columns = constraints.maxWidth >= 640
+                            ? 4
                             : constraints.maxWidth >= 320
                             ? 2
                             : 1;
@@ -168,24 +185,11 @@ class HadithTopics extends HookConsumerWidget {
                             for (final root in roots.take(8))
                               SizedBox(
                                 width: width,
-                                child: FButton(
-                                  variant: .outline,
+                                child: _TopicTile(
+                                  name: root.name,
                                   onPress: () => controller.navigateTopics([
                                     HadithTopicStep(root.selector, root.name),
                                   ]),
-                                  child: Flexible(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          FLucideIcons.bookOpen,
-                                          size: 18,
-                                          color: context.theme.colors.primary,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(child: Text(root.name)),
-                                      ],
-                                    ),
-                                  ),
                                 ),
                               ),
                           ],
@@ -195,6 +199,59 @@ class HadithTopics extends HookConsumerWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// A topic to browse. Names come from Dorar and are shown as supplied.
+class _TopicTile extends StatelessWidget {
+  const _TopicTile({required this.name, required this.onPress});
+  final String name;
+  final VoidCallback onPress;
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    return FTappable(
+      onPress: onPress,
+      builder: (context, states, _) {
+        final hovered = states.contains(FTappableVariant.hovered);
+        return FFocusedOutline(
+          focused: states.contains(FTappableVariant.primaryFocused),
+          child: AnimatedContainer(
+            duration: reduceMotion(context)
+                ? Duration.zero
+                : theme.durations.fast,
+            constraints: const BoxConstraints(minHeight: 64),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: theme.radii.lg,
+              border: Border.all(
+                color: hovered ? colors.primary : theme.surfaces.hairline,
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    style: theme.typography.body.lg.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                Icon(
+                  FLucideIcons.chevronRight,
+                  size: 16,
+                  color: hovered ? colors.primary : colors.mutedForeground,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

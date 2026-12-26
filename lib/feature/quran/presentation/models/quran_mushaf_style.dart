@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
@@ -23,9 +24,14 @@ MushafStyle buildQuranMushafStyle(
   surahNameStyleModifier: (s) =>
       s.copyWith(color: theme.colors.mutedForeground),
   basmalahStyleModifier: (s) => s.copyWith(color: theme.colors.foreground),
+  // A wash behind the ink, like a marker, so the ayah stays readable. Opaque
+  // because neighbouring glyph runs overlap and would double a translucent one.
   activeAyahStyleModifier: (s) => s.copyWith(
-    backgroundColor: theme.colors.primary,
-    color: theme.colors.primaryForeground,
+    backgroundColor: Color.alphaBlend(
+      theme.colors.primary.withValues(alpha: 0.18),
+      theme.colors.background,
+    ),
+    color: theme.colors.foreground,
   ),
   headerSurahNameStyleModifier: (s) => s.copyWith(
     // Banner SVG switches with theme; secondaryForeground contrasts on both.

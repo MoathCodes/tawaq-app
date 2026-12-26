@@ -433,7 +433,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(FLucideIcons.bookOpen));
+      await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
       expect(
         find.text(
@@ -444,7 +444,7 @@ void main() {
       await tester.tapAt(const Offset(5, 500));
       await tester.pumpAndSettle();
       expect(opened, isTrue);
-      await tester.tap(find.byIcon(FLucideIcons.bookOpen));
+      await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
       expect(
         find.text(
@@ -542,7 +542,7 @@ void main() {
       final before = tester.widget<FTabs>(find.byType(FTabs));
       expect(before.control, isA<FTabControl>());
       // Drive the rendered tab, keeping the popover open throughout.
-      await tester.tap(find.text('Double Page'));
+      await tester.tap(find.text('Double page'));
       await tester.pumpAndSettle();
       expect(
         container.read(quranScreenSettingsProvider).value!.layout,

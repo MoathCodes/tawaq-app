@@ -19,6 +19,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/range_re
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/share/ayah_share_dialog.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const _actionButtonShortcuts = <ShortcutActivator, Intent>{
@@ -65,6 +66,32 @@ class AyahSelectionActionsBar extends ConsumerWidget {
   }
 }
 
+/// The same actions as icons in one row, for a toolbar that has the room.
+class AyahSelectionToolbar extends ConsumerWidget {
+  /// Creates the toolbar form of the ayah actions.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ayah = ref.watch(quranSelectedAyahProvider).value;
+    return AnimatedSize(
+      duration: reduceMotion(context)
+          ? Duration.zero
+          : context.theme.durations.normal,
+      curve: Curves.easeOutCubic,
+      alignment: AlignmentDirectional.centerEnd,
+      child: ayah == null
+          ? const SizedBox(height: 36)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: _AyahActions(ayah)
+                  .controls(context, ref, compact: true, quiet: true),
+            ),
+    );
+  }
+}
+
 class _AyahSelectionActionsContent extends ConsumerWidget {
   const new({required this.ayah, super.key});
 
@@ -92,149 +119,39 @@ class _AyahSelectionActionsContent extends ConsumerWidget {
         // desktop reader still exposes the text actions and play chevron.
         final compact = constraints.maxWidth < 420;
 
-        Widget playTrigger(VoidCallback toggle) => compact
-            ? _iconAction(
-                label: l10n.quranRecitationPlay,
-                icon: FLucideIcons.play,
-                onPress: toggle,
-                variant: FButtonVariant.primary,
-              )
-            : _labeledAction(
-                label: l10n.quranRecitationPlay,
-                onPress: toggle,
-                variant: FButtonVariant.primary,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.quranRecitationPlay),
-                    const SizedBox(width: AppSpacing.sm),
-                    const Icon(FLucideIcons.chevronDown, size: 18),
-                  ],
-                ),
-              );
-
-        final shareButton = compact
-            ? _iconAction(
-                label: l10n.ayahShare,
-                icon: FLucideIcons.share2,
-                onPress: () => showAyahShareDialog(context, ayah: ayah),
-                variant: FButtonVariant.outline,
-              )
-            : _labeledAction(
-                label: l10n.ayahShare,
-                onPress: () => showAyahShareDialog(context, ayah: ayah),
-                variant: FButtonVariant.outline,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.ayahShare),
-                    const SizedBox(width: AppSpacing.sm),
-                    const Icon(FLucideIcons.share2, size: 18),
-                  ],
-                ),
-              );
-
-        final copyButton = compact
-            ? _iconAction(
-                label: l10n.ayahCopy,
-                icon: FLucideIcons.copy,
-                onPress: () => copySelectedAyah(context, ref, ayah),
-                variant: FButtonVariant.outline,
-              )
-            : _labeledAction(
-                label: l10n.ayahCopy,
-                onPress: () => copySelectedAyah(context, ref, ayah),
-                variant: FButtonVariant.outline,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.ayahCopy),
-                    const SizedBox(width: AppSpacing.sm),
-                    const Icon(FLucideIcons.copy, size: 18),
-                  ],
-                ),
-              );
-
-        final dismissButton = _iconAction(
-          label: l10n.quranStudyDismissSelection,
-          icon: FLucideIcons.x,
-          onPress: () => setQuranSelectedAyah(ref, null),
-          variant: FButtonVariant.ghost,
-        );
-
         final actionControls = Wrap(
           alignment: WrapAlignment.center,
           spacing: AppSpacing.sm,
           runSpacing: AppSpacing.xs,
-          children: [
-            FPopoverMenu(
-              menu: [
-                FItemGroup(
-                  children: [
-                    FItem(
-                      prefix: const Icon(FLucideIcons.play),
-                      title: Text(l10n.quranPlayAyah),
-                      onPress: () =>
-                          unawaited(_playAyahAction(context, ref, ayah)),
-                    ),
-                    FItem(
-                      prefix: const Icon(FLucideIcons.bookOpen),
-                      title: Text(l10n.quranPlaySurah),
-                      onPress: () =>
-                          unawaited(_playSurahAction(context, ref, ayah)),
-                    ),
-                    FItem(
-                      prefix: const Icon(FLucideIcons.repeat),
-                      title: Text(l10n.quranPlayRange),
-                      onPress: () =>
-                          unawaited(_playRangeAction(context, ref, ayah)),
-                    ),
-                  ],
-                ),
-              ],
-              builder: (context, controller, _) =>
-                  playTrigger(controller.toggle),
-            ),
-            shareButton,
-            copyButton,
-            AyahBookmarkButton(ayah: ayah),
-            dismissButton,
-          ],
+          children: _AyahActions(ayah).controls(context, ref, compact: compact),
         );
 
         final width = constraints.maxWidth.clamp(0.0, 520.0);
         final surface = SizedBox(
           key: const ValueKey('ayah-selection-actions-surface'),
           width: width,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.background,
-              border: Border.all(color: colors.border),
-              borderRadius: theme.radii.lg,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.xs,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.sm,
-                vertical: AppSpacing.xs,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    reference,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: colors.mutedForeground,
-                      fontWeight: FontWeight.w600,
-                    ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  reference,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.xs.copyWith(
+                    color: colors.mutedForeground,
+                    fontWeight: FontWeight.w600,
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  actionControls,
-                ],
-              ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                actionControls,
+              ],
             ),
           ),
         );
@@ -255,6 +172,125 @@ class _AyahSelectionActionsContent extends ConsumerWidget {
         );
       },
     );
+  }
+}
+
+/// What can be done with [ayah], shared by the popover and the toolbar.
+class _AyahActions {
+  const new(this.ayah);
+
+  final Ayah ayah;
+
+  /// [quiet] drops the button outlines, for use inside a toolbar.
+  List<Widget> controls(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool compact,
+    bool quiet = false,
+  }) {
+    final l10n = context.l10n;
+    final FButtonVariant primary = quiet ? .ghost : .primary;
+    final FButtonVariant secondary = quiet ? .ghost : .outline;
+    Widget playTrigger(VoidCallback toggle) => compact
+        ? _iconAction(
+            label: l10n.quranRecitationPlay,
+            icon: TawaqIcons.play,
+            onPress: toggle,
+            variant: primary,
+          )
+        : _labeledAction(
+            label: l10n.quranRecitationPlay,
+            onPress: toggle,
+            variant: primary,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.quranRecitationPlay),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(FLucideIcons.chevronDown, size: 18),
+              ],
+            ),
+          );
+
+    final shareButton = compact
+        ? _iconAction(
+            label: l10n.ayahShare,
+            icon: FLucideIcons.share2,
+            onPress: () => showAyahShareDialog(context, ayah: ayah),
+            variant: secondary,
+          )
+        : _labeledAction(
+            label: l10n.ayahShare,
+            onPress: () => showAyahShareDialog(context, ayah: ayah),
+            variant: secondary,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.ayahShare),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(FLucideIcons.share2, size: 18),
+              ],
+            ),
+          );
+
+    final copyButton = compact
+        ? _iconAction(
+            label: l10n.ayahCopy,
+            icon: FLucideIcons.copy,
+            onPress: () => copySelectedAyah(context, ref, ayah),
+            variant: secondary,
+          )
+        : _labeledAction(
+            label: l10n.ayahCopy,
+            onPress: () => copySelectedAyah(context, ref, ayah),
+            variant: secondary,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.ayahCopy),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(FLucideIcons.copy, size: 18),
+              ],
+            ),
+          );
+
+    final dismissButton = _iconAction(
+      label: l10n.quranStudyDismissSelection,
+      icon: FLucideIcons.x,
+      onPress: () => setQuranSelectedAyah(ref, null),
+      variant: FButtonVariant.ghost,
+    );
+
+    return [
+      FPopoverMenu(
+        menu: [
+          FItemGroup(
+            children: [
+              FItem(
+                prefix: const Icon(TawaqIcons.play),
+                title: Text(l10n.quranPlayAyah),
+                onPress: () => unawaited(_playAyahAction(context, ref, ayah)),
+              ),
+              FItem(
+                prefix: const Icon(FLucideIcons.bookOpen),
+                title: Text(l10n.quranPlaySurah),
+                onPress: () => unawaited(_playSurahAction(context, ref, ayah)),
+              ),
+              FItem(
+                prefix: const Icon(FLucideIcons.repeat),
+                title: Text(l10n.quranPlayRange),
+                onPress: () => unawaited(_playRangeAction(context, ref, ayah)),
+              ),
+            ],
+          ),
+        ],
+        builder: (context, controller, _) => playTrigger(controller.toggle),
+      ),
+      shareButton,
+      copyButton,
+      AyahBookmarkButton(ayah: ayah, variant: secondary),
+      dismissButton,
+    ];
   }
 
   Widget _iconAction({

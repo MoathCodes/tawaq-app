@@ -6,9 +6,9 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/scale/quran_zoom_control.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_header_actions.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/scale/quran_zoom_control.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_panel.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -31,7 +31,6 @@ class QuranHeaderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.md,
@@ -40,92 +39,110 @@ class QuranHeaderWidget extends ConsumerWidget {
         AppSpacing.sm,
       ),
       child: NonSelectable(
-        child: Row(
-          spacing: AppSpacing.sm,
-          children: [
-            const Expanded(child: QuranSearchField()),
-            if (ref.watch(quranSelectedAyahIdProvider) != null)
-              FPopover(
-                semanticsLabel: l10n.ayahActions,
-                popoverBuilder: (context, _) => ConstrainedBox(
-                  constraints: dialogConstraints(context, preferredWidth: 440),
-                  child: const Padding(
-                    padding: EdgeInsets.all(AppSpacing.sm),
-                    child: AyahSelectionActionsBar(),
-                  ),
-                ),
-                builder: (context, controller, _) => _HeaderAction(
-                  label: l10n.ayahActions,
-                  icon: FLucideIcons.ellipsis,
-                  onPress: controller.toggle,
-                ),
-              ),
-            if (studyInPopover)
-              FPopover(
-                // The reader stays interactive while choosing an ayah.
-                // Close through the trigger, Back to reading, or Escape.
-                hideRegion: .none,
-                control: FPopoverControl.lifted(
-                  shown: studyOpen,
-                  onChange: (shown) {
-                    if (!shown) onStudyDismiss?.call();
-                  },
-                ),
-                semanticsLabel: l10n.studyMode,
-                popoverBuilder: (context, controller) => Consumer(
-                  builder: (context, ref, _) {
-                    final hasSelection =
-                        ref.watch(quranSelectedAyahIdProvider) != null;
-                    final bounds = dialogConstraints(
-                      context,
-                      preferredWidth: hasSelection ? 620 : 320,
-                    );
-                    final panel = StudyPanel(onBackToReading: controller.hide);
-                    return SizedBox(
-                      width: bounds.maxWidth,
-                      height: hasSelection ? bounds.maxHeight : null,
-                      child: panel,
-                    );
-                  },
-                ),
-                child: _HeaderAction(
-                  label: studyOpen ? l10n.collapsePanel : l10n.studyMode,
-                  selected: studyOpen,
-                  icon: FLucideIcons.bookOpen,
-                  onPress: onStudy,
-                ),
-              )
-            else
-              _HeaderAction(
-                label: studyOpen ? l10n.collapsePanel : l10n.studyMode,
-                selected: studyOpen,
-                icon: FLucideIcons.bookOpen,
-                onPress: onStudy,
-              ),
-            _HeaderAction(
-              label: l10n.studyTabMyReflections,
-              icon: FLucideIcons.notebookPen,
-              onPress: onNotes,
-            ),
-            const QuranLibraryHeaderActions(),
-            FPopover(
-              semanticsLabel: l10n.quranNavigation,
-              popoverBuilder: (context, _) => ConstrainedBox(
-                constraints: dialogConstraints(context, preferredWidth: 380),
-                child: const Padding(
-                  padding: EdgeInsets.all(AppSpacing.lg),
-                  child: _DisplayControls(),
-                ),
-              ),
-              builder: (context, controller, _) => _HeaderAction(
-                label: l10n.quranNavigation,
-                icon: FLucideIcons.slidersHorizontal,
-                onPress: controller.toggle,
-              ),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => _bar(
+            context,
+            ref,
+            showLabels:
+                constraints.maxWidth >=
+                950 * ((context.theme.typography.body.sm.fontSize ?? 14) / 14),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _bar(BuildContext context, WidgetRef ref, {required bool showLabels}) {
+    final l10n = context.l10n;
+    return Row(
+      spacing: AppSpacing.sm,
+      children: [
+        const Expanded(child: QuranSearchField()),
+        if (showLabels)
+          const AyahSelectionToolbar()
+        else if (ref.watch(quranSelectedAyahIdProvider) != null)
+          FPopover(
+            semanticsLabel: l10n.ayahActions,
+            popoverBuilder: (context, _) => ConstrainedBox(
+              constraints: dialogConstraints(context, preferredWidth: 440),
+              child: const Padding(
+                padding: EdgeInsets.all(AppSpacing.sm),
+                child: AyahSelectionActionsBar(),
+              ),
+            ),
+            builder: (context, controller, _) => _HeaderAction(
+              label: l10n.ayahActions,
+              icon: FLucideIcons.ellipsis,
+              onPress: controller.toggle,
+            ),
+          ),
+        if (studyInPopover)
+          FPopover(
+            // The reader stays interactive while choosing an ayah.
+            // Close through the trigger, Back to reading, or Escape.
+            hideRegion: .none,
+            control: FPopoverControl.lifted(
+              shown: studyOpen,
+              onChange: (shown) {
+                if (!shown) onStudyDismiss?.call();
+              },
+            ),
+            semanticsLabel: l10n.studyMode,
+            popoverBuilder: (context, controller) => Consumer(
+              builder: (context, ref, _) {
+                final hasSelection =
+                    ref.watch(quranSelectedAyahIdProvider) != null;
+                final bounds = dialogConstraints(
+                  context,
+                  preferredWidth: hasSelection ? 620 : 320,
+                );
+                final panel = StudyPanel(onBackToReading: controller.hide);
+                return SizedBox(
+                  width: bounds.maxWidth,
+                  height: hasSelection ? bounds.maxHeight : null,
+                  child: panel,
+                );
+              },
+            ),
+            child: _HeaderAction(
+              label: studyOpen ? l10n.collapsePanel : l10n.studyMode,
+              selected: studyOpen,
+              text: showLabels ? l10n.studyMode : null,
+              icon: FLucideIcons.bookOpenText,
+              onPress: onStudy,
+            ),
+          )
+        else
+          _HeaderAction(
+            label: studyOpen ? l10n.collapsePanel : l10n.studyMode,
+            selected: studyOpen,
+            text: showLabels ? l10n.studyMode : null,
+            icon: FLucideIcons.bookOpenText,
+            onPress: onStudy,
+          ),
+        _HeaderAction(
+          label: l10n.studyTabMyReflections,
+          text: showLabels ? l10n.studyTabMyReflections : null,
+          icon: FLucideIcons.notebookPen,
+          onPress: onNotes,
+        ),
+        const QuranLibraryHeaderActions(),
+        FPopover(
+          semanticsLabel: l10n.quranNavigation,
+          popoverBuilder: (context, _) => ConstrainedBox(
+            constraints: dialogConstraints(context, preferredWidth: 380),
+            child: const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: _DisplayControls(),
+            ),
+          ),
+          builder: (context, controller, _) => _HeaderAction(
+            label: l10n.quranNavigation,
+            icon: FLucideIcons.slidersHorizontal,
+            onPress: controller.toggle,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -135,26 +152,47 @@ class _HeaderAction extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPress,
+    this.text,
     this.selected = false,
   });
   final bool selected;
+
+  /// Accessible name, and the tooltip when there is no visible [text].
   final String label;
+
+  /// Visible name, when the bar has room for it.
+  final String? text;
   final IconData icon;
   final VoidCallback? onPress;
 
   @override
-  Widget build(BuildContext context) => FTooltip(
-    tipBuilder: (_, _) => Text(label),
-    child: Semantics(
-      label: label,
-      selected: selected,
-      child: FButton.icon(
-        variant: selected ? .secondary : .ghost,
+  Widget build(BuildContext context) {
+    final text = this.text;
+    final FButtonVariant variant = selected ? .secondary : .ghost;
+    if (text != null) {
+      return FButton(
+        variant: variant,
+        mainAxisSize: MainAxisSize.min,
+        semanticsLabel: label,
+        selected: selected,
         onPress: onPress,
-        child: Icon(icon, size: 18),
+        prefix: Icon(icon, size: 18),
+        child: Text(text),
+      );
+    }
+    return FTooltip(
+      tipBuilder: (_, _) => Text(label),
+      child: Semantics(
+        label: label,
+        selected: selected,
+        child: FButton.icon(
+          variant: variant,
+          onPress: onPress,
+          child: Icon(icon, size: 18),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _DisplayControls extends ConsumerWidget {

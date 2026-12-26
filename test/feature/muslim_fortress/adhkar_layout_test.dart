@@ -9,6 +9,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 
@@ -95,8 +96,12 @@ void main() {
           await app.capture(tester, 'chapter-$chapter-$name');
           expect(tester.takeException(), isNull, reason: '$chapter');
         }
-        await tester.ensureVisible(find.text(app.l10n.fortressShowMore).first);
-        await tester.tap(find.text(app.l10n.fortressShowMore).first);
+        final more = find.descendant(
+          of: find.byType(FortressDuaPreviewCard).first,
+          matching: find.byIcon(FLucideIcons.chevronDown),
+        );
+        await tester.ensureVisible(more);
+        await tester.tap(more);
         await tester.pumpAndSettle();
         await app.capture(tester, 'expanded-$name');
         expect(tester.takeException(), isNull);

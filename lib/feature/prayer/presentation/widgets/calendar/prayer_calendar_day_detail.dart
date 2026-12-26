@@ -152,7 +152,7 @@ class PrayerCalendarDayDetail extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: theme.radii.lg,
-        border: Border.all(color: colors.border),
+        border: Border.all(color: context.theme.surfaces.hairline),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),

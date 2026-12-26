@@ -69,7 +69,7 @@ class SurahNameText extends StatelessWidget {
   }
 }
 
-/// Surah name in Uthmanic Hafs plus a trailing 
+/// Surah name in Uthmanic Hafs plus a trailing
 /// suffix (ayah number, range, etc.).
 class SurahNameWithSuffix extends StatelessWidget {
   /// Creates a [SurahNameWithSuffix].
@@ -186,10 +186,7 @@ List<InlineSpan> surahAyahReferenceSpans(String reference, TextStyle style) {
   }
 
   return [
-    TextSpan(
-      text: reference,
-      style: textStyleForSurahName(reference, style),
-    ),
+    TextSpan(text: reference, style: textStyleForSurahName(reference, style)),
   ];
 }
 
@@ -229,7 +226,13 @@ class AyahRangeLabelText extends StatelessWidget {
     final children = <InlineSpan>[
       if (arrowIndex > 0) ...[
         ...surahAyahReferenceSpans(label.substring(0, arrowIndex), base),
-        TextSpan(text: _arrow, style: base),
+        TextSpan(
+          // Text direction does not mirror this character.
+          text: Directionality.of(context) == TextDirection.rtl
+              ? ' ← '
+              : _arrow,
+          style: base,
+        ),
         ...surahAyahReferenceSpans(
           label.substring(arrowIndex + _arrow.length),
           base,

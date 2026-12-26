@@ -21,11 +21,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Map preview with coordinates summary and drag tip.
 class LocationMapSection extends HookConsumerWidget {
   /// Creates [LocationMapSection].
-  const new({
-    this.compact = false,
-    this.mapActive = true,
-    super.key,
-  });
+  const new({this.compact = false, this.mapActive = true, super.key});
 
   /// When true, uses a shorter map height (onboarding).
   final bool compact;
@@ -74,13 +70,13 @@ class LocationMapSection extends HookConsumerWidget {
               name: '${l10n.latitude}, ${l10n.longitude}',
               value: coordinatesText,
               child: LocationInfoRow(
-                icon: Icons.place_outlined,
+                icon: FLucideIcons.mapPin,
                 text: coordinatesText,
               ),
             ),
             if (enabled)
               const LocationInfoRow(
-                icon: Icons.info_outline,
+                icon: FLucideIcons.info,
                 iconSize: 14,
                 fontSize: 12,
               ),
@@ -271,8 +267,7 @@ class LocationMapContainer extends HookConsumerWidget {
                             ),
                             children: [
                               TileLayer(
-                                urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                                 userAgentPackageName: 'me.moathdev.tawaq',
                               ),
                               MarkerLayer(
@@ -281,8 +276,10 @@ class LocationMapContainer extends HookConsumerWidget {
                                     point: displayCenter,
                                     width: 40,
                                     height: 40,
+                                    // The tip, not the middle, marks the place.
+                                    alignment: Alignment.topCenter,
                                     child: Icon(
-                                      Icons.location_on,
+                                      FLucideIcons.mapPin,
                                       size: 40,
                                       color: colors.destructive,
                                     ),
@@ -422,9 +419,7 @@ class LocationInfoRow extends StatelessWidget {
     return Row(
       spacing: 8,
       children: [
-        SettingsSemantics.decorative(
-          Icon(icon, color: color, size: iconSize),
-        ),
+        SettingsSemantics.decorative(Icon(icon, color: color, size: iconSize)),
         Expanded(
           child: Text(
             text ?? l10n.dragTheMapTip,

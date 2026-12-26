@@ -33,21 +33,28 @@ class PrayerCompletionActions extends _$PrayerCompletionActions {
 
     final dayKey = calendarDayKeyFromDate(completionDay);
 
-    if (status == CompletionStatus.none) {
-      await ref
-          .read(prayerCompletionStoreProvider.notifier)
-          .deletePrayer(prayer, dayKey);
-    } else {
-      final existing = await _loadCanonical(prayer, dayKey);
-      final completion = PrayerCompletion(
-        id: existing?.id,
-        prayer: prayer,
-        completionTime:
-            existing?.completionTime ?? calendarDayFromKey(dayKey, location),
-        status: status,
-        dayKey: dayKey,
-      );
-      await ref.read(prayerCompletionStoreProvider.notifier).save(completion);
+    // Callers only read this notifier, so nothing else keeps it alive while the
+    // write awaits the database.
+    final keepAlive = ref.keepAlive();
+    try {
+      if (status == CompletionStatus.none) {
+        await ref
+            .read(prayerCompletionStoreProvider.notifier)
+            .deletePrayer(prayer, dayKey);
+      } else {
+        final existing = await _loadCanonical(prayer, dayKey);
+        final completion = PrayerCompletion(
+          id: existing?.id,
+          prayer: prayer,
+          completionTime:
+              existing?.completionTime ?? calendarDayFromKey(dayKey, location),
+          status: status,
+          dayKey: dayKey,
+        );
+        await ref.read(prayerCompletionStoreProvider.notifier).save(completion);
+      }
+    } finally {
+      keepAlive.close();
     }
   }
 

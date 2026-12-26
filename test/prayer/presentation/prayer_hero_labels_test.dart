@@ -16,7 +16,7 @@ void main() {
           prayer: Prayer.dhuhr,
           isCountdown: false,
         ),
-        'Current Prayer',
+        'Current prayer',
       );
       expect(
         prayerCardDurationLabel(
@@ -33,7 +33,7 @@ void main() {
 
       expect(
         prayerCardStateLabel(l10n: l10n, prayer: Prayer.asr, isCountdown: true),
-        'Next Prayer',
+        'Next prayer',
       );
       expect(
         prayerCardDurationLabel(
@@ -92,7 +92,7 @@ void main() {
       ]) {
         expect(
           prayerCardStateLabel(l10n: l10n, prayer: prayer, isCountdown: false),
-          'Current time',
+          'Now',
         );
         expect(
           prayerCardDurationLabel(
@@ -100,11 +100,11 @@ void main() {
             prayer: prayer,
             isCountdown: false,
           ),
-          'Since event began',
+          'Since it began',
         );
         expect(
           prayerCardStateLabel(l10n: l10n, prayer: prayer, isCountdown: true),
-          'Next time',
+          'Up next',
         );
       }
     });
@@ -114,7 +114,7 @@ void main() {
 
       expect(Prayer.sunrise.getLocaleName(l10n), 'Sunrise');
       expect(Prayer.fajrAfter.getLocaleName(l10n), 'Midnight');
-      expect(Prayer.ishaBefore.getLocaleName(l10n), 'Last Third Of The Night');
+      expect(Prayer.ishaBefore.getLocaleName(l10n), 'Last third of the night');
     });
   });
 }

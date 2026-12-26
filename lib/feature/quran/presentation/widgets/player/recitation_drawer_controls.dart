@@ -4,15 +4,17 @@ part of 'recitation_drawer.dart';
 
 // --- header ---
 
-/// Picks a reciter and, on the first successful explicit selection, offers a
-/// range to play.
+/// Picks a reciter and, the first time, starts the surah that is on the page.
+///
+/// A range stays one press away in the player. When this reciter has no
+/// recording of that surah, the range dialog opens so another can be chosen.
 ///
 /// The picker is intentionally result-based. This lets cancellation remain a
 /// true no-op and prevents a stale [selectedRecitationProvider] recompute from
 /// being mistaken for a new selection. Existing sessions are handed to
 /// [RecitationController.switchReciter], which preserves their whole-surah or
 /// custom-range shape.
-Future<void> _selectReciterThenMaybeRange(
+Future<void> _selectReciterAndListen(
   BuildContext context,
   WidgetRef ref,
 ) async {
@@ -29,7 +31,78 @@ Future<void> _selectReciterThenMaybeRange(
       .read(recitationControllerProvider.notifier)
       .switchReciter(pick.reciter, pick.moshaf);
   if (!context.mounted || hadExplicitSelection) return;
-  await showRangeRepeatDialog(context);
+
+  await _playPageSurah(context, ref, pick);
+}
+
+/// Plays the surah on the current page, or asks for a range when [pick] has no
+/// recording of it.
+Future<void> _playPageSurah(
+  BuildContext context,
+  WidgetRef ref,
+  ReciterPick pick,
+) async {
+  final surah = ref
+      .read(quranMushafControllerProvider)
+      .currentPageInfo
+      ?.primarySurahNumber;
+  if (surah == null || !pick.moshaf.hasSurah(surah)) {
+    await showRangeRepeatDialog(context);
+    return;
+  }
+  await ref
+      .read(recitationControllerProvider.notifier)
+      .playSurah(reciter: pick.reciter, moshaf: pick.moshaf, surah: surah);
+}
+
+/// First step for someone who has not picked a reciter yet.
+class _DrawerIdle extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        const SizedBox(height: AppSpacing.sm),
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.primary.withValues(alpha: 0.12),
+          ),
+          child: Icon(FLucideIcons.headphones, size: 28, color: colors.primary),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Text(
+          l10n.playerIdleTitle,
+          textAlign: TextAlign.center,
+          style: theme.typography.body.xl.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Text(
+            l10n.playerIdleBody,
+            textAlign: TextAlign.center,
+            style: theme.typography.body.sm.copyWith(
+              color: colors.mutedForeground,
+              height: 1.5,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        FButton(
+          mainAxisSize: MainAxisSize.min,
+          onPress: () => _selectReciterAndListen(context, ref),
+          child: Text(l10n.globalPlaybackChooseReciter),
+        ),
+      ],
+    );
+  }
 }
 
 /// Header row for the expanded recitation drawer.
@@ -141,7 +214,7 @@ class _DrawerHeader extends ConsumerWidget {
       disabled: isMetadataLoading,
       onClick: isMetadataLoading
           ? null
-          : () => _selectReciterThenMaybeRange(context, ref),
+          : () => _selectReciterAndListen(context, ref),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -165,15 +238,15 @@ class _DrawerHeader extends ConsumerWidget {
                             .goToPlaybackInMushaf(),
                       );
                     },
-              child: const Icon(FLucideIcons.book),
+              child: const Icon(FLucideIcons.bookOpen),
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           FButton(
-            prefix: const Icon(FLucideIcons.mic),
+            size: .sm,
             onPress: isMetadataLoading
                 ? null
-                : () => _selectReciterThenMaybeRange(context, ref),
+                : () => _selectReciterAndListen(context, ref),
             variant: .outline,
             child: Text(
               ref.watch(
@@ -249,7 +322,9 @@ class _DrawerPlaybackStatus extends HookWidget {
         ),
       );
     }
-    final suffix = suffixParts.isEmpty ? '' : ' · ${suffixParts.join(' · ')}';
+    final suffix = suffixParts.isEmpty
+        ? ''
+        : localizedDigits(l10n, ' · ${suffixParts.join(' · ')}');
 
     final baseLabel = AyahRangeLabelText(
       rangeLabel,
@@ -302,10 +377,18 @@ class _DrawerTransportSection extends HookConsumerWidget {
           isEnded: view.isEnded,
           isPlaying: view.isPlaying,
           bufferedRanges: view.bufferedRanges,
+          surah: view.session.surah,
+          reciter: view.session.reciter,
+          moshaf: view.session.moshaf,
         ),
       ),
     );
     final controller = ref.read(recitationControllerProvider.notifier);
+    // A reciter without a surah: play starts what is on the page.
+    final startPick =
+        chrome.surah == null && chrome.reciter != null && chrome.moshaf != null
+        ? (reciter: chrome.reciter!, moshaf: chrome.moshaf!)
+        : null;
     final downloadProgress = ref.watch(recitationDownloadProgressProvider);
     final showDownload = chrome.isLoading && downloadProgress != null;
 
@@ -323,9 +406,13 @@ class _DrawerTransportSection extends HookConsumerWidget {
           isPlaying: chrome.isPlaying,
           isLoading: chrome.isLoading,
           isInitializing: chrome.isInitializing,
-          canPlay: chrome.canPlay,
+          canPlay: chrome.canPlay || startPick != null,
           isEnded: chrome.isEnded,
-          onPlayPause: chrome.canPlay ? controller.togglePlayPause : null,
+          onPlayPause: chrome.canPlay
+              ? controller.togglePlayPause
+              : startPick != null
+              ? () => _playPageSurah(context, ref, startPick)
+              : null,
           surahLeftSlot: surahLeftSlot,
           surahRightSlot: surahRightSlot,
           ayahLeftSlot: ayahLeftSlot,
@@ -377,14 +464,19 @@ class _DrawerSeekAndTime extends ConsumerWidget {
             _DrawerTimeLabel(
               playback.isEnded
                   ? l10n.quranRecitationEnded
-                  : playback.currentAyah != null
-                  ? '${formatPlaybackDuration(view.position)} · '
-                        '${l10n.ayahLabel} ${playback.currentAyah}'
-                  : formatPlaybackDuration(view.position),
+                  : localizedDigits(
+                      l10n,
+                      playback.currentAyah != null
+                          ? '${formatPlaybackDuration(view.position)} · '
+                                '${l10n.ayahLabel} ${playback.currentAyah}'
+                          : formatPlaybackDuration(view.position),
+                    ),
             ),
             _DrawerTimeLabel(
               view.duration > Duration.zero
-                  ? formatPlaybackDuration(view.duration)
+                  ? localizedDigits(l10n, formatPlaybackDuration(view.duration))
+                  : playback.surah == null
+                  ? ''
                   : l10n.quranRecitationDurationUnknown,
             ),
           ],
@@ -603,8 +695,11 @@ class _DrawerActionsSection extends ConsumerWidget {
     required this.configuredRangeLabel,
     required this.ayahRepeatCount,
     required this.rangeRepeatCount,
+    required this.wide,
   });
 
+  /// Whether the three actions fit side by side.
+  final bool wide;
   final String configuredRangeLabel;
   final int ayahRepeatCount;
   final int rangeRepeatCount;
@@ -634,7 +729,9 @@ class _DrawerActionsSection extends ConsumerWidget {
       RecitationSleep.after30 => l10n.quranRecitationSleepAfter('30'),
     };
 
-    final configParts = <String>[configuredRangeLabel];
+    final configParts = <String>[
+      if (configuredRangeLabel.isNotEmpty) configuredRangeLabel,
+    ];
     if (ayahRepeatCount > 1) {
       configParts.add(
         '${l10n.quranRangeRepeatChip(ayahRepeatCount)} '
@@ -672,31 +769,46 @@ class _DrawerActionsSection extends ConsumerWidget {
           moshafId: moshaf.id,
           surah: surah,
         );
+    final tiles = [
+      // A range belongs to a recitation, so it waits for a reciter.
+      if (reciter != null)
+        _DrawerAction(
+          icon: FLucideIcons.repeat,
+          title: l10n.quranRecitationRangeRepeat,
+          value: rangeConfigSubtitle,
+          onPress: () => showRangeRepeatDialog(context),
+        ),
+      if (reciter != null)
+        _DrawerAction(
+          icon: FLucideIcons.moon,
+          title: l10n.quranRecitationSleepTimer,
+          value: sleepLabel,
+          onPress: () => showSleepTimerDialog(context),
+        ),
+      _DrawerAction(
+        icon: FLucideIcons.folderDown,
+        title: l10n.quranRecitationOfflineFiles,
+        value: localizedDigits(l10n, formatByteSize(offline.totalBytes)),
+        onPress: () => showOfflineFilesDialog(context),
+      ),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FTileGroup(
-          children: [
-            FTile(
-              prefix: const Icon(FLucideIcons.repeat),
-              title: Text(l10n.quranRecitationRangeRepeat),
-              subtitle: Text(rangeConfigSubtitle),
-              onPress: () => showRangeRepeatDialog(context),
+        if (wide)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [for (final tile in tiles) Expanded(child: tile)],
             ),
-            FTile(
-              prefix: const Icon(FLucideIcons.moon),
-              title: Text(l10n.quranRecitationSleepTimer),
-              subtitle: Text(sleepLabel),
-              onPress: () => showSleepTimerDialog(context),
-            ),
-            FTile(
-              prefix: const Icon(FLucideIcons.folder),
-              title: Text(l10n.quranRecitationOfflineFiles),
-              subtitle: _DrawerCacheSizeSubtitle(bytes: offline.totalBytes),
-              onPress: () => showOfflineFilesDialog(context),
-            ),
-          ],
-        ),
+          )
+        else
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: tiles,
+          ),
         // Explicit offline-save progress only — play downloads use transport.
         if (isExplicitSaving) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -744,14 +856,78 @@ class _DrawerActionsSection extends ConsumerWidget {
   }
 }
 
-class _DrawerCacheSizeSubtitle extends StatelessWidget {
-  const new({required this.bytes});
+/// One player action with its current setting underneath.
+class _DrawerAction extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onPress,
+  });
 
-  final int bytes;
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onPress;
 
   @override
   Widget build(BuildContext context) {
-    return Text(formatByteSize(bytes));
+    final theme = context.theme;
+    final colors = theme.colors;
+    return FTappable(
+      semanticsLabel: value.isEmpty ? title : '$title, $value',
+      excludeSemantics: true,
+      onPress: onPress,
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: AnimatedContainer(
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : theme.durations.fast,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 10,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: theme.radii.md,
+            color: states.contains(FTappableVariant.hovered)
+                ? colors.secondary
+                : colors.muted,
+          ),
+          child: Row(
+            spacing: AppSpacing.md,
+            children: [
+              Icon(icon, size: 18, color: colors.primary),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    if (value.isNotEmpty)
+                      Text(
+                        value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.body.xs.copyWith(
+                          color: colors.mutedForeground,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -769,7 +945,6 @@ class _DrawerSettingsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = context.theme;
-    final colors = theme.colors;
     final controller = ref.read(recitationControllerProvider.notifier);
     final settings = ref.watch(recitationSettingsProvider).value;
     final moshaf = ref.watch(selectedRecitationProvider).value?.moshaf;
@@ -791,23 +966,25 @@ class _DrawerSettingsSection extends ConsumerWidget {
       required ValueChanged<bool> onChange,
       bool enabled = true,
       Widget? trailing,
-    }) => Row(
-      children: [
-        Expanded(child: Text(label, style: theme.typography.body.sm)),
-        if (trailing != null) ...[
-          trailing,
-          const SizedBox(width: AppSpacing.sm),
-        ],
-        FTooltip(
-          tipBuilder: (_, _) => Text(description),
-          child: FSwitch(
-            semanticsLabel: label,
-            value: value,
-            enabled: enabled,
-            onChange: onChange,
+    }) => FlushSwitch(
+      semanticsLabel: label,
+      value: value,
+      enabled: enabled,
+      onChange: onChange,
+      label: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FTooltip(
+                tipBuilder: (_, _) => Text(description),
+                child: Text(label, style: theme.typography.body.sm),
+              ),
+            ),
           ),
-        ),
-      ],
+          ?trailing,
+        ],
+      ),
     );
     final autoScrollToggle = toggle(
       label: l10n.quranRecitationAutoScroll,
@@ -859,17 +1036,20 @@ class _DrawerSettingsSection extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ?highlightWarningAlert,
-        Row(
-          children: [
-            Icon(FLucideIcons.volume2, size: 17, color: colors.mutedForeground),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: volumeSlider),
-          ],
-        ),
+        volumeSlider,
         const SizedBox(height: AppSpacing.md),
-        autoScrollToggle,
-        const SizedBox(height: AppSpacing.sm),
-        highlightToggle,
+        if (isNarrow) ...[
+          autoScrollToggle,
+          const SizedBox(height: AppSpacing.sm),
+          highlightToggle,
+        ] else
+          Row(
+            spacing: AppSpacing.xl,
+            children: [
+              Expanded(child: autoScrollToggle),
+              Expanded(child: highlightToggle),
+            ],
+          ),
       ],
     );
   }

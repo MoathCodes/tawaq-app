@@ -10,6 +10,7 @@ import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dar
 import 'package:tawaq/feature/settings/presentation/widgets/tabs/settings_appearance_tab.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/tabs/settings_backup_tab.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Stable application identity for a settings destination.
@@ -93,7 +94,7 @@ const kSettingsTabs = <SettingsTab>[
   ),
   SettingsTab(
     id: SettingsTabId.prayerTimes,
-    icon: FLucideIcons.clock,
+    icon: TawaqIcons.prayer,
     label: _prayerTimesLabel,
     visible: _alwaysVisible,
     builder: _prayerTimesBody,
@@ -141,7 +142,7 @@ Widget _appearanceBody(AppLocalizations l10n) => const SettingsAppearanceTab();
 
 Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
-  spacing: AppSpacing.lg,
+  spacing: AppSpacing.xl,
   children: [
     PrayerTimeSettings(),
     PrayerAdhanSettings(chrome: SettingsChrome.section),

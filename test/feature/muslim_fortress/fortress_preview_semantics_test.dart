@@ -522,7 +522,7 @@ void main() {
         // owns the collapsed label. Enter must reach the same toggle.
         final tileFocusFinder = find
             .descendant(
-              of: find.byType(FTile),
+              of: find.byType(FortressDuaPreviewCard),
               matching: find.byWidgetPredicate(
                 (widget) => widget is Focus && widget.debugLabel == 'FTappable',
               ),
@@ -672,7 +672,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final l10n = lookupAppLocalizations(const Locale('en'));
       final preview = tester.widget<Text>(find.text(longText));
       expect(preview.maxLines, 4);
       expect(
@@ -684,7 +683,7 @@ void main() {
           textScale: 1,
         ).colors.foreground,
       );
-      expect(find.text(l10n.fortressShowMore), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.chevronDown), findsOneWidget);
       expect(find.text('×7'), findsOneWidget);
     },
   );
@@ -696,7 +695,7 @@ void main() {
         contentId: 255,
         category: 'آية الكرسي',
         text: _bundledArabicPassage,
-        targetCount: 1,
+        targetCount: 3,
         lines: [
           HisnQuranLine(
             HisnQuranSingleAyah(
@@ -725,13 +724,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final prose = tester.getRect(find.text(_bundledArabicPassage));
-      final target = tester.getRect(find.text('×1'));
+      final target = tester.getRect(find.text('×٣'));
       expect(prose.height, greaterThan(0));
       expect(target.top, greaterThanOrEqualTo(prose.bottom));
-      expect(
-        find.text(lookupAppLocalizations(const Locale('ar')).fortressShowMore),
-        findsOneWidget,
-      );
+      expect(find.byIcon(FLucideIcons.chevronDown), findsOneWidget);
     },
   );
 }

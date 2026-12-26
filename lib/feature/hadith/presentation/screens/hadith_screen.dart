@@ -1,14 +1,11 @@
-import 'package:tawaq/core/layout/responsive.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
-
 import 'dart:async';
 
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/persisted_horizontal_split_pane.dart';
+import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -19,6 +16,7 @@ import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart'
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_form.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_desk_breadcrumbs.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_results_column.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_search_column.dart';
@@ -150,7 +148,10 @@ class _HadithPageState extends ConsumerState<HadithPage> {
               constraints.maxWidth - 32,
               (context.theme.typography.body.md.fontSize ?? 16) / 16,
             );
+            // The landing is one decision, what to look for. Filters open over it
+            // and only take a column of their own beside results.
             final inlineFilters =
+                !landing &&
                 session.supportsFilters &&
                 policy.areas == 3 &&
                 settings.filtersVisible;
@@ -206,7 +207,7 @@ class _HadithPageState extends ConsumerState<HadithPage> {
             });
             void filters() {
               if (!session.supportsFilters) return;
-              if (policy.areas == 3) {
+              if (policy.areas == 3 && !landing) {
                 preferences.setFiltersVisible(!settings.filtersVisible);
                 return;
               }
@@ -515,53 +516,48 @@ class _Landing extends StatelessWidget {
   const _Landing({required this.onFilters});
   final VoidCallback onFilters;
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                context.l10n.hadithStudyDesk,
-                style: context.theme.typography.body.xl.copyWith(
-                  fontSize:
-                      (context.theme.typography.body.xl.fontSize ?? 20) * 1.7,
-                  fontWeight: FontWeight.w700,
-                ),
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(
+              context.l10n.hadithStudyDesk,
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xl3.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(height: 10),
-              Text(
-                context.l10n.hadithStudyDeskHint,
-                style: context.theme.typography.body.md.copyWith(
-                  color: context.theme.colors.mutedForeground,
-                ),
-              ),
-              const SizedBox(height: 28),
-              HadithSearchColumn(onFilters: onFilters),
-              const SizedBox(height: 38),
-              LayoutBuilder(
-                builder: (context, constraints) => constraints.maxWidth >= 720
-                    ? const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(flex: 3, child: HadithTopics()),
-                          SizedBox(width: 34),
-                          Expanded(flex: 2, child: HadithRecentQueries()),
-                        ],
-                      )
-                    : const Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 28,
-                        children: [HadithTopics(), HadithRecentQueries()],
-                      ),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.hadithStudyDeskHint,
+            textAlign: TextAlign.center,
+            style: theme.typography.body.md.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 28),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  HadithSearchColumn(onFilters: onFilters),
+                  const HadithRecentQueries(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 44),
+          const HadithTopics(),
+        ],
       ),
-    ),
-  );
+    );
+  }
 }

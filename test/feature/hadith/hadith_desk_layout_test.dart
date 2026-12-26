@@ -192,7 +192,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
     testWidgets(
-      'landing filters reserve desktop space and compact sheet is opaque in $language',
+      'landing keeps filters out of the page and opens an opaque sheet in $language',
       (tester) async {
         final container = ProviderContainer(
           overrides: [
@@ -217,20 +217,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final panel = find.byType(HadithFilterPanel);
-        expect(
-          find.byKey(const ValueKey('hadith-filter-column')),
-          findsOneWidget,
-        );
-        final heading = find.text(
-          lookupAppLocalizations(Locale(language)).hadithStudyDesk,
-        );
-        expect(
-          tester.getRect(panel).overlaps(tester.getRect(heading)),
-          isFalse,
-        );
+        expect(find.byType(HadithFilterPanel), findsNothing);
         await tester.binding.setSurfaceSize(const Size(664, 718));
         await tester.pumpAndSettle();
+        expect(find.byType(HadithFilterPanel), findsNothing);
         await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
         await tester.pumpAndSettle();
         final surface = tester.widget<ColoredBox>(

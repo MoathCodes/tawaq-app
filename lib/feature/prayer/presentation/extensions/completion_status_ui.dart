@@ -32,25 +32,17 @@ extension CompletionStatusUi on CompletionStatus {
 
   /// Returns the color of the badge for this status.
   ///
-  /// Uses a monochromatic gradient derived from the theme's [FColors],
-  /// fading from [FColors.primary] toward [FColors.mutedForeground].
+  /// One hue in clearly separate steps, so neighbouring bars and legend dots
+  /// can be told apart: solid primary, then two lighter tints.
   Color getBadgeColor(FColors colors) {
     return switch (this) {
       CompletionStatus.jamaah => colors.primary,
-      CompletionStatus.onTime => Color.lerp(
-        colors.primary,
-        colors.mutedForeground,
-        0.35,
-      )!,
-      CompletionStatus.late => Color.lerp(
-        colors.primary,
-        colors.mutedForeground,
-        0.65,
-      )!,
+      CompletionStatus.onTime => Color.lerp(colors.card, colors.primary, 0.58)!,
+      CompletionStatus.late => Color.lerp(colors.card, colors.primary, 0.22)!,
       CompletionStatus.missed => Color.lerp(
-        colors.primary,
+        colors.card,
         colors.mutedForeground,
-        0.85,
+        0.2,
       )!,
       CompletionStatus.none => Colors.transparent,
     };

@@ -29,6 +29,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -151,6 +152,8 @@ class FortressHarness {
       overrides: [
         localeProvider.overrideWith(() => _Locale(language)),
         sidebarSettingsProvider.overrideWith(_Sidebar.new),
+        // The sidebar shows no next prayer before a location is set.
+        prayerMinuteSnapshotProvider.overrideWithValue(null),
         hisnClientProvider.overrideWith((ref) async => client),
         ownAdhkarBoxProvider.overrideWithValue(ownBox),
         tasbihCountsBoxProvider.overrideWithValue(countsBox),

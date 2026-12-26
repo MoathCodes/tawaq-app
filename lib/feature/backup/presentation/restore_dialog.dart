@@ -91,80 +91,74 @@ class RestoreDialog extends HookConsumerWidget {
         ),
         width: 600,
         scrollableBody: true,
-        footer: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            spacing: AppSpacing.sm,
-            children: [
-              Expanded(
-                child: applying.value
-                    ? Semantics(
-                        liveRegion: true,
-                        child: Text(l10n.backupApplying, style: muted),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              FButton(
-                variant: .outline,
-                mainAxisSize: MainAxisSize.min,
-                onPress: applying.value
-                    ? null
-                    : () => Navigator.of(context).pop(),
-                child: Text(l10n.cancel),
-              ),
-              FButton(
-                variant: mode.value == RestoreMode.replace
-                    ? .destructive
-                    : .primary,
-                mainAxisSize: MainAxisSize.min,
-                onPress: applying.value ? null : () => unawaited(apply()),
-                child: Text(switch (mode.value) {
-                  RestoreMode.merge => l10n.backupApplyMerge,
-                  RestoreMode.replace => l10n.backupApplyReplace,
-                }),
-              ),
-            ],
-          ),
+        action: Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: applying.value
+                  ? Semantics(
+                      liveRegion: true,
+                      child: Text(l10n.backupApplying, style: muted),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            FButton(
+              variant: .outline,
+              mainAxisSize: MainAxisSize.min,
+              onPress: applying.value
+                  ? null
+                  : () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FButton(
+              variant: mode.value == RestoreMode.replace
+                  ? .destructive
+                  : .primary,
+              mainAxisSize: MainAxisSize.min,
+              onPress: applying.value ? null : () => unawaited(apply()),
+              child: Text(switch (mode.value) {
+                RestoreMode.merge => l10n.backupApplyMerge,
+                RestoreMode.replace => l10n.backupApplyReplace,
+              }),
+            ),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.lg,
-            children: [
-              FSelectTileGroup<RestoreMode>(
-                enabled: !applying.value,
-                control: FMultiValueControl.lifted(
-                  value: {mode.value},
-                  onChange: (selection) => mode.value =
-                      selection.where((v) => v != mode.value).firstOrNull ??
-                      mode.value,
-                ),
-                children: [
-                  FSelectTile(
-                    value: RestoreMode.merge,
-                    title: Text(l10n.backupMerge),
-                    subtitle: Text(
-                      l10n.backupMergeHint,
-                      maxLines: 6,
-                      style: muted,
-                    ),
-                  ),
-                  FSelectTile(
-                    value: RestoreMode.replace,
-                    title: Text(l10n.backupReplace),
-                    subtitle: Text(
-                      l10n.backupReplaceHint,
-                      maxLines: 6,
-                      style: muted,
-                    ),
-                  ),
-                ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            FSelectTileGroup<RestoreMode>(
+              enabled: !applying.value,
+              control: FMultiValueControl.lifted(
+                value: {mode.value},
+                onChange: (selection) => mode.value =
+                    selection.where((v) => v != mode.value).firstOrNull ??
+                    mode.value,
               ),
-              _Counts(plan: plan, mode: mode.value),
-              Text(l10n.backupSafetyNote, style: muted),
-            ],
-          ),
+              children: [
+                FSelectTile(
+                  value: RestoreMode.merge,
+                  title: Text(l10n.backupMerge),
+                  subtitle: Text(
+                    l10n.backupMergeHint,
+                    maxLines: 6,
+                    style: muted,
+                  ),
+                ),
+                FSelectTile(
+                  value: RestoreMode.replace,
+                  title: Text(l10n.backupReplace),
+                  subtitle: Text(
+                    l10n.backupReplaceHint,
+                    maxLines: 6,
+                    style: muted,
+                  ),
+                ),
+              ],
+            ),
+            _Counts(plan: plan, mode: mode.value),
+            Text(l10n.backupSafetyNote, style: muted),
+          ],
         ),
       ),
     );
@@ -201,7 +195,7 @@ class _Counts extends StatelessWidget {
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       columnWidths: const {0: FlexColumnWidth(2)},
       border: TableBorder(
-        horizontalInside: BorderSide(color: theme.colors.border),
+        horizontalInside: BorderSide(color: theme.surfaces.hairline),
       ),
       children: [
         TableRow(

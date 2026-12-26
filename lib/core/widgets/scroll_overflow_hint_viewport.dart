@@ -144,6 +144,7 @@ class _ScrollOverflowHintViewportState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final label = widget.hintLabel ?? l10n.scrollMoreHint;
+    final background = context.theme.colors.background;
     final duration = reduceMotion(context)
         ? Duration.zero
         : context.theme.durations.fast;
@@ -163,6 +164,29 @@ class _ScrollOverflowHintViewportState
               return false;
             },
             child: widget.builder(_controller),
+          ),
+        ),
+        // Fades the content out so the hint never sits on half a control.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 72,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _showChip ? 1 : 0,
+              duration: duration,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [background.withValues(alpha: 0), background],
+                    stops: const [0, 0.8],
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         IgnorePointer(
@@ -207,9 +231,9 @@ class _ScrollMoreHintChip extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.background.withValues(alpha: 0.88),
+        color: colors.card,
         borderRadius: theme.radii.full,
-        border: Border.all(color: colors.border.withValues(alpha: 0.55)),
+        border: Border.all(color: colors.border.faded(0.55)),
         boxShadow: [
           BoxShadow(
             color: colors.barrier.withValues(alpha: 0.12),

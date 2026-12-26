@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tawaq/core/utils/package_metadata_provider.dart';
-import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
+import 'package:tawaq/core/utils/external_link_provider.dart';
+import 'package:tawaq/core/utils/package_metadata_provider.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/feature/about/domain/models/about_content.dart';
 import 'package:tawaq/feature/about/presentation/about_strings.dart';
 import 'package:tawaq/gen/assets.gen.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The scrollable content of the about dialog.
@@ -68,7 +68,6 @@ class AboutView extends ConsumerWidget {
       if (content.facts.isNotEmpty) _AboutFacts(facts: content.facts),
       if (content.links.isNotEmpty)
         _AboutSection(
-          icon: FLucideIcons.link,
           title: AboutStrings.links.resolve(context),
           child: FTileGroup(
             children: [
@@ -78,7 +77,6 @@ class AboutView extends ConsumerWidget {
         ),
       if (content.credits.isNotEmpty)
         _AboutSection(
-          icon: FLucideIcons.users,
           title: AboutStrings.credits.resolve(context),
           child: FTileGroup(
             children: [
@@ -89,7 +87,6 @@ class AboutView extends ConsumerWidget {
         ),
       if (content.acknowledgements.isNotEmpty)
         _AboutSection(
-          icon: FLucideIcons.heartHandshake,
           title: AboutStrings.acknowledgements.resolve(context),
           child: FTileGroup(
             children: [
@@ -236,36 +233,24 @@ Future<void> _copyAboutLink(BuildContext context, String url) async {
   );
 }
 
-/// A labelled section: a small icon + heading above arbitrary [child] content.
+/// A labelled section: a heading above arbitrary [child] content.
 class _AboutSection extends StatelessWidget {
-  const new({required this.icon, required this.title, required this.child});
+  const new({required this.title, required this.child});
 
-  final IconData icon;
   final String title;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final colors = theme.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        Row(
-          spacing: AppSpacing.sm,
-          children: [
-            Icon(icon, size: 16, color: colors.mutedForeground),
-            Text(
-              title,
-              style: theme.typography.body.sm.copyWith(
-                color: colors.mutedForeground,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ],
+        Text(
+          title,
+          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
         ),
         child,
       ],

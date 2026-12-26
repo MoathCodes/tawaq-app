@@ -258,7 +258,7 @@ class _NoteCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colors.card,
         borderRadius: theme.radii.lg,
-        border: Border.all(color: theme.colors.border),
+        border: Border.all(color: theme.surfaces.hairline),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),

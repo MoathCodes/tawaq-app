@@ -3,9 +3,8 @@
 
 import 'dart:async';
 
-import 'package:forui/forui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
+import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -17,6 +16,7 @@ import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/feature/about/presentation/about_dialog.dart';
 import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
+import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
@@ -31,9 +31,10 @@ import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart'
 import 'package:tawaq/feature/quran/presentation/screens/edition_library_screen.dart';
 import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/screens/tafsir_reader_screen.dart';
-import 'package:tawaq/feature/settings/presentation/screens/settings_screen.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
+import 'package:tawaq/feature/settings/presentation/screens/settings_screen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 part 'route_provider.g.dart';
 
@@ -135,7 +136,7 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
 
   @override
   /// The prayer route icon.
-  IconData get icon => FLucideIcons.clock;
+  IconData get icon => TawaqIcons.prayer;
 
   @override
   /// Returns the localized prayer label.
@@ -216,7 +217,7 @@ class QuranRoute extends AppNavigationRoute with $QuranRoute {
 
   @override
   /// The Quran route icon.
-  IconData get icon => FLucideIcons.book;
+  IconData get icon => TawaqIcons.quran;
 
   @override
   /// Returns the localized Quran label.
@@ -289,7 +290,7 @@ class HadithRoute extends AppNavigationRoute with $HadithRoute {
 
   @override
   /// The hadith route icon.
-  IconData get icon => FLucideIcons.mic;
+  IconData get icon => TawaqIcons.hadith;
 
   @override
   /// Returns the localized hadith label.
@@ -319,7 +320,7 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
   const new();
 
   @override
-  IconData get icon => FLucideIcons.shield;
+  IconData get icon => TawaqIcons.fortress;
 
   @override
   String localizedLabel(AppLocalizations? localization) =>
@@ -358,7 +359,7 @@ class SettingsRoute extends AppNavigationRoute with $SettingsRoute {
 
   @override
   /// The settings route icon.
-  IconData get icon => FLucideIcons.settings;
+  IconData get icon => TawaqIcons.settings;
 
   @override
   /// Returns the localized settings label.

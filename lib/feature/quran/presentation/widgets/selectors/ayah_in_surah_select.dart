@@ -11,7 +11,6 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// [TextInputFormatter] for ayah input that converts Hindu-Arabic numerals and
 /// filters non-digit characters.
@@ -44,7 +43,6 @@ class AyahInSurahSelect extends HookConsumerWidget {
     required this.onChanged,
     required this.label,
     this.enabled = true,
-    this.compact = false,
     super.key,
   });
 
@@ -53,7 +51,6 @@ class AyahInSurahSelect extends HookConsumerWidget {
   final ValueChanged<int> onChanged;
   final String label;
   final bool enabled;
-  final bool compact;
 
   String _surahName(
     MushafReaderController mushaf,
@@ -85,6 +82,7 @@ class AyahInSurahSelect extends HookConsumerWidget {
 
     final controller = useTextEditingController(text: '$ayah');
     final focusNode = useFocusNode();
+    useListenable(focusNode);
 
     void setAyah(int v) {
       final clamped = v.clamp(1, ayahCount);
@@ -113,102 +111,54 @@ class AyahInSurahSelect extends HookConsumerWidget {
       return null;
     }, [ayah, surah]);
 
-    if (compact) {
-      return QuranSemantics.labeledControl(
-        name: label,
-        value: _ayahReference(l10n, surahName, ayah),
-        enabled: enabled,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            NumericStepButton(
-              icon: FLucideIcons.chevronsLeft,
-              enabled: enabled && ayah > 1,
-              onPress: () => setAyah(1),
-              semanticsLabel: l10n.quranRangeFirstAyah,
-              tooltip: l10n.quranRangeFirstAyah,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            NumericStepButton(
-              icon: FLucideIcons.minus,
-              enabled: enabled && ayah > 1,
-              onPress: () => setAyah(ayah - 1),
-              semanticsLabel: l10n.back,
-              tooltip: l10n.back,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            SizedBox(
-              width: 68,
-              child: FTextField(
-                control: FTextFieldControl.managed(controller: controller),
-                focusNode: focusNode,
-                size: FTextFieldSizeVariant.sm,
-                textAlign: TextAlign.center,
-                inputFormatters: const [AyahInputFormatter()],
-                onSubmit: handleSubmitted,
-                onTapOutside: (_) => handleSubmitted(controller.text),
-                enabled: enabled,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            NumericStepButton(
-              icon: FLucideIcons.plus,
-              enabled: enabled && ayah < ayahCount,
-              onPress: () => setAyah(ayah + 1),
-              semanticsLabel: l10n.next,
-              tooltip: l10n.next,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            NumericStepButton(
-              icon: FLucideIcons.chevronsRight,
-              enabled: enabled && ayah < ayahCount,
-              onPress: () => setAyah(ayahCount),
-              semanticsLabel: l10n.quranRangeLastAyah,
-              tooltip: l10n.quranRangeLastAyah,
-            ),
-          ],
-        ),
-      );
-    }
-
     return QuranSemantics.labeledControl(
       name: label,
       value: _ayahReference(l10n, surahName, ayah),
       enabled: enabled,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: StepperFrame(
+        highlighted: focusNode.hasFocus,
         children: [
-          Expanded(
+          NumericStepButton(
+            icon: FLucideIcons.chevronsLeft,
+            enabled: enabled && ayah > 1,
+            onPress: () => setAyah(1),
+            label: l10n.quranRangeFirstAyah,
+          ),
+          NumericStepButton(
+            icon: FLucideIcons.minus,
+            enabled: enabled && ayah > 1,
+            onPress: () => setAyah(ayah - 1),
+            label: l10n.stepDecrease,
+          ),
+          SizedBox(
+            width: 44,
             child: FTextField(
               control: FTextFieldControl.managed(controller: controller),
               focusNode: focusNode,
-              label: Text(label),
+              size: FTextFieldSizeVariant.sm,
+              textAlign: TextAlign.center,
+              style: const .delta(
+                border: FVariants.all(InputBorder.none),
+                contentPadding: .value(EdgeInsets.only(top: 9, bottom: 7)),
+                color: FVariants.all(Colors.transparent),
+              ),
               inputFormatters: const [AyahInputFormatter()],
               onSubmit: handleSubmitted,
               onTapOutside: (_) => handleSubmitted(controller.text),
               enabled: enabled,
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              NumericStepButton(
-                icon: FLucideIcons.plus,
-                enabled: enabled && ayah < ayahCount,
-                onPress: () => setAyah(ayah + 1),
-                semanticsLabel: l10n.next,
-                tooltip: l10n.next,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              NumericStepButton(
-                icon: FLucideIcons.minus,
-                enabled: enabled && ayah > 1,
-                onPress: () => setAyah(ayah - 1),
-                semanticsLabel: l10n.back,
-                tooltip: l10n.back,
-              ),
-            ],
+          NumericStepButton(
+            icon: FLucideIcons.plus,
+            enabled: enabled && ayah < ayahCount,
+            onPress: () => setAyah(ayah + 1),
+            label: l10n.stepIncrease,
+          ),
+          NumericStepButton(
+            icon: FLucideIcons.chevronsRight,
+            enabled: enabled && ayah < ayahCount,
+            onPress: () => setAyah(ayahCount),
+            label: l10n.quranRangeLastAyah,
           ),
         ],
       ),

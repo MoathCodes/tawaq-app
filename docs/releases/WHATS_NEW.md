@@ -5,6 +5,7 @@
 
 **بياناتك تبقى معك.** تُنقل إعداداتك وصلواتك المسجلة وخواطرك وأحاديثك المحفوظة عند أول تشغيل. وتبقى الملفات القديمة كما هي.
 
+- **الواجهة:** تصميم جديد لكل الشاشات بالعربية والإنجليزية. لوحة واحدة لصلاة اليوم، والتقويم والقبلة تحت مواقيت الصلاة في الشريط الجانبي.
 - **الصلاة:** تظهر المواقيت الآن في الكويت والبحرين وعُمان وماليزيا وبلدان أخرى لم تكن تعمل فيها. ويصل تنبيه العشاء أو الإقامة حتى إن وقع بعد منتصف الليل. ويُرفع الأذان في وقته حتى إن كانت التلاوة تنتظر الشبكة.
 - **تقويم الصلاة والقبلة:** مواقيت أي شهر هجري أو ميلادي مع تصديرها، وصفحة لاتجاه القبلة، وضبط للتاريخ الهجري حتى يومين.
 - **التذكيرات:** تنبيه هادئ قبل الأذان، ولأذكار الصباح والمساء، ولسورة الكهف، ولأيام الصيام. كلها متوقفة حتى تفعّلها، ولا تصل إلا وتَوَّاق يعمل.
@@ -25,6 +26,7 @@
 
 **Your data stays with you.** Settings, logged prayers, reflections and saved hadiths move over on first launch. The old files stay as they are.
 
+- **Design:** every screen has a new look, in Arabic and English. One panel holds the day's prayers, and Calendar and Qibla sit under Prayer times in the sidebar.
 - **Prayer:** times now work in Kuwait, Bahrain, Oman, Malaysia and other countries where they failed. Isha and iqamah alerts also arrive when they fall after midnight. The adhan sounds on time even while a recitation waits for the network.
 - **Prayer calendar and Qibla:** prayer times for any Hijri or Gregorian month, with export. A page for the Qibla direction. The Hijri date can be moved by up to two days.
 - **Reminders:** a quiet notice before the adhan, and for morning and evening adhkar, Surat al-Kahf and fasting days. All are off until you turn them on, and they only arrive while Tawaq is running.

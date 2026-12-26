@@ -5,9 +5,12 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/flush_switch.dart';
+import 'package:tawaq/core/widgets/settings_rows.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -135,187 +138,178 @@ class _OfflineFilesDialog extends HookConsumerWidget {
       }
     }
 
+    final theme = context.theme;
+    final muted = theme.typography.body.xs.copyWith(
+      color: colors.mutedForeground,
+    );
+    final loading =
+        offline.isLoading || metadata.connectionState != ConnectionState.done;
+    final divider = Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      color: theme.surfaces.hairline,
+    );
+
     return TawaqDialogShell(
       title: l10n.quranRecitationOfflineFiles,
-      icon: FLucideIcons.folder,
-      width: 900,
+      width: 760,
       maxHeight: 700,
       scrollableBody: true,
-      headerBottom: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.secondary,
-          border: Border.all(color: colors.border),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FSwitch(
-              leadingLabel: true,
-              label: Text(l10n.quranRecitationOfflineAutoSave),
-              value: autoSave,
-              onChange: (value) => ref
-                  .read(recitationSettingsProvider.notifier)
-                  .setAutoSaveRecitations(value: value),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FlushSwitch(
+            label: Text(
+              l10n.quranRecitationOfflineAutoSave,
+              style: theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            FButton(
+            description: Text(
+              l10n.quranRecitationOfflineAutoSaveHint,
+              style: theme.typography.body.sm.copyWith(
+                color: colors.mutedForeground,
+              ),
+            ),
+            value: autoSave,
+            onChange: (value) => ref
+                .read(recitationSettingsProvider.notifier)
+                .setAutoSaveRecitations(value: value),
+          ),
+          divider,
+          SettingsRow(
+            title: l10n.quranRecitationOfflineStorage,
+            subtitle: localizedDigits(
+              l10n,
+              '${l10n.quranRecitationOfflineFileCount(files.length)} · ${formatByteSize(totalBytes)}',
+            ),
+            shrinkControl: true,
+            control: FButton(
               variant: .outline,
               size: .sm,
-              prefix: const Icon(FLucideIcons.externalLink, size: 16),
+              mainAxisSize: MainAxisSize.min,
+              prefix: const Icon(FLucideIcons.folderOpen, size: 16),
               onPress: deleting.value
                   ? null
                   : () => unawaited(_reveal(context, ref)),
               child: Text(l10n.quranRecitationOfflineOpenFolder),
             ),
-          ],
-        ),
-      ),
-
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: AppSpacing.md),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: .center,
-              alignment: .spaceEvenly,
-              children: [
-                Text(l10n.quranRecitationOfflineSelected(targets.length)),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  crossAxisAlignment: .center,
-                  alignment: .center,
-                  children: [
-                    FButton(
-                      variant: .outline,
-                      size: .sm,
-                      mainAxisSize: .min,
-                      onPress: deleting.value || files.isEmpty
-                          ? null
-                          : () => selected.value = {
-                              for (final file in files) file.file.path,
-                            },
-                      child: Text(l10n.quranRecitationOfflineSelectAll),
-                    ),
-                    FButton(
-                      variant: .ghost,
-                      mainAxisSize: .min,
-                      size: .sm,
-                      onPress: deleting.value || targets.isEmpty
-                          ? null
-                          : () => selected.value = {},
-                      child: Text(l10n.quranRecitationOfflineClearSelection),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  crossAxisAlignment: .center,
-                  alignment: .center,
-                  children: [
-                    FButton(
-                      variant: .destructive,
-                      size: .sm,
-                      mainAxisSize: .min,
-                      onPress: deleting.value || targets.isEmpty
-                          ? null
-                          : () => unawaited(deleteFiles(targets)),
-                      child: Text(l10n.quranRecitationOfflineDeleteSelected),
-                    ),
-                    FButton(
-                      variant: .destructive,
-                      size: .sm,
-                      mainAxisSize: .min,
-                      onPress: deleting.value || files.isEmpty
-                          ? null
-                          : () => unawaited(deleteFiles(files)),
-                      child: Text(l10n.quranRecitationOfflineDeleteAll),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
+          ),
+          divider,
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.xl),
+              child: Center(child: FCircularProgress()),
+            )
+          else if (files.isEmpty)
             Text(
-              '${l10n.quranRecitationOfflineFileCount(files.length)} · ${formatByteSize(totalBytes)}',
-              style: context.theme.typography.body.xs.copyWith(
+              l10n.quranRecitationOfflineEmpty,
+              style: theme.typography.body.sm.copyWith(
                 color: colors.mutedForeground,
               ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = constraints.maxWidth >= 560;
+                return Column(
+                  children: [
+                    SizedBox(
+                      height: 40,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: _selectWidth,
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: FCheckbox(
+                                value: targets.length == files.length,
+                                enabled: !deleting.value,
+                                semanticsLabel:
+                                    l10n.quranRecitationOfflineSelectAll,
+                                onChange: (value) => selected.value = {
+                                  if (value)
+                                    for (final file in files) file.file.path,
+                                },
+                              ),
+                            ),
+                          ),
+                          if (targets.isNotEmpty) ...[
+                            Expanded(
+                              child: Text(
+                                localizedDigits(
+                                  l10n,
+                                  l10n.quranRecitationOfflineSelected(
+                                    targets.length,
+                                  ),
+                                ),
+                                style: theme.typography.body.sm.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            FButton(
+                              variant: .destructive,
+                              size: .sm,
+                              mainAxisSize: MainAxisSize.min,
+                              onPress: deleting.value
+                                  ? null
+                                  : () => unawaited(deleteFiles(targets)),
+                              child: Text(
+                                l10n.quranRecitationOfflineDeleteSelected,
+                              ),
+                            ),
+                          ] else if (wide) ...[
+                            for (final (index, label) in [
+                              l10n.quranRecitationOfflineSurah,
+                              l10n.quranRecitationOfflineReciter,
+                              l10n.quranRecitationOfflineRiwayah,
+                              l10n.quranRecitationOfflineSize,
+                            ].indexed)
+                              Expanded(
+                                flex: _columnFlex[index],
+                                child: Text(label, style: muted),
+                              ),
+                            const SizedBox(width: _deleteWidth),
+                          ] else
+                            Expanded(
+                              child: Text(
+                                l10n.quranRecitationOfflineSelectAll,
+                                style: muted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    for (final file in ordered)
+                      _row(
+                        context,
+                        file,
+                        wide,
+                        selected.value.contains(file.file.path),
+                        !deleting.value,
+                        reciterName(file),
+                        riwayah(file),
+                        names[file.file.path] ?? '',
+                        (value) => selected.value = value
+                            ? {...selected.value, file.file.path}
+                            : ({...selected.value}..remove(file.file.path)),
+                        () => unawaited(deleteFiles([file])),
+                      ),
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: AppSpacing.sm),
-            if (offline.isLoading ||
-                metadata.connectionState != ConnectionState.done)
-              const Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Center(child: FCircularProgress()),
-              )
-            else if (files.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Text(l10n.quranRecitationOfflineEmpty),
-              )
-            else
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 640;
-                  return Column(
-                    children: [
-                      if (wide) _header(context),
-                      for (final file in ordered)
-                        _row(
-                          context,
-                          file,
-                          wide,
-                          selected.value.contains(file.file.path),
-                          !deleting.value,
-                          reciterName(file),
-                          riwayah(file),
-                          names[file.file.path] ?? '',
-                          (value) => selected.value = value
-                              ? {...selected.value, file.file.path}
-                              : ({...selected.value}..remove(file.file.path)),
-                          () => unawaited(deleteFiles([file])),
-                        ),
-                    ],
-                  );
-                },
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _header(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(AppSpacing.sm),
-    child: Row(
-      children: [
-        const SizedBox(width: 32),
-        for (final label in [
-          context.l10n.quranRecitationOfflineReciter,
-          context.l10n.quranRecitationOfflineSurah,
-          context.l10n.quranRecitationOfflineRiwayah,
-          context.l10n.quranRecitationOfflineSize,
-        ])
-          Expanded(
-            child: Text(
-              label,
-              style: context.theme.typography.body.xs.copyWith(
-                color: context.theme.colors.mutedForeground,
-              ),
-            ),
-          ),
-        const SizedBox(width: 40),
-      ],
-    ),
-  );
+  static const _selectWidth = 32.0;
+  static const _deleteWidth = 40.0;
+
+  /// Share of the row for surah, reciter, riwayah and size.
+  static const _columnFlex = [3, 4, 6, 2];
 
   Widget _row(
     BuildContext context,
@@ -329,18 +323,25 @@ class _OfflineFilesDialog extends HookConsumerWidget {
     ValueChanged<bool> onSelected,
     VoidCallback onDelete,
   ) {
-    final text = context.theme.typography.body.sm;
-    final select = FCheckbox(
-      value: selected,
-      enabled: enabled,
-      semanticsLabel: '$reciter $surah',
-      onChange: onSelected,
+    final theme = context.theme;
+    final l10n = context.l10n;
+    final text = theme.typography.body.sm;
+    final muted = theme.typography.body.xs.copyWith(
+      color: theme.colors.mutedForeground,
+    );
+    final size = localizedDigits(l10n, formatByteSize(file.sizeBytes));
+    final surahName = Text(
+      surah,
+      style: textStyleForSurahName(
+        surah,
+        text.copyWith(fontWeight: FontWeight.w600),
+      ),
     );
     final delete = FTooltip(
       tipBuilder: (context, controller) =>
-          Text(context.l10n.quranRecitationOfflineDelete),
+          Text(l10n.quranRecitationOfflineDelete),
       child: FButton.icon(
-        semanticsLabel: context.l10n.quranRecitationOfflineDelete,
+        semanticsLabel: l10n.quranRecitationOfflineDelete,
         variant: .ghost,
         size: .sm,
         onPress: enabled ? onDelete : null,
@@ -348,48 +349,60 @@ class _OfflineFilesDialog extends HookConsumerWidget {
       ),
     );
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: context.theme.colors.secondary,
-        border: Border.all(color: context.theme.colors.border),
-        borderRadius: BorderRadius.circular(10),
+        border: Border(top: BorderSide(color: theme.surfaces.hairline)),
       ),
-      child: wide
-          ? Row(
-              children: [
-                SizedBox(width: 32, child: select),
-                Expanded(child: Text(reciter, style: text)),
-                Expanded(
-                  child: Text(surah, style: textStyleForSurahName(surah, text)),
-                ),
-                Expanded(child: Text(riwayah, style: text)),
-                Expanded(
-                  child: Text(formatByteSize(file.sizeBytes), style: text),
-                ),
-                SizedBox(width: 40, child: delete),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                select,
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(surah, style: textStyleForSurahName(surah, text)),
-                      Text(
-                        '$reciter · $riwayah · ${formatByteSize(file.sizeBytes)}',
-                        style: context.theme.typography.body.xs,
-                      ),
-                    ],
-                  ),
-                ),
-                delete,
-              ],
+      child: Row(
+        children: [
+          SizedBox(
+            width: _selectWidth,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FCheckbox(
+                value: selected,
+                enabled: enabled,
+                semanticsLabel: '$reciter $surah',
+                onChange: onSelected,
+              ),
             ),
+          ),
+          if (wide) ...[
+            Expanded(flex: _columnFlex[0], child: surahName),
+            Expanded(
+              flex: _columnFlex[1],
+              child: Text(reciter, style: text),
+            ),
+            Expanded(
+              flex: _columnFlex[2],
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+                child: Text(riwayah, style: muted),
+              ),
+            ),
+            Expanded(
+              flex: _columnFlex[3],
+              child: Text(size, style: text),
+            ),
+          ] else
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  surahName,
+                  Text('$reciter · $riwayah · $size', style: muted),
+                ],
+              ),
+            ),
+          SizedBox(
+            width: _deleteWidth,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: delete,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

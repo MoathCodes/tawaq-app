@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart' show TickerCanceled;
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -21,10 +20,10 @@ import 'package:tawaq/feature/muslim_fortress/presentation/controller/fortress_f
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_counter_dial.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 
 class FortressFocusReadingView extends ConsumerWidget {
   const FortressFocusReadingView({super.key});
@@ -516,9 +515,12 @@ class _FocusState extends State<FortressFocusReadingSurface>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      l10n.fortressChapterProgress(
-                        session.completedItems,
-                        widget.duas.length,
+                      localizedDigits(
+                        l10n,
+                        l10n.fortressChapterProgress(
+                          session.completedItems,
+                          widget.duas.length,
+                        ),
                       ),
                       textAlign: TextAlign.center,
                       style: theme.typography.body.md.copyWith(
@@ -643,7 +645,10 @@ class _FocusState extends State<FortressFocusReadingSurface>
                       Flexible(
                         flex: 0,
                         child: Text(
-                          '${session.index + 1} / ${widget.duas.length}',
+                          localizedDigits(
+                            l10n,
+                            '${session.index + 1} / ${widget.duas.length}',
+                          ),
                           textDirection: TextDirection.ltr,
                           style: theme.typography.body.sm.copyWith(
                             color: theme.colors.mutedForeground,
@@ -1086,7 +1091,7 @@ class _Counter extends StatelessWidget {
           session.remaining == 0
               ? Icon(FLucideIcons.check, size: 34, color: theme.colors.primary)
               : Text(
-                  '${session.completed}',
+                  localizedDigits(l10n, '${session.completed}'),
                   style: theme.typography.body.xl3.copyWith(
                     fontSize: size * .29,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -1095,7 +1100,10 @@ class _Counter extends StatelessWidget {
                 ),
           const SizedBox(height: 4),
           Text(
-            '${session.completed} / ${session.targets[session.index]}',
+            localizedDigits(
+              l10n,
+              '${session.completed} / ${session.targets[session.index]}',
+            ),
             textDirection: TextDirection.ltr,
             style: theme.typography.body.xs.copyWith(
               color: theme.colors.mutedForeground,

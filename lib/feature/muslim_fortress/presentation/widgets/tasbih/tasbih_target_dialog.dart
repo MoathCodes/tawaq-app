@@ -27,37 +27,31 @@ class _TargetDialog extends HookWidget {
       title: l10n.fortressTasbihTarget,
       width: 380,
       scrollableBody: true,
-      footer: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          spacing: AppSpacing.sm,
-          children: [
-            FButton(
-              variant: .outline,
-              mainAxisSize: MainAxisSize.min,
-              onPress: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FButton(
-              mainAxisSize: MainAxisSize.min,
-              onPress: value.value == null
-                  ? null
-                  : () => Navigator.of(context).pop(value.value),
-              child: Text(l10n.save),
-            ),
-          ],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Center(
-          child: WholeNumberField(
-            label: l10n.fortressTasbihTarget,
-            value: value.value,
-            max: kMaxTasbihTarget,
-            onChanged: (number) => value.value = number,
+      action: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: AppSpacing.sm,
+        children: [
+          FButton(
+            variant: .outline,
+            mainAxisSize: MainAxisSize.min,
+            onPress: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
           ),
+          FButton(
+            mainAxisSize: MainAxisSize.min,
+            onPress: value.value == null
+                ? null
+                : () => Navigator.of(context).pop(value.value),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+      child: Center(
+        child: WholeNumberField(
+          label: l10n.fortressTasbihTarget,
+          value: value.value,
+          max: kMaxTasbihTarget,
+          onChanged: (number) => value.value = number,
         ),
       ),
     );

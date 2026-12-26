@@ -89,6 +89,9 @@ dependencies:
   pdf: ^3.13.1
   characters: ^1.4.1
   file_selector: ^1.1.0
+  marionette_flutter: ^1.1.0
+  marionette_logger: ^1.1.0
+  marionette_material: ^1.1.0
   pub_semver: ^2.2.1
 
 
@@ -116,6 +119,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   fonts:
+    - family: TawaqIcons
+      fonts:
+        - asset: assets/fonts/TawaqIcons.ttf
     - family: IBMPlexSansArabic
       fonts:
         - asset: assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Thin.ttf

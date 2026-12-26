@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// A screen that is displayed when a route is not found.
@@ -64,7 +65,7 @@ class NotFoundScreen extends StatelessWidget {
 
                 FButton(
                   onPress: () => const PrayerRoute().go(context),
-                  prefix: const Icon(FLucideIcons.clock, size: 18),
+                  prefix: const Icon(TawaqIcons.prayer, size: 18),
                   child: Text(context.l10n.goToPrayerPage),
                 ),
               ],

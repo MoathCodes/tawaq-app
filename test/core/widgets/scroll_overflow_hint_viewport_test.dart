@@ -44,6 +44,15 @@ Widget _host({
   ),
 );
 
+double _hintOpacity(WidgetTester tester) => tester
+    .widget<AnimatedOpacity>(
+      find.ancestor(
+        of: find.text('More below'),
+        matching: find.byType(AnimatedOpacity),
+      ),
+    )
+    .opacity;
+
 void main() {
   testWidgets('keyboard activation jumps immediately with reduced motion', (
     tester,
@@ -68,19 +77,13 @@ void main() {
     final controller = tester
         .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
         .controller!;
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      1,
-    );
+    expect(_hintOpacity(tester), 1);
     await tester.tap(find.text('More below'));
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
     controller.jumpTo(controller.position.maxScrollExtent);
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      0,
-    );
+    expect(_hintOpacity(tester), 0);
   });
 
   testWidgets('late content and step changes update metrics without a scroll', (
@@ -88,16 +91,10 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(contentHeight: 100, resetTrigger: 1));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      0,
-    );
+    expect(_hintOpacity(tester), 0);
     await tester.pumpWidget(_host(contentHeight: 900, resetTrigger: 1));
     await tester.pumpAndSettle();
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      1,
-    );
+    expect(_hintOpacity(tester), 1);
     await tester.tap(find.text('More below'));
     await tester.pumpAndSettle();
     await tester.pumpWidget(_host(contentHeight: 900, resetTrigger: 2));

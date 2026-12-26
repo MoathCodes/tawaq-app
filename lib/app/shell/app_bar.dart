@@ -6,6 +6,8 @@ import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_hint.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
@@ -41,89 +43,113 @@ class ShellAppBar extends ConsumerWidget {
     );
 
     final isArabic = context.l10n.localeName == 'ar';
-    final showLanguageLabel = isAtLeast(context, FBreakpoint.md);
-
-    final Widget? locationChip =
-        (locationName != null && locationName.isNotEmpty)
-        ? FButton(
-            variant: .ghost,
-            size: FButtonSizeVariant.xs,
-            onPress: () => const SettingsRoute(
-              tab: kSettingsLocationTabKey,
-            ).go(context),
-            prefix: Icon(
-              FLucideIcons.mapPin,
-              size: 14,
-              color: context.theme.colors.secondaryForeground,
-            ),
-            child: Text(
-              resolveLocationDisplayName(context.l10n, locationName),
-              overflow: TextOverflow.ellipsis,
-            ),
-          )
-        : null;
-
-    final languageButton = ShortcutTooltip(
-      shortcut: AppShortcut.toggleLocale,
-      child: showLanguageLabel
-          ? FButton(
-              variant: .ghost,
-              size: FButtonSizeVariant.xs,
-              onPress: () => ref.read(localeProvider.notifier).toggleLocale(),
-              prefix: const Icon(FLucideIcons.languages, size: 14),
-              child: Text(
-                isArabic ? context.l10n.arabic : context.l10n.english,
-              ),
-            )
-          : FButton.icon(
-              variant: .ghost,
-              size: FButtonSizeVariant.xs,
-              onPress: () => ref.read(localeProvider.notifier).toggleLocale(),
-              child: const Icon(FLucideIcons.languages, size: 14),
-            ),
-    );
+    final colors = theme.colors;
+    final languageLabel = isArabic
+        ? context.l10n.switchToEnglish
+        : context.l10n.switchToArabic;
 
     // The title bar is forced LTR so the window controls keep a fixed side;
     // restore the locale direction for these actions.
     return Directionality(
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Row(
-        mainAxisAlignment: .spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: .start,
-            children: [
-              ?locationChip,
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal:
-                      theme.buttonStyles.ghost.xs.contentStyle.padding.vertical,
-                ),
-                child: Consumer(
-                  builder: (context, ref, child) {
-                    final hijriDate = ref.watch(hijriClockProvider);
-                    return Text(
-                      hijriDate,
-                      maxLines: 1,
-                      style: context.theme.typography.body.xs.copyWith(
-                        color: context.theme.colors.mutedForeground,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  },
-                ),
-              ),
-            ],
+          ConstrainedBox(
+            // The player sits in the middle, so a wide window has room to
+            // spell the date out at every text size.
+            constraints: BoxConstraints(
+              maxWidth: isLessThan(context, FBreakpoint.lg) ? 200 : 300,
+            ),
+            child: _PlaceAndDate(locationName: locationName),
           ),
           Expanded(child: dragArea),
           Row(
-            spacing: AppSpacing.sm,
+            spacing: AppSpacing.xs,
             children: [
-              languageButton,
+              ShortcutTooltip(
+                shortcut: AppShortcut.toggleLocale,
+                child: FButton.icon(
+                  variant: .ghost,
+                  size: FButtonSizeVariant.xs,
+                  semanticsLabel: languageLabel,
+                  onPress: () =>
+                      ref.read(localeProvider.notifier).toggleLocale(),
+                  child: Icon(
+                    FLucideIcons.languages,
+                    size: 16,
+                    color: colors.mutedForeground,
+                  ),
+                ),
+              ),
               if (showThemeModeButton) const ThemeModeButton(),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Where and when: the place prayer times use, and today's Hijri date.
+class _PlaceAndDate extends ConsumerWidget {
+  const new({required this.locationName});
+
+  final String? locationName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final hijriDate = ref.watch(hijriClockProvider);
+    final name = locationName;
+    final place = name == null || name.isEmpty
+        ? null
+        : resolveLocationDisplayName(context.l10n, name);
+
+    return MouseClick(
+      semanticsLabel: [
+        ?place,
+        if (hijriDate.isNotEmpty) hijriDate,
+        ShellA11y.openLocationSettings(context.l10n),
+      ].join(', '),
+      onClick: () =>
+          const SettingsRoute(tab: kSettingsLocationTabKey).go(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.sm,
+          children: [
+            Icon(FLucideIcons.mapPin, size: 18, color: colors.primary),
+            Flexible(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (place != null)
+                    Text(
+                      place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                  Text(
+                    hijriDate,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.typography.body.xs.copyWith(
+                      color: colors.mutedForeground,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

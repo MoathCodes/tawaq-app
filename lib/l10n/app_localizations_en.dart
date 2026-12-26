@@ -154,17 +154,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String hoursString = hoursNumberFormat.format(hours);
 
-    return '$hoursString hours ago';
-  }
-
-  @override
-  String adhanHoursLeft(int hours) {
-    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.compact(
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
       locale: localeName,
+      other: '$hoursString hours ago',
+      one: '1 hour ago',
     );
-    final String hoursString = hoursNumberFormat.format(hours);
-
-    return '$hoursString hours left';
+    return '$_temp0';
   }
 
   @override
@@ -174,17 +170,14 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String minsString = minsNumberFormat.format(mins);
 
-    return '$minsString minutes ago';
-  }
-
-  @override
-  String adhanMinsLeft(int mins) {
-    final intl.NumberFormat minsNumberFormat = intl.NumberFormat.compact(
+    String _temp0 = intl.Intl.pluralLogic(
+      mins,
       locale: localeName,
+      other: '$minsString minutes ago',
+      one: '1 minute ago',
+      zero: 'just now',
     );
-    final String minsString = minsNumberFormat.format(mins);
-
-    return '$minsString minutes left';
+    return '$_temp0';
   }
 
   @override
@@ -260,13 +253,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanVolumeLabel => 'Alert volume (adhan and iqamah)';
 
   @override
-  String get advancedSettingsTitle => 'Advanced Settings';
+  String get advancedSettingsTitle => 'Advanced settings';
 
   @override
   String get appearance => 'Appearance';
-
-  @override
-  String get appearanceSubtitle => 'Customize the app\'s theme and colors.';
 
   @override
   String get appName => 'Tawaq';
@@ -310,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location is updated automatically. Turn off the switch above to pick a location on the map.';
 
   @override
-  String get autoSelectOrMap => 'Auto Select or Map';
+  String get autoSelectOrMap => 'Auto select or map';
 
   @override
   String get ayahBookmark => 'Bookmark';
@@ -336,31 +326,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get basicParametersTitle => 'Basic Parameters';
+  String get basicParametersTitle => 'Basic parameters';
 
   @override
-  String get bestStreak => 'Best Streak';
+  String get bestStreak => 'Best streak';
 
   @override
   String get blue => 'Blue';
 
   @override
-  String get bookmarks => 'bookmarks';
+  String get bookmarks => 'Bookmarks';
 
   @override
-  String get calculationMethod => 'Calculation Method';
+  String get calculationMethod => 'Calculation method';
 
   @override
   String get cancel => 'Cancel';
 
   @override
-  String get changingTimezone => 'Changing Timezone';
+  String get changingTimezone => 'Changing timezone';
 
   @override
   String get chooseCalculationMethod => 'Choose your calculation method';
 
   @override
-  String get chooseLocation => 'Choose Location';
+  String get chooseLocation => 'Choose location';
 
   @override
   String get collapse => 'Collapse';
@@ -378,19 +368,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completed => 'Completed';
 
   @override
-  String get completionStatus => 'Completion Status';
+  String get completionStatus => 'Completion status';
 
   @override
   String get coordinates => 'Coordinates';
 
   @override
-  String get currentPrayer => 'Current Prayer';
+  String get currentPrayer => 'Current prayer';
 
   @override
-  String get currentEvent => 'Current time';
+  String get currentEvent => 'Now';
 
   @override
-  String get currentStreak => 'Current Streak';
+  String get currentStreak => 'Current streak';
 
   @override
   String get prayerTimeRemaining => 'Time remaining';
@@ -399,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerTimeSinceStart => 'Since prayer began';
 
   @override
-  String get eventTimeSinceStart => 'Since event began';
+  String get eventTimeSinceStart => 'Since it began';
 
   @override
   String get eventTimeRemaining => 'Time remaining';
@@ -412,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customParametersLabel => 'Custom parameters';
 
   @override
-  String get customParametersTitle => 'Custom Parameters';
+  String get customParametersTitle => 'Custom parameters';
 
   @override
   String get daily => 'Daily';
@@ -515,7 +505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errorOccurredWhile(String whileError) {
-    return 'Error Occurred While $whileError';
+    return 'Error occurred while $whileError';
   }
 
   @override
@@ -533,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fajr => 'Fajr';
 
   @override
-  String get fajrAngleLabel => 'Fajr Angle (°)';
+  String get fajrAngleLabel => 'Fajr angle (°)';
 
   @override
   String get footnote => 'Footnote';
@@ -614,7 +604,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fortressNoFavoriteChapters =>
-      'No favorite chapters yet — bookmark one from the sidebar';
+      'No favorites yet. The bookmark beside a chapter adds it here.';
 
   @override
   String get fortressNoRecommendations =>
@@ -736,13 +726,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressWelcomeTitle => 'Choose a chapter and begin dhikr';
 
   @override
-  String get gettingLocation => 'Getting Location';
+  String get gettingLocation => 'Getting location';
 
   @override
   String get goToPrayerPage => 'Go to Prayer Page';
 
   @override
-  String get graphicalAnalysis => 'Graphical Analysis';
+  String get graphicalAnalysis => 'Graphical analysis';
 
   @override
   String get green => 'Green';
@@ -751,10 +741,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadith => 'Hadith';
 
   @override
-  String get hadithActiveFilters => 'Active Filters';
+  String get hadithActiveFilters => 'Active filters';
 
   @override
-  String get hadithAlternateHadithSahih => 'Alternate Authentic Hadith';
+  String get hadithAlternateHadithSahih => 'Alternate authentic Hadith';
 
   @override
   String get hadithBackToSearch => 'Back to search';
@@ -813,7 +803,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The source judgment stays visible for weak reports or warnings about their chain.';
 
   @override
-  String get hadithGradeExplanation => 'Grade Explanation';
+  String get hadithGradeExplanation => 'Grade explanation';
 
   @override
   String get hadithMuhaddith => 'Muhaddith';
@@ -832,13 +822,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a hadith from results to view details';
 
   @override
-  String get hadithNoRecentSearches => 'No recent searches yet';
-
-  @override
   String get hadithOpenFilters => 'Filters';
 
   @override
-  String get hadithRecentSearches => 'Recent Searches';
+  String get hadithRecentSearches => 'Recent searches';
 
   @override
   String get hadithResetFilters => 'Reset filters';
@@ -927,10 +914,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highLatitudeRule_seventhOfTheNight => 'Seventh of the Night';
 
   @override
-  String get highLatitudeRule_twilightAngle => 'Twilight Angle';
+  String get highLatitudeRule_twilightAngle => 'Twilight angle';
 
   @override
-  String get highLatitudeRuleLabel => 'High Latitude Rule';
+  String get highLatitudeRuleLabel => 'High latitude rule';
 
   @override
   String hizbLabel(int number) {
@@ -945,20 +932,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter valid latitude and longitude values.';
 
   @override
-  String get invalidCoordinatesTitle => 'Invalid Coordinates';
+  String get invalidCoordinatesTitle => 'Invalid coordinates';
 
   @override
   String get invalidParametersDescription =>
       'Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.';
 
   @override
-  String get invalidParametersTitle => 'Invalid Parameters';
+  String get invalidParametersTitle => 'Invalid parameters';
 
   @override
   String get iqamah => 'Iqamah';
 
   @override
-  String get iqamahAdjustment => 'Iqamah Adjustment';
+  String get iqamahAdjustment => 'Iqamah adjustment';
 
   @override
   String get iqamahAfterAdhan => 'Iqamah (minutes after adhan)';
@@ -1011,10 +998,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isha => 'Isha';
 
   @override
-  String get ishaAngleLabel => 'Isha Angle (°)';
+  String get ishaAngleLabel => 'Isha angle (°)';
 
   @override
-  String get ishaIntervalLabel => 'Isha Interval (min)';
+  String get ishaIntervalLabel => 'Isha interval (min)';
 
   @override
   String get islamicTheme => 'Manuscript';
@@ -1023,7 +1010,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jamaah => 'Jamaah';
 
   @override
-  String get jamaahRate => 'Jamaah Rate';
+  String get jamaahRate => 'Jamaah rate';
 
   @override
   String get jumuah => 'Jumuah';
@@ -1057,13 +1044,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Language';
 
   @override
-  String get lastThirdOfTheNight => 'Last Third Of The Night';
+  String get lastThirdOfTheNight => 'Last third of the night';
 
   @override
   String get late => 'Late';
 
   @override
-  String get lateRate => 'Late Rate';
+  String get lateRate => 'Late rate';
 
   @override
   String get latitude => 'Latitude';
@@ -1075,10 +1062,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
-  String get loadingAnalytics => 'Loading Analytics';
+  String get loadingAnalytics => 'Loading analytics';
 
   @override
-  String get loadingLocationSettings => 'Loading Location Settings';
+  String get loadingLocationSettings => 'Loading location settings';
 
   @override
   String get loadingSchedule => 'Loading schedule';
@@ -1086,6 +1073,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationCoordinatesLookupFailed =>
       'Could not determine timezone from coordinates.';
+
+  @override
+  String get placeSearchFailed =>
+      'Could not search for places. Check your connection and try again.';
 
   @override
   String get locationPermissionDenied => 'Location permission was denied.';
@@ -1108,7 +1099,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockToPreventEdits => 'Lock to prevent edits';
 
   @override
-  String get logPrayerStatus => 'Prayer Status';
+  String get logPrayerStatus => 'Log this prayer';
 
   @override
   String get longitude => 'Longitude';
@@ -1126,7 +1117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maghrib => 'Maghrib';
 
   @override
-  String get maghribAngleLabel => 'Maghrib Angle (°)';
+  String get maghribAngleLabel => 'Maghrib angle (°)';
 
   @override
   String get mediaSessionAppName => 'Tawaq';
@@ -1158,13 +1149,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get midnight => 'Midnight';
 
   @override
-  String get minute => 'minute';
+  String get minute => 'min';
 
   @override
   String get missed => 'Missed';
 
   @override
-  String get missedRate => 'Missed Rate';
+  String get missedRate => 'Missed rate';
 
   @override
   String get monthly => 'Monthly';
@@ -1194,10 +1185,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get nextPrayer => 'Next Prayer';
+  String get nextPrayer => 'Next prayer';
 
   @override
-  String get nextEvent => 'Next time';
+  String get nextEvent => 'Up next';
 
   @override
   String get noDataAvailable => 'No data available';
@@ -1223,7 +1214,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noReflectionsYet =>
-      'No reflections yet — write one on an ayah to see it here';
+      'No reflections yet. Select an ayah and write one to see it here.';
 
   @override
   String get noResults => 'No results found.';
@@ -1291,7 +1282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTranslationAvailable => 'No translation available for this ayah';
 
   @override
-  String get nowActive => 'Now Active';
+  String get nowActive => 'Now active';
 
   @override
   String get onboardingFinishAction => 'Get started';
@@ -1311,15 +1302,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLanguageArabic => 'العربية';
 
   @override
-  String get onboardingLanguageArabicSubtitle =>
-      'Right-to-left layout with Arabic interface';
-
-  @override
   String get onboardingLanguageEnglish => 'English';
-
-  @override
-  String get onboardingLanguageEnglishSubtitle =>
-      'Left-to-right layout with English interface';
 
   @override
   String get onboardingLanguageStepHint =>
@@ -1328,9 +1311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingLocationTipSubtitle =>
       'We use your city only to calculate accurate prayer times. Your location is stored on this device.';
-
-  @override
-  String get onboardingLocationTipTitle => 'Why we need your location';
 
   @override
   String get onboardingOpenSetupAction => 'Open setup';
@@ -1412,15 +1392,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can revisit any of these choices later in Settings.';
 
   @override
-  String get onboardingWelcomeTipTitle => 'Take your time';
-
-  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }
 
   @override
-  String get onTime => 'On Time';
+  String get onTime => 'On time';
 
   @override
   String get onTimePrayersLast30Days => 'On time prayers (last 30 days)';
@@ -1435,7 +1412,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onTimePrayersToday => 'On time prayers (today)';
 
   @override
-  String get onTimeRate => 'On Time Rate';
+  String get onTimeRate => 'On time rate';
 
   @override
   String get openFolder => 'Open folder';
@@ -1466,7 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pageNotFound => 'Page Not Found';
+  String get pageNotFound => 'Page not found';
 
   @override
   String get pageNotFoundDescription =>
@@ -1477,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your custom parameters have been saved successfully.';
 
   @override
-  String get parametersSavedTitle => 'Parameters Saved';
+  String get parametersSavedTitle => 'Parameters saved';
 
   @override
   String get performanceIndicator => 'Performance Indicator';
@@ -1509,30 +1486,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerLocationRequiredTitle => 'Set your location';
 
   @override
+  String get prayerMethodRequiredSubtitle =>
+      'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.';
+
+  @override
+  String get prayerMethodRequiredTitle => 'Choose a calculation method';
+
+  @override
   String get prayerSettingsSubtitle =>
       'Settings for prayer times, tracking, and related configurations.';
 
   @override
-  String get prayerSettingsTitle => 'Prayer Settings';
+  String get prayerSettingsTitle => 'Prayer settings';
 
   @override
-  String get prayerTimeAdjustmentsTitle => 'Prayer Time Adjustments (minutes)';
+  String get prayerTimeAdjustmentsTitle => 'Prayer time adjustments (minutes)';
 
   @override
-  String get prayerTimes => 'Prayer Times';
+  String get prayerTimes => 'Prayer times';
 
   @override
   String get prayerTrackerSubtitle =>
       'Track your prayers and stay consistent, click on a prayer to mark it as completed.';
 
   @override
-  String get prayerTrackerTitle => 'Prayer Tracker';
+  String get prayerTrackerTitle => 'Prayer tracker';
 
   @override
   String get prepareForPrayer => 'Prepare yourself for the prayer.';
 
   @override
-  String get previewFailed => 'Preview failed — try again.';
+  String get previewFailed => 'The preview could not play. Try again.';
 
   @override
   String get previewListen => 'Preview';
@@ -1553,10 +1537,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough width for a two-page spread — showing one page.';
 
   @override
-  String get quranLayoutDoublePage => 'Double Page';
+  String get quranLayoutDoublePage => 'Double page';
 
   @override
-  String get quranLayoutStudyMode => 'Study Mode';
+  String get quranLayoutStudyMode => 'Study mode';
 
   @override
   String get quranStudyDismissSelection => 'Dismiss ayah selection';
@@ -1613,13 +1597,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranRangeModeLabel => 'End behavior';
 
   @override
-  String get quranRangePlay => 'Play selection';
+  String get quranRangePlay => 'Play range';
 
   @override
   String get quranRangePresetAyah => 'This ayah';
 
   @override
-  String get quranRangePresetContinueFromHere => 'Continue from here';
+  String get quranRangePresetContinueFromHere => 'From here on';
 
   @override
   String get quranRangePresetCustom => 'Custom';
@@ -1663,17 +1647,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a synced reciter to play this ayah range';
 
   @override
-  String get quranRangeSave => 'Save range';
-
-  @override
-  String get quranRangeScope => 'Range';
-
-  @override
   String get quranRangeSuggestedHint =>
-      'Suggested from your current reading — Save to keep it.';
+      'Suggested from where you are reading. Playing it keeps it as your range.';
 
   @override
-  String get quranRangeTitle => 'Range & repeat for memorization';
+  String get quranRangeTitle => 'Range & repeat';
 
   @override
   String get quranRangeTo => 'To — surah & ayah';
@@ -1766,36 +1744,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recitations are saved automatically while you listen.';
 
   @override
-  String get quranRecitationOfflineClearSelection => 'Clear selection';
-
-  @override
-  String get quranRecitationOfflineDelete => 'Delete downloads';
-
-  @override
-  String get quranRecitationOfflineDeleteAll => 'Delete all downloads';
+  String get quranRecitationOfflineDelete => 'Delete download';
 
   @override
   String quranRecitationOfflineDeleteConfirm(int count, String size) {
-    return 'Delete $count downloads ($size)? This cannot be undone.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitations ($size) will be deleted.',
+      one: '1 recitation ($size) will be deleted.',
+    );
+    return '$_temp0 You can listen again online at any time.';
   }
 
   @override
   String quranRecitationOfflineDeleteFailed(int count) {
-    return 'Could not delete $count downloads. They remain selected for retry.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recitations could not be deleted. They stay selected so you can try again.',
+      one: '1 recitation could not be deleted. It stays selected so you can try again.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get quranRecitationOfflineDeleteSelected => 'Delete selected';
 
   @override
-  String get quranRecitationOfflineDeleteTitle => 'Delete downloads?';
+  String get quranRecitationOfflineDeleteTitle => 'Delete from this computer?';
 
   @override
-  String get quranRecitationOfflineEmpty => 'No recitations saved yet.';
+  String get quranRecitationOfflineEmpty =>
+      'No recitations saved yet. With saving on, each surah you play stays on this computer and plays without internet.';
 
   @override
   String quranRecitationOfflineFileCount(int count) {
-    return '$count files';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+      zero: 'No files',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1883,7 +1876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranRecitationRepeatScopeEachAyah => 'Repeat each ayah';
 
   @override
-  String get quranRecitationRepeatScopeSelection => 'Repeat selection';
+  String get quranRecitationRepeatScopeSelection => 'Repeat whole range';
 
   @override
   String get quranRecitationSeekBarLabel => 'Recitation position';
@@ -2052,7 +2045,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Parameters have been reset to default values.';
 
   @override
-  String get resetCompleteTitle => 'Reset Complete';
+  String get resetCompleteTitle => 'Reset complete';
 
   @override
   String get resetToDefaults => 'Reset to Defaults';
@@ -2064,7 +2057,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get saveParameters => 'Save Parameters';
+  String get saveParameters => 'Save parameters';
 
   @override
   String scheduleAlertEventAdhan(String prayer) {
@@ -2127,9 +2120,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchPlaceQueryHint => 'City, region, or address';
-
-  @override
-  String get searchPlaceSubmitHint => 'Press Enter or tap search';
 
   @override
   String get searchQuran => 'Search Quran...';
@@ -2416,7 +2406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studyMode => 'Study Mode';
+  String get studyMode => 'Study mode';
 
   @override
   String get studyTabCurrentAyah => 'Current ayah';
@@ -2433,7 +2423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunnahOsNotificationBody => 'Sunnah prayer time has arrived.';
 
   @override
-  String get sunnahTimes => 'Sunnah Times';
+  String get sunnahTimes => 'Sunnah times';
 
   @override
   String get sunrise => 'Sunrise';
@@ -2455,23 +2445,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tehran => 'Tehran';
 
   @override
-  String get timeFormat => 'Time Format';
-
-  @override
   String get timeSectionSubtitle =>
       'Configure calculation method, time format, and Iqamah settings.';
 
   @override
-  String get timeSectionTitle => 'Prayer Times';
+  String get timeSectionTitle => 'Prayer times';
 
   @override
   String get timezone => 'Timezone';
 
   @override
-  String get todayAchievement => 'Today\'s Achievement';
+  String get todayAchievement => 'Today’s prayers';
 
   @override
-  String get todaysSchedule => 'Today\'s Schedule';
+  String get todaysSchedule => 'Today’s schedule';
 
   @override
   String get toggleArabic => 'Toggle Arabic';
@@ -2531,10 +2518,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useDeviceLocation => 'Use device location';
 
   @override
-  String get useMyLocation => 'Use My Location';
+  String get useMyLocation => 'Use my location';
 
   @override
-  String get useSystemTimezone => 'Use System Timezone';
+  String get useSystemTimezone => 'Use system timezone';
 
   @override
   String get violet => 'Violet';
@@ -2968,9 +2955,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Device timezone could not be detected. Retry or choose a timezone manually.';
 
   @override
-  String get onboardingSetupSection => 'Setup';
-
-  @override
   String get alertPositionPreview => 'Alert preview';
 
   @override
@@ -2999,6 +2983,578 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'Off';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String durationMinutesShort(String minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String durationIn(String duration) {
+    return 'in $duration';
+  }
+
+  @override
+  String nextPrayerInline(String prayer) {
+    return 'Next: $prayer';
+  }
+
+  @override
+  String get listenToQuran => 'Listen to the Quran';
+
+  @override
+  String prayersLogged(String count, String total) {
+    return '$count of $total logged';
+  }
+
+  @override
+  String get clearPrayerStatus => 'Clear';
+
+  @override
+  String get switchToArabic => 'Switch to Arabic';
+
+  @override
+  String get switchToEnglish => 'Switch to English';
+
+  @override
+  String get playerIdleTitle => 'Listen while you read';
+
+  @override
+  String get playerIdleBody =>
+      'Choose a reciter, then play a surah or any range of ayahs. The page follows along.';
+
+  @override
+  String get hadithFilterAny => 'Any';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get quranRecitationOfflineAutoSaveHint =>
+      'Each surah you play stays on this computer for listening without internet.';
+
+  @override
+  String get quranRecitationOfflineStorage => 'Saved on this computer';
+
+  @override
+  String get stepDecrease => 'Decrease';
+
+  @override
+  String get stepIncrease => 'Increase';
+
+  @override
+  String trayNewVersion(String version) {
+    return 'Get Tawaq $version';
+  }
+
+  @override
+  String get editionLibraryTitle => 'Tafsirs and translations';
+
+  @override
+  String get editionMoreTafsirs => 'More tafsirs';
+
+  @override
+  String get editionMoreTranslations => 'More translations';
+
+  @override
+  String get editionTafsirsTab => 'Tafsirs';
+
+  @override
+  String get editionTranslationsTab => 'Translations';
+
+  @override
+  String get editionSearchTafsirs => 'Search by book or author';
+
+  @override
+  String get editionSearchTranslations => 'Search by language or translator';
+
+  @override
+  String get editionNoMatches => 'No book matches your search';
+
+  @override
+  String get tafsirCategoryBrief => 'Brief';
+
+  @override
+  String get tafsirCategoryNarrated => 'By narration';
+
+  @override
+  String get tafsirCategoryComprehensive => 'Comprehensive';
+
+  @override
+  String get tafsirCategorySciences =>
+      'Words, grammar and occasions of revelation';
+
+  @override
+  String get editionPublisherKingFahd => 'King Fahd Quran Complex';
+
+  @override
+  String get editionPublisherTafsirCenter => 'Tafsir Center';
+
+  @override
+  String get editionPublisherQuranpedia => 'Quranpedia';
+
+  @override
+  String editionVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String editionAuthorDied(String author, int year) {
+    return '$author (d. $year AH)';
+  }
+
+  @override
+  String get editionDownload => 'Download';
+
+  @override
+  String editionDownloadSize(String size) {
+    return 'Download ($size)';
+  }
+
+  @override
+  String editionDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get editionPreparing => 'Preparing';
+
+  @override
+  String get editionUse => 'Use';
+
+  @override
+  String get editionInUse => 'In use';
+
+  @override
+  String get editionUpdate => 'Update';
+
+  @override
+  String get editionCheckUpdates => 'Check for updates';
+
+  @override
+  String editionUpdatesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+      zero: 'Everything is up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionDelete => 'Delete download';
+
+  @override
+  String get editionDeleteFailed => 'The file could not be deleted';
+
+  @override
+  String editionDeleteConfirm(String name) {
+    return 'Delete $name from this computer? You can download it again.';
+  }
+
+  @override
+  String editionDeleteUpdateConfirm(String name) {
+    return 'Delete the downloaded update of $name? The version that came with the app will be used.';
+  }
+
+  @override
+  String editionNotDownloaded(String name) {
+    return '$name is not on this computer yet. Download it once and read it without internet.';
+  }
+
+  @override
+  String get editionFailedOffline =>
+      'Could not reach the publisher. Check your internet connection and try again.';
+
+  @override
+  String get editionFailedUnavailable =>
+      'The publisher\'s site did not provide the file. Try again later.';
+
+  @override
+  String get editionFailedWithdrawn =>
+      'The publisher no longer offers this book.';
+
+  @override
+  String get editionFailedDamaged =>
+      'The file arrived damaged, so it was not installed. Try again.';
+
+  @override
+  String get editionFailedStorage =>
+      'The file could not be saved. Check that the disk has free space.';
+
+  @override
+  String get editionWithdrawnNote =>
+      'The publisher has taken this book down. Please delete your copy.';
+
+  @override
+  String tafsirCoversAyat(int first, int last) {
+    return 'Ayat $first to $last';
+  }
+
+  @override
+  String tafsirPrintedPlace(int volume, int page) {
+    return 'Vol. $volume, p. $page';
+  }
+
+  @override
+  String tafsirPrintedPage(int page) {
+    return 'p. $page';
+  }
+
+  @override
+  String get tafsirFootnotes => 'Footnotes';
+
+  @override
+  String get tafsirContinueReading => 'Continue reading';
+
+  @override
+  String get tafsirOpenReader => 'Open in full view';
+
+  @override
+  String get tafsirCompare => 'Compare with another tafsir';
+
+  @override
+  String get tafsirCompareClose => 'Close comparison';
+
+  @override
+  String get prayerCalendarOpen => 'Calendar';
+
+  @override
+  String get prayerCalendarTitle => 'Prayer times calendar';
+
+  @override
+  String get prayerCalendarByGregorian => 'Gregorian months';
+
+  @override
+  String get prayerCalendarByHijri => 'Hijri months';
+
+  @override
+  String get prayerCalendarPagingLabel => 'Turn pages by';
+
+  @override
+  String get prayerCalendarPreviousMonth => 'Previous month';
+
+  @override
+  String get prayerCalendarNextMonth => 'Next month';
+
+  @override
+  String get prayerCalendarToday => 'Today';
+
+  @override
+  String get prayerCalendarChooseMonth => 'Choose month and year';
+
+  @override
+  String get prayerCalendarYear => 'Year';
+
+  @override
+  String get prayerCalendarPreviousYear => 'Previous year';
+
+  @override
+  String get prayerCalendarNextYear => 'Next year';
+
+  @override
+  String prayerCalendarYearRange(String first, String last) {
+    return 'Enter a year from $first to $last.';
+  }
+
+  @override
+  String get prayerCalendarGregorianDate => 'Date';
+
+  @override
+  String get prayerCalendarHijriDate => 'Hijri';
+
+  @override
+  String prayerCalendarHijriYear(String year) {
+    return '$year AH';
+  }
+
+  @override
+  String get prayerCalendarWeekday => 'Weekday';
+
+  @override
+  String get prayerCalendarNotes => 'Notes';
+
+  @override
+  String get prayerCalendarFastLength => 'Length of the fast';
+
+  @override
+  String get prayerCalendarFastLengthHint => 'From Fajr to Maghrib';
+
+  @override
+  String prayerCalendarHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
+  String prayerCalendarHoursMinutes(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String prayerCalendarHoursMinutesSpoken(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+      zero: '',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get prayerCalendarNightSection => 'The night that follows';
+
+  @override
+  String get prayerCalendarMiddleOfNight => 'Middle of the night';
+
+  @override
+  String get prayerCalendarLastThird => 'Last third begins';
+
+  @override
+  String prayerCalendarIqamahAt(String time) {
+    return 'Iqamah $time';
+  }
+
+  @override
+  String get prayerCalendarEstimated => 'Estimated';
+
+  @override
+  String get prayerCalendarEstimatedHint =>
+      '≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.';
+
+  @override
+  String get prayerCalendarNoTimes => 'No times for this day';
+
+  @override
+  String get prayerCalendarNoTimesHint =>
+      'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.';
+
+  @override
+  String get prayerCalendarHijriSource =>
+      'Hijri dates follow the Umm al-Qura calendar.';
+
+  @override
+  String prayerCalendarHijriSourceAdjusted(String days) {
+    return 'Hijri dates follow the Umm al-Qura calendar, set $days.';
+  }
+
+  @override
+  String get prayerCalendarLoading => 'Loading the prayer times calendar';
+
+  @override
+  String get prayerCalendarLoadFailed =>
+      'Could not work out the prayer times for this month.';
+
+  @override
+  String get prayerCalendarExport => 'Export';
+
+  @override
+  String get prayerCalendarCopyText => 'Copy as text';
+
+  @override
+  String get prayerCalendarExportCsv => 'Spreadsheet (CSV)';
+
+  @override
+  String get prayerCalendarExportIcs => 'Calendar file (ICS)';
+
+  @override
+  String get prayerCalendarExportPdf => 'Printable page (PDF)';
+
+  @override
+  String get prayerCalendarCopied => 'Month copied';
+
+  @override
+  String get prayerCalendarCopyFailed => 'Could not copy the month. Try again.';
+
+  @override
+  String get prayerCalendarSaved => 'Calendar saved';
+
+  @override
+  String get prayerCalendarExportFailed =>
+      'Could not save the file. Try again.';
+
+  @override
+  String get prayerCalendarOccasionRamadan => 'Ramadan';
+
+  @override
+  String get prayerCalendarOccasionEidAlFitr => 'Eid al-Fitr';
+
+  @override
+  String get prayerCalendarOccasionTasua => '9 Muharram (Tasua)';
+
+  @override
+  String get prayerCalendarOccasionAshura => 'Ashura';
+
+  @override
+  String get prayerCalendarOccasionArafah => 'Day of Arafah';
+
+  @override
+  String get prayerCalendarOccasionEidAlAdha => 'Eid al-Adha';
+
+  @override
+  String get prayerCalendarOccasionTashriq => 'Day of Tashriq';
+
+  @override
+  String get prayerCalendarOccasionWhiteDays => 'White day';
+
+  @override
+  String get hijriAdjustmentTitle => 'Hijri date adjustment';
+
+  @override
+  String get hijriAdjustmentSubtitle =>
+      'The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.';
+
+  @override
+  String hijriAdjustmentValue(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'minus2': '2 days behind',
+      'minus1': '1 day behind',
+      'plus1': '1 day ahead',
+      'plus2': '2 days ahead',
+      'other': 'No change',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriAdjustmentToday(String date) {
+    return 'Today: $date';
+  }
+
+  @override
+  String get hijriAdjustmentDecrease => 'Move the Hijri date back one day';
+
+  @override
+  String get hijriAdjustmentIncrease => 'Move the Hijri date forward one day';
+
+  @override
+  String get hijriAdjustmentIshaNote =>
+      'With the Umm al-Qura method, the later Ramadan Isha follows this date too.';
+
+  @override
+  String get qiblaOpen => 'Qibla';
+
+  @override
+  String get qiblaTitle => 'Qibla direction';
+
+  @override
+  String qiblaDegrees(String degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String get qiblaFromTrueNorth => 'clockwise from true north';
+
+  @override
+  String qiblaDistance(String distance) {
+    return '$distance km to the Kaaba';
+  }
+
+  @override
+  String get qiblaTrueNorthTitle => 'This is not a magnetic compass';
+
+  @override
+  String get qiblaTrueNorthNote =>
+      'The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.';
+
+  @override
+  String get qiblaSunTitle => 'Find it with the sun today';
+
+  @override
+  String get qiblaSunTowards =>
+      'The sun is in the direction of the Qibla. Face the sun.';
+
+  @override
+  String get qiblaSunOpposite =>
+      'The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.';
+
+  @override
+  String get qiblaSunNone =>
+      'The sun does not line up with the Qibla in daylight today.';
+
+  @override
+  String get qiblaSunSafety =>
+      'Never look straight at the sun. Use the shadow of an upright object.';
+
+  @override
+  String get qiblaAtKaaba => 'You are at the Kaaba';
+
+  @override
+  String get qiblaAtKaabaHint =>
+      'Your saved location is too close to the Kaaba for a bearing to help.';
+
+  @override
+  String qiblaDialLabel(String degrees, String direction) {
+    return 'Qibla dial. North is at the top. The Qibla is $degrees degrees, $direction.';
+  }
+
+  @override
+  String get qiblaNorth => 'north';
+
+  @override
+  String get qiblaNorthEast => 'north-east';
+
+  @override
+  String get qiblaEast => 'east';
+
+  @override
+  String get qiblaSouthEast => 'south-east';
+
+  @override
+  String get qiblaSouth => 'south';
+
+  @override
+  String get qiblaSouthWest => 'south-west';
+
+  @override
+  String get qiblaWest => 'west';
+
+  @override
+  String get qiblaNorthWest => 'north-west';
+
+  @override
+  String get qiblaNorthShort => 'N';
+
+  @override
+  String get qiblaEastShort => 'E';
+
+  @override
+  String get qiblaSouthShort => 'S';
+
+  @override
+  String get qiblaWestShort => 'W';
+
+  @override
+  String get editionOnThisComputer => 'On this computer';
+
+  @override
+  String hadithBukhari(String number) {
+    return 'Sahih al-Bukhari $number';
+  }
+
+  @override
+  String hadithMuslim(String number) {
+    return 'Sahih Muslim $number';
+  }
+
+  @override
+  String hadithAbuDawud(String number) {
+    return 'Sunan Abi Dawud $number, graded sahih by al-Albani';
+  }
 
   @override
   String get quranBookmarkLibraryTitle => 'Bookmarks and khatmah';
@@ -3549,515 +4105,99 @@ class AppLocalizationsEn extends AppLocalizations {
       'The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.';
 
   @override
-  String get prayerMethodRequiredSubtitle =>
-      'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.';
+  String get reminderSectionTitle => 'Reminders';
 
   @override
-  String get prayerMethodRequiredTitle => 'Choose a calculation method';
+  String get reminderSectionSubtitle =>
+      'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.';
 
   @override
-  String get editionLibraryTitle => 'Tafsirs and translations';
+  String get reminderBeforeAdhan => 'Before the adhan';
 
   @override
-  String get editionMoreTafsirs => 'More tafsirs';
+  String get reminderOff => 'Off';
 
   @override
-  String get editionMoreTranslations => 'More translations';
-
-  @override
-  String get editionTafsirsTab => 'Tafsirs';
-
-  @override
-  String get editionTranslationsTab => 'Translations';
-
-  @override
-  String get editionSearchTafsirs => 'Search by book or author';
-
-  @override
-  String get editionSearchTranslations => 'Search by language or translator';
-
-  @override
-  String get editionNoMatches => 'No book matches your search';
-
-  @override
-  String get tafsirCategoryBrief => 'Brief';
-
-  @override
-  String get tafsirCategoryNarrated => 'By narration';
-
-  @override
-  String get tafsirCategoryComprehensive => 'Comprehensive';
-
-  @override
-  String get tafsirCategorySciences =>
-      'Words, grammar and occasions of revelation';
-
-  @override
-  String get editionPublisherKingFahd => 'King Fahd Quran Complex';
-
-  @override
-  String get editionPublisherTafsirCenter => 'Tafsir Center';
-
-  @override
-  String get editionPublisherQuranpedia => 'Quranpedia';
-
-  @override
-  String editionVersion(String version) {
-    return 'Version $version';
-  }
-
-  @override
-  String editionAuthorDied(String author, int year) {
-    return '$author (d. $year AH)';
-  }
-
-  @override
-  String get editionDownload => 'Download';
-
-  @override
-  String editionDownloadSize(String size) {
-    return 'Download ($size)';
-  }
-
-  @override
-  String editionDownloading(int percent) {
-    return 'Downloading $percent%';
-  }
-
-  @override
-  String get editionPreparing => 'Preparing';
-
-  @override
-  String get editionUse => 'Use';
-
-  @override
-  String get editionInUse => 'In use';
-
-  @override
-  String get editionUpdate => 'Update';
-
-  @override
-  String get editionCheckUpdates => 'Check for updates';
-
-  @override
-  String editionUpdatesFound(int count) {
+  String reminderMinutesBefore(int count, String minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count updates available',
-      one: '1 update available',
-      zero: 'Everything is up to date',
+      other: '$minutes minutes before',
     );
     return '$_temp0';
   }
 
   @override
-  String get editionDelete => 'Delete download';
-
-  @override
-  String get editionDeleteFailed => 'The file could not be deleted';
-
-  @override
-  String editionDeleteConfirm(String name) {
-    return 'Delete $name from this computer? You can download it again.';
-  }
-
-  @override
-  String editionDeleteUpdateConfirm(String name) {
-    return 'Delete the downloaded update of $name? The version that came with the app will be used.';
-  }
-
-  @override
-  String editionNotDownloaded(String name) {
-    return '$name is not on this computer yet. Download it once and read it without internet.';
-  }
-
-  @override
-  String get editionFailedOffline =>
-      'Could not reach the publisher. Check your internet connection and try again.';
-
-  @override
-  String get editionFailedUnavailable =>
-      'The publisher\'s site did not provide the file. Try again later.';
-
-  @override
-  String get editionFailedWithdrawn =>
-      'The publisher no longer offers this book.';
-
-  @override
-  String get editionFailedDamaged =>
-      'The file arrived damaged, so it was not installed. Try again.';
-
-  @override
-  String get editionFailedStorage =>
-      'The file could not be saved. Check that the disk has free space.';
-
-  @override
-  String get editionWithdrawnNote =>
-      'The publisher has taken this book down. Please delete your copy.';
-
-  @override
-  String tafsirCoversAyat(int first, int last) {
-    return 'Ayat $first to $last';
-  }
-
-  @override
-  String tafsirPrintedPlace(int volume, int page) {
-    return 'Vol. $volume, p. $page';
-  }
-
-  @override
-  String tafsirPrintedPage(int page) {
-    return 'p. $page';
-  }
-
-  @override
-  String get tafsirFootnotes => 'Footnotes';
-
-  @override
-  String get tafsirContinueReading => 'Continue reading';
-
-  @override
-  String get tafsirOpenReader => 'Open in full view';
-
-  @override
-  String get tafsirCompare => 'Compare with another tafsir';
-
-  @override
-  String get tafsirCompareClose => 'Close comparison';
-
-  @override
-  String get prayerCalendarOpen => 'Calendar';
-
-  @override
-  String get prayerCalendarTitle => 'Prayer times calendar';
-
-  @override
-  String get prayerCalendarByGregorian => 'Gregorian months';
-
-  @override
-  String get prayerCalendarByHijri => 'Hijri months';
-
-  @override
-  String get prayerCalendarPagingLabel => 'Turn pages by';
-
-  @override
-  String get prayerCalendarPreviousMonth => 'Previous month';
-
-  @override
-  String get prayerCalendarNextMonth => 'Next month';
-
-  @override
-  String get prayerCalendarToday => 'Today';
-
-  @override
-  String get prayerCalendarChooseMonth => 'Choose month and year';
-
-  @override
-  String get prayerCalendarYear => 'Year';
-
-  @override
-  String get prayerCalendarPreviousYear => 'Previous year';
-
-  @override
-  String get prayerCalendarNextYear => 'Next year';
-
-  @override
-  String prayerCalendarYearRange(String first, String last) {
-    return 'Enter a year from $first to $last.';
-  }
-
-  @override
-  String get prayerCalendarGregorianDate => 'Date';
-
-  @override
-  String get prayerCalendarHijriDate => 'Hijri';
-
-  @override
-  String prayerCalendarHijriYear(String year) {
-    return '$year AH';
-  }
-
-  @override
-  String get prayerCalendarWeekday => 'Weekday';
-
-  @override
-  String get prayerCalendarNotes => 'Notes';
-
-  @override
-  String get prayerCalendarFastLength => 'Length of the fast';
-
-  @override
-  String get prayerCalendarFastLengthHint => 'From Fajr to Maghrib';
-
-  @override
-  String prayerCalendarHours(String hours) {
-    return '$hours h';
-  }
-
-  @override
-  String prayerCalendarHoursMinutes(String hours, String minutes) {
-    return '$hours h $minutes min';
-  }
-
-  @override
-  String prayerCalendarHoursMinutesSpoken(int hours, int minutes) {
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes) {
     String _temp0 = intl.Intl.pluralLogic(
-      hours,
+      count,
       locale: localeName,
-      other: '$hours hours',
-      one: '1 hour',
+      other: '$prayer in $minutes minutes',
+      one: '$prayer in 1 minute',
     );
-    String _temp1 = intl.Intl.pluralLogic(
-      minutes,
-      locale: localeName,
-      other: '$minutes minutes',
-      one: '1 minute',
-      zero: '',
-    );
-    return '$_temp0 $_temp1';
-  }
-
-  @override
-  String get prayerCalendarNightSection => 'The night that follows';
-
-  @override
-  String get prayerCalendarMiddleOfNight => 'Middle of the night';
-
-  @override
-  String get prayerCalendarLastThird => 'Last third begins';
-
-  @override
-  String prayerCalendarIqamahAt(String time) {
-    return 'Iqamah $time';
-  }
-
-  @override
-  String get prayerCalendarEstimated => 'Estimated';
-
-  @override
-  String get prayerCalendarEstimatedHint =>
-      '≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.';
-
-  @override
-  String get prayerCalendarNoTimes => 'No times for this day';
-
-  @override
-  String get prayerCalendarNoTimesHint =>
-      'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.';
-
-  @override
-  String get prayerCalendarHijriSource =>
-      'Hijri dates follow the Umm al-Qura calendar.';
-
-  @override
-  String prayerCalendarHijriSourceAdjusted(String days) {
-    return 'Hijri dates follow the Umm al-Qura calendar, set $days.';
-  }
-
-  @override
-  String get prayerCalendarLoading => 'Loading the prayer times calendar';
-
-  @override
-  String get prayerCalendarLoadFailed =>
-      'Could not work out the prayer times for this month.';
-
-  @override
-  String get prayerCalendarExport => 'Export';
-
-  @override
-  String get prayerCalendarCopyText => 'Copy as text';
-
-  @override
-  String get prayerCalendarExportCsv => 'Spreadsheet (CSV)';
-
-  @override
-  String get prayerCalendarExportIcs => 'Calendar file (ICS)';
-
-  @override
-  String get prayerCalendarExportPdf => 'Printable page (PDF)';
-
-  @override
-  String get prayerCalendarCopied => 'Month copied';
-
-  @override
-  String get prayerCalendarCopyFailed => 'Could not copy the month. Try again.';
-
-  @override
-  String get prayerCalendarSaved => 'Calendar saved';
-
-  @override
-  String get prayerCalendarExportFailed =>
-      'Could not save the file. Try again.';
-
-  @override
-  String get prayerCalendarOccasionRamadan => 'Ramadan';
-
-  @override
-  String get prayerCalendarOccasionEidAlFitr => 'Eid al-Fitr';
-
-  @override
-  String get prayerCalendarOccasionTasua => '9 Muharram (Tasua)';
-
-  @override
-  String get prayerCalendarOccasionAshura => 'Ashura';
-
-  @override
-  String get prayerCalendarOccasionArafah => 'Day of Arafah';
-
-  @override
-  String get prayerCalendarOccasionEidAlAdha => 'Eid al-Adha';
-
-  @override
-  String get prayerCalendarOccasionTashriq => 'Day of Tashriq';
-
-  @override
-  String get prayerCalendarOccasionWhiteDays => 'White day';
-
-  @override
-  String get hijriAdjustmentTitle => 'Hijri date adjustment';
-
-  @override
-  String get hijriAdjustmentSubtitle =>
-      'The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.';
-
-  @override
-  String hijriAdjustmentValue(String value) {
-    String _temp0 = intl.Intl.selectLogic(value, {
-      'minus2': '2 days behind',
-      'minus1': '1 day behind',
-      'plus1': '1 day ahead',
-      'plus2': '2 days ahead',
-      'other': 'No change',
-    });
     return '$_temp0';
   }
 
   @override
-  String hijriAdjustmentToday(String date) {
-    return 'Today: $date';
+  String get reminderMorningAdhkar => 'Morning adhkar';
+
+  @override
+  String reminderMorningAdhkarHint(String minutes) {
+    return '$minutes minutes after Fajr';
   }
 
   @override
-  String get hijriAdjustmentDecrease => 'Move the Hijri date back one day';
+  String get reminderEveningAdhkar => 'Evening adhkar';
 
   @override
-  String get hijriAdjustmentIncrease => 'Move the Hijri date forward one day';
-
-  @override
-  String get hijriAdjustmentIshaNote =>
-      'With the Umm al-Qura method, the later Ramadan Isha follows this date too.';
-
-  @override
-  String get qiblaOpen => 'Qibla';
-
-  @override
-  String get qiblaTitle => 'Qibla direction';
-
-  @override
-  String qiblaDegrees(String degrees) {
-    return '$degrees°';
+  String reminderEveningAdhkarHint(String minutes) {
+    return '$minutes minutes after Asr';
   }
 
   @override
-  String get qiblaFromTrueNorth => 'clockwise from true north';
+  String get reminderKahf => 'Surat al-Kahf on Friday';
 
   @override
-  String qiblaDistance(String distance) {
-    return '$distance km to the Kaaba';
+  String reminderKahfHint(String minutes, String number) {
+    return '$minutes minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' $number), and others held it to be the words of the Companion.';
   }
 
   @override
-  String get qiblaTrueNorthTitle => 'This is not a magnetic compass';
+  String get reminderOpen => 'Open';
 
   @override
-  String get qiblaTrueNorthNote =>
-      'The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.';
+  String get reminderFastingGroup => 'Fasting days, the evening before';
 
   @override
-  String get qiblaSunTitle => 'Find it with the sun today';
+  String get reminderFastMondayThursday => 'Mondays and Thursdays';
 
   @override
-  String get qiblaSunTowards =>
-      'The sun is in the direction of the Qibla. Face the sun.';
+  String get reminderFastWhiteDays =>
+      'The white days: 13, 14 and 15 of each Hijri month';
 
   @override
-  String get qiblaSunOpposite =>
-      'The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.';
+  String get reminderFastAshuraDays => 'Tasu\'a and Ashura: 9 and 10 Muharram';
 
   @override
-  String get qiblaSunNone =>
-      'The sun does not line up with the Qibla in daylight today.';
+  String get reminderFastingTitle => 'Tomorrow is a day for voluntary fasting';
 
   @override
-  String get qiblaSunSafety =>
-      'Never look straight at the sun. Use the shadow of an upright object.';
+  String get reminderFastMonday => 'Monday';
 
   @override
-  String get qiblaAtKaaba => 'You are at the Kaaba';
+  String get reminderFastThursday => 'Thursday';
 
   @override
-  String get qiblaAtKaabaHint =>
-      'Your saved location is too close to the Kaaba for a bearing to help.';
+  String get reminderFastWhiteDay => 'A white day';
 
   @override
-  String qiblaDialLabel(String degrees, String direction) {
-    return 'Qibla dial. North is at the top. The Qibla is $degrees degrees, $direction.';
-  }
+  String get reminderFastTasua => 'Tasu\'a';
 
   @override
-  String get qiblaNorth => 'north';
+  String get reminderFastAshura => 'Ashura';
 
   @override
-  String get qiblaNorthEast => 'north-east';
-
-  @override
-  String get qiblaEast => 'east';
-
-  @override
-  String get qiblaSouthEast => 'south-east';
-
-  @override
-  String get qiblaSouth => 'south';
-
-  @override
-  String get qiblaSouthWest => 'south-west';
-
-  @override
-  String get qiblaWest => 'west';
-
-  @override
-  String get qiblaNorthWest => 'north-west';
-
-  @override
-  String get qiblaNorthShort => 'N';
-
-  @override
-  String get qiblaEastShort => 'E';
-
-  @override
-  String get qiblaSouthShort => 'S';
-
-  @override
-  String get qiblaWestShort => 'W';
-
-  @override
-  String get editionOnThisComputer => 'On this computer';
-
-  @override
-  String hadithBukhari(String number) {
-    return 'Sahih al-Bukhari $number';
-  }
-
-  @override
-  String hadithMuslim(String number) {
-    return 'Sahih Muslim $number';
-  }
-
-  @override
-  String hadithAbuDawud(String number) {
-    return 'Sunan Abi Dawud $number, graded sahih by al-Albani';
-  }
+  String get reminderFastArafah => 'The day of Arafah';
 
   @override
   String get fortressBookHisn => 'Hisn al-Muslim';
@@ -4244,108 +4384,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String fortressTasbihTotalOf(int count) {
     return 'All time: $count';
   }
-
-  @override
-  String get placeSearchFailed =>
-      'Could not search for places. Check your connection and try again.';
-
-  @override
-  String trayNewVersion(String version) {
-    return 'Get Tawaq $version';
-  }
-
-  @override
-  String get reminderSectionTitle => 'Reminders';
-
-  @override
-  String get reminderSectionSubtitle =>
-      'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.';
-
-  @override
-  String get reminderBeforeAdhan => 'Before the adhan';
-
-  @override
-  String get reminderOff => 'Off';
-
-  @override
-  String reminderMinutesBefore(int count, String minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$minutes minutes before',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String reminderBeforeAdhanTitle(int count, String prayer, String minutes) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$prayer in $minutes minutes',
-      one: '$prayer in 1 minute',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get reminderMorningAdhkar => 'Morning adhkar';
-
-  @override
-  String reminderMorningAdhkarHint(String minutes) {
-    return '$minutes minutes after Fajr';
-  }
-
-  @override
-  String get reminderEveningAdhkar => 'Evening adhkar';
-
-  @override
-  String reminderEveningAdhkarHint(String minutes) {
-    return '$minutes minutes after Asr';
-  }
-
-  @override
-  String get reminderKahf => 'Surat al-Kahf on Friday';
-
-  @override
-  String reminderKahfHint(String minutes, String number) {
-    return '$minutes minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' $number), and others held it to be the words of the Companion.';
-  }
-
-  @override
-  String get reminderOpen => 'Open';
-
-  @override
-  String get reminderFastingGroup => 'Fasting days, the evening before';
-
-  @override
-  String get reminderFastMondayThursday => 'Mondays and Thursdays';
-
-  @override
-  String get reminderFastWhiteDays =>
-      'The white days: 13, 14 and 15 of each Hijri month';
-
-  @override
-  String get reminderFastAshuraDays => 'Tasu\'a and Ashura: 9 and 10 Muharram';
-
-  @override
-  String get reminderFastingTitle => 'Tomorrow is a day for voluntary fasting';
-
-  @override
-  String get reminderFastMonday => 'Monday';
-
-  @override
-  String get reminderFastThursday => 'Thursday';
-
-  @override
-  String get reminderFastWhiteDay => 'A white day';
-
-  @override
-  String get reminderFastTasua => 'Tasu\'a';
-
-  @override
-  String get reminderFastAshura => 'Ashura';
-
-  @override
-  String get reminderFastArafah => 'The day of Arafah';
 }

@@ -12,6 +12,7 @@ import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
@@ -20,6 +21,7 @@ import 'package:tawaq/feature/prayer/domain/models/place.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/domain/services/timezone_catalog.dart';
 import 'package:tawaq/feature/settings/presentation/provider/location_provider.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -210,22 +212,20 @@ class PlaceSearchField extends HookConsumerWidget {
           controller: queryController,
           onChange: onQueryChanged,
         ),
-        label: Text(l10n.searchPlaceLabel),
+        label: Text(
+          l10n.searchPlaceLabel,
+          style: context.theme.typography.body.md.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         hint: hint,
-        // description: Text(
-        //   l10n.searchPlaceSubmitHint,
-        //   style: context.theme.textFieldStyles.sm.descriptionTextStyle.base
-        //       .copyWith(
-        //         fontSize: 12,
-        //       ),
-        // ),
         textInputAction: TextInputAction.search,
         onSubmit: canSubmit ? (_) => unawaited(submit()) : null,
         clearIconBuilder: localizedSearchClearButton,
         clearable: (value) => enabled && value.text.isNotEmpty,
         prefixBuilder: (_, _, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Icon(FLucideIcons.search, color: colors.secondaryForeground),
+          child: Icon(FLucideIcons.mapPin, color: colors.mutedForeground),
         ),
         suffixBuilder: (_, _, _) {
           if (isSearching) {
@@ -339,8 +339,8 @@ class TimezoneSelect extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        FSwitch(
-          label: Text(l10n.useSystemTimezone),
+        SettingsSwitch(
+          label: l10n.useSystemTimezone,
           value: settings?.useSystemTimezone ?? true,
           enabled: enabled,
           onChange: useDevice,
@@ -360,11 +360,13 @@ class TimezoneSelect extends HookConsumerWidget {
                   style: context.theme.typography.body.sm,
                 ),
               ),
-              FButton.icon(
-                variant: .ghost,
-                semanticsTooltip: l10n.retryAction,
-                onPress: enabled ? () => useDevice(true) : null,
-                child: const Icon(FLucideIcons.refreshCw, size: 16),
+              FlushEnd(
+                child: FButton.icon(
+                  variant: .ghost,
+                  semanticsTooltip: l10n.retryAction,
+                  onPress: enabled ? () => useDevice(true) : null,
+                  child: const Icon(FLucideIcons.refreshCw, size: 16),
+                ),
               ),
             ],
           ),
@@ -403,12 +405,6 @@ class TimezoneSelect extends HookConsumerWidget {
               .toList(),
           contentEmptyBuilder: (_, _) => buildSelectEmptyContent(context),
           contentLoadingBuilder: (_, _) => const FCircularProgress(),
-          suffixBuilder: (_, _, _) => Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: [Icon(FLucideIcons.chevronDown, color: colors.primary)],
-          ),
         ),
       ],
     );

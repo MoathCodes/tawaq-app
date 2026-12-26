@@ -60,7 +60,7 @@ class FortressCommentaryText extends HookWidget {
                         ),
                         child: Divider(
                           height: 1,
-                          color: colors.border.withAlpha(80),
+                          color: colors.border.faded(0.31),
                         ),
                       ),
                     _CommentaryBlockView(

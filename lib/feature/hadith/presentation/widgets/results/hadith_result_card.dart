@@ -1,27 +1,26 @@
-import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
-
 import 'dart:async';
 
-import 'package:flutter/services.dart';
-
 import 'package:dorar_hadith/dorar_hadith.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
+import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_highlight.dart';
+import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_actions.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
 
 class HadithResultCard extends ConsumerWidget {
   const new({
@@ -208,10 +207,6 @@ class _HadithResultCardBody extends HookWidget {
     return hadithMaxLines;
   }
 
-  TextAlign _hadithTextAlign(FBreakpoints breakpoints) {
-    return TextAlign.start;
-  }
-
   @override
   Widget build(BuildContext context) {
     final fallbackFocus = useFocusNode();
@@ -222,13 +217,15 @@ class _HadithResultCardBody extends HookWidget {
     final l10n = context.l10n;
     final breakpoints = theme.breakpoints;
     final effectiveMaxLines = _effectiveHadithMaxLines(breakpoints);
-    final textAlign = _hadithTextAlign(breakpoints);
 
     final hovered = useState(false);
 
     return HadithCardFrame(
       surface: isSelected
-          ? colors.secondary
+          ? Color.alphaBlend(
+              colors.primary.withValues(alpha: 0.03),
+              colors.card,
+            )
           : hovered.value
           ? colors.secondary.withValues(alpha: .35)
           : colors.card,
@@ -236,7 +233,7 @@ class _HadithResultCardBody extends HookWidget {
           ? colors.primary
           : hovered.value
           ? colors.mutedForeground
-          : colors.border,
+          : theme.surfaces.hairline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -268,18 +265,22 @@ class _HadithResultCardBody extends HookWidget {
                       spacing: AppSpacing.sm,
                       children: [
                         ExcludeSemantics(
-                          child: Text.rich(
-                            _highlight(
-                              hadithDisplayText(hadith),
-                              query,
-                              colors,
-                            ),
-                            maxLines: effectiveMaxLines,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: textAlign,
-                            textDirection: TextDirection.rtl,
-                            style: theme.typography.body.lg.copyWith(
-                              height: 1.9,
+                          // Full width, so a one-line hadith still starts at the
+                          // right like the longer ones.
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Text.rich(
+                              _highlight(
+                                hadithDisplayText(hadith),
+                                query,
+                                colors,
+                              ),
+                              maxLines: effectiveMaxLines,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.rtl,
+                              style: theme.typography.body.lg.copyWith(
+                                height: 1.9,
+                              ),
                             ),
                           ),
                         ),
@@ -338,10 +339,6 @@ class _HadithResultCardBody extends HookWidget {
                             },
                           ),
                         ),
-                        if (showMetadataAvailability)
-                          HadithDecorExcludeSemantics(
-                            child: HadithDetailsAvailabilityRow(hadith: hadith),
-                          ),
                       ],
                     ),
                   ),
@@ -350,53 +347,71 @@ class _HadithResultCardBody extends HookWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          HadithShareActions(
-            hadith: hadith,
-            favoriteButton: favoriteButton,
-            trailingAction: hadith.categories.isEmpty
-                ? null
-                : Consumer(
-                    builder: (context, ref, _) => FPopoverMenu(
-                      menu: [
-                        FItemGroup(
-                          children: [
-                            for (final category in hadith.categories)
-                              FItem(
-                                title: Text(category.name),
-                                onPress: () => ref
-                                    .read(
-                                      hadithSessionControllerProvider.notifier,
-                                    )
-                                    .openCategory(
-                                      ThematicCategory(
-                                        id: category.id,
-                                        name: category.name,
-                                        uri: Uri.https(
-                                          'dorar.net',
-                                          '/hadith-category/cat/${category.id}',
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            children: [
+              if (showMetadataAvailability)
+                HadithDecorExcludeSemantics(
+                  child: HadithDetailsAvailabilityRow(hadith: hadith),
+                ),
+              HadithShareActions(
+                iconsOnly: true,
+                hadith: hadith,
+                favoriteButton: favoriteButton,
+                trailingAction: hadith.categories.isEmpty
+                    ? null
+                    : Consumer(
+                        builder: (context, ref, _) => FPopoverMenu(
+                          menu: [
+                            FItemGroup(
+                              children: [
+                                for (final category in hadith.categories)
+                                  FItem(
+                                    title: Text(category.name),
+                                    onPress: () => ref
+                                        .read(
+                                          hadithSessionControllerProvider
+                                              .notifier,
+                                        )
+                                        .openCategory(
+                                          ThematicCategory(
+                                            id: category.id,
+                                            name: category.name,
+                                            uri: Uri.https(
+                                              'dorar.net',
+                                              '/hadith-category/cat/${category.id}',
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                          builder: (_, popover, _) => FlushEnd(
+                            child: FButton(
+                              variant: .ghost,
+                              size: .sm,
+                              mainAxisSize: MainAxisSize.min,
+                              onPress: popover.toggle,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(l10n.hadithTopics),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    FLucideIcons.chevronDown,
+                                    size: 12,
+                                  ),
+                                ],
                               ),
-                          ],
-                        ),
-                      ],
-                      builder: (_, popover, _) => FButton(
-                        variant: .ghost,
-                        size: .sm,
-                        mainAxisSize: MainAxisSize.min,
-                        onPress: popover.toggle,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(l10n.hadithTopics),
-                            const SizedBox(width: 4),
-                            const Icon(FLucideIcons.chevronDown, size: 12),
-                          ],
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+              ),
+            ],
           ),
         ],
       ),

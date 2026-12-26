@@ -86,8 +86,11 @@ void main() {
       expect(session.state.context, isA<TopicsCollection>());
       expect(
         tester
-            .widget<FSidebarItem>(
-              find.byKey(const ValueKey('hadith-sidebar-topics')),
+            .widget<FTappable>(
+              find.descendant(
+                of: find.byKey(const ValueKey('hadith-sidebar-topics')),
+                matching: find.bySubtype<FTappable>(),
+              ),
             )
             .selected,
         isTrue,
@@ -167,12 +170,12 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(tester.getSize(find.byType(FSidebar)).width, 250);
+          expect(tester.getSize(find.byType(ShellSidebar)).width, 232);
           final settings = container.read(sidebarSettingsProvider.notifier);
           settings.setCollapsed(collapsed: true);
           await tester.pump();
           if (reduced) {
-            expect(tester.getSize(find.byType(FSidebar)).width, 105);
+            expect(tester.getSize(find.byType(ShellSidebar)).width, 72);
           } else {
             for (var i = 0; i < 5; i++) {
               await tester.pump(const Duration(milliseconds: 16));
@@ -184,7 +187,7 @@ void main() {
               await tester.pump(const Duration(milliseconds: 16));
               expect(tester.takeException(), isNull);
             }
-            expect(tester.getSize(find.byType(FSidebar)).width, 250);
+            expect(tester.getSize(find.byType(ShellSidebar)).width, 232);
             settings.setCollapsed(collapsed: true);
             await tester.pump();
             for (var i = 0; i < 15; i++) {
@@ -193,10 +196,28 @@ void main() {
             }
           }
           await tester.pumpAndSettle();
-          expect(tester.getSize(find.byType(FSidebar)).width, 105);
+          expect(tester.getSize(find.byType(ShellSidebar)).width, 72);
           settings.setCollapsed(collapsed: false);
           await tester.pumpAndSettle();
-          expect(tester.getSize(find.byType(FSidebar)).width, 250);
+          expect(tester.getSize(find.byType(ShellSidebar)).width, 232);
+
+          // A narrow window folds the sidebar only while it stays narrow.
+          await tester.binding.setSurfaceSize(null);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          Future<void> resize(double width, {required double sidebar}) async {
+            tester.view.physicalSize = Size(width, 860);
+            await tester.pumpAndSettle();
+            expect(tester.getSize(find.byType(ShellSidebar)).width, sidebar);
+          }
+
+          await resize(1200, sidebar: 232);
+          await resize(800, sidebar: 72);
+          await resize(1200, sidebar: 232);
+          settings.setCollapsed(collapsed: true);
+          await tester.pumpAndSettle();
+          await resize(800, sidebar: 72);
+          await resize(1200, sidebar: 72);
           router.go('/unavailable');
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);

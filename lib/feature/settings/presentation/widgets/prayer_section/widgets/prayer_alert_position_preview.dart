@@ -26,7 +26,7 @@ class PrayerAlertPositionPreview extends StatelessWidget {
       children: [
         Text(l10n.alertPositionPreview, style: theme.typography.body.sm),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 200),
+          constraints: const BoxConstraints(minHeight: 160),
           child: AnimatedAlign(
             alignment: Alignment(
               position.horizontalFraction * 2 - 1,
