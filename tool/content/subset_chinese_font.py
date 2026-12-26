@@ -37,7 +37,7 @@ def main():
         for second in range(0xA1, 0xFF):
             used.add(bytes([first, second]).decode('gb2312', 'ignore'))
     used |= {chr(code) for code in range(0x20, 0x250)}
-    used = {char for char in used if char and char.isprintable()}
+    used = {char for char in used if char.isprintable()} | {'\u3000'}
     characters = OUT.with_suffix('.txt')
     characters.write_text(''.join(sorted(used)))
     partial = OUT.with_suffix('.partial')
