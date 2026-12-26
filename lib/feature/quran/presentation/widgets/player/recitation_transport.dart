@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -160,7 +161,7 @@ class _TransportPill extends ConsumerWidget {
         : chrome.currentAyah != null
         ? SurahNameWithSuffix(
             surahName: surahName,
-            suffix: ' · ${chrome.currentAyah}',
+            suffix: localizedDigits(l10n, ' · ${chrome.currentAyah}'),
             style: titleStyle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

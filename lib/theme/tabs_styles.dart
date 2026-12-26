@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/radii.dart';
 import 'package:tawaq/theme/spacing.dart';
+import 'package:tawaq/theme/surfaces.dart';
 
 /// The three tab appearances used across the app.
 ///
@@ -42,7 +43,7 @@ class AppTabsStyles extends ThemeExtension<AppTabsStyles> {
     final track = shape(colors.muted, colors.border);
     final raised = shape(
       colors.background,
-      colors.border.withValues(alpha: 0.6),
+      colors.border.faded(0.6),
       shadows: [
         BoxShadow(
           color: colors.barrier.withValues(alpha: 0.05),

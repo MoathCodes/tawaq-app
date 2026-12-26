@@ -12,6 +12,7 @@ import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
@@ -367,11 +368,13 @@ class TimezoneSelect extends HookConsumerWidget {
                   style: context.theme.typography.body.sm,
                 ),
               ),
-              FButton.icon(
-                variant: .ghost,
-                semanticsTooltip: l10n.retryAction,
-                onPress: enabled ? () => useDevice(true) : null,
-                child: const Icon(FLucideIcons.refreshCw, size: 16),
+              FlushEnd(
+                child: FButton.icon(
+                  variant: .ghost,
+                  semanticsTooltip: l10n.retryAction,
+                  onPress: enabled ? () => useDevice(true) : null,
+                  child: const Icon(FLucideIcons.refreshCw, size: 16),
+                ),
               ),
             ],
           ),
@@ -410,12 +413,6 @@ class TimezoneSelect extends HookConsumerWidget {
               .toList(),
           contentEmptyBuilder: (_, _) => buildSelectEmptyContent(context),
           contentLoadingBuilder: (_, _) => const FCircularProgress(),
-          suffixBuilder: (_, _, _) => Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: [Icon(FLucideIcons.chevronDown, color: colors.primary)],
-          ),
         ),
       ],
     );

@@ -303,7 +303,7 @@ class _SwipeNavAffordance extends StatelessWidget {
     final slide = (1 - progress) * 20 * (slideFromStart ? -1 : 1);
 
     final ringColor = Color.lerp(
-      colors.border.withAlpha(140),
+      colors.border.faded(0.55),
       colors.primary,
       progress,
     )!;

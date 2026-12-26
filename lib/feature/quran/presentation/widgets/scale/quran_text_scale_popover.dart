@@ -53,9 +53,7 @@ class QuranTextScalePopover extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: colors.secondary,
                     borderRadius: theme.radii.md,
-                    border: Border.all(
-                      color: colors.border.withValues(alpha: 0.6),
-                    ),
+                    border: Border.all(color: colors.border.faded(0.6)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -103,9 +101,7 @@ class QuranTextScalePopover extends ConsumerWidget {
         excludeChild: true,
         child: FButton.icon(
           onPress: controller.toggle,
-          child: QuranSemantics.decorative(
-            const Icon(FLucideIcons.type),
-          ),
+          child: QuranSemantics.decorative(const Icon(FLucideIcons.type)),
         ),
       ),
       child: const SizedBox.shrink(),

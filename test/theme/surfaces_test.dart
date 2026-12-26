@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -34,6 +35,21 @@ void main() {
           'card': (c.foreground, c.card),
           'card muted': (c.mutedForeground, c.card),
         };
+        // Borders are quiet lines. Anything stronger outlines every card.
+        expect(
+          _contrast(Color.alphaBlend(s.hairline, c.card), c.card),
+          lessThan(2),
+          reason: 'hairline',
+        );
+        final on = <FSwitchVariant>{FSwitchVariant.selected};
+        expect(
+          _contrast(
+            theme.switchStyle.thumbColor.resolve(on),
+            theme.switchStyle.trackColor.resolve(on),
+          ),
+          greaterThan(3),
+          reason: 'switch thumb',
+        );
         for (final MapEntry(:key, value: (ink, surface)) in pairs.entries) {
           expect(
             _contrast(ink, surface),

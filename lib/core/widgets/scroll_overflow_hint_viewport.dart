@@ -233,7 +233,7 @@ class _ScrollMoreHintChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: theme.radii.full,
-        border: Border.all(color: colors.border.withValues(alpha: 0.55)),
+        border: Border.all(color: colors.border.faded(0.55)),
         boxShadow: [
           BoxShadow(
             color: colors.barrier.withValues(alpha: 0.12),

@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/accordion_chevron.dart';
 import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/settings_rows.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
@@ -179,7 +180,13 @@ class SettingsExpandableRow extends StatelessWidget {
           padding: .value(EdgeInsets.zero),
         ),
       ),
-      children: [FAccordionItem(title: Text(title), child: child)],
+      children: [
+        FAccordionItem(
+          title: Text(title),
+          icon: AccordionChevron(titleStyle: theme.typography.body.md),
+          child: child,
+        ),
+      ],
     );
   }
 }

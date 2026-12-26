@@ -32,7 +32,7 @@ Widget _quranInlineSelectPrefix(BuildContext context, String label) {
           child: VerticalDivider(
             width: 1,
             thickness: 1,
-            color: colors.border.withValues(alpha: 0.65),
+            color: colors.border.faded(0.65),
           ),
         ),
         const SizedBox(width: AppSpacing.xs),

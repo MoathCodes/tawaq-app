@@ -187,5 +187,12 @@ FSwitchStyle _switchStyle(FColors colors, FStyle style) {
         [.selected.and(.disabled)]: colors.disable(colors.primary),
       },
     ),
+    // Neutral's dark primary is almost white, and so is Forui's thumb.
+    thumbColor: FVariants(
+      colors.brightness == .light ? colors.background : colors.foreground,
+      variants: {
+        [.selected]: colors.primaryForeground,
+      },
+    ),
   );
 }

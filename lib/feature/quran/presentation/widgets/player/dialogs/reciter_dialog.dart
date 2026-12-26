@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
@@ -259,7 +260,7 @@ class _ReciterDialog extends HookConsumerWidget {
                     onPress: () => filtersOpen.value = !filtersOpen.value,
                     child: Badge(
                       isLabelVisible: activeFilterCount > 0,
-                      label: Text('$activeFilterCount'),
+                      label: Text(localizedDigits(l10n, '$activeFilterCount')),
                       backgroundColor: theme.colors.background,
                       offset: const Offset(-12, -12),
                       child: const Icon(

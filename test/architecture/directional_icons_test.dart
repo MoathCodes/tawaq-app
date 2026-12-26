@@ -19,4 +19,20 @@ void main() {
     ];
     expect(offenders, isEmpty);
   });
+
+  test('no dropdown draws its own arrow', () {
+    // Forui's arrow already has the field's padding. A bare icon touches the
+    // edge.
+    final bareArrow = RegExp(
+      r'suffixBuilder:[^;]{0,300}FLucideIcons\.chevronDown\b',
+    );
+    final offenders = [
+      for (final file in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            bareArrow.hasMatch(file.readAsStringSync()))
+          file.path,
+    ];
+    expect(offenders, isEmpty);
+  });
 }

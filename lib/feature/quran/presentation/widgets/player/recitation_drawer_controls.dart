@@ -322,7 +322,9 @@ class _DrawerPlaybackStatus extends HookWidget {
         ),
       );
     }
-    final suffix = suffixParts.isEmpty ? '' : ' · ${suffixParts.join(' · ')}';
+    final suffix = suffixParts.isEmpty
+        ? ''
+        : localizedDigits(l10n, ' · ${suffixParts.join(' · ')}');
 
     final baseLabel = AyahRangeLabelText(
       rangeLabel,
@@ -462,14 +464,17 @@ class _DrawerSeekAndTime extends ConsumerWidget {
             _DrawerTimeLabel(
               playback.isEnded
                   ? l10n.quranRecitationEnded
-                  : playback.currentAyah != null
-                  ? '${formatPlaybackDuration(view.position)} · '
-                        '${l10n.ayahLabel} ${playback.currentAyah}'
-                  : formatPlaybackDuration(view.position),
+                  : localizedDigits(
+                      l10n,
+                      playback.currentAyah != null
+                          ? '${formatPlaybackDuration(view.position)} · '
+                                '${l10n.ayahLabel} ${playback.currentAyah}'
+                          : formatPlaybackDuration(view.position),
+                    ),
             ),
             _DrawerTimeLabel(
               view.duration > Duration.zero
-                  ? formatPlaybackDuration(view.duration)
+                  ? localizedDigits(l10n, formatPlaybackDuration(view.duration))
                   : playback.surah == null
                   ? ''
                   : l10n.quranRecitationDurationUnknown,
@@ -783,7 +788,7 @@ class _DrawerActionsSection extends ConsumerWidget {
       _DrawerAction(
         icon: FLucideIcons.folderDown,
         title: l10n.quranRecitationOfflineFiles,
-        value: formatByteSize(offline.totalBytes),
+        value: localizedDigits(l10n, formatByteSize(offline.totalBytes)),
         onPress: () => showOfflineFilesDialog(context),
       ),
     ];

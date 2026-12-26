@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/widgets/accordion_chevron.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
@@ -238,6 +239,9 @@ class HadithFilterForm extends HookConsumerWidget {
     useListenable(ui);
     final expanded = Set<int>.of(ui.expanded);
     final l10n = context.l10n;
+    final chevron = AccordionChevron(
+      titleStyle: context.theme.typography.display.sm,
+    );
     void update(HadithFilters next) => unawaited(
       ref.read(hadithSessionControllerProvider.notifier).setFilters(next),
     );
@@ -340,6 +344,7 @@ class HadithFilterForm extends HookConsumerWidget {
             children: [
               FAccordionItem(
                 title: Text(l10n.hadithScholars),
+                icon: chevron,
                 child: HadithLookupSection(
                   title: l10n.hadithScholars,
                   hint: l10n.hadithTypeToSearch,
@@ -350,6 +355,7 @@ class HadithFilterForm extends HookConsumerWidget {
               ),
               FAccordionItem(
                 title: Text(l10n.hadithBooks),
+                icon: chevron,
                 child: HadithLookupSection(
                   title: l10n.hadithBooks,
                   hint: l10n.hadithTypeToSearch,
@@ -360,6 +366,7 @@ class HadithFilterForm extends HookConsumerWidget {
               ),
               FAccordionItem(
                 title: Text(l10n.hadithNarrators),
+                icon: chevron,
                 child: HadithLookupSection(
                   title: l10n.hadithNarrators,
                   hint: l10n.hadithTypeToSearch,
@@ -370,6 +377,7 @@ class HadithFilterForm extends HookConsumerWidget {
               ),
               FAccordionItem(
                 title: Text(l10n.hadithAdvanced),
+                icon: chevron,
                 child: const _AdvancedFilters(),
               ),
             ],

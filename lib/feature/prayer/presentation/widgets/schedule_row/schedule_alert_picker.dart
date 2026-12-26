@@ -224,9 +224,7 @@ class ScheduleAlertPicker extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: colors.secondary,
                     borderRadius: theme.radii.sm,
-                    border: Border.all(
-                      color: colors.border.withValues(alpha: 0.85),
-                    ),
+                    border: Border.all(color: colors.border.faded(0.85)),
                   ),
                   child: ClipRRect(
                     borderRadius: theme.radii.sm,

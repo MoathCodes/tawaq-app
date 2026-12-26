@@ -10,6 +10,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';

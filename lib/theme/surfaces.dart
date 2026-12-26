@@ -2,6 +2,15 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
+/// Softens a color that may already be translucent.
+extension FadedColor on Color {
+  /// Keeps [factor] of this color's own opacity.
+  ///
+  /// Neutral's dark border is white at 10%. Setting an absolute alpha on it
+  /// would draw a bright white line.
+  Color faded(double factor) => withValues(alpha: a * factor);
+}
+
 /// Surface roles that Forui's [FColors] has no slot for.
 ///
 /// Access via `context.theme.surfaces`. Every value derives from the palette,
@@ -53,7 +62,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
             ? Color.lerp(colors.background, Colors.black, 0.24)!
             : Color.lerp(colors.background, colors.secondary, 0.5)!,
       ),
-      hairline: colors.border.withValues(alpha: dark ? 0.7 : 0.75),
+      hairline: colors.border.faded(dark ? 0.7 : 0.75),
       skyTop: skyTop,
       skyBottom: skyBottom,
       skyInk: const Color(0xFFFBF5E9),

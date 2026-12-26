@@ -133,9 +133,7 @@ class TafsirText extends HookWidget {
     );
 
     final parsed = useMemoized(
-      () =>
-          parseResult ??
-          TafsirTextParser.parse(text!, tafsirId: tafsirId),
+      () => parseResult ?? TafsirTextParser.parse(text!, tafsirId: tafsirId),
       [parseResult, text, tafsirId],
     );
 
@@ -150,20 +148,14 @@ class TafsirText extends HookWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         body,
-        _TruncationFootnote(
-          colors: colors,
-          typography: theme.typography,
-        ),
+        _TruncationFootnote(colors: colors, typography: theme.typography),
       ],
     );
   }
 }
 
 class _TruncationFootnote extends StatelessWidget {
-  const new({
-    required this.colors,
-    required this.typography,
-  });
+  const new({required this.colors, required this.typography});
 
   final FColors colors;
   final FTypography typography;
@@ -200,11 +192,7 @@ class _TruncationFootnote extends StatelessWidget {
 /// Renders parsed tafsir segments as inline rich-text runs and poetry blocks.
 class TafsirCommentaryBody extends HookWidget {
   /// Creates inline tafsir commentary from [segments].
-  const new({
-    required this.segments,
-    required this.styles,
-    super.key,
-  });
+  const new({required this.segments, required this.styles, super.key});
 
   /// Parsed tafsir segments.
   final List<TafsirTextSegment> segments;
@@ -245,10 +233,7 @@ class TafsirCommentaryBody extends HookWidget {
       if (spans.isEmpty) return;
 
       children.add(
-        CommentaryInlineRunBuilder.richTextRun(
-          spans: spans,
-          styles: styles,
-        ),
+        CommentaryInlineRunBuilder.richTextRun(spans: spans, styles: styles),
       );
     }
 
@@ -401,10 +386,7 @@ class TafsirCommentaryBody extends HookWidget {
     };
   }
 
-  static String _ayahDisplayText(
-    String text, {
-    TafsirTextSegment? next,
-  }) {
+  static String _ayahDisplayText(String text, {TafsirTextSegment? next}) {
     if (next?.kind != TafsirSegmentKind.commentary) return text;
 
     final following = next!.text;
@@ -420,10 +402,7 @@ class TafsirCommentaryBody extends HookWidget {
 }
 
 class _TafsirPoetryBlock extends StatelessWidget {
-  const new({
-    required this.hemistichRuns,
-    required this.style,
-  });
+  const new({required this.hemistichRuns, required this.style});
 
   final List<List<String>> hemistichRuns;
   final TextStyle style;
@@ -436,8 +415,11 @@ class _TafsirPoetryBlock extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stackVertically =
-            !isContainerAtLeast(context, constraints, FBreakpoint.sm);
+        final stackVertically = !isContainerAtLeast(
+          context,
+          constraints,
+          FBreakpoint.sm,
+        );
         final spans = <InlineSpan>[];
 
         for (var runIndex = 0; runIndex < hemistichRuns.length; runIndex++) {
@@ -461,7 +443,7 @@ class _TafsirPoetryBlock extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.secondary.withAlpha(theme.isDark ? 40 : 55),
             borderRadius: theme.radii.sm,
-            border: Border.all(color: colors.border.withAlpha(90)),
+            border: Border.all(color: colors.border.faded(0.35)),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
