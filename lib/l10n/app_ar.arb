@@ -1780,6 +1780,7 @@
   "editionPublisherKingFahd": "مجمع الملك فهد",
   "editionPublisherTafsirCenter": "مركز تفسير",
   "editionPublisherQuranpedia": "الموسوعة القرآنية",
+  "editionVersion": "الإصدار {version}",
   "editionAuthorDied": "{author} (ت {year} هـ)",
   "editionDownload": "تنزيل",
   "editionDownloadSize": "تنزيل ({size})",

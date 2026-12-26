@@ -300,7 +300,7 @@ const tafsirCatalogue = <QuranEdition>[
     englishAuthor: 'Tafsir Center for Quranic Studies',
     languageCode: 'ar',
     bytes: 5336064,
-    hostedVersion: '2026-12-26',
-    sha256: '207d5dfcb75f37231024ca91bc9015de31d2e4e10e7e9b735202956107d1a0c9',
+    hostedVersion: '2026-12-26.2',
+    sha256: '9de067591564c44ee0ad787f39c4926895bcd2b9dfd2967fb5751e8249cb6482',
   ),
 ];

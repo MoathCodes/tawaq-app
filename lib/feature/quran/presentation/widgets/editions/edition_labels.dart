@@ -18,7 +18,7 @@ extension EditionLabels on AppLocalizations {
     .kingFahdComplex => editionPublisherKingFahd,
     .tafsirCenter => editionPublisherTafsirCenter,
     .quranpedia => editionPublisherQuranpedia,
-    .quranEnc => 'QuranEnc',
+    .quranEnc => 'QuranEnc.com',
     .tanzil => 'Tanzil',
   };
 

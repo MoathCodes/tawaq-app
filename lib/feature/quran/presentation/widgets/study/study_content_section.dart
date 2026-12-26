@@ -7,8 +7,10 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
+import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/editions/edition_download_control.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/editions/edition_labels.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -281,18 +283,56 @@ class TranslationAccordionSection extends ConsumerWidget {
           isEmpty: (translation) => translation.text.isEmpty,
           missingBuilder: () => EditionDownloadPrompt(edition: source),
           sourceSelector: const TranslationSourceSelector(),
-          contentBuilder: (translation) => TranslationProse(
-            translation: translation,
-            source: source,
-            style: StudyPanelTextStyles.translation(
-              context: context,
-              typography: typography,
-              colors: colors,
-              source: source,
-              containerWidth: constraints.maxWidth,
-            ),
+          contentBuilder: (translation) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              TranslationProse(
+                translation: translation,
+                source: source,
+                style: StudyPanelTextStyles.translation(
+                  context: context,
+                  typography: typography,
+                  colors: colors,
+                  source: source,
+                  containerWidth: constraints.maxWidth,
+                ),
+              ),
+              TranslationCredit(source),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Names who issued a translation, where it comes from and its version.
+///
+/// QuranEnc allows republishing only with all three.
+class TranslationCredit extends ConsumerWidget {
+  /// Creates the credit line of [source].
+  const new(this.source, {super.key});
+
+  /// The translation shown above.
+  final QuranEdition source;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final version = source.publisher == .quranEnc
+        ? ref.watch(editionVersionProvider(source)).value
+        : null;
+    return Text(
+      [
+        ?source.credit(isArabic: context.isArabic),
+        [
+          l10n.editionPublisher(source.publisher),
+          if (version != null) l10n.editionVersion(version),
+        ].join(' · '),
+      ].join('\n'),
+      style: context.theme.typography.body.xs.copyWith(
+        color: context.theme.colors.mutedForeground,
       ),
     );
   }

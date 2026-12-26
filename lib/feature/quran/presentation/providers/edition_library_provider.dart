@@ -174,13 +174,23 @@ class EditionLibrary extends _$EditionLibrary {
 
   /// Stops a running download, or dismisses a failed one.
   void cancel(QuranEdition edition) {
-    final subscription = _running.remove(edition.id);
-    if (subscription != null) unawaited(subscription.cancel());
-    _setTransfer(edition.id, null);
+    unawaited(_stop(edition.id));
   }
 
-  /// Deletes the downloaded copy of [edition].
+  /// Completes once the download of [id] can no longer install anything.
+  Future<void> _stop(String id) async {
+    final subscription = _running.remove(id);
+    _setTransfer(id, null);
+    try {
+      await subscription?.cancel();
+    } on EditionDownloadException {
+      // It failed while it was being stopped.
+    }
+  }
+
+  /// Deletes the downloaded copy of [edition], and stops its running update.
   Future<void> remove(QuranEdition edition) async {
+    await _stop(edition.id);
     final store = ref.read(editionStoreProvider);
     await store.remove(edition.id);
     final installed = await store.installed();
@@ -223,6 +233,18 @@ class EditionLibrary extends _$EditionLibrary {
     }
     _update((s) => s.copyWith(updates: updates, withdrawn: withdrawn));
   }
+}
+
+/// The version of [edition] the reader sees now.
+///
+/// Null when the edition has not been downloaded.
+@riverpod
+Future<String?> editionVersion(Ref ref, QuranEdition edition) async {
+  final downloaded = await ref.watch(
+    editionLibraryProvider.selectAsync((s) => s.installed[edition.id]?.version),
+  );
+  if (downloaded != null || !edition.isBundled) return downloaded;
+  return ref.read(editionStoreProvider).version(edition);
 }
 
 /// The passages of [edition] for one ayah, re-read when the edition changes.

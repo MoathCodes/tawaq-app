@@ -267,12 +267,16 @@ class _EditionRow extends ConsumerWidget {
     );
     final installed = library.installed[edition.id];
     final available = library.isAvailable(edition);
+    final version = edition.publisher == .quranEnc && available
+        ? ref.watch(editionVersionProvider(edition)).value
+        : null;
     final details = [
       // Its heading says where it is, so the row has to say the language.
       if (edition.kind == .translation && available)
         edition.language(isArabic: isArabic),
       ?l10n.editionAuthor(edition),
       l10n.editionPublisher(edition.publisher),
+      if (version != null) l10n.editionVersion(version),
       // What a download costs, or what deleting it gives back.
       if (!edition.isBundled || installed != null)
         formatByteSize(installed?.bytes ?? edition.bytes),
@@ -288,6 +292,8 @@ class _EditionRow extends ConsumerWidget {
           style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
         ),
         Text(details, style: muted),
+        if (edition.credit(isArabic: isArabic) case final credit?)
+          Text(credit, style: muted),
         if (library.transfers[edition.id] case EditionTransferFailed(
           :final failure,
         ))
