@@ -77,6 +77,10 @@ class RecitationSession {
   int? _lastTrackIndex;
   Duration _lastAcceptedPosition = Duration.zero;
 
+  /// Where a position report already ended the loaded track. The player's own
+  /// end of that track must not end the next one too.
+  Duration? _endedAt;
+
   RecitationState get state => _state;
   RecitationTimeline get timeline => _timeline;
   SurahTiming? get currentTiming => _timeline.timing;
@@ -130,8 +134,15 @@ class RecitationSession {
 
     final effects = <RecitationEffect>[];
     final first = previous == null;
+    final endedAt = _endedAt;
+    if (next.lifecycle == RecitationNativeLifecycle.loading ||
+        (endedAt != null && next.position < endedAt)) {
+      _endedAt = null;
+    }
     if (first || previous.position != next.position) {
+      final status = _state.status;
       effects.addAll(_observePosition(next.position).effects);
+      if (_state.status != status) _endedAt = next.position;
     }
     if (first || previous.duration != next.duration) {
       _setReportedDuration(next.duration);
@@ -159,7 +170,10 @@ class RecitationSession {
       case RecitationNativeLifecycle.paused:
         _setStatus(RecitationStatus.paused);
       case RecitationNativeLifecycle.completed:
-        effects.addAll(_observeCompletion(authoritative: true).effects);
+        if (_endedAt == null) {
+          effects.addAll(_observeCompletion(authoritative: true).effects);
+        }
+        _endedAt = null;
       case RecitationNativeLifecycle.error:
         setAudioError(next.error ?? 'Audio playback failed');
       case RecitationNativeLifecycle.idle:
@@ -230,6 +244,8 @@ class RecitationSession {
   /// Begins gapless preparation without forcing the visible loading status.
   int beginGaplessLoad({required bool hasTiming}) {
     final generation = _state.loadGeneration + 1;
+    // The previous surah's ayah times must not place the next one.
+    _timeline = const RecitationTimeline();
     _commit(
       _state.copyWith(
         loadGeneration: generation,
@@ -265,20 +281,6 @@ class RecitationSession {
 
   void discardTimeline() {
     _timeline = const RecitationTimeline();
-  }
-
-  void setRangeEnded() {
-    final endedPosition = _state.duration > Duration.zero
-        ? _state.duration
-        : _state.position;
-    _commit(
-      _state.copyWith(
-        status: RecitationStatus.ended,
-        position: endedPosition,
-        currentAyah: null,
-        ayahLoopExiting: false,
-      ),
-    );
   }
 
   void seedTrackIndex(int? index) => _lastTrackIndex = index;

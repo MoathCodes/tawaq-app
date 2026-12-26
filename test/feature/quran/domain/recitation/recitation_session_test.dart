@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/recitation/recitation_session.dart';
+import 'package:tawaq/feature/quran/domain/services/recitation_state_machine.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
 
 const _timedMoshaf = Moshaf(
@@ -160,6 +162,62 @@ void main() {
 
       expect(decision.effects, isEmpty);
       expect(session.state.isEnded, isFalse);
+    });
+
+    test('one track end moves a range on by one surah', () {
+      RecitationNativeSnapshot native(
+        RecitationNativeLifecycle lifecycle,
+        int position,
+      ) => RecitationNativeSnapshot(
+        lifecycle: lifecycle,
+        position: Duration(milliseconds: position),
+        duration: const Duration(seconds: 2),
+        playIntent: true,
+      );
+      const playing = RecitationNativeLifecycle.playing;
+      const completed = RecitationNativeLifecycle.completed;
+
+      for (final together in [true, false]) {
+        final session = RecitationSession(
+          initialState: _playing.copyWith(
+            duration: const Duration(seconds: 2),
+            rangeFrom: const AyahReference(surah: 1, ayah: 1),
+            rangeTo: const AyahReference(surah: 3, ayah: 2),
+            moshaf: _timedMoshaf.copyWith(surahList: [1, 2, 3]),
+          ),
+          surahAyahCount: (_) => 2,
+        )..installTimeline(_timeline, generation: 0);
+
+        // The end arrives as one report, or as a position and then an end.
+        final reports = [
+          native(playing, 500),
+          if (!together) native(playing, 2000),
+          native(completed, 2000),
+        ];
+        final loaded = <int>[];
+        void observe(RecitationNativeSnapshot? a, RecitationNativeSnapshot b) =>
+            loaded.addAll(
+              session
+                  .observeNative(a, b)
+                  .effects
+                  .whereType<LoadRange>()
+                  .map((load) => load.from.surah),
+            );
+        for (var i = 0; i < reports.length; i++) {
+          observe(i == 0 ? null : reports[i - 1], reports[i]);
+        }
+        expect(loaded, [2]);
+
+        // The next track has its own end.
+        session.beginLoad(hasTiming: false);
+        observe(reports.last, native(RecitationNativeLifecycle.loading, 0));
+        observe(
+          native(RecitationNativeLifecycle.loading, 0),
+          native(playing, 100),
+        );
+        observe(native(playing, 100), native(completed, 1900));
+        expect(loaded, [2, 3]);
+      }
     });
   });
 }

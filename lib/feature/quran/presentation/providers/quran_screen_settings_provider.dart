@@ -207,6 +207,8 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
   );
 
   /// Persists the current playback state (surah/range) for session restore.
+  ///
+  /// The saved position belonged to the previous selection, so it is cleared.
   void setPlaybackState({
     int? surah,
     int? rangeFromSurah,
@@ -220,6 +222,7 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
       lastRangeFromAyah: rangeFromAyah,
       lastRangeToSurah: rangeToSurah,
       lastRangeToAyah: rangeToAyah,
+      lastPlaybackPositionMs: null,
     ),
     'Playback state',
   );

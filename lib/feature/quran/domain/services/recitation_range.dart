@@ -32,40 +32,23 @@ bool seekBarShowsUthmaniExcerpt(String? moshafName) =>
 /// Maps global endpoints to the first surah-local segment to load.
 ///
 /// When [to] is null the range is open-ended and continues to the end of the
-/// Quran.
+/// Quran. Surahs that [moshaf] does not publish are passed over. When it
+/// publishes none of the range, the result is the start of the range, which
+/// then fails to load.
 ({int surah, int startAyah, int endAyah}) firstSegmentForRange({
   required AyahReference from,
   required AyahReference? to,
+  required Moshaf moshaf,
   required MushafReaderController mushaf,
 }) {
-  final surah = from.surah;
-  final ayahCount = mushaf.getSurahSync(surah)?.ayahCount ?? from.ayah;
-  final endAyah = to != null && from.surah == to.surah ? to.ayah : ayahCount;
-  return (surah: surah, startAyah: from.ayah, endAyah: endAyah);
-}
-
-/// Returns the next segment after finishing [currentSurah] in a global range.
-///
-/// When [to] is null the range is open-ended and continues to the end of the
-/// Quran.
-({int surah, int startAyah, int endAyah})? nextSegmentForRange({
-  required AyahReference from,
-  required AyahReference? to,
-  required int currentSurah,
-  required MushafReaderController mushaf,
-}) {
-  final nextSurah = currentSurah + 1;
-  if (to != null) {
-    if (nextSurah > to.surah) return null;
-    if (nextSurah < from.surah) return null;
-  } else if (nextSurah > 114) {
-    return null;
-  }
-
-  final startAyah = nextSurah == from.surah ? from.ayah : 1;
-  final ayahCount = mushaf.getSurahSync(nextSurah)?.ayahCount ?? 1;
-  final endAyah = to != null && nextSurah == to.surah ? to.ayah : ayahCount;
-  return (surah: nextSurah, startAyah: startAyah, endAyah: endAyah);
+  final published = moshaf.firstSurahFrom(from.surah);
+  final surah = published != null && published <= (to?.surah ?? 114)
+      ? published
+      : from.surah;
+  final startAyah = surah == from.surah ? from.ayah : 1;
+  final ayahCount = mushaf.getSurahSync(surah)?.ayahCount ?? startAyah;
+  final endAyah = surah == to?.surah ? to!.ayah : ayahCount;
+  return (surah: surah, startAyah: startAyah, endAyah: endAyah);
 }
 
 /// Whether [from]/[to] span whole surah(s): ayah 1 of [from.surah] through the

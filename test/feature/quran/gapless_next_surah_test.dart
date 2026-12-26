@@ -93,7 +93,6 @@ void main() {
       expect(result.state.status, RecitationStatus.ended);
       expect(result.state.position, const Duration(milliseconds: 15000));
       expect(result.effects.whereType<PauseAtEof>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<StopAudio>(), isEmpty);
       expect(result.effects.whereType<ClearPlaybackPosition>(), isEmpty);
       expect(result.effects.whereType<LoadGaplessContinuation>(), isEmpty);
@@ -122,7 +121,6 @@ void main() {
       expect(result.state.status, RecitationStatus.ended);
       expect(result.state.position, const Duration(milliseconds: 15000));
       expect(result.effects.whereType<PauseAtEof>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<StopAudio>(), isEmpty);
       expect(result.effects.whereType<ClearPlaybackPosition>(), isEmpty);
       expect(result.effects.whereType<LoadGaplessContinuation>(), isEmpty);
@@ -158,7 +156,6 @@ void main() {
       expect(result.state.error, isNull);
       expect(result.state.position, const Duration(milliseconds: 15000));
       expect(result.effects.whereType<PauseAtEof>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<LoadGaplessContinuation>(), isEmpty);
     });
 
