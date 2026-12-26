@@ -3156,6 +3156,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerCalendarFastLengthHint => 'من الفجر إلى المغرب';
 
   @override
+  String prayerCalendarHours(String hours) {
+    return '$hours س';
+  }
+
+  @override
   String prayerCalendarHoursMinutes(String hours, String minutes) {
     return '$hours س $minutes د';
   }
@@ -3328,12 +3333,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaDistance(String distance) {
     return '$distance كم إلى الكعبة';
   }
-
-  @override
-  String get qiblaDistanceLabel => 'المسافة';
-
-  @override
-  String get qiblaDirectionLabel => 'الاتجاه';
 
   @override
   String get qiblaTrueNorthTitle => 'هذه ليست بوصلة مغناطيسية';

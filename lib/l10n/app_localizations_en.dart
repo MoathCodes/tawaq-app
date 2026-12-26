@@ -3084,6 +3084,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerCalendarFastLengthHint => 'From Fajr to Maghrib';
 
   @override
+  String prayerCalendarHours(String hours) {
+    return '$hours h';
+  }
+
+  @override
   String prayerCalendarHoursMinutes(String hours, String minutes) {
     return '$hours h $minutes min';
   }
@@ -3254,12 +3259,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String qiblaDistance(String distance) {
     return '$distance km to the Kaaba';
   }
-
-  @override
-  String get qiblaDistanceLabel => 'Distance';
-
-  @override
-  String get qiblaDirectionLabel => 'Direction';
 
   @override
   String get qiblaTrueNorthTitle => 'This is not a magnetic compass';

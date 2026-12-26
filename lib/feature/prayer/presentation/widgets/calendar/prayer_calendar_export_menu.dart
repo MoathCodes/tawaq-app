@@ -22,6 +22,7 @@ import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/calendar/focused_popover.dart';
 
 /// Copies or saves the open month.
 class PrayerCalendarExportMenu extends ConsumerStatefulWidget {
@@ -58,7 +59,14 @@ enum _Format {
 
 class _PrayerCalendarExportMenuState
     extends ConsumerState<PrayerCalendarExportMenu> {
+  final _focus = PopoverFocusScope();
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   Future<void> _copy() async {
     final l10n = context.l10n;
@@ -192,7 +200,7 @@ class _PrayerCalendarExportMenuState
 
     return NonSelectable(
       child: FPopoverMenu(
-        autofocus: true,
+        focusNode: _focus,
         menuAnchor: AlignmentDirectional.topEnd,
         childAnchor: AlignmentDirectional.bottomEnd,
         menuBuilder: (_, popover, _) {
@@ -231,7 +239,7 @@ class _PrayerCalendarExportMenuState
           key: const ValueKey('prayer-calendar-export'),
           variant: .outline,
           mainAxisSize: MainAxisSize.min,
-          onPress: enabled ? popover.toggle : null,
+          onPress: enabled ? () => _focus.toggle(popover) : null,
           prefix: _busy
               ? const FCircularProgress()
               : const Icon(FLucideIcons.download),

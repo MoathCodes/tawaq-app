@@ -5394,6 +5394,12 @@ abstract class AppLocalizations {
   /// **'From Fajr to Maghrib'**
   String get prayerCalendarFastLengthHint;
 
+  /// No description provided for @prayerCalendarHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String prayerCalendarHours(String hours);
+
   /// No description provided for @prayerCalendarHoursMinutes.
   ///
   /// In en, this message translates to:
@@ -5651,18 +5657,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} km to the Kaaba'**
   String qiblaDistance(String distance);
-
-  /// No description provided for @qiblaDistanceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Distance'**
-  String get qiblaDistanceLabel;
-
-  /// No description provided for @qiblaDirectionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Direction'**
-  String get qiblaDirectionLabel;
 
   /// No description provided for @qiblaTrueNorthTitle.
   ///

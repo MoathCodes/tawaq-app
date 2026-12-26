@@ -12,6 +12,7 @@ import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/calendar/focused_popover.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Page turning, the month picker and the choice of calendar.
@@ -145,43 +146,46 @@ class PrayerCalendarToolbar extends ConsumerWidget {
 }
 
 /// The month title. Opens a picker for any month of any supported year.
-class _MonthPicker extends ConsumerWidget {
+class _MonthPicker extends HookConsumerWidget {
   const new({required this.month, required this.labels});
 
   final PrayerCalendarMonth month;
   final PrayerCalendarLabels labels;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => FPopover(
-    // Take the keyboard, so Escape closes the picker and not the page.
-    autofocus: true,
-    // Grows away from the sidebar, which would cover a centred picker.
-    popoverAnchor: AlignmentDirectional.topStart,
-    childAnchor: AlignmentDirectional.bottomStart,
-    semanticsLabel: labels.l10n.prayerCalendarChooseMonth,
-    popoverBuilder: (context, popover) => _MonthGrid(
-      month: month,
-      labels: labels,
-      onChoose: (month) {
-        unawaited(popover.hide());
-        ref.read(prayerCalendarControllerProvider.notifier).open(month);
-      },
-    ),
-    builder: (context, popover, _) => FTooltip(
-      tipBuilder: (_, _) => Text(labels.l10n.prayerCalendarChooseMonth),
-      child: FButton(
-        key: const ValueKey('prayer-calendar-month'),
-        variant: .outline,
-        mainAxisSize: MainAxisSize.min,
-        onPress: popover.toggle,
-        suffix: const Icon(FLucideIcons.chevronDown),
-        child: Semantics(
-          liveRegion: true,
-          child: Text(labels.monthTitle(month)),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final focus = useMemoized(PopoverFocusScope.new);
+    useEffect(() => focus.dispose, [focus]);
+    return FPopover(
+      focusNode: focus,
+      // Grows away from the sidebar, which would cover a centred picker.
+      popoverAnchor: AlignmentDirectional.topStart,
+      childAnchor: AlignmentDirectional.bottomStart,
+      semanticsLabel: labels.l10n.prayerCalendarChooseMonth,
+      popoverBuilder: (context, popover) => _MonthGrid(
+        month: month,
+        labels: labels,
+        onChoose: (month) {
+          unawaited(popover.hide());
+          ref.read(prayerCalendarControllerProvider.notifier).open(month);
+        },
+      ),
+      builder: (context, popover, _) => FTooltip(
+        tipBuilder: (_, _) => Text(labels.l10n.prayerCalendarChooseMonth),
+        child: FButton(
+          key: const ValueKey('prayer-calendar-month'),
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          onPress: () => focus.toggle(popover),
+          suffix: const Icon(FLucideIcons.chevronDown),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(labels.monthTitle(month)),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _MonthGrid extends HookWidget {

@@ -12,10 +12,18 @@ import 'dart:io';
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart' show FLucideIcons;
 import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
+import 'package:tawaq/feature/prayer/presentation/export/prayer_calendar_print_page.dart';
+import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/time_section.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:timezone/timezone.dart';
 
 import '../test/feature/prayer/calendar/prayer_page_harness.dart';
@@ -43,6 +51,7 @@ void main() {
     double textScale = 1,
     PrayerSettings Function()? settings,
     DateTime? now,
+    WidgetBuilder? prayerPage,
     Future<void> Function(WidgetTester tester, PrayerPageHarness page)? then,
   }) {
     testWidgets(name, (tester) async {
@@ -55,9 +64,14 @@ void main() {
         textScale: textScale,
         settings: settings?.call(),
         now: now,
+        prayerPage: prayerPage,
       );
       await then?.call(tester, page);
-      await tester.pumpAndSettle();
+      if (prayerPage == null) {
+        await tester.pumpAndSettle();
+      } else {
+        await pumpFrames(tester);
+      }
       expect(tester.takeException(), isNull);
       await page.capture(tester, '$folder/$name.png');
     });
@@ -158,6 +172,60 @@ void main() {
       then: (tester, page) =>
           tester.tap(find.byKey(const ValueKey('prayer-calendar-export'))),
     );
+  }
+  for (final language in ['en', 'ar']) {
+    for (final size in [_wide, _narrow]) {
+      shot(
+        'prayer-screen-$language-${size.width.round()}',
+        path: '/prayer',
+        language: language,
+        size: size,
+        prayerPage: (context) => PrayerScreen(
+          onOpenCalendar: () => const PrayerCalendarRoute().go(context),
+          onOpenQibla: () => const QiblaRoute().go(context),
+        ),
+      );
+    }
+    shot(
+      'settings-hijri-$language-900',
+      path: '/prayer',
+      language: language,
+      size: _narrow,
+      prayerPage: (_) => const SingleChildScrollView(
+        padding: EdgeInsets.all(24),
+        child: PrayerTimeSettings(),
+      ),
+      then: (tester, page) async {
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('hijri-adjustment-value')),
+        );
+        await pumpFrames(tester);
+        await tester.tap(find.byIcon(FLucideIcons.plus).first);
+      },
+    );
+    testWidgets('print-page-$language', (tester) async {
+      final page = await PrayerPageHarness.pump(tester, language: language);
+      final labels = PrayerCalendarLabels(
+        lookupAppLocalizations(Locale(language)),
+      );
+      final days = page.container.read(prayerCalendarDaysProvider).value!;
+      await tester.runAsync(() async {
+        final png = await PrayerCalendarPrintPage(
+          title: labels.monthTitle(
+            page.container.read(prayerCalendarControllerProvider)!.month,
+          ),
+          subtitle: labels.otherCalendarSpan(
+            PrayerCalendarPaging.gregorian,
+            days,
+          ),
+          footer: labels.hijriSource(0),
+          days: days,
+          labels: labels,
+          timeFormat: page.container.read(timeFormatterProvider),
+        ).png();
+        await File('$folder/print-page-$language.png').writeAsBytes(png);
+      });
+    });
   }
   shot(
     'calendar-en-no-location',

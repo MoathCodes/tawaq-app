@@ -83,10 +83,13 @@ class PrayerCalendarDayDetail extends StatelessWidget {
         _Fact(
           label: l10n.prayerCalendarFastLength,
           hint: l10n.prayerCalendarFastLengthHint,
-          value: l10n.prayerCalendarHoursMinutes(
-            labels.number(fast.inHours),
-            labels.number(fast.inMinutes % 60),
-          ),
+          // A lone Arabic zero is a dot, easy to misread between two letters.
+          value: fast.inMinutes % 60 == 0
+              ? l10n.prayerCalendarHours(labels.number(fast.inHours))
+              : l10n.prayerCalendarHoursMinutes(
+                  labels.number(fast.inHours),
+                  labels.number(fast.inMinutes % 60),
+                ),
           spokenValue: l10n.prayerCalendarHoursMinutesSpoken(
             fast.inHours,
             fast.inMinutes % 60,

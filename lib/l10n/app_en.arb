@@ -1542,6 +1542,14 @@
   "prayerCalendarNotes": "Notes",
   "prayerCalendarFastLength": "Length of the fast",
   "prayerCalendarFastLengthHint": "From Fajr to Maghrib",
+  "prayerCalendarHours": "{hours} h",
+  "@prayerCalendarHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "prayerCalendarHoursMinutes": "{hours} h {minutes} min",
   "@prayerCalendarHoursMinutes": {
     "placeholders": {
@@ -1647,8 +1655,6 @@
       }
     }
   },
-  "qiblaDistanceLabel": "Distance",
-  "qiblaDirectionLabel": "Direction",
   "qiblaTrueNorthTitle": "This is not a magnetic compass",
   "qiblaTrueNorthNote": "The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.",
   "qiblaSunTitle": "Find it with the sun today",

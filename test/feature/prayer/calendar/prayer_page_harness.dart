@@ -79,6 +79,8 @@ class PrayerPageHarness {
     ThemeMode theme = ThemeMode.light,
     double textScale = 1,
     String path = '/prayer/calendar',
+    // Drawn at /prayer instead of the two buttons alone.
+    WidgetBuilder? prayerPage,
   }) async {
     await tester.binding.setSurfaceSize(size);
     tester.view.devicePixelRatio = 1;
@@ -118,12 +120,15 @@ class PrayerPageHarness {
           routes: [
             GoRoute(
               path: '/prayer',
-              builder: (context, _) => Center(
-                child: PrayerToolsRow(
-                  onOpenCalendar: () => const PrayerCalendarRoute().go(context),
-                  onOpenQibla: () => const QiblaRoute().go(context),
-                ),
-              ),
+              builder: (context, _) =>
+                  prayerPage?.call(context) ??
+                  Center(
+                    child: PrayerToolsRow(
+                      onOpenCalendar: () =>
+                          const PrayerCalendarRoute().go(context),
+                      onOpenQibla: () => const QiblaRoute().go(context),
+                    ),
+                  ),
               routes: [
                 GoRoute(
                   path: 'calendar',
@@ -183,7 +188,12 @@ class PrayerPageHarness {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // The live Prayer screen never stops animating.
+    if (prayerPage == null) {
+      await tester.pumpAndSettle();
+    } else {
+      await pumpFrames(tester);
+    }
     return PrayerPageHarness._(container, router, boundary);
   }
 
@@ -200,6 +210,13 @@ class PrayerPageHarness {
       image.dispose();
     },
   );
+}
+
+/// Two seconds of frames, for pages that never settle.
+Future<void> pumpFrames(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 /// Prepares timezones and date names.
