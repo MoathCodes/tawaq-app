@@ -12,6 +12,9 @@ import subprocess
 # Stable candidates rewrite the pubspec.yaml version before building. Nothing
 # else may differ from the reviewed commit.
 STABLE_ALLOWED_CHANGES = {' M pubspec.yaml'}
+# Files that hold the exact dependency versions of a platform.
+LOCK_FILES = ['pubspec.lock', 'macos/Podfile.lock',
+              'macos/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved']
 
 
 def run(command):
@@ -63,11 +66,18 @@ def main():
         if not tools[name]:
             raise ValueError(f'{name} did not report its version')
     locks = {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
-             for path in [root / 'pubspec.lock', *sorted((root / 'packages').glob('**/pubspec.lock'))]
+             for path in [*(root / name for name in LOCK_FILES), *sorted((root / 'packages').glob('**/pubspec.lock'))]
              if path.is_file()}
     version = args.build_identity or read_build_identity(root)
     status = run(['git', 'status', '--porcelain'])
-    check_working_tree(status, set() if args.require_clean else STABLE_ALLOWED_CHANGES)
+    try:
+        check_working_tree(status, set() if args.require_clean else STABLE_ALLOWED_CHANGES)
+    except ValueError:
+        # Some files can only be generated on this platform. The log is then the
+        # only place to copy them from.
+        run(['git', 'add', '--intent-to-add', '.'])
+        print(run(['git', '--no-pager', 'diff']))
+        raise
     record = {'candidate_sha': run(['git', 'rev-parse', 'HEAD']),
               'platform': args.platform, 'build_identity': version,
               'sdk': pinned, 'flutter': sdk, 'tools': tools,

@@ -13,6 +13,8 @@ import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_dialog.dart';
 
 /// Turns [delta] pages, or spreads when two pages are shown.
 void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
@@ -65,6 +67,9 @@ class QuranReadingShortcuts extends HookConsumerWidget {
         AppShortcut.quranPageNextSpace: () => movePage(1),
         AppShortcut.quranAyahNext: () => unawaited(moveAyah(1)),
         AppShortcut.quranAyahPrev: () => unawaited(moveAyah(-1)),
+        AppShortcut.quranBookmark: () =>
+            unawaited(toggleReadingBookmark(context, ref)),
+        AppShortcut.quranLibrary: () => unawaited(showQuranLibrary(context)),
       };
       KeyEventResult handle(KeyEvent event) {
         if ((event is! KeyDownEvent && event is! KeyRepeatEvent) ||

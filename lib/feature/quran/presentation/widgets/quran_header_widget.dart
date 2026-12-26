@@ -7,6 +7,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_header_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/scale/quran_zoom_control.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_panel.dart';
@@ -44,7 +45,7 @@ class QuranHeaderWidget extends ConsumerWidget {
             ref,
             showLabels:
                 constraints.maxWidth >=
-                860 * ((context.theme.typography.body.sm.fontSize ?? 14) / 14),
+                950 * ((context.theme.typography.body.sm.fontSize ?? 14) / 14),
           ),
         ),
       ),
@@ -125,6 +126,7 @@ class QuranHeaderWidget extends ConsumerWidget {
           icon: FLucideIcons.notebookPen,
           onPress: onNotes,
         ),
+        const QuranLibraryHeaderActions(),
         FPopover(
           semanticsLabel: l10n.quranNavigation,
           popoverBuilder: (context, _) => ConstrainedBox(

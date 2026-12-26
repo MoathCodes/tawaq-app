@@ -43,8 +43,10 @@ class LinuxAutostart {
 
   File get registration =>
       File(p.join(_configHome, 'autostart', '$tawaqDesktopIdentity.desktop'));
+
+  /// `TryExec` makes the desktop skip the entry once Tawaq is uninstalled.
   String get _entry =>
-      '[Desktop Entry]\nType=Application\nName=Tawaq\nExec=${desktopExecArgument(executable)}\nIcon=$tawaqDesktopIdentity\nTerminal=false\nX-GNOME-Autostart-enabled=true\n';
+      '[Desktop Entry]\nType=Application\nName=Tawaq\nTryExec=${executable.replaceAll('\\', '\\\\')}\nExec=${desktopExecArgument(executable)}\nIcon=tawaq\nTerminal=false\nX-GNOME-Autostart-enabled=true\n';
 
   Future<bool> isEnabled() async {
     final file = registration;

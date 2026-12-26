@@ -165,9 +165,9 @@ class TawaqDialogShell extends StatelessWidget {
     );
 
     final padded = Padding(padding: padding, child: child);
-    final body = scrollableBody
-        ? Flexible(child: SingleChildScrollView(child: padded))
-        : padded;
+    final body = Flexible(
+      child: scrollableBody ? SingleChildScrollView(child: padded) : padded,
+    );
 
     return Center(
       child: ConstrainedBox(

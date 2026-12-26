@@ -88,6 +88,7 @@ dependencies:
     sdk: flutter
   pdf: ^3.13.1
   characters: ^1.4.1
+  file_selector: ^1.1.0
   marionette_flutter: ^1.1.0
   marionette_logger: ^1.1.0
   marionette_material: ^1.1.0

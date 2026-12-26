@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-import urllib.request
 
 PLATFORMS = {'linux-x64', 'windows-x64', 'macos-arm64', 'macos-x64'}
 REQUIRED_ASSETS = [
@@ -57,8 +56,6 @@ def validate(record, revision, sdk, selected_platforms, action, release_version=
     for asset in assets:
         if not re.fullmatch(r'[0-9a-f]{64}', asset.get('sha256', '')):
             raise ValueError('Each candidate artifact needs a SHA-256 digest')
-        if not asset.get('url', '').startswith('https://'):
-            raise ValueError('Each reviewed candidate artifact needs an HTTPS download URL')
     return assets
 
 
@@ -91,22 +88,13 @@ def main():
     parser.add_argument('--platforms', required=True)
     parser.add_argument('--action', required=True)
     parser.add_argument('--release-version', default='')
-    parser.add_argument('--download-to')
-    parser.add_argument('--verify-directory')
+    parser.add_argument('--verify-directory', required=True)
     args = parser.parse_args()
     record = json.loads(Path(args.record).read_text())
     assets = validate(record, args.revision, args.sdk, args.platforms, args.action, args.release_version)
-    if not args.download_to and not args.verify_directory:
-        parser.error('Verify actual staged files or download the reviewed candidate')
-    root = Path(args.download_to or args.verify_directory)
-    root.mkdir(parents=True, exist_ok=True)
+    root = Path(args.verify_directory)
     for asset in assets:
-        path = root / asset['name']
-        if args.download_to:
-            with urllib.request.urlopen(asset['url'], timeout=60) as response, path.open('wb') as destination:
-                while block := response.read(1024 * 1024):
-                    destination.write(block)
-        verify_file(path, asset['sha256'])
+        verify_file(root / asset['name'], asset['sha256'])
     verify_toolchains(root, record)
     (root / 'SHA256SUMS').write_text(''.join(f"{asset['sha256']}  {asset['name']}\n" for asset in assets))
     (root / 'release-manifest.json').write_text(json.dumps(record, indent=2) + '\n')

@@ -11,15 +11,17 @@ fail() {
   exit 1
 }
 
+# The first matching file, or nothing. A release can lack this platform.
 asset_url() {
-  local expression="$1"
-  printf '%s' "$release_json" | grep -oE 'https://[^"[:space:]]+' | grep -E "$expression" | head -n 1
+  local release_json="$1" expression="$2"
+  printf '%s' "$release_json" | grep -oE 'https://[^"[:space:]]+' | grep -E "$expression" | sed -n 1p || true
 }
 
 checksum() {
   local file="$1"
   local expected actual
-  expected="$(curl -fsSL "$checksums_url" | awk -v file="$file" '$2 == file { print $1; exit }')"
+  expected="$(curl -fsSL "$checksums_url" | awk -v file="$file" '$2 == file { print $1 }')" ||
+    fail 'Could not download the published checksums.'
   [[ -n "$expected" ]] || fail "No checksum was published for $file."
   if command -v shasum >/dev/null; then
     actual="$(shasum -a 256 "$archive_path" | awk '{print $1}')"
@@ -29,10 +31,6 @@ checksum() {
   [[ "$expected" == "$actual" ]] || fail 'The downloaded archive did not match its published checksum.'
 }
 
-release_json="$(curl -fsSL "$api?per_page=20")" || fail 'Could not reach the Tawaq release service.'
-checksums_url="$(asset_url '/SHA256SUMS$')"
-[[ -n "$checksums_url" ]] || fail 'The latest Tawaq release has no SHA256SUMS file.'
-
 case "$(uname -s):$(uname -m)" in
   Darwin:arm64) asset_expression='/tawaq-[^/]*-macos-arm64-installer\.zip$' ;;
   Darwin:x86_64) asset_expression='/tawaq-[^/]*-macos-x64-installer\.zip$' ;;
@@ -40,8 +38,18 @@ case "$(uname -s):$(uname -m)" in
   *) fail "Unsupported platform: $(uname -s) $(uname -m)" ;;
 esac
 
-download_url="$(asset_url "$asset_expression")"
-[[ -n "$download_url" ]] || fail 'No matching Tawaq installer archive was found in the latest beta release.'
+# The latest stable release, or else the newest beta that has this platform.
+latest="$(curl -fsSL "$api/latest" 2>/dev/null || true)"
+download_url="$(asset_url "$latest" "$asset_expression")"
+page=1
+while [[ -z "$download_url" ]]; do
+  releases="$(curl -fsSL "$api?per_page=100&page=$page")" || fail 'Could not reach the Tawaq release service.'
+  [[ "$releases" == *'"tag_name"'* ]] || break
+  download_url="$(asset_url "$releases" "$asset_expression")"
+  page=$((page + 1))
+done
+[[ -n "$download_url" ]] || fail "No Tawaq release has an installer for this computer yet. See https://github.com/$repo/releases"
+checksums_url="${download_url%/*}/SHA256SUMS"
 archive_name="${download_url##*/}"
 archive_path="$temporary_dir/$archive_name"
 
@@ -62,4 +70,5 @@ fi
 installer="$(find "$extract_dir" -type f -name install.sh -print -quit)"
 [[ -n "$installer" ]] || fail 'The installer archive has no install.sh file.'
 chmod +x "$installer"
-exec "$installer" "$@"
+# Not exec: the cleanup above only runs when this script itself ends.
+"$installer" "$@"

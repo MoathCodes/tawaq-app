@@ -16,14 +16,27 @@ List<SingleActivator> desktopModShortcut(
   LogicalKeyboardKey key, {
   bool shift = false,
   bool alt = false,
+  bool includeRepeats = true,
 }) {
   if (usesMetaModifier) {
     return [
-      SingleActivator(key, meta: true, shift: shift, alt: alt),
+      SingleActivator(
+        key,
+        meta: true,
+        shift: shift,
+        alt: alt,
+        includeRepeats: includeRepeats,
+      ),
     ];
   }
   return [
-    SingleActivator(key, control: true, shift: shift, alt: alt),
+    SingleActivator(
+      key,
+      control: true,
+      shift: shift,
+      alt: alt,
+      includeRepeats: includeRepeats,
+    ),
   ];
 }
 
