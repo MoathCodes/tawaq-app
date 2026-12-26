@@ -21,7 +21,9 @@ import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
+import 'package:tawaq/feature/prayer/domain/reminders/reminder_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_tools_row.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -62,6 +64,14 @@ PrayerSettings riyadhSettings({String name = 'Riyadh'}) =>
       iqamahSettings: {Prayer.fajr: 25, Prayer.maghrib: 10},
     );
 
+class _FakeReminders extends ReminderSettingsNotifier {
+  _FakeReminders(this.initial);
+  final ReminderSettings initial;
+
+  @override
+  Future<ReminderSettings> build() async => initial;
+}
+
 /// The prayer pages under their real paths, beside the real sidebar.
 class PrayerPageHarness {
   PrayerPageHarness._(this.container, this.router, this.boundary);
@@ -81,6 +91,7 @@ class PrayerPageHarness {
     String path = '/prayer/calendar',
     // Drawn at /prayer instead of the two buttons alone.
     WidgetBuilder? prayerPage,
+    ReminderSettings reminders = const ReminderSettings(),
   }) async {
     await tester.binding.setSurfaceSize(size);
     tester.view.devicePixelRatio = 1;
@@ -96,6 +107,7 @@ class PrayerPageHarness {
         ),
         localeProvider.overrideWith(() => _FakeLocale(language)),
         sidebarSettingsProvider.overrideWith(_FakeSidebar.new),
+        reminderSettingsProvider.overrideWith(() => _FakeReminders(reminders)),
         appClockProvider.overrideWith(
           (ref) => Stream.value(now ?? DateTime.utc(2026, 12, 26, 9)),
         ),
