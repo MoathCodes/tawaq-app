@@ -253,21 +253,12 @@ int prayerCalendarDayKey(Ref ref) {
   );
 }
 
-/// Minute-bucket signal from the live prayer-day stream.
+/// Live day at minute resolution.
 ///
 /// Perf gate: schedule/card/fortress UIs watch this instead of the 1 Hz stream
-/// so they recompute at most once per minute.
-@riverpod
-int currentMinuteBucket(Ref ref) {
-  return ref.watch(
-    prayerDayProvider.select(
-      (asyncDay) => (asyncDay.value?.now.millisecondsSinceEpoch ?? 0) ~/ 60000,
-    ),
-  );
-}
-
-/// Minute-resolution snapshot that also invalidates on timeline replacement.
-/// Settings/location changes must not wait for the next clock bucket.
+/// so they recompute about once per minute. Two changes do not wait for the
+/// next minute: a new timeline (settings, location), and the start of a prayer,
+/// which falls on any second.
 @Riverpod(keepAlive: true)
 PrayerDaySnapshot? prayerMinuteSnapshot(Ref ref) {
   ref.watch(
@@ -275,7 +266,15 @@ PrayerDaySnapshot? prayerMinuteSnapshot(Ref ref) {
       final day = value.value;
       return day == null
           ? null
-          : (day.bundle, day.now.millisecondsSinceEpoch ~/ 60000);
+          : (
+              day.bundle,
+              day.now.millisecondsSinceEpoch ~/ 60000,
+              getCurrentPrayer(
+                currentTime: day.now,
+                location: day.location,
+                timeline: day.timeline,
+              ),
+            );
     }),
   );
   return ref.read(prayerDayProvider).value;
