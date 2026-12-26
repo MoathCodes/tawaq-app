@@ -25,16 +25,24 @@ The Fortress shows four collections beside Hisn al-Muslim. They are all in
 
 | Collection | Book and author | Source and version | Terms |
 | --- | --- | --- | --- |
-| Quranic duas (53) and Sunnah duas (96) | الدعاء من الكتاب والسنة, Sa'id ibn 'Ali ibn Wahf al-Qahtani | [IslamHouse book 1170](https://enc.islamhouse.com/en/books/1170/1), collected 2026-12-26 | None stated |
-| Morning and evening adhkar (17) | الأذكار التي تقال صباحًا ومساءً, Muhammad ibn Salih al-Uthaymeen, dated 20-1-1418 AH | [IslamHouse book 12290](https://enc.islamhouse.com/en/books/12290/1), collected 2026-12-26 | None stated |
+| Quranic duas (53) and Sunnah duas (96) | الدعاء من الكتاب والسنة, Sa'id ibn 'Ali ibn Wahf al-Qahtani | [IslamHouse book 1170](https://enc.islamhouse.com/en/books/1170/1), collected 2026-12-26 | Free for developers, with the source credited |
+| Morning and evening adhkar (17) | الأذكار التي تقال صباحًا ومساءً, Muhammad ibn Salih al-Uthaymeen, dated 20-1-1418 AH | [IslamHouse book 12290](https://enc.islamhouse.com/en/books/12290/1), collected 2026-12-26 | Free for developers, with the source credited |
 | Ruqyah: long (190), medium (72) and short (33) | Khalid al-Juraisi | [muslimpack/Ruqayyah](https://github.com/muslimpack/Ruqayyah), commit 86a4b10 of 2026-11-20 | GPL-3.0 |
 
 Hisn al-Muslim's files and its commentary also come from a GPL-3.0 repository.
 
-**Two questions about terms are open.** IslamHouse publishes both books without
-saying whether an app may include them. Nobody has decided what the GPL-3.0 of
-the two muslimpack repositories asks of an app that includes their data. Settle
-both before the next public release.
+Permission to include these texts:
+
+- **IslamHouse (both books):** allowed. The team behind IslamHouse, QuranEnc and
+  HadeethEnc wrote to Tawaq's owner that developers may use their content at no
+  cost if the source is credited. The About page credits IslamHouse, and each
+  collection names its author. Recorded 2026-12-26.
+- **Hisn al-Muslim:** allowed. The author of HisnElmoslem_App answered on
+  2026-03-28 that Tawaq may use the app's databases
+  ([discussion 57](https://github.com/muslimpack/HisnElmoslem_App/discussions/57)).
+- **Ruqyah:** allowed by its GPL-3.0 license, which asks that the license text and
+  a note of our changes travel with the data. Both are in
+  `packages/hisn_elmoslem/LICENSE`, which Flutter puts in every build.
 
 How the texts are handled:
 

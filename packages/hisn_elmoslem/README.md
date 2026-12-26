@@ -651,4 +651,4 @@ packages/hisn_elmoslem/
 
 ## License
 
-Data originates from the HisnElmoslem_App project. Refer to the upstream repository for content licensing. Package code follows the Tawaq project license.
+The Hisn al-Muslim and ruqyah data come from Muslim Pack under GPL-3.0; see [LICENSE](LICENSE) for what it covers. Package code follows the Tawaq project license.
