@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
@@ -47,7 +48,7 @@ void main() {
     final windowCalls = <String>[];
     final audio = _Audio();
     var flushes = 0;
-    var canSave = false;
+    Future<void> Function() save = () async => throw StateError('disk full');
     late final ProviderContainer container;
     AppExitResponse? answerAfterDestroy;
 
@@ -61,7 +62,7 @@ void main() {
           // macOS asks again when Tawaq itself ends the app.
           answerAfterDestroy = await container
               .read(desktopWindowControllerProvider)
-              .handleExitRequest();
+              .answerExitRequest();
         }
         return call.method.startsWith('is') ? false : null;
       });
@@ -77,7 +78,7 @@ void main() {
         quranNotesStoreProvider.overrideWith(
           () => _Notes(() async {
             flushes++;
-            if (!canSave) throw StateError('disk full');
+            await save();
           }),
         ),
       ],
@@ -85,14 +86,25 @@ void main() {
     addTearDown(container.dispose);
     final controller = container.read(desktopWindowControllerProvider);
 
-    expect(await controller.handleExitRequest(), AppExitResponse.cancel);
+    // The save fails, so Tawaq stays open and says so.
+    expect(await controller.answerExitRequest(), AppExitResponse.cancel);
+    await pumpEventQueue();
     expect(container.read(desktopQuitFailureProvider), isTrue);
     expect(windowCalls, contains('show'));
+    expect(windowCalls, isNot(contains('destroy')));
     expect(audio.disposed, 0);
 
-    canSave = true;
+    // Cmd+Q twice during a slow save shares one shutdown and never skips it.
+    final saving = Completer<void>();
+    save = () => saving.future;
+    expect(await controller.answerExitRequest(), AppExitResponse.cancel);
+    expect(await controller.answerExitRequest(), AppExitResponse.cancel);
+    expect(flushes, 2);
+    expect(windowCalls, isNot(contains('destroy')));
+
+    saving.complete();
     await controller.quit();
-    expect(windowCalls, contains('destroy'));
+    expect(windowCalls.where((call) => call == 'destroy'), hasLength(1));
     expect(answerAfterDestroy, AppExitResponse.exit);
     expect(flushes, 2);
     expect(audio.disposed, 1);

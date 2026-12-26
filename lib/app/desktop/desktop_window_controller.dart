@@ -92,9 +92,7 @@ class DesktopWindowController {
     await shutdownDesktop(_ref);
   }
 
-  /// Answers a quit that did not start in Tawaq, such as Cmd+Q on macOS.
-  Future<AppExitResponse> handleExitRequest() async =>
-      await prepareDesktopQuit(_ref)
-      ? AppExitResponse.exit
-      : AppExitResponse.cancel;
+  /// Answers Cmd+Q and other quit requests of macOS.
+  Future<AppExitResponse> answerExitRequest() async =>
+      answerMacExitRequest(_ref);
 }
