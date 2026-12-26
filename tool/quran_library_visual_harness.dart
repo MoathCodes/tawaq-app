@@ -161,6 +161,10 @@ Future<void> _run() async {
     container.read(themeProvider.notifier)
       ..setThemeMode(look.mode)
       ..setAppTextScale(look.scale);
+    await until(
+      () => WidgetsBinding.instance.renderViews.first.size == look.size,
+      'a window of ${look.size}',
+    );
     await wait(1200);
 
     Future<void> shoot(String name) async {
