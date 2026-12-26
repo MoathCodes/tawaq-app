@@ -552,9 +552,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get footnote => 'الحاشية';
 
   @override
-  String get fortressAllChapters => 'كل الأذكار';
-
-  @override
   String get fortressBenefit => 'الفائدة';
 
   @override
@@ -4156,5 +4153,188 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String hadithAbuDawud(String number) {
     return 'سنن أبي داود $number، صححه الألباني';
+  }
+
+  @override
+  String get fortressBookHisn => 'حصن المسلم';
+
+  @override
+  String get fortressBookIbnUthaymeen => 'الأذكار التي تقال صباحًا ومساءً';
+
+  @override
+  String get fortressBookDua => 'الدعاء من الكتاب والسنة';
+
+  @override
+  String get fortressBookRuqyah => 'الرقية الشرعية';
+
+  @override
+  String get fortressAuthorQahtani => 'سعيد بن علي بن وهف القحطاني';
+
+  @override
+  String get fortressAuthorIbnUthaymeen => 'محمد بن صالح العثيمين';
+
+  @override
+  String get fortressAuthorJuraisi => 'خالد الجريسي';
+
+  @override
+  String get fortressHisnTab => 'الحصن';
+
+  @override
+  String get fortressCollections => 'المجموعات';
+
+  @override
+  String get fortressNoReference => 'لا يذكر الكتاب مصدرًا لهذا الذكر.';
+
+  @override
+  String fortressGrading(String grading) {
+    return 'الحكم: $grading';
+  }
+
+  @override
+  String get fortressOwnAdhkar => 'أذكاري';
+
+  @override
+  String get fortressOwnNotice => 'نص أضفته بنفسك';
+
+  @override
+  String get fortressOwnWriter => 'الكاتب';
+
+  @override
+  String get fortressOwnSharedNotice => 'نص شخصي أضافه من يشاركه.';
+
+  @override
+  String get fortressOwnAdd => 'إضافة ذكر';
+
+  @override
+  String get fortressOwnEdit => 'تعديل الذكر';
+
+  @override
+  String get fortressOwnDelete => 'حذف الذكر';
+
+  @override
+  String get fortressOwnMoveUp => 'نقل إلى أعلى';
+
+  @override
+  String get fortressOwnMoveDown => 'نقل إلى أسفل';
+
+  @override
+  String get fortressOwnDeleted => 'حُذف الذكر';
+
+  @override
+  String get fortressOwnEditorHint =>
+      'يظهر في «أذكاري» على أنه نص أضفته بنفسك.';
+
+  @override
+  String get fortressOwnTextField => 'نص الذكر';
+
+  @override
+  String get fortressOwnTextHint => 'اكتب الذكر أو ألصقه هنا';
+
+  @override
+  String get fortressOwnSourceField => 'المصدر (اختياري)';
+
+  @override
+  String get fortressOwnSourceHint => 'الكتاب ورقم الحديث مثلًا';
+
+  @override
+  String get fortressOwnNoteField => 'ملاحظتك';
+
+  @override
+  String get fortressOwnNoteHint => 'ملاحظة اختيارية لك';
+
+  @override
+  String get fortressOwnDiscardTitle => 'تجاهل ما كتبته؟';
+
+  @override
+  String get fortressOwnDiscardBody => 'لم تحفظ التغييرات بعد.';
+
+  @override
+  String get fortressOwnKeepEditing => 'متابعة الكتابة';
+
+  @override
+  String get fortressOwnDiscard => 'تجاهل';
+
+  @override
+  String get fortressOwnSaveFailed => 'تعذّر حفظ أذكارك. حاول مرة أخرى.';
+
+  @override
+  String get fortressOwnLoadFailed => 'تعذّر تحميل أذكارك';
+
+  @override
+  String get fortressOwnEmptyTitle => 'لم تضف أذكارًا بعد';
+
+  @override
+  String get fortressOwnEmptyHint =>
+      'أضف ذكرًا لتقرأه وتعدّه وتبحث عنه مع بقية الأذكار.';
+
+  @override
+  String get fortressUndo => 'تراجع';
+
+  @override
+  String get fortressTasbih => 'المسبحة';
+
+  @override
+  String get fortressTasbihChoose => 'اختر ما تسبّح به';
+
+  @override
+  String get fortressTasbihChange => 'تغيير الذكر';
+
+  @override
+  String get fortressTasbihWrite => 'كتابة ذكر جديد';
+
+  @override
+  String get fortressTasbihTarget => 'الهدف';
+
+  @override
+  String get fortressTasbihOther => 'عدد آخر';
+
+  @override
+  String get fortressTasbihNoTarget => 'بلا هدف';
+
+  @override
+  String get fortressTasbihReset => 'البدء من الصفر';
+
+  @override
+  String get fortressTasbihResetDone => 'بدأ العد من الصفر';
+
+  @override
+  String get fortressTasbihSinceReset => 'هذا العد';
+
+  @override
+  String get fortressTasbihToday => 'اليوم';
+
+  @override
+  String get fortressTasbihTotal => 'المجموع';
+
+  @override
+  String get fortressTasbihHint =>
+      'انقر على العداد أو اضغط مسافة أو Enter للعد · Backspace للتراجع';
+
+  @override
+  String get fortressTasbihSaveFailed => 'تعذّر حفظ العد. حاول مرة أخرى.';
+
+  @override
+  String get fortressTasbihLoadFailed => 'تعذّر تحميل المسبحة';
+
+  @override
+  String get backupSectionTasbih => 'عدّ المسبحة';
+
+  @override
+  String fortressTasbihRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اكتملت $count دورة',
+      few: 'اكتملت $count دورات',
+      two: 'اكتملت دورتان',
+      one: 'اكتملت دورة واحدة',
+      zero: 'لم تكتمل دورة بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fortressTasbihTotalOf(int count) {
+    return 'المجموع: $count';
   }
 }

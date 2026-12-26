@@ -1,6 +1,7 @@
 enum FortressShareInclude {
   repetition,
   source,
+  note,
   virtue,
   sharh,
   hadith,

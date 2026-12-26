@@ -539,9 +539,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get footnote => 'Footnote';
 
   @override
-  String get fortressAllChapters => 'All adhkar';
-
-  @override
   String get fortressBenefit => 'Benefit';
 
   @override
@@ -4060,5 +4057,188 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String hadithAbuDawud(String number) {
     return 'Sunan Abi Dawud $number, graded sahih by al-Albani';
+  }
+
+  @override
+  String get fortressBookHisn => 'Hisn al-Muslim';
+
+  @override
+  String get fortressBookIbnUthaymeen =>
+      'Adhkar said in the morning and evening';
+
+  @override
+  String get fortressBookDua => 'Dua from the Quran and Sunnah';
+
+  @override
+  String get fortressBookRuqyah => 'Ruqyah';
+
+  @override
+  String get fortressAuthorQahtani => 'Sa’id ibn Ali ibn Wahf al-Qahtani';
+
+  @override
+  String get fortressAuthorIbnUthaymeen => 'Muhammad ibn Salih al-Uthaymeen';
+
+  @override
+  String get fortressAuthorJuraisi => 'Khalid al-Juraisi';
+
+  @override
+  String get fortressHisnTab => 'Hisn';
+
+  @override
+  String get fortressCollections => 'Collections';
+
+  @override
+  String get fortressNoReference => 'The book gives no source for this item.';
+
+  @override
+  String fortressGrading(String grading) {
+    return 'Grading: $grading';
+  }
+
+  @override
+  String get fortressOwnAdhkar => 'My adhkar';
+
+  @override
+  String get fortressOwnNotice => 'Text you added yourself';
+
+  @override
+  String get fortressOwnWriter => 'Writer';
+
+  @override
+  String get fortressOwnSharedNotice =>
+      'Personal text, added by the person sharing it.';
+
+  @override
+  String get fortressOwnAdd => 'Add a dhikr';
+
+  @override
+  String get fortressOwnEdit => 'Edit dhikr';
+
+  @override
+  String get fortressOwnDelete => 'Delete dhikr';
+
+  @override
+  String get fortressOwnMoveUp => 'Move up';
+
+  @override
+  String get fortressOwnMoveDown => 'Move down';
+
+  @override
+  String get fortressOwnDeleted => 'Dhikr deleted';
+
+  @override
+  String get fortressOwnEditorHint =>
+      'It appears in My adhkar, marked as text you added yourself.';
+
+  @override
+  String get fortressOwnTextField => 'Text';
+
+  @override
+  String get fortressOwnTextHint => 'Write or paste the dhikr here';
+
+  @override
+  String get fortressOwnSourceField => 'Source (optional)';
+
+  @override
+  String get fortressOwnSourceHint => 'For example, the book and hadith number';
+
+  @override
+  String get fortressOwnNoteField => 'Your note';
+
+  @override
+  String get fortressOwnNoteHint => 'An optional note to yourself';
+
+  @override
+  String get fortressOwnDiscardTitle => 'Discard what you wrote?';
+
+  @override
+  String get fortressOwnDiscardBody => 'Your changes are not saved yet.';
+
+  @override
+  String get fortressOwnKeepEditing => 'Keep editing';
+
+  @override
+  String get fortressOwnDiscard => 'Discard';
+
+  @override
+  String get fortressOwnSaveFailed => 'Could not save your adhkar. Try again.';
+
+  @override
+  String get fortressOwnLoadFailed => 'Could not load your adhkar';
+
+  @override
+  String get fortressOwnEmptyTitle => 'You have not added any adhkar yet';
+
+  @override
+  String get fortressOwnEmptyHint =>
+      'Add one to read it, count it and find it in search with the others.';
+
+  @override
+  String get fortressUndo => 'Undo';
+
+  @override
+  String get fortressTasbih => 'Tasbih';
+
+  @override
+  String get fortressTasbihChoose => 'Choose a phrase';
+
+  @override
+  String get fortressTasbihChange => 'Change phrase';
+
+  @override
+  String get fortressTasbihWrite => 'Write a new phrase';
+
+  @override
+  String get fortressTasbihTarget => 'Target';
+
+  @override
+  String get fortressTasbihOther => 'Other';
+
+  @override
+  String get fortressTasbihNoTarget => 'None';
+
+  @override
+  String get fortressTasbihReset => 'Reset count';
+
+  @override
+  String get fortressTasbihResetDone => 'Count reset';
+
+  @override
+  String get fortressTasbihSinceReset => 'This count';
+
+  @override
+  String get fortressTasbihToday => 'Today';
+
+  @override
+  String get fortressTasbihTotal => 'All time';
+
+  @override
+  String get fortressTasbihHint =>
+      'Click the counter, or press Space or Enter, to count · Backspace to undo';
+
+  @override
+  String get fortressTasbihSaveFailed => 'Could not save the count. Try again.';
+
+  @override
+  String get fortressTasbihLoadFailed => 'Could not load the tasbih';
+
+  @override
+  String get backupSectionTasbih => 'Tasbih counts';
+
+  @override
+  String fortressTasbihRounds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rounds finished',
+      one: '1 round finished',
+      zero: 'No round finished yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fortressTasbihTotalOf(int count) {
+    return 'All time: $count';
   }
 }

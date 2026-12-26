@@ -44,6 +44,9 @@ ORDER BY titleId, "order" ASC
 LIMIT ? OFFSET ?
 ''', [...where.args, query.limit, query.offset]);
 
+    if (query.limit < 0 && query.offset == 0) {
+      return (rows.length, rows.map(HisnRowMapper.mapContent).toList());
+    }
     final countRows = _database.hisn.select('''
 SELECT COUNT(*) AS count FROM contents
 ${where.clause}

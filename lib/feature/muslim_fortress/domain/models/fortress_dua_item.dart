@@ -1,7 +1,8 @@
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
-/// A single dhikr/supplication loaded from Hisn content.
+/// A single dhikr or dua, bundled or written by the user.
 class FortressDuaItem {
   /// Creates a dhikr item.
   const new({
@@ -10,14 +11,17 @@ class FortressDuaItem {
     required this.text,
     required this.targetCount,
     required this.lines,
+    this.collection = FortressCollection.hisn,
     this.source,
+    this.grading,
+    this.note,
     this.virtue,
     this.commentary,
     this.commentaryFlags,
     this.audioUrl,
   });
 
-  /// Hisn content id.
+  /// Content id. Unique across every collection.
   final int contentId;
 
   /// Parent chapter title for display.
@@ -32,8 +36,17 @@ class FortressDuaItem {
   /// Structured lines (prose, Quran ranges, mushaf pages).
   final List<HisnContentLine> lines;
 
+  /// The book this item comes from.
+  final FortressCollection collection;
+
   /// Takhreej / source reference.
   final String? source;
+
+  /// The grading word its data has, as it is.
+  final String? grading;
+
+  /// The user's own note on an item they wrote.
+  final String? note;
 
   /// Fadl / virtue text when present.
   final String? virtue;
@@ -102,6 +115,29 @@ class FortressDuaItem {
 
   /// Whether a takhreej line exists.
   bool get hasSource => reference != null && reference!.trim().isNotEmpty;
+
+  /// Whether the user wrote this item.
+  bool get isOwn => collection == FortressCollection.own;
+
+  /// Whether a bundled collection gives no reference for this item.
+  ///
+  /// The interface says so, so the gap does not look like an error.
+  bool get lacksReference =>
+      !hasSource && !isOwn && collection != FortressCollection.hisn;
+
+  /// The reference with its grading, or a line that says there is none.
+  String? sourceText(AppLocalizations l10n) {
+    if (lacksReference) return l10n.fortressNoReference;
+    if (!hasSource) return null;
+    final grading = this.grading;
+    return grading == null || grading.trim().isEmpty
+        ? source
+        // Isolated, so an English label stays in order beside Arabic.
+        : '$source\n\u2068${l10n.fortressGrading(grading.trim())}\u2069';
+  }
+
+  /// Whether the user added a note.
+  bool get hasNote => note != null && note!.trim().isNotEmpty;
 
   /// Virtue, on-demand study, or both.
   bool get hasInsights => hasVirtue || hasStudyContent;

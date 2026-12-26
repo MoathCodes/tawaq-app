@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -9,6 +10,10 @@ import 'package:tawaq/app/backup/settings_backup_sections.dart';
 import 'package:tawaq/feature/backup/domain/backup_section.dart';
 import 'package:tawaq/feature/hadith/data/models/hadith_favorite.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
@@ -32,6 +37,8 @@ const kHiveBoxesInBackup = <String, String>{
   'quran_ayah_notes': 'Included: reflections.',
   kQuranBookmarksBox: 'Included.',
   kKhatmahsBox: 'Included.',
+  kOwnAdhkarBox: 'Included.',
+  kTasbihCountsBox: 'Included.',
   'hadith_favorites': 'Included: saved hadiths.',
   'hadith_recent_searches': 'Left out: the last 12 searches, not saved work.',
   'prayer_completions_meta': 'Left out: marks a one-time repair on this disk.',
@@ -135,7 +142,72 @@ List<BackupSection> buildAppBackupSections({
       decode: (_, json) => json! as String,
       refresh: () => reload(hadithFavoritesStoreProvider),
     ),
+    BoxBackupSection<String, OwnDhikr>(
+      id: BackupSectionId.ownAdhkar,
+      box: Box(kOwnAdhkarBox),
+      keyFromWire: (wire) => wire,
+      encode: (dhikr) => dhikr.toJson(),
+      decode: (key, json) {
+        final dhikr = OwnDhikr.fromJson(json! as Map<String, dynamic>);
+        if (!dhikr.isValid || dhikr.key != key) {
+          throw FormatException('Impossible dhikr', key);
+        }
+        return dhikr;
+      },
+      refresh: () => reload(ownAdhkarStoreProvider),
+    ),
+    BoxBackupSection<String, TasbihCount>(
+      id: BackupSectionId.tasbihCounts,
+      box: Box(kTasbihCountsBox),
+      keyFromWire: (wire) => wire,
+      encode: _tasbihToWire,
+      decode: (key, json) {
+        final row = TasbihCount.fromJson(json! as Map<String, dynamic>);
+        if (!row.isValid || row.key != key) {
+          throw FormatException('Impossible tasbih count', key);
+        }
+        return row.copyWith(lastUsedAt: row.lastUsedAt.toLocal());
+      },
+      merge: mergeTasbihCounts,
+      refresh: () => reload(tasbihCountsStoreProvider),
+    ),
   ];
+}
+
+Map<String, dynamic> _tasbihToWire(TasbihCount row) => {
+  ...row.toJson(),
+  'lastUsedAt': _instantToWire(row.lastUsedAt),
+};
+
+/// Adds missing phrases. A phrase counted on both sides keeps the count used
+/// last and the larger totals.
+///
+/// The two totals are not added up: the file may hold the same counts as this
+/// computer, and restoring it twice would double them.
+BackupItems mergeTasbihCounts(BackupItems current, BackupItems incoming) {
+  TasbihCount decode(Object? json) =>
+      TasbihCount.fromJson(json! as Map<String, dynamic>);
+  final merged = {...current};
+  for (final MapEntry(:key, :value) in incoming.entries) {
+    if (!current.containsKey(key)) {
+      merged[key] = value;
+      continue;
+    }
+    final ours = decode(current[key]);
+    final theirs = decode(value);
+    final (last, other) = theirs.lastUsedAt.isAfter(ours.lastUsedAt)
+        ? (theirs, ours)
+        : (ours, theirs);
+    final day = other.day.compareTo(last.day) > 0 ? other.day : last.day;
+    merged[key] = _tasbihToWire(
+      last.copyWith(
+        total: math.max(last.total, other.total),
+        day: day,
+        dayCount: math.max(last.countOn(day), other.countOn(day)),
+      ),
+    );
+  }
+  return merged;
 }
 
 /// Local times carry no zone in ISO text, so instants are written in UTC.

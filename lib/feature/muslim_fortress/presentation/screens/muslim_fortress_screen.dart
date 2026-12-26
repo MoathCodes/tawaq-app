@@ -100,7 +100,7 @@ class MuslimFortressScreen extends HookConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FButton(
-                  onPress: () => ref.invalidate(fortressRepositoryProvider),
+                  onPress: () => reloadFortress(ref),
                   child: Text(l10n.fortressRetry),
                 ),
               ],
@@ -194,11 +194,10 @@ class MuslimFortressScreen extends HookConsumerWidget {
                                             variant: .ghost,
                                             onPress: () =>
                                                 compactReading.value = false,
-                                            prefix: Icon(
-                                              Directionality.of(context) ==
-                                                      TextDirection.rtl
-                                                  ? FLucideIcons.arrowRight
-                                                  : FLucideIcons.arrowLeft,
+                                            // Mirrors itself in right-to-left
+                                            // layouts.
+                                            prefix: const Icon(
+                                              FLucideIcons.arrowLeft,
                                             ),
                                             child: Text(
                                               l10n.fortressBackToCatalog,

@@ -1022,12 +1022,6 @@ abstract class AppLocalizations {
   /// **'Footnote'**
   String get footnote;
 
-  /// No description provided for @fortressAllChapters.
-  ///
-  /// In en, this message translates to:
-  /// **'All adhkar'**
-  String get fortressAllChapters;
-
   /// No description provided for @fortressBenefit.
   ///
   /// In en, this message translates to:
@@ -6929,6 +6923,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sunan Abi Dawud {number}, graded sahih by al-Albani'**
   String hadithAbuDawud(String number);
+
+  /// No description provided for @fortressBookHisn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hisn al-Muslim'**
+  String get fortressBookHisn;
+
+  /// No description provided for @fortressBookIbnUthaymeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Adhkar said in the morning and evening'**
+  String get fortressBookIbnUthaymeen;
+
+  /// No description provided for @fortressBookDua.
+  ///
+  /// In en, this message translates to:
+  /// **'Dua from the Quran and Sunnah'**
+  String get fortressBookDua;
+
+  /// No description provided for @fortressBookRuqyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruqyah'**
+  String get fortressBookRuqyah;
+
+  /// No description provided for @fortressAuthorQahtani.
+  ///
+  /// In en, this message translates to:
+  /// **'Sa’id ibn Ali ibn Wahf al-Qahtani'**
+  String get fortressAuthorQahtani;
+
+  /// No description provided for @fortressAuthorIbnUthaymeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Muhammad ibn Salih al-Uthaymeen'**
+  String get fortressAuthorIbnUthaymeen;
+
+  /// No description provided for @fortressAuthorJuraisi.
+  ///
+  /// In en, this message translates to:
+  /// **'Khalid al-Juraisi'**
+  String get fortressAuthorJuraisi;
+
+  /// No description provided for @fortressHisnTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Hisn'**
+  String get fortressHisnTab;
+
+  /// No description provided for @fortressCollections.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get fortressCollections;
+
+  /// No description provided for @fortressNoReference.
+  ///
+  /// In en, this message translates to:
+  /// **'The book gives no source for this item.'**
+  String get fortressNoReference;
+
+  /// No description provided for @fortressGrading.
+  ///
+  /// In en, this message translates to:
+  /// **'Grading: {grading}'**
+  String fortressGrading(String grading);
+
+  /// No description provided for @fortressOwnAdhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'My adhkar'**
+  String get fortressOwnAdhkar;
+
+  /// No description provided for @fortressOwnNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Text you added yourself'**
+  String get fortressOwnNotice;
+
+  /// No description provided for @fortressOwnWriter.
+  ///
+  /// In en, this message translates to:
+  /// **'Writer'**
+  String get fortressOwnWriter;
+
+  /// No description provided for @fortressOwnSharedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal text, added by the person sharing it.'**
+  String get fortressOwnSharedNotice;
+
+  /// No description provided for @fortressOwnAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a dhikr'**
+  String get fortressOwnAdd;
+
+  /// No description provided for @fortressOwnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit dhikr'**
+  String get fortressOwnEdit;
+
+  /// No description provided for @fortressOwnDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete dhikr'**
+  String get fortressOwnDelete;
+
+  /// No description provided for @fortressOwnMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get fortressOwnMoveUp;
+
+  /// No description provided for @fortressOwnMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get fortressOwnMoveDown;
+
+  /// No description provided for @fortressOwnDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhikr deleted'**
+  String get fortressOwnDeleted;
+
+  /// No description provided for @fortressOwnEditorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It appears in My adhkar, marked as text you added yourself.'**
+  String get fortressOwnEditorHint;
+
+  /// No description provided for @fortressOwnTextField.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get fortressOwnTextField;
+
+  /// No description provided for @fortressOwnTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write or paste the dhikr here'**
+  String get fortressOwnTextHint;
+
+  /// No description provided for @fortressOwnSourceField.
+  ///
+  /// In en, this message translates to:
+  /// **'Source (optional)'**
+  String get fortressOwnSourceField;
+
+  /// No description provided for @fortressOwnSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, the book and hadith number'**
+  String get fortressOwnSourceHint;
+
+  /// No description provided for @fortressOwnNoteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get fortressOwnNoteField;
+
+  /// No description provided for @fortressOwnNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An optional note to yourself'**
+  String get fortressOwnNoteHint;
+
+  /// No description provided for @fortressOwnDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard what you wrote?'**
+  String get fortressOwnDiscardTitle;
+
+  /// No description provided for @fortressOwnDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are not saved yet.'**
+  String get fortressOwnDiscardBody;
+
+  /// No description provided for @fortressOwnKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get fortressOwnKeepEditing;
+
+  /// No description provided for @fortressOwnDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get fortressOwnDiscard;
+
+  /// No description provided for @fortressOwnSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your adhkar. Try again.'**
+  String get fortressOwnSaveFailed;
+
+  /// No description provided for @fortressOwnLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your adhkar'**
+  String get fortressOwnLoadFailed;
+
+  /// No description provided for @fortressOwnEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not added any adhkar yet'**
+  String get fortressOwnEmptyTitle;
+
+  /// No description provided for @fortressOwnEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one to read it, count it and find it in search with the others.'**
+  String get fortressOwnEmptyHint;
+
+  /// No description provided for @fortressUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get fortressUndo;
+
+  /// No description provided for @fortressTasbih.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih'**
+  String get fortressTasbih;
+
+  /// No description provided for @fortressTasbihChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a phrase'**
+  String get fortressTasbihChoose;
+
+  /// No description provided for @fortressTasbihChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change phrase'**
+  String get fortressTasbihChange;
+
+  /// No description provided for @fortressTasbihWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a new phrase'**
+  String get fortressTasbihWrite;
+
+  /// No description provided for @fortressTasbihTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get fortressTasbihTarget;
+
+  /// No description provided for @fortressTasbihOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get fortressTasbihOther;
+
+  /// No description provided for @fortressTasbihNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get fortressTasbihNoTarget;
+
+  /// No description provided for @fortressTasbihReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset count'**
+  String get fortressTasbihReset;
+
+  /// No description provided for @fortressTasbihResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Count reset'**
+  String get fortressTasbihResetDone;
+
+  /// No description provided for @fortressTasbihSinceReset.
+  ///
+  /// In en, this message translates to:
+  /// **'This count'**
+  String get fortressTasbihSinceReset;
+
+  /// No description provided for @fortressTasbihToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get fortressTasbihToday;
+
+  /// No description provided for @fortressTasbihTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get fortressTasbihTotal;
+
+  /// No description provided for @fortressTasbihHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Click the counter, or press Space or Enter, to count · Backspace to undo'**
+  String get fortressTasbihHint;
+
+  /// No description provided for @fortressTasbihSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the count. Try again.'**
+  String get fortressTasbihSaveFailed;
+
+  /// No description provided for @fortressTasbihLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the tasbih'**
+  String get fortressTasbihLoadFailed;
+
+  /// No description provided for @backupSectionTasbih.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasbih counts'**
+  String get backupSectionTasbih;
+
+  /// No description provided for @fortressTasbihRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {No round finished yet} =1 {1 round finished} other {{count} rounds finished}}'**
+  String fortressTasbihRounds(int count);
+
+  /// No description provided for @fortressTasbihTotalOf.
+  ///
+  /// In en, this message translates to:
+  /// **'All time: {count}'**
+  String fortressTasbihTotalOf(int count);
 }
 
 class _AppLocalizationsDelegate

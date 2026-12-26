@@ -15,7 +15,11 @@ import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/feature/backup/data/backup_service.dart';
 import 'package:tawaq/feature/backup/domain/backup_document.dart';
 import 'package:tawaq/feature/backup/domain/backup_section.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/quran/data/models/quran_note.dart';
@@ -65,6 +69,30 @@ QuranNote _note(String text, {int day = 1}) => QuranNote(
   text: text,
   createdAt: DateTime(2026, 5, day),
   updatedAt: DateTime(2026, 5, day, 1),
+);
+
+OwnDhikr _dhikr(int number, String text) => OwnDhikr(
+  id: kFirstOwnDhikrId + number,
+  text: text,
+  repeatCount: 7,
+  position: number,
+  note: 'note',
+);
+
+TasbihCount _tasbih({
+  int count = 5,
+  int total = 50,
+  String day = '2026-05-01',
+  int dayCount = 5,
+  int hour = 1,
+}) => TasbihCount(
+  phraseId: 86,
+  count: count,
+  target: 33,
+  total: total,
+  day: day,
+  dayCount: dayCount,
+  lastUsedAt: DateTime(2026, 5, 1, hour),
 );
 
 /// Fails on [failOnWrite], counted from one, to stand in for a full disk.
@@ -172,6 +200,9 @@ void main() {
       'now': _khatmah('now', read: 120),
     });
     await (await box<dynamic>('hadith_favorites')).put('h1', '{"text":"a"}');
+    await (await box<OwnDhikr>(kOwnAdhkarBox))
+        .put(_dhikr(1, 'ذكري').key, _dhikr(1, 'ذكري'));
+    await (await box<TasbihCount>(kTasbihCountsBox)).put('86', _tasbih());
   }
 
   setUpAll(() {
@@ -223,6 +254,8 @@ void main() {
     expect(plan.countIn(BackupSectionId.khatmahs), 2);
     expect(plan.countIn(BackupSectionId.hadithFavorites), 1);
     expect(plan.countIn(BackupSectionId.fortressFavorites), 2);
+    expect(plan.countIn(BackupSectionId.ownAdhkar), 1);
+    expect(plan.countIn(BackupSectionId.tasbihCounts), 1);
     expect(plan.countHere(BackupSectionId.quranNotes), 0);
     await target.restore(plan, RestoreMode.replace, appVersion: _version);
 
@@ -239,6 +272,8 @@ void main() {
     expect(notes.get(255), _note('ملاحظة أولى'));
     final bookmarks = await box<QuranBookmark>(kQuranBookmarksBox);
     expect(bookmarks.get('ayah:262'), _bookmark(262, label: 'حفظ'));
+    expect((await box<OwnDhikr>(kOwnAdhkarBox)).values, [_dhikr(1, 'ذكري')]);
+    expect((await box<TasbihCount>(kTasbihCountsBox)).get('86'), _tasbih());
     final prayers = await box<PrayerCompletion>('prayer_completions');
     expect(
       prayers.get(1),
@@ -284,6 +319,16 @@ void main() {
     await prayers.put(0, _prayer(0, DateTime(2026, 5, 1, 13), Prayer.dhuhr));
     await (await box<Khatmah>(kKhatmahsBox)).put('mine', _khatmah('mine'));
 
+    await (await box<OwnDhikr>(kOwnAdhkarBox)).putAll({
+      _dhikr(1, 'x').key: _dhikr(1, 'Edited here'),
+      _dhikr(2, 'x').key: _dhikr(2, 'Only here'),
+    });
+    final tasbih = await box<TasbihCount>(kTasbihCountsBox);
+    await tasbih.put(
+      '86',
+      _tasbih(count: 2, total: 20, day: '2026-05-02', dayCount: 2, hour: 9),
+    );
+
     final target = service();
     final plan = await target.inspect(file);
     expect(plan.countAfter(BackupSectionId.quranNotes, RestoreMode.merge), 3);
@@ -300,6 +345,15 @@ void main() {
         (0, Prayer.dhuhr, DateTime(2026, 5, 1, 13)),
         (1, Prayer.fajr, DateTime(2026, 5, 1, 5)),
       ],
+    );
+    expect(
+      (await box<OwnDhikr>(kOwnAdhkarBox)).values.map((dhikr) => dhikr.text),
+      ['Edited here', 'Only here'],
+    );
+    expect(
+      tasbih.get('86'),
+      _tasbih(count: 2, day: '2026-05-02', dayCount: 2, hour: 9),
+      reason: 'the count used last, and the larger total',
     );
     final khatmahs = await box<Khatmah>(kKhatmahsBox);
     expect(khatmahs.keys.toSet(), {'mine', 'done'}, reason: 'one active plan');
@@ -389,6 +443,12 @@ void main() {
         },
         (s) => s[BackupSectionId.hadithFavorites]!['h1'] = 4,
         (s) => s[BackupSectionId.fortressFavorites]!['x'] = 0,
+        (s) => s[BackupSectionId.ownAdhkar]!['86'] =
+            s[BackupSectionId.ownAdhkar]!.values.single,
+        (s) => s[BackupSectionId.tasbihCounts]!['86'] = {
+          ...s[BackupSectionId.tasbihCounts]!['86']! as Map<String, dynamic>,
+          'total': 1,
+        },
       ];
       for (final change in changes) {
         await File(file).writeAsBytes(original);

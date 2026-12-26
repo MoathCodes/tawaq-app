@@ -18,7 +18,9 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/feature/about/presentation/about_dialog.dart';
 import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/screens/tasbih_screen.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_calendar_screen.dart';
@@ -63,7 +65,10 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
     TypedGoRoute<TafsirReaderRoute>(path: kTafsirReaderPath),
     TypedGoRoute<EditionLibraryRoute>(path: kEditionLibraryPath),
     TypedGoRoute<HadithRoute>(path: '/hadith'),
-    TypedGoRoute<MuslimFortressRoute>(path: '/muslim_fortress'),
+    TypedGoRoute<MuslimFortressRoute>(
+      path: kFortressPath,
+      routes: [TypedGoRoute<TasbihRoute>(path: 'tasbih')],
+    ),
     TypedGoRoute<SettingsRoute>(path: '/settings'),
     TypedGoRoute<AboutRoute>(path: '/about'),
   ],
@@ -324,6 +329,22 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
   Widget build(BuildContext context, GoRouterState state) {
     return const MuslimFortressScreen();
   }
+}
+
+/// Route for the tasbih counter, opened from the Fortress.
+@immutable
+class TasbihRoute extends GoRouteData with $TasbihRoute {
+  /// Creates the tasbih route.
+  const new();
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage<void>(
+        key: state.pageKey,
+        child: TasbihScreen(
+          onBack: () => const MuslimFortressRoute().go(context),
+        ),
+      );
 }
 
 /// Route for the settings screen.
