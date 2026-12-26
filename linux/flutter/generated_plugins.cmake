@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_tray
+  file_selector_linux
   flutter_timezone
   irondash_engine_context
   local_notifier

@@ -9,6 +9,7 @@ import 'package:flutter_driver/driver_extension.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/app/app_composition.dart';
 import 'package:tawaq/app/audio_interruption_composition.dart';
 import 'package:tawaq/app/desktop/alerts/adhan_alert_host.dart';
 import 'package:tawaq/app/desktop/desktop_quit_failure_host.dart';
@@ -51,7 +52,9 @@ Future<void> main() async {
     }
   });
   tz.initializeTimeZones();
-  runApp(const ProviderScope(child: AppBootstrap()));
+  runApp(
+    ProviderScope(overrides: appComposition, child: const AppBootstrap()),
+  );
 }
 
 /// Minimal shell until Hive and desktop services are ready.

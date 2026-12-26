@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_tray
+  file_selector_windows
   flutter_timezone
   geolocator_windows
   irondash_engine_context

@@ -22,7 +22,7 @@ void main() {
     test('excludes keyboard shortcuts when unsupported', () {
       final tabs = visibleTabs(showKeyboardShortcuts: false);
 
-      expect(tabs, hasLength(3));
+      expect(tabs, hasLength(4));
       expect(
         tabs.map((t) => t.key),
         isNot(contains(SettingsTabId.keyboardShortcuts.wireValue)),
@@ -32,7 +32,7 @@ void main() {
     test('includes keyboard shortcuts when supported', () {
       final tabs = visibleTabs(showKeyboardShortcuts: true);
 
-      expect(tabs, hasLength(4));
+      expect(tabs, hasLength(5));
       expect(tabs.last.key, SettingsTabId.keyboardShortcuts.wireValue);
     });
   });
