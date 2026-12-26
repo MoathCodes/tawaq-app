@@ -295,6 +295,16 @@ RecitationViewState recitationView(Ref ref) => RecitationViewState(
   audio: ref.watch(audioSessionProvider),
 );
 
+/// Whether the loaded surah can be moved through ayah by ayah.
+///
+/// The timing arrives after the surah does, so controls watch this instead of
+/// asking the controller once.
+@riverpod
+bool recitationHasAyahTiming(Ref ref) {
+  ref.watch(recitationControllerProvider);
+  return ref.read(recitationControllerProvider.notifier).hasAyahTiming;
+}
+
 /// The explicitly selected reciter and moshaf, or null when the person has
 /// not chosen one yet.
 ///

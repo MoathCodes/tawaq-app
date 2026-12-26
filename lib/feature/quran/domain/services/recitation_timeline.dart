@@ -37,6 +37,16 @@ class RecitationTimeline {
     return timing.ayahAt(position.inMilliseconds);
   }
 
+  /// Moves a [position] just before the start of [ayah] onto that start.
+  ///
+  /// A seek lands on the audio frame before the exact start of the ayah.
+  Duration landedOn(int? ayah, Duration position) {
+    final start = ayah == null ? null : startOfAyah(ayah);
+    if (start == null || position >= start) return position;
+    final early = start - position;
+    return early <= const Duration(milliseconds: 100) ? start : position;
+  }
+
   /// Returns the start time of [ayah], or null if unknown.
   Duration? startOfAyah(int ayah) {
     final segment = timing?.forAyah(ayah);

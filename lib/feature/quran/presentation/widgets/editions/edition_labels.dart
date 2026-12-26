@@ -1,3 +1,4 @@
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -10,7 +11,7 @@ extension EditionLabels on AppLocalizations {
     final death = edition.authorDeathHijri;
     return author == null || death == null
         ? author
-        : editionAuthorDied(author, death);
+        : localizedDigits(this, editionAuthorDied(author, death));
   }
 
   /// The publisher's own name.

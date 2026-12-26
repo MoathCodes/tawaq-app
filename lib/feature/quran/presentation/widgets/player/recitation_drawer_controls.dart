@@ -204,7 +204,12 @@ class _DrawerHeader extends ConsumerWidget {
                   rangeRepeatCount: rangeRepeat,
                   repeatsRemaining: header.repeatsRemaining,
                   ayahRepeatCount: ayahRepeat,
-                  currentAyah: header.currentAyah,
+                  // A range of one ayah already names it.
+                  currentAyah:
+                      header.rangeFrom != null &&
+                          header.rangeFrom == header.rangeTo
+                      ? null
+                      : header.currentAyah,
                 ),
               ],
             ],
@@ -454,7 +459,8 @@ class _DrawerSeekAndTime extends ConsumerWidget {
               playback.pendingSeekTarget ??
               (playback.isEnded && timeline != null
                   ? timeline.beforeRangeEnd(view.position)
-                  : view.position),
+                  : timeline?.landedOn(playback.currentAyah, view.position) ??
+                        view.position),
           duration: view.duration,
           timeline: timeline,
           bufferedRanges: bufferedRanges,
@@ -792,7 +798,7 @@ class _DrawerActionsSection extends ConsumerWidget {
       _DrawerAction(
         icon: FLucideIcons.folderDown,
         title: l10n.quranRecitationOfflineFiles,
-        value: localizedDigits(l10n, formatByteSize(offline.totalBytes)),
+        value: formatByteSize(l10n, offline.totalBytes),
         onPress: () => showOfflineFilesDialog(context),
       ),
     ];
@@ -955,7 +961,7 @@ class _DrawerSettingsSection extends ConsumerWidget {
     final nonHafs = moshaf != null && !isHafsRiwayah(moshaf.name);
     final highlightOn = settings?.highlightAyah ?? true;
     final showHighlightWarning = nonHafs && highlightOn;
-    final hasAyahTiming = controller.hasAyahTiming;
+    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
 
     final volumeSlider = PersistedVolumeSlider(
       persistedVolume: persistedVolume,

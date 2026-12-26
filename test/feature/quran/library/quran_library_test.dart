@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/domain/services/khatmah_schedule.dart';
@@ -148,7 +149,10 @@ void main() {
         final surah = locale == 'ar' ? 'البقرة' : 'Al-Baqarah';
         expect(find.textContaining(surah, findRichText: true), findsOneWidget);
         expect(
-          find.textContaining('${l10n.ayahLabel} 4', findRichText: true),
+          find.textContaining(
+            localizedDigits(l10n, '${l10n.ayahLabel} 4'),
+            findRichText: true,
+          ),
           findsOneWidget,
         );
         expect(find.text(l10n.pageLabel(5)), findsOneWidget);

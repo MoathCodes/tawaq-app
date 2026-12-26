@@ -278,5 +278,31 @@ void main() {
       expect(service.state, isA<PlaybackCompleted>());
       verifyNever(() => handles.player.setMediaSession(null));
     });
+
+    test('a seek after pauseAtEof leaves the end', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(
+          duration: Duration(minutes: 2),
+          position: Duration(minutes: 1),
+        ),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+
+      await service.acquire(owner: 'test');
+      await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+      await service.pauseAtEof();
+      expect(service.state, isA<PlaybackCompleted>());
+
+      final seek = service.seek(const Duration(seconds: 30), owner: 'test');
+      await Future<void>.delayed(Duration.zero);
+      handles.seekCompleted.add(null);
+
+      expect(await seek, isTrue);
+      expect(service.state, isNot(isA<PlaybackCompleted>()));
+    });
   });
 }

@@ -9,6 +9,7 @@ import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/domain/use_cases/calculation_method_form.dart';
 import 'package:tawaq/feature/settings/presentation/provider/custom_parameters_draft_provider.dart';
@@ -286,6 +287,7 @@ class NumericField extends ConsumerWidget {
         decimal: decimal,
         signed: signed,
       ),
+      inputFormatters: const [WesternDigitsFormatter()],
       hint:
           hint ?? (decimal ? l10n.decimalPlaceholder : l10n.integerPlaceholder),
     );

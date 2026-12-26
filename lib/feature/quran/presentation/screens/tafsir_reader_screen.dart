@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -242,7 +243,10 @@ class _AyahCard extends ConsumerWidget {
               ),
               SurahNameWithSuffix(
                 surahName: name,
-                suffix: ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
+                suffix: localizedDigits(
+                  context.l10n,
+                  ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
+                ),
                 style: theme.typography.body.sm.copyWith(
                   color: theme.colors.mutedForeground,
                 ),

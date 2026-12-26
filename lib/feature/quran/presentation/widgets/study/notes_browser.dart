@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
@@ -465,7 +466,10 @@ class _NoteCard extends HookConsumerWidget {
       }
     }
 
-    final ayahBadge = '${l10n.ayahLabel} ${entry.numberInSurah}';
+    final ayahBadge = localizedDigits(
+      l10n,
+      '${l10n.ayahLabel} ${entry.numberInSurah}',
+    );
     final timeLabel = noteTimeLabel(l10n, entry.note.updatedAt);
     final semanticsLabel =
         '$surahName, $ayahBadge, $timeLabel, ${entry.note.text}';

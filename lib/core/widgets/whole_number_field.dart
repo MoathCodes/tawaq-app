@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
 
 /// Whole number from 1 to [max]. Empty input reports null.
@@ -31,12 +32,13 @@ class WholeNumberField extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final controller = useTextEditingController(text: '${value ?? ''}');
+    String shown(Object number) => localizedDigits(l10n, '$number');
+    final controller = useTextEditingController(text: shown(value ?? ''));
     final focusNode = useFocusNode();
     useListenable(focusNode);
     void step(int delta) {
       final next = ((value ?? 0) + delta).clamp(1, max);
-      controller.text = '$next';
+      controller.text = shown(next);
       onChanged(next);
     }
 
@@ -57,7 +59,7 @@ class WholeNumberField extends HookWidget {
               control: FTextFieldControl.managed(
                 controller: controller,
                 onChange: (text) {
-                  final number = int.tryParse(text.text);
+                  final number = int.tryParse(westernDigits(text.text));
                   if (number != value) onChanged(number);
                 },
               ),
@@ -70,7 +72,7 @@ class WholeNumberField extends HookWidget {
                 color: FVariants.all(Colors.transparent),
               ),
               keyboardType: TextInputType.number,
-              inputFormatters: [_NumberFormatter(max)],
+              inputFormatters: [_NumberFormatter(max, shown)],
             ),
           ),
         ),
@@ -85,28 +87,22 @@ class WholeNumberField extends HookWidget {
   }
 }
 
-/// Accepts Western and Arabic digits, and refuses numbers outside 1 to [max].
+/// Accepts Western and Arabic digits, shows them as [shown] does, and refuses
+/// numbers outside 1 to [max].
 class _NumberFormatter extends TextInputFormatter {
-  const new(this.max);
+  const new(this.max, this.shown);
   final int max;
+  final String Function(Object number) shown;
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final digits = String.fromCharCodes([
-      for (final rune in newValue.text.runes)
-        if (rune >= 0x0660 && rune <= 0x0669)
-          rune - 0x0660 + 0x30
-        else if (rune >= 0x06F0 && rune <= 0x06F9)
-          rune - 0x06F0 + 0x30
-        else
-          rune,
-    ]);
+    final digits = westernDigits(newValue.text);
     if (digits.isEmpty) return newValue;
     final number = int.tryParse(digits);
     if (number == null || number < 1 || number > max) return oldValue;
-    return newValue.copyWith(text: digits, composing: TextRange.empty);
+    return newValue.copyWith(text: shown(digits), composing: TextRange.empty);
   }
 }

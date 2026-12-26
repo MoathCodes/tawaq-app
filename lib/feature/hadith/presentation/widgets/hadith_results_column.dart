@@ -12,6 +12,8 @@ import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/page_numbers.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.dart';
@@ -391,79 +393,86 @@ class _ResultTools extends ConsumerWidget {
                       ),
               ),
               if (supported)
-                FPopoverMenu(
-                  menuBuilder: (_, popover, _) => [
-                    FItemGroup(
-                      children: [
-                        if (session.supportsFilters)
-                          for (final degreeOrder in [false, true])
-                            FItem(
-                              prefix: Icon(
-                                session.filters.sort ==
-                                        (degreeOrder ? HadithSort.degree : null)
-                                    ? FLucideIcons.check
-                                    : FLucideIcons.arrowDownWideNarrow,
-                                size: 16,
+                PopoverFocus(
+                  builder: (focus) => FPopoverMenu(
+                    focusNode: focus,
+                    menuBuilder: (_, popover, _) => [
+                      FItemGroup(
+                        children: [
+                          if (session.supportsFilters)
+                            for (final degreeOrder in [false, true])
+                              FItem(
+                                prefix: Icon(
+                                  session.filters.sort ==
+                                          (degreeOrder
+                                              ? HadithSort.degree
+                                              : null)
+                                      ? FLucideIcons.check
+                                      : FLucideIcons.arrowDownWideNarrow,
+                                  size: 16,
+                                ),
+                                title: HadithHelpLabel(
+                                  label: degreeOrder
+                                      ? l10n.hadithDegreeOrder
+                                      : l10n.hadithDorarOrder,
+                                  help: l10n.hadithDegreeOrderHelp,
+                                ),
+                                onPress: () {
+                                  popover.hide();
+                                  controller.setFilters(
+                                    session.filters.copyWith(
+                                      sort: degreeOrder
+                                          ? HadithSort.degree
+                                          : null,
+                                    ),
+                                  );
+                                },
                               ),
-                              title: HadithHelpLabel(
-                                label: degreeOrder
-                                    ? l10n.hadithDegreeOrder
-                                    : l10n.hadithDorarOrder,
-                                help: l10n.hadithDegreeOrderHelp,
-                              ),
-                              onPress: () {
-                                popover.hide();
+                          FItem(
+                            prefix: Icon(
+                              specialist
+                                  ? FLucideIcons.check
+                                  : FLucideIcons.link,
+                              size: 16,
+                            ),
+                            title: HadithHelpLabel(
+                              label: l10n.hadithSpecialist,
+                              help: l10n.hadithSpecialistHelp,
+                            ),
+                            onPress: () {
+                              popover.hide();
+                              if (session.context is CategoryCollection) {
+                                controller.setCategorySpecialist(!specialist);
+                              } else {
                                 controller.setFilters(
                                   session.filters.copyWith(
-                                    sort: degreeOrder
-                                        ? HadithSort.degree
-                                        : null,
+                                    specialist: !specialist,
                                   ),
                                 );
-                              },
-                            ),
-                        FItem(
-                          prefix: Icon(
-                            specialist ? FLucideIcons.check : FLucideIcons.link,
-                            size: 16,
+                              }
+                            },
                           ),
-                          title: HadithHelpLabel(
-                            label: l10n.hadithSpecialist,
-                            help: l10n.hadithSpecialistHelp,
-                          ),
-                          onPress: () {
-                            popover.hide();
-                            if (session.context is CategoryCollection) {
-                              controller.setCategorySpecialist(!specialist);
-                            } else {
-                              controller.setFilters(
-                                session.filters.copyWith(
-                                  specialist: !specialist,
-                                ),
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
-                  builder: (_, popover, _) => FlushEnd(
-                    child: FButton(
-                      variant: .ghost,
-                      size: .sm,
-                      mainAxisSize: MainAxisSize.min,
-                      prefix: const Icon(
-                        FLucideIcons.arrowDownWideNarrow,
-                        size: 16,
+                        ],
                       ),
-                      onPress: popover.toggle,
-                      child: Text(
-                        session.supportsFilters &&
-                                session.filters.sort == HadithSort.degree
-                            ? l10n.hadithDegreeOrder
-                            : specialist
-                            ? l10n.hadithSpecialist
-                            : l10n.hadithDorarOrder,
+                    ],
+                    builder: (_, popover, _) => FlushEnd(
+                      child: FButton(
+                        variant: .ghost,
+                        size: .sm,
+                        mainAxisSize: MainAxisSize.min,
+                        prefix: const Icon(
+                          FLucideIcons.arrowDownWideNarrow,
+                          size: 16,
+                        ),
+                        onPress: () => focus.toggle(popover),
+                        child: Text(
+                          session.supportsFilters &&
+                                  session.filters.sort == HadithSort.degree
+                              ? l10n.hadithDegreeOrder
+                              : specialist
+                              ? l10n.hadithSpecialist
+                              : l10n.hadithDorarOrder,
+                        ),
                       ),
                     ),
                   ),
@@ -524,15 +533,14 @@ class _Pager extends ConsumerWidget {
             ignoring: session.searchBusy,
             child: Opacity(
               opacity: session.searchBusy ? .5 : 1,
-              child: FPagination(
-                control: FPaginationControl.lifted(
-                  pages: pages,
-                  page: session.page - 1,
-                  onChange: (value) {
-                    if (!session.searchBusy)
-                      unawaited(controller.goToPage(value + 1));
-                  },
-                ),
+              child: PageNumbers(
+                pages: pages,
+                page: session.page,
+                onChange: (page) {
+                  if (!session.searchBusy) {
+                    unawaited(controller.goToPage(page));
+                  }
+                },
               ),
             ),
           ),

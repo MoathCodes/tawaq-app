@@ -3,6 +3,7 @@ import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -224,7 +225,7 @@ class FortressStudyPanel extends ConsumerWidget {
               child: Text(
                 itemNumber == null
                     ? dua.collection == FortressCollection.hisn
-                          ? '${dua.category} · ${l10n.fortressItemIdentity(dua.contentId)}'
+                          ? '${dua.category} · ${localizedDigits(l10n, l10n.fortressItemIdentity(dua.contentId))}'
                           : '${dua.category} · ${dua.collection.author(l10n)}'
                     : '${dua.category} · ${l10n.fortressItemPosition(itemNumber!, itemTotal!)}',
                 maxLines: 2,

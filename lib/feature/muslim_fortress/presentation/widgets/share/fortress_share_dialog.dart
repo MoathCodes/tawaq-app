@@ -12,6 +12,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/clipboard_image.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
@@ -435,10 +436,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
             Row(
               children: [
                 Expanded(child: Text(l10n.fortressExportTextSize)),
-                Text(
-                  '${(_textScale * 100).round()}%',
-                  textDirection: TextDirection.ltr,
-                ),
+                Text(localizedDigits(l10n, '${(_textScale * 100).round()}%')),
               ],
             ),
             FSlider(
@@ -450,7 +448,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
               ),
               enabled: !_busy,
               semanticValueFormatterCallback: (value) =>
-                  '${(80 + value * 80).round()}%',
+                  localizedDigits(l10n, '${(80 + value * 80).round()}%'),
               control: .liftedContinuous(
                 value: FSliderValue(max: (_textScale - .8) / .8),
                 onChange: (value) {
@@ -472,10 +470,10 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
                 _resizeDebounce?.cancel();
                 unawaited(_prepare());
               },
-              marks: const [
-                .mark(value: 0, label: Text('80%')),
-                .mark(value: .25, label: Text('100%')),
-                .mark(value: 1, label: Text('160%')),
+              marks: [
+                .mark(value: 0, label: Text(localizedDigits(l10n, '80%'))),
+                .mark(value: .25, label: Text(localizedDigits(l10n, '100%'))),
+                .mark(value: 1, label: Text(localizedDigits(l10n, '160%'))),
               ],
             ),
           ],

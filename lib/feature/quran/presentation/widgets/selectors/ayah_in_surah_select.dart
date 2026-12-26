@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -15,7 +16,11 @@ import 'package:tawaq/l10n/app_localizations.dart';
 /// [TextInputFormatter] for ayah input that converts Hindu-Arabic numerals and
 /// filters non-digit characters.
 class AyahInputFormatter extends TextInputFormatter {
-  const new();
+  /// Shows the digits of [l10n].
+  const new(this.l10n);
+
+  /// Language whose digits the field shows.
+  final AppLocalizations l10n;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -24,7 +29,7 @@ class AyahInputFormatter extends TextInputFormatter {
   ) {
     if (newValue.text.isEmpty) return newValue;
 
-    final normalized = normalizeAyahInput(newValue.text);
+    final normalized = localizedDigits(l10n, normalizeAyahInput(newValue.text));
     if (normalized != newValue.text) {
       return TextEditingValue(
         text: normalized,
@@ -80,14 +85,15 @@ class AyahInSurahSelect extends HookConsumerWidget {
     final ayahCount = mushaf.getSurahSync(surah)?.ayahCount ?? ayah;
     final surahName = _surahName(mushaf, l10n, isArabic);
 
-    final controller = useTextEditingController(text: '$ayah');
+    String shown(int number) => localizedDigits(l10n, '$number');
+    final controller = useTextEditingController(text: shown(ayah));
     final focusNode = useFocusNode();
     useListenable(focusNode);
 
     void setAyah(int v) {
       final clamped = v.clamp(1, ayahCount);
       controller
-        ..text = '$clamped'
+        ..text = shown(clamped)
         ..selection = TextSelection.collapsed(offset: controller.text.length);
       onChanged(clamped);
     }
@@ -99,17 +105,17 @@ class AyahInSurahSelect extends HookConsumerWidget {
         setAyah(parsed);
       } else {
         controller
-          ..text = '$ayah'
+          ..text = shown(ayah)
           ..selection = TextSelection.collapsed(offset: controller.text.length);
       }
     }
 
     useEffect(() {
-      if (!focusNode.hasFocus && controller.text != '$ayah') {
-        controller.text = '$ayah';
+      if (!focusNode.hasFocus && controller.text != shown(ayah)) {
+        controller.text = shown(ayah);
       }
       return null;
-    }, [ayah, surah]);
+    }, [ayah, surah, l10n]);
 
     return QuranSemantics.labeledControl(
       name: label,
@@ -142,7 +148,7 @@ class AyahInSurahSelect extends HookConsumerWidget {
                 contentPadding: .value(EdgeInsets.only(top: 9, bottom: 7)),
                 color: FVariants.all(Colors.transparent),
               ),
-              inputFormatters: const [AyahInputFormatter()],
+              inputFormatters: [AyahInputFormatter(l10n)],
               onSubmit: handleSubmitted,
               onTapOutside: (_) => handleSubmitted(controller.text),
               enabled: enabled,

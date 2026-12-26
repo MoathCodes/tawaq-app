@@ -18,6 +18,7 @@ import 'package:tawaq/app/desktop/desktop_shell.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
@@ -56,9 +57,9 @@ Future<void> main() async {
     }
   });
   tz.initializeTimeZones();
-  runApp(
-    ProviderScope(overrides: appComposition, child: const AppBootstrap()),
-  );
+  // The tray and notifications read translations before any screen does.
+  useArabicDigitsInTranslations();
+  runApp(ProviderScope(overrides: appComposition, child: const AppBootstrap()));
 }
 
 /// Minimal shell until Hive and desktop services are ready.

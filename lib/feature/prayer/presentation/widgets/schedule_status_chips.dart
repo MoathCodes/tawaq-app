@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
@@ -211,59 +212,68 @@ class _LoggedStatus extends StatelessWidget {
     final l10n = context.l10n;
     final logged = status != CompletionStatus.none;
 
-    return FPopoverMenu(
-      menu: [
-        FItemGroup(
-          children: [
-            for (final option in kTrackerCycleStatuses)
-              FItem(
-                prefix: Icon(option.getIcon()),
-                title: Text(option.getLocaleName(l10n)),
-                suffix: option == status
-                    ? const Icon(FLucideIcons.check)
-                    : null,
-                onPress: () => onChange(option),
-              ),
-            if (logged)
-              FItem(
-                prefix: const Icon(FLucideIcons.eraser),
-                title: Text(l10n.clearPrayerStatus),
-                onPress: () => onChange(CompletionStatus.none),
-              ),
-          ],
-        ),
-      ],
-      builder: (context, controller, _) => MouseClick(
-        semanticsLabel: PrayerSemantics.statusMenuTrigger(
-          l10n: l10n,
-          status: status,
-        ),
-        onClick: controller.toggle,
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: theme.radii.full,
-            color: logged ? colors.primary.withValues(alpha: 0.12) : null,
-            border: logged ? null : Border.all(color: colors.border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
+    return PopoverFocus(
+      builder: (focus) => FPopoverMenu(
+        focusNode: focus,
+        menuBuilder: (_, popover, _) => [
+          FItemGroup(
             children: [
-              Icon(
-                logged ? status.getIcon() : FLucideIcons.circleDashed,
-                size: 14,
-                color: logged ? colors.primary : colors.mutedForeground,
-              ),
-              Text(
-                logged ? status.getLocaleName(l10n) : l10n.logPrayerStatus,
-                style: theme.typography.body.xs.copyWith(
-                  color: logged ? colors.primary : colors.foreground,
-                  fontWeight: FontWeight.w600,
+              for (final option in kTrackerCycleStatuses)
+                FItem(
+                  prefix: Icon(option.getIcon()),
+                  title: Text(option.getLocaleName(l10n)),
+                  suffix: option == status
+                      ? const Icon(FLucideIcons.check)
+                      : null,
+                  onPress: () {
+                    unawaited(popover.hide());
+                    onChange(option);
+                  },
                 ),
-              ),
+              if (logged)
+                FItem(
+                  prefix: const Icon(FLucideIcons.eraser),
+                  title: Text(l10n.clearPrayerStatus),
+                  onPress: () {
+                    unawaited(popover.hide());
+                    onChange(CompletionStatus.none);
+                  },
+                ),
             ],
+          ),
+        ],
+        builder: (context, controller, _) => MouseClick(
+          semanticsLabel: PrayerSemantics.statusMenuTrigger(
+            l10n: l10n,
+            status: status,
+          ),
+          onClick: () => focus.toggle(controller),
+          child: Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            decoration: BoxDecoration(
+              borderRadius: theme.radii.full,
+              color: logged ? colors.primary.withValues(alpha: 0.12) : null,
+              border: logged ? null : Border.all(color: colors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                Icon(
+                  logged ? status.getIcon() : FLucideIcons.circleDashed,
+                  size: 14,
+                  color: logged ? colors.primary : colors.mutedForeground,
+                ),
+                Text(
+                  logged ? status.getLocaleName(l10n) : l10n.logPrayerStatus,
+                  style: theme.typography.body.xs.copyWith(
+                    color: logged ? colors.primary : colors.foreground,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

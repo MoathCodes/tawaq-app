@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/domain/models/schedule_alert_mode.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
-import 'package:tawaq/theme/theme.dart';
 
 export 'package:tawaq/feature/prayer/domain/models/schedule_alert_mode.dart';
 
@@ -44,7 +43,7 @@ extension ScheduleAlertModeUi on ScheduleAlertMode {
       };
 }
 
-/// Compact alert trigger that opens an [FSelectTileGroup] in a popover.
+/// Compact alert trigger that opens the choices in a menu.
 class ScheduleAlertPicker extends StatelessWidget {
   /// Creates a [ScheduleAlertPicker].
   const new({
@@ -131,17 +130,6 @@ class ScheduleAlertPicker extends StatelessWidget {
 
   static const _triggerSize = 32.0;
 
-  static const _compactTileStyle = FItemStyleDelta.delta(
-    padding: .value(EdgeInsets.zero),
-    contentStyle: .delta(
-      titleSpacing: 0,
-      suffixedPadding: .value(
-        EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
-      ),
-      prefixIconSpacing: AppSpacing.sm,
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final theme = FTheme.of(context);
@@ -172,122 +160,49 @@ class ScheduleAlertPicker extends StatelessWidget {
       );
     }
 
-    return FPopover(
-      popoverBuilder: (context, controller) {
-        final optionTitleStyle = theme.typography.body.xs.copyWith(
-          fontWeight: FontWeight.w600,
-        );
-        final optionHintStyle = theme.typography.body.xs.copyWith(
-          color: colors.mutedForeground,
-          height: 1.15,
-        );
-        final popoverConstraints = dialogConstraints(
-          context,
-          preferredWidth: 248,
-          minWidth: 192,
-        );
-        final tileMaxHeight = switch (selectPopoverPortalConstraints(
-          context,
-          maxHeight: 168,
-        )) {
-          FAutoWidthPortalConstraints(:final maxHeight) => maxHeight,
-          _ => 168.0,
-        };
-
-        return ConstrainedBox(
-          constraints: popoverConstraints,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xs,
-                    AppSpacing.xs,
-                    AppSpacing.xs,
-                    AppSpacing.xs,
+    return PopoverFocus(
+      builder: (focus) => FPopoverMenu(
+        focusNode: focus,
+        menuAnchor: AlignmentDirectional.topEnd,
+        childAnchor: AlignmentDirectional.bottomEnd,
+        menuBuilder: (_, popover, _) => [
+          FItemGroup(
+            children: [
+              FItem(
+                title: Text(
+                  l10n.scheduleAlertPickerTitle(eventLabel),
+                  style: theme.typography.body.xs.copyWith(
+                    color: colors.mutedForeground,
                   ),
-                  child: Text(
-                    l10n.scheduleAlertPickerTitle(eventLabel),
-                    style: theme.typography.body.xs.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.foreground,
-                      height: 1.2,
-                    ),
+                ),
+              ),
+              for (final option in modes)
+                FItem(
+                  prefix: Icon(option.icon),
+                  title: Text(option.label(l10n, alertKind: alertKind)),
+                  subtitle: Text(
+                    option.hint(l10n, alertKind: alertKind),
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
+                  suffix: option == mode
+                      ? const Icon(FLucideIcons.check)
+                      : null,
+                  enabled: interactiveModes.contains(option),
+                  onPress: () {
+                    unawaited(popover.hide());
+                    if (option != mode) onChanged?.call(option);
+                  },
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.secondary,
-                    borderRadius: theme.radii.sm,
-                    border: Border.all(color: colors.border.faded(0.85)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: theme.radii.sm,
-                    child: FSelectTileGroup<ScheduleAlertMode>(
-                      key: ValueKey(mode),
-                      divider: FItemDivider.full,
-                      maxHeight: tileMaxHeight,
-                      control: FMultiValueControl.managedRadio(
-                        initial: mode,
-                        onChange: (selected) {
-                          final next = selected.firstOrNull;
-                          if (next == null ||
-                              next == mode ||
-                              !interactiveModes.contains(next)) {
-                            return;
-                          }
-                          onChanged?.call(next);
-                          unawaited(controller.hide());
-                        },
-                      ),
-                      children: [
-                        for (final option in modes)
-                          FSelectTile.suffix(
-                            style: _compactTileStyle,
-                            checkedIcon: Icon(
-                              FLucideIcons.check,
-                              size: 16,
-                              color: colors.primary,
-                            ),
-                            uncheckedIcon: const Icon(
-                              FLucideIcons.check,
-                              size: 16,
-                              color: Colors.transparent,
-                            ),
-                            prefix: Icon(option.icon, size: 16),
-                            title: Text(
-                              option.label(l10n, alertKind: alertKind),
-                              style: optionTitleStyle,
-                            ),
-                            subtitle: Text(
-                              option.hint(l10n, alertKind: alertKind),
-                              style: optionHintStyle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            value: option,
-                            enabled: interactiveModes.contains(option),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
-        );
-      },
-      builder: (_, controller, child) => MouseClick(
-        onClick: controller.toggle,
-        semanticsLabel: pickerSemanticsLabel,
-        child: child!,
+        ],
+        builder: (_, popover, child) => MouseClick(
+          onClick: () => focus.toggle(popover),
+          semanticsLabel: pickerSemanticsLabel,
+          child: child!,
+        ),
+        child: trigger,
       ),
-      child: trigger,
     );
   }
 }

@@ -334,6 +334,33 @@ void main() {
       expect(result.effects.whereType<HighlightAyah>(), hasLength(1));
     });
 
+    test('landing just before the chosen ayah stays on it', () {
+      final timeline = _timeline(
+        ayat: [
+          const AyahTiming(ayah: 1, startMs: 0, endMs: 5000),
+          const AyahTiming(ayah: 2, startMs: 5000, endMs: 10000),
+        ],
+      );
+      const state = RecitationState(
+        reciter: _reciter,
+        moshaf: _moshaf,
+        surah: 1,
+        active: true,
+        status: RecitationStatus.paused,
+        currentAyah: 2,
+        pendingSeekTarget: Duration(milliseconds: 5000),
+      );
+      int? ayahAt(int ms) => _run(
+        state,
+        AudioPosition(Duration(milliseconds: ms)),
+        timeline: timeline,
+      ).state.currentAyah;
+
+      expect(ayahAt(4974), 2);
+      expect(ayahAt(5010), 2);
+      expect(ayahAt(4800), 1);
+    });
+
     test('Seek on untimed timeline emits SeekAudio at scrubbed position', () {
       const target = Duration(milliseconds: 723046);
       const state = RecitationState(

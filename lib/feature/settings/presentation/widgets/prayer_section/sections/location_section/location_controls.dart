@@ -13,6 +13,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
@@ -471,7 +472,10 @@ class _CoordinateField extends HookConsumerWidget {
         ? coordinates.latitude.toStringAsFixed(7)
         : coordinates.longitude.toStringAsFixed(7);
 
-    final controller = useTextEditingController(text: value);
+    final controller = useMemoized(
+      () => LocalizedNumberController(text: value),
+    );
+    useEffect(() => controller.dispose, [controller]);
     final focusNode = useFocusNode();
 
     useValueChanged<String, void>(value, (_, _) {
@@ -527,6 +531,7 @@ class _CoordinateField extends HookConsumerWidget {
         signed: true,
       ),
       inputFormatters: [
+        const WesternDigitsFormatter(),
         FilteringTextInputFormatter.allow(RegExp('[0-9.-]')),
         _CoordinateRangeFormatter(min: min, max: max),
       ],

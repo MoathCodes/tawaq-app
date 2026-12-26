@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
@@ -61,19 +62,24 @@ class QuranHeaderWidget extends ConsumerWidget {
         if (showLabels)
           const AyahSelectionToolbar()
         else if (ref.watch(quranSelectedAyahIdProvider) != null)
-          FPopover(
-            semanticsLabel: l10n.ayahActions,
-            popoverBuilder: (context, _) => ConstrainedBox(
-              constraints: dialogConstraints(context, preferredWidth: 440),
-              child: const Padding(
-                padding: EdgeInsets.all(AppSpacing.sm),
-                child: AyahSelectionActionsBar(),
+          PopoverFocus(
+            builder: (focus) => FPopover(
+              focusNode: focus,
+              popoverAnchor: AlignmentDirectional.topEnd,
+              childAnchor: AlignmentDirectional.bottomEnd,
+              semanticsLabel: l10n.ayahActions,
+              popoverBuilder: (context, _) => ConstrainedBox(
+                constraints: dialogConstraints(context, preferredWidth: 440),
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.sm),
+                  child: AyahSelectionActionsBar(),
+                ),
               ),
-            ),
-            builder: (context, controller, _) => _HeaderAction(
-              label: l10n.ayahActions,
-              icon: FLucideIcons.ellipsis,
-              onPress: controller.toggle,
+              builder: (context, controller, _) => _HeaderAction(
+                label: l10n.ayahActions,
+                icon: FLucideIcons.ellipsis,
+                onPress: () => focus.toggle(controller),
+              ),
             ),
           ),
         if (studyInPopover)
@@ -127,19 +133,24 @@ class QuranHeaderWidget extends ConsumerWidget {
           onPress: onNotes,
         ),
         const QuranLibraryHeaderActions(),
-        FPopover(
-          semanticsLabel: l10n.quranNavigation,
-          popoverBuilder: (context, _) => ConstrainedBox(
-            constraints: dialogConstraints(context, preferredWidth: 380),
-            child: const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: _DisplayControls(),
+        PopoverFocus(
+          builder: (focus) => FPopover(
+            focusNode: focus,
+            popoverAnchor: AlignmentDirectional.topEnd,
+            childAnchor: AlignmentDirectional.bottomEnd,
+            semanticsLabel: l10n.quranNavigation,
+            popoverBuilder: (context, _) => ConstrainedBox(
+              constraints: dialogConstraints(context, preferredWidth: 380),
+              child: const Padding(
+                padding: EdgeInsets.all(AppSpacing.lg),
+                child: _DisplayControls(),
+              ),
             ),
-          ),
-          builder: (context, controller, _) => _HeaderAction(
-            label: l10n.quranNavigation,
-            icon: FLucideIcons.slidersHorizontal,
-            onPress: controller.toggle,
+            builder: (context, controller, _) => _HeaderAction(
+              label: l10n.quranNavigation,
+              icon: FLucideIcons.slidersHorizontal,
+              onPress: () => focus.toggle(controller),
+            ),
           ),
         ),
       ],

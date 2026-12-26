@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/presentation/extensions/ayah_reference_formatter.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
@@ -262,29 +263,42 @@ class _AyahActions {
     );
 
     return [
-      FPopoverMenu(
-        menu: [
-          FItemGroup(
-            children: [
-              FItem(
-                prefix: const Icon(TawaqIcons.play),
-                title: Text(l10n.quranPlayAyah),
-                onPress: () => unawaited(_playAyahAction(context, ref, ayah)),
-              ),
-              FItem(
-                prefix: const Icon(FLucideIcons.bookOpen),
-                title: Text(l10n.quranPlaySurah),
-                onPress: () => unawaited(_playSurahAction(context, ref, ayah)),
-              ),
-              FItem(
-                prefix: const Icon(FLucideIcons.repeat),
-                title: Text(l10n.quranPlayRange),
-                onPress: () => unawaited(_playRangeAction(context, ref, ayah)),
-              ),
-            ],
-          ),
-        ],
-        builder: (context, controller, _) => playTrigger(controller.toggle),
+      PopoverFocus(
+        builder: (focus) => FPopoverMenu(
+          focusNode: focus,
+          menuBuilder: (_, popover, _) => [
+            FItemGroup(
+              children: [
+                FItem(
+                  prefix: const Icon(TawaqIcons.play),
+                  title: Text(l10n.quranPlayAyah),
+                  onPress: () {
+                    unawaited(popover.hide());
+                    unawaited(_playAyahAction(context, ref, ayah));
+                  },
+                ),
+                FItem(
+                  prefix: const Icon(FLucideIcons.bookOpen),
+                  title: Text(l10n.quranPlaySurah),
+                  onPress: () {
+                    unawaited(popover.hide());
+                    unawaited(_playSurahAction(context, ref, ayah));
+                  },
+                ),
+                FItem(
+                  prefix: const Icon(FLucideIcons.repeat),
+                  title: Text(l10n.quranPlayRange),
+                  onPress: () {
+                    unawaited(popover.hide());
+                    unawaited(_playRangeAction(context, ref, ayah));
+                  },
+                ),
+              ],
+            ),
+          ],
+          builder: (context, controller, _) =>
+              playTrigger(() => focus.toggle(controller)),
+        ),
       ),
       shareButton,
       copyButton,

@@ -181,7 +181,7 @@ class _OfflineFilesDialog extends HookConsumerWidget {
             title: l10n.quranRecitationOfflineStorage,
             subtitle: localizedDigits(
               l10n,
-              '${l10n.quranRecitationOfflineFileCount(files.length)} · ${formatByteSize(totalBytes)}',
+              '${l10n.quranRecitationOfflineFileCount(files.length)} · ${formatByteSize(l10n, totalBytes)}',
             ),
             shrinkControl: true,
             control: FButton(
@@ -329,7 +329,7 @@ class _OfflineFilesDialog extends HookConsumerWidget {
     final muted = theme.typography.body.xs.copyWith(
       color: theme.colors.mutedForeground,
     );
-    final size = localizedDigits(l10n, formatByteSize(file.sizeBytes));
+    final size = formatByteSize(l10n, file.sizeBytes);
     final surahName = Text(
       surah,
       style: textStyleForSurahName(
@@ -420,7 +420,10 @@ class _OfflineFilesDialog extends HookConsumerWidget {
           style: dialogStyle,
           title: Text(context.l10n.quranRecitationOfflineDeleteTitle),
           body: Text(
-            '${context.l10n.quranRecitationOfflineDeleteConfirm(files.length, formatByteSize(files.fold(0, (sum, file) => sum + file.sizeBytes)))}${stopsPlayback ? ' ${context.l10n.quranRecitationOfflinePlaybackStops}' : ''}',
+            localizedDigits(
+              context.l10n,
+              '${context.l10n.quranRecitationOfflineDeleteConfirm(files.length, formatByteSize(context.l10n, files.fold(0, (sum, file) => sum + file.sizeBytes)))}${stopsPlayback ? ' ${context.l10n.quranRecitationOfflinePlaybackStops}' : ''}',
+            ),
           ),
           actions: [
             FButton(
