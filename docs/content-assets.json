@@ -1,201 +1,168 @@
 {
-  "snapshot": "2026-10-04",
-  "metadata_authority": "Repository TafsirId / TranslationId; not a bibliographic certification",
+  "snapshot": "2026-12-26",
+  "built_by": "tool/content/build_editions.py",
   "assets": [
     {
-      "path": "assets/database/tafseer_ar/tafseer_mouaser.db",
-      "repository_edition_name": "Tafsir Al-Muyassar / التفسير الميسر",
-      "sha256": "762757dda7c2becc9d2a1c6de48dd9955da6f4fe81b15d5be3c0abd6a51833c1",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "edf6c4ba2881f8ad0d30012506fe4d465a537aa4",
-      "repository_import_path": "assets/database/tafseer_mouaser.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/asSadi.db",
+      "edition": "Tafsir As-Sa'di",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "f9be04a456d2ccca9a570dde00f8d4ddcde608bddf48dde044c770d8b5f98a4f"
     },
     {
-      "path": "assets/database/tafseer_ar/Quraan_Ba.db",
-      "repository_edition_name": "Tafsir Al-Baghawi / تفسير البغوي",
-      "sha256": "94c7a9f8aeaa8e2650b881c22f9887be93aa4bfdc07141abf9ea431418a5d4a9",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/tafseer_ar/Quraan_Ba.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/baghawi.db",
+      "edition": "Tafsir Al-Baghawi",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "181b56802b0e3f58b613cf548f57448ee3f2599e1b73bfc01cf0a7c5de6f117d"
     },
     {
-      "path": "assets/database/tafseer_ar/Quraan_IK.db",
-      "repository_edition_name": "Tafsir Ibn Kathir / تفسير ابن كثير",
-      "sha256": "a6823537084d53fa48e868e70ea38702557d99e2b4d175af73c1cf2c7c1461c9",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/tafseer_ar/Quraan_IK.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/bengali.db",
+      "edition": "Muhiuddin Khan",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "April 30, 2011",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "538ebfb980c236f62f4958ec4f2f962454ffc2e822bdecf76b9f06504c621066"
     },
     {
-      "path": "assets/database/tafseer_ar/Quraan_AS.db",
-      "repository_edition_name": "Tafsir As-Sa’di / تفسير السعدي",
-      "sha256": "c53a06141c8723665741772516bdd049e3d9f3cccd9d9e5ded62440a5b581f35",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/tafseer_ar/Quraan_AS.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/chinese.db",
+      "edition": "Ma Jian",
+      "publisher": "quranEnc",
+      "source": "https://quranenc.com",
+      "source_version": "1.0.2",
+      "terms": "Republishing allowed unmodified, with the publisher, QuranEnc.com and the version shown.",
+      "sha256": "0275b7b01c1426ec65134da6b4ac6eb726fdda4f31104cc86c52a4e3a8c04aac"
     },
     {
-      "path": "assets/database/saheeh_international.db",
-      "repository_edition_name": "Saheeh International (English)",
-      "sha256": "be0cebf869c992dc5c718efc96b152ce85c235015b53692843c07edd1f55e183",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "edf6c4ba2881f8ad0d30012506fe4d465a537aa4",
-      "repository_import_path": "assets/database/saheeh_international.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en",
-        "https://islamhouse.com/en/books/78592/"
-      ]
+      "path": "assets/database/quran/french.db",
+      "edition": "Muhammad Hamidullah",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "July 18, 2011",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "38f6f17405b761efa5d022756d58b479f690d467e097e7ccaca7b83cb4bf81d5"
     },
     {
-      "path": "assets/database/quran_bn.db",
-      "repository_edition_name": "Muhiuddin Khan (Bengali)",
-      "sha256": "fea4b0d5f78e13bb4556740612dd192f4d7d251fc5851434c1d13db30e8ce1d5",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_bn.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/ibnKathir.db",
+      "edition": "Tafsir Ibn Kathir",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "3e3a35441fd73ee5999df512751af0d99b381c145e5c91a55135e0cdb38e0eef"
     },
     {
-      "path": "assets/database/quran_es.db",
-      "repository_edition_name": "Muhammad Isa García (Spanish)",
-      "sha256": "00b64d2af8a6369ace548e81ce40c34c0e32d9e702056ec67ab9864c0462b428",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_es.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/indonesian.db",
+      "edition": "Ministry of Religious Affairs",
+      "publisher": "quranEnc",
+      "source": "https://quranenc.com",
+      "source_version": "1.0.1",
+      "terms": "Republishing allowed unmodified, with the publisher, QuranEnc.com and the version shown.",
+      "sha256": "1d186b6b48844f45fcd868f93792ec573415f915dd7a9522fc8bedb8b36c88de"
     },
     {
-      "path": "assets/database/quran_fr.db",
-      "repository_edition_name": "Muhammad Hamidullah (French)",
-      "sha256": "256a1413ca251196a76137d0f1b0170150ecfe3f0f28a8d0ef1087f1b27ad8d3",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_fr.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/mukhtasar.db",
+      "edition": "Al-Mukhtasar fi al-Tafsir",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "d56d2c71757502f03ebf471c82713f58d7b2bafd2cd8a5dfba6f948307662cae"
     },
     {
-      "path": "assets/database/quran_id.db",
-      "repository_edition_name": "DEPAGIS (Indonesian)",
-      "sha256": "454067e32f65dc2bef916965a25c3c67cf1636f1eab3e34a013b17d88142c70e",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_id.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/muqatil.db",
+      "edition": "Tafsir Muqatil ibn Sulayman",
+      "publisher": "quranpedia",
+      "source": "https://quranpedia.net/dumps/manifest.json",
+      "source_version": "2026-12-22",
+      "terms": "Free to use in apps. Credit with a link; state the dump version when republishing.",
+      "sha256": "9570c3656af948bac45d2f92fda5568b53e771128cf5cd5542e87363aba9c9db"
     },
     {
-      "path": "assets/database/quran_ru.db",
-      "repository_edition_name": "Elmir Kuliev (Russian)",
-      "sha256": "5b34200ff2b7a458d6ce870886cf97d13f550be9541365b0fa89bd3e0566645b",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_ru.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/russian.db",
+      "edition": "Elmir Kuliev",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "May 29, 2011",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "88abbdcc165dacb3fbec99705c3c9189f56b34f9f6316aa38a0eb35b055c812f"
     },
     {
-      "path": "assets/database/quran_sv.db",
-      "repository_edition_name": "Knut Bernström (Swedish)",
-      "sha256": "d96824600bb57ae5954d9fddaec16a8af2ff20c1708db5764ed9f9bcf8fd56c9",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_sv.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/saheehInternational.db",
+      "edition": "Saheeh International",
+      "publisher": "quranEnc",
+      "source": "https://quranenc.com",
+      "source_version": "1.1.2",
+      "terms": "Republishing allowed unmodified, with the publisher, QuranEnc.com and the version shown.",
+      "sha256": "d60eabe822acb02daae567149fccfb53d74ef1fe662bdf339d91b7a07603f14f"
     },
     {
-      "path": "assets/database/quran_tr.db",
-      "repository_edition_name": "Diyanet İşleri (Turkish)",
-      "sha256": "69e51ad403b65c10139fa0b39947e0ecc118ecbfa593ac558cc1fb1cb96900d1",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_tr.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/spanish.db",
+      "edition": "Muhammad Isa García",
+      "publisher": "quranEnc",
+      "source": "https://quranenc.com",
+      "source_version": "1.0.3",
+      "terms": "Republishing allowed unmodified, with the publisher, QuranEnc.com and the version shown.",
+      "sha256": "5d804a03863378fa6642d500d4b2f4a037dd0617fea52a15d15fd325a4abd10b"
     },
     {
-      "path": "assets/database/quran_ur.db",
-      "repository_edition_name": "Fateh Muhammad Jalandhari (Urdu)",
-      "sha256": "f4e97f78e0b48368ffd5efe411ee8b1da8d9d83cf863e561de2e10b348f8984f",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_ur.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/swedish.db",
+      "edition": "Knut Bernström",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "July 30, 2012",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "2a03f95b02cfd74d506d48194bcd7830f56eac1e1b9ef1d272076ec5d823b8f4"
     },
     {
-      "path": "assets/database/quran_zh.db",
-      "repository_edition_name": "Ma Jian (Chinese)",
-      "sha256": "3167882b82d699a38c7bee1e373c0089a1c8a7561d313e91d0b952101a9ec001",
-      "upstream_revision": null,
-      "redistribution_terms_verified": false,
-      "repository_import_revision": "beac94b45dcf30c90f240de37ba0e9635763556b",
-      "repository_import_path": "assets/database/quran_zh.db",
-      "provenance_review": "Repository import traced; original publisher/source revision and applicable permission remain unverified.",
-      "source_leads": [
-        "https://islamhouse.com/en"
-      ]
+      "path": "assets/database/quran/tafseerMouaser.db",
+      "edition": "Tafsir Al-Muyassar",
+      "publisher": "kingFahdComplex",
+      "source": "https://qurancomplex.gov.sa",
+      "source_version": "1",
+      "terms": "Text unchanged from the edition already bundled; the complex's own terms apply.",
+      "sha256": "e026ac0c1bdbc68fab86e3271474ef8f407749af48d6fdf20f9d2c831b9024b6"
+    },
+    {
+      "path": "assets/database/quran/turkish.db",
+      "edition": "Diyanet İşleri",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "December 27, 2011",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "f40c9784e08d5e149a120cd9d1f273256a7c709bdf09c487dca3f629025e2c67"
+    },
+    {
+      "path": "assets/database/quran/urdu.db",
+      "edition": "Abul A'la Maududi",
+      "publisher": "tanzil",
+      "source": "https://tanzil.net/trans/",
+      "source_version": "November 15, 2010",
+      "terms": "Non-commercial use, with a link back.",
+      "sha256": "7d6ae73b40b670006123ffe3259ddc9492e7ceabfc5ade129867f17bba6206b3"
+    },
+    {
+      "path": "content/editions/irab-2026-12-26.db",
+      "edition": "Grammar of the Quran (I‘rab)",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "207d5dfcb75f37231024ca91bc9015de31d2e4e10e7e9b735202956107d1a0c9"
+    },
+    {
+      "path": "content/editions/jamiAlBayan-2026-12-26.db",
+      "edition": "Tafsir al-Tabari",
+      "publisher": "tafsirCenter",
+      "source": "https://tafsir.net",
+      "source_version": "2026-12-26",
+      "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
+      "sha256": "0924dbe8fbfaf1f8a9728d411ae7bb49e428cb5aa2bdb3dce2a32a7afae01ee9"
     }
-  ],
-  "reviewed_on": "2026-10-05",
-  "terms_research": {
-    "source": "https://tanzil.net/trans/",
-    "accessed_on": "2026-10-05",
-    "finding": "Tanzil describes its translation downloads as non-commercial, requires translator/publisher permission for other use, and requires a backlink for apps using more than three translations. These conditions do not establish that Tawaq databases originated there or that this distribution is authorized."
-  },
-  "source_lead": {
-    "url": "https://islamhouse.com/en",
-    "reported_by": "Project owner on 2026-10-05",
-    "scope": "Potential original source for bundled databases; exact item/download/conversion records and publisher permissions not supplied.",
-    "verified_database_origin": false
-  }
+  ]
 }

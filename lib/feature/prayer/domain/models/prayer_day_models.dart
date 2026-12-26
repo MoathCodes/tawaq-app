@@ -63,6 +63,19 @@ class PrayerDaySnapshot {
       date.year == now.year && date.month == now.month && date.day == now.day;
 }
 
+/// Prayer times and sunnah night windows of one calendar day.
+@immutable
+class PrayerDaySchedule {
+  /// Creates a [PrayerDaySchedule].
+  const new({required this.times, required this.sunnah});
+
+  /// Adhan times with the user's per-prayer adjustments applied.
+  final PrayerTimes times;
+
+  /// Middle and last third of the night that follows this day's Maghrib.
+  final SunnahTimes sunnah;
+}
+
 /// Prayer times, sunnah windows, and timeline for a today/yesterday pair.
 @immutable
 class PrayerDayBundle {

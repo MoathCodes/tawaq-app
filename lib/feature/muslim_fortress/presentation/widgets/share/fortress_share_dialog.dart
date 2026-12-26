@@ -13,6 +13,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/clipboard_image.dart';
+import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
@@ -21,7 +22,6 @@ import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repositor
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_share_include.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_booklet_plan.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_pdf_export.dart';
 import 'package:tawaq/theme/theme.dart';
 
 Future<void> showFortressShareDialog(
@@ -69,7 +69,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
   int _page = 0;
   int _exported = 0;
   int _pdfAssembled = 0;
-  FortressPdfExport? _pdfJob;
+  ImagePdfExport? _pdfJob;
   Object? _error;
   FortressBookletPlan? _plan;
   Directory? _saved;
@@ -212,7 +212,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
       _pdfAssembled = 0;
     });
     Directory? staging;
-    FortressPdfExport? pdfJob;
+    ImagePdfExport? pdfJob;
     try {
       final parent =
           await getDownloadsDirectory() ??
@@ -236,11 +236,12 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
       if (outputPdf) {
         if (!mounted || epoch != _epoch) throw const FortressBookletCancelled();
         final file = File(p.join(staging.path, 'tawaq-fortress.pdf'));
-        pdfJob = FortressPdfExport();
+        pdfJob = ImagePdfExport();
         _pdfJob = pdfJob;
         await pdfJob.run(
           pages: files.map((file) => file.path).toList(),
           destination: file.path,
+          pageSize: (width: 432, height: 540),
           onProgress: (count) {
             if (mounted && epoch == _epoch)
               setState(() => _pdfAssembled = count);
@@ -310,7 +311,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
           child: Text(context.l10n.openFolder),
         ),
       );
-    } on FortressPdfCancelled {
+    } on ImagePdfCancelled {
       if (mounted && epoch == _epoch) setState(() => _busy = false);
     } on FortressBookletCancelled {
       if (mounted && epoch == _epoch) setState(() => _busy = false);

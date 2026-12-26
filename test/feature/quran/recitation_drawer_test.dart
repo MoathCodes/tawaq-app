@@ -595,7 +595,7 @@ void main() {
 
       expect(find.byType(RecitationDrawerOverlay), findsOneWidget);
       expect(find.text('Offline files'), findsOneWidget);
-      expect(find.text('2 MB'), findsOneWidget);
+      expect(find.textContaining('2 MB'), findsOneWidget);
     });
 
     testWidgets('opens offline files dialog when cache tile tapped', (

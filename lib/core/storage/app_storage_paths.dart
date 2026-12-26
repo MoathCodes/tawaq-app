@@ -36,6 +36,13 @@ final class AppStoragePaths {
   Directory get contentDatabases =>
       Directory(p.join(root.path, 'content', 'databases'));
 
+  /// Tafsirs and translations the user downloaded.
+  Directory get editions => Directory(p.join(root.path, 'content', 'editions'));
+
+  /// Copies of bundled tafsirs, only where assets cannot be read in place.
+  Directory get bundledQuran =>
+      Directory(p.join(contentDatabases.path, 'quran'));
+
   /// Bundled Quran Hive boxes.
   Directory get quran => Directory(p.join(root.path, 'content', 'quran'));
 

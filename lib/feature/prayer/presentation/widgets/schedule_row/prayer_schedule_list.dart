@@ -6,6 +6,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
@@ -27,6 +28,7 @@ class PrayerScheduleList extends ConsumerWidget {
     final l10n = context.l10n;
     final selectedDate = ref.watch(scheduleSelectedDateProvider);
     final todayKey = ref.watch(prayerCalendarDayKeyProvider);
+    final hijriAdjustment = ref.watch(hijriAdjustmentDaysProvider);
     // Wait for a stable calendar day — do not subscribe to the 1 Hz clock.
     if (todayKey == 0) {
       return Semantics(
@@ -57,7 +59,11 @@ class PrayerScheduleList extends ConsumerWidget {
           child: Text(
             isToday
                 ? l10n.todaysSchedule
-                : HijriFormat.formatDate(selectedDate, l10n.localeName),
+                : HijriFormat.formatDate(
+                    selectedDate,
+                    l10n.localeName,
+                    adjustmentDays: hijriAdjustment,
+                  ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.typography.body.lg.copyWith(
@@ -89,8 +95,11 @@ class PrayerScheduleList extends ConsumerWidget {
         start: DateTime(todayDate.year, todayDate.month, todayDate.day - 6),
         end: todayDate,
       ),
-      builder: (context, data, _) =>
-          _HijriLineCalendarItem(data: data, languageCode: l10n.localeName),
+      builder: (context, data, _) => _HijriLineCalendarItem(
+        data: data,
+        languageCode: l10n.localeName,
+        adjustmentDays: hijriAdjustment,
+      ),
     );
 
     return Column(
@@ -148,18 +157,32 @@ class PrayerScheduleList extends ConsumerWidget {
 }
 
 class _HijriLineCalendarItem extends StatelessWidget {
-  const new({required this.data, required this.languageCode});
+  const new({
+    required this.data,
+    required this.languageCode,
+    required this.adjustmentDays,
+  });
 
   final FLineCalendarItemData data;
   final String languageCode;
+  final int adjustmentDays;
 
   @override
   Widget build(BuildContext context) {
-    final weekday = HijriFormat.shortWeekday(data.date, languageCode);
-    final day = HijriFormat.dayOfMonth(data.date, languageCode);
+    final weekday = HijriFormat.shortWeekday(
+      data.date,
+      languageCode,
+      adjustmentDays: adjustmentDays,
+    );
+    final day = HijriFormat.dayOfMonth(
+      data.date,
+      languageCode,
+      adjustmentDays: adjustmentDays,
+    );
     final semanticsLabel = HijriFormat.accessibilityLabel(
       data.date,
       languageCode,
+      adjustmentDays: adjustmentDays,
     );
 
     return Semantics(
