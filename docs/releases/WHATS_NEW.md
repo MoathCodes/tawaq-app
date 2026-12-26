@@ -12,7 +12,7 @@
 - **العلامات والختمة:** ضع علامة على آية أو صفحة، وخطّط لختمة تعرف منها ورد كل يوم.
 - **التفاسير والترجمات:** 21 تفسيرًا و84 ترجمة، بعضها مع التطبيق والباقي للتحميل. ويمكن عرض تفسيرين جنبًا إلى جنب.
 - **الحديث:** مكتب دراسة جديد فيه الموضوعات والشروح والأحاديث المحفوظة، مع مشاركة الحديث صورةً.
-- **حصن المسلم:** قراءة مركزة مع عدّاد وشرح بجانب الذكر، ومشاركة الباب كاملًا صورًا أو ملف PDF.
+- **حصن المسلم:** قراءة مركزة مع عدّاد وشرح بجانب الذكر، ومشاركة الباب كاملًا صورًا أو ملف PDF. ومعه الآن أدعية القرآن والسنة، وأذكار ابن عثيمين، والرقية الشرعية، ومسبحة، وأذكارك التي تكتبها.
 - **الخصوصية:** يذهب البحث عن مدينتك إلى OpenStreetMap وحدها، بموقع مقرّب إلى نحو كيلومتر.
 - **النسخ الاحتياطي:** احفظ بياناتك في ملف واحد واستعدها على أي جهاز.
 - **التحديثات:** يخبرك تَوَّاق عند صدور نسخة مستقرة أحدث.
@@ -32,7 +32,7 @@
 - **Bookmarks and khatmah:** bookmark an ayah or a page, and plan a khatmah that shows each day's portion.
 - **Tafsirs and translations:** 21 tafsirs and 84 translations, some with the app and the rest to download. Two tafsirs can be read side by side.
 - **Hadith:** a new study desk with topics, explanations and saved hadiths. A hadith can be shared as an image.
-- **Muslim Fortress:** focused reading with a counter and the commentary beside it. A whole chapter can be shared as images or a PDF.
+- **Muslim Fortress:** focused reading with a counter and the commentary beside it. A whole chapter can be shared as images or a PDF. New beside it: duas from the Quran and Sunnah, the adhkar of Ibn Uthaymeen, the ruqyah, a tasbih counter, and adhkar you write yourself.
 - **Privacy:** a search for your city goes only to OpenStreetMap, with a position rounded to about one kilometre.
 - **Backup:** save your data in one file and restore it on any computer.
 - **Updates:** Tawaq tells you when a newer stable version is out.
