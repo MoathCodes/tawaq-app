@@ -2571,6 +2571,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String trayNewVersion(String version) {
+    return 'تنزيل توّاق $version';
+  }
+
+  @override
   String get trayQuit => 'إنهاء';
 
   @override

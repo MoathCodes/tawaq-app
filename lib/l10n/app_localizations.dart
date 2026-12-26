@@ -4338,6 +4338,12 @@ abstract class AppLocalizations {
   /// **'Next: {prayer} · {time} · in {remaining}'**
   String trayNextPrayerStatus(String prayer, String time, String remaining);
 
+  /// No description provided for @trayNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Tawaq {version}'**
+  String trayNewVersion(String version);
+
   /// No description provided for @trayQuit.
   ///
   /// In en, this message translates to:

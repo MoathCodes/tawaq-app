@@ -1255,6 +1255,8 @@
       }
     }
   },
+  "trayNewVersion": "Get Tawaq {version}",
+  "@trayNewVersion": {"placeholders": {"version": {"type": "String"}}},
   "trayQuit": "Quit",
   "trayShowApp": "Show Tawaq",
   "trayStopAdhan": "Stop adhan",

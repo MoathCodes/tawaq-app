@@ -1206,6 +1206,8 @@
   "translation": "الترجمة",
   "trayHideApp": "إخفاء تَوَّاق",
   "trayNextPrayerStatus": "التالي: {prayer} · {time} · بعد {remaining}",
+  "trayNewVersion": "تنزيل توّاق {version}",
+  "@trayNewVersion": {"placeholders": {"version": {"type": "String"}}},
   "trayQuit": "إنهاء",
   "trayShowApp": "إظهار تَوَّاق",
   "trayStopAdhan": "إيقاف الأذان",

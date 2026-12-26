@@ -89,6 +89,7 @@ dependencies:
   pdf: ^3.13.1
   characters: ^1.4.1
   file_selector: ^1.1.0
+  pub_semver: ^2.2.1
 
 
 dev_dependencies:
