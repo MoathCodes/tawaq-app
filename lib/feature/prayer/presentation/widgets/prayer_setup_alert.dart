@@ -2,25 +2,41 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const _kMaxAlertWidth = 420.0;
 
-/// Soft prompt to set prayer location when coordinates are still unset.
+/// Soft prompt for the setting that prayer times are still missing.
 ///
-/// Opens focused location recovery without changing first-run completion.
-class PrayerLocationSetupAlert extends StatelessWidget {
-  /// Creates [PrayerLocationSetupAlert].
-  const new({required this.onSetLocation, super.key});
+/// Opens that setting without changing first-run completion.
+class PrayerSetupAlert extends StatelessWidget {
+  /// Creates [PrayerSetupAlert].
+  const new({required this.step, required this.onOpenSettings, super.key});
 
-  /// Opens the location destination supplied by app composition.
-  final VoidCallback? onSetLocation;
+  /// The missing setting.
+  final PrayerSetupStep step;
+
+  /// Opens the settings destination supplied by app composition.
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final colors = theme.colors;
     final l10n = context.l10n;
+    final (icon, title, subtitle) = switch (step) {
+      PrayerSetupStep.location => (
+        FLucideIcons.mapPin,
+        l10n.prayerLocationRequiredTitle,
+        l10n.prayerLocationRequiredSubtitle,
+      ),
+      PrayerSetupStep.method => (
+        FLucideIcons.clock,
+        l10n.prayerMethodRequiredTitle,
+        l10n.prayerMethodRequiredSubtitle,
+      ),
+    };
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _kMaxAlertWidth),
@@ -43,11 +59,7 @@ class PrayerLocationSetupAlert extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    FLucideIcons.mapPin,
-                    size: 20,
-                    color: colors.primary,
-                  ),
+                  child: Icon(icon, size: 20, color: colors.primary),
                 ),
                 Expanded(
                   child: Column(
@@ -55,14 +67,14 @@ class PrayerLocationSetupAlert extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     children: [
                       Text(
-                        l10n.prayerLocationRequiredTitle,
+                        title,
                         style: theme.typography.body.md.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colors.foreground,
                         ),
                       ),
                       Text(
-                        l10n.prayerLocationRequiredSubtitle,
+                        subtitle,
                         style: theme.typography.body.sm.copyWith(
                           color: colors.mutedForeground,
                           height: 1.45,
@@ -75,8 +87,8 @@ class PrayerLocationSetupAlert extends StatelessWidget {
             ),
             FButton(
               mainAxisSize: MainAxisSize.min,
-              onPress: onSetLocation,
-              prefix: const Icon(FLucideIcons.mapPin, size: 16),
+              onPress: onOpenSettings,
+              prefix: Icon(icon, size: 16),
               child: Text(l10n.onboardingOpenSetupAction),
             ),
           ],

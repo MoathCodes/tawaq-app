@@ -10,6 +10,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/settings/domain/use_cases/calculation_method_form.dart';
 import 'package:tawaq/feature/settings/presentation/provider/custom_parameters_draft_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -62,40 +63,38 @@ class CustomParametersContent extends ConsumerWidget {
       prayerSettingsProvider.select((value) => value.hasValue),
     );
 
+    void apply(CalculationMethod method) {
+      if (method == ref.read(prayerSettingsProvider).value?.method) return;
+      unawaited(
+        ref
+            .read(prayerSettingsProvider.notifier)
+            .update((s) => s.copyWith(method: method)),
+      );
+    }
+
     void save() {
       try {
-        final method = ref.read(prayerSettingsProvider).value?.method;
-        final newMethod = draft.toMethod(method);
-        if (newMethod != method) {
-          unawaited(
-            ref
-                .read(prayerSettingsProvider.notifier)
-                .update((s) => s.copyWith(method: newMethod)),
-          );
-        }
+        apply(draft.toMethod(ref.read(prayerSettingsProvider).value?.method));
         showFToast(
           context: context,
           title: Text(l10n.parametersSavedTitle),
           description: Text(l10n.parametersSavedDescription),
         );
-      } catch (e) {
+      } on ArgumentError {
         showFToast(
           context: context,
           title: Text(l10n.invalidParametersTitle),
-          description: Text(
-            l10n.invalidParametersWithError(
-              l10n.invalidParametersDescription,
-              e.toString(),
-            ),
-          ),
+          description: Text(l10n.invalidParametersDescription),
         );
       }
     }
 
     void reset() {
-      final current = ref.read(prayerSettingsProvider).value?.method;
-      draft.syncFrom(current);
-      save();
+      final preset = calculationMethodPreset(
+        ref.read(prayerSettingsProvider).value?.method,
+      );
+      draft.syncFrom(preset);
+      apply(preset);
       showFToast(
         context: context,
         title: Text(l10n.resetCompleteTitle),

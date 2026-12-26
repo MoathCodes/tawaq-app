@@ -430,19 +430,8 @@
   "integerPlaceholder": "0",
   "invalidCoordinatesDescription": "Please enter valid latitude and longitude values.",
   "invalidCoordinatesTitle": "Invalid Coordinates",
-  "invalidParametersDescription": "Please check your input values.",
+  "invalidParametersDescription": "Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.",
   "invalidParametersTitle": "Invalid Parameters",
-  "invalidParametersWithError": "{message} {error}",
-  "@invalidParametersWithError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "iqamah": "Iqamah",
   "iqamahAdjustment": "Iqamah Adjustment",
   "iqamahAfterAdhan": "Iqamah (minutes after adhan)",
@@ -719,6 +708,8 @@
   "prayerLocationRequiredAction": "Open location settings",
   "prayerLocationRequiredSubtitle": "Prayer times need your coordinates. Open location settings to pick a city on the map or enter them manually.",
   "prayerLocationRequiredTitle": "Set your location",
+  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
+  "prayerMethodRequiredTitle": "Choose a calculation method",
   "prayerSettingsSubtitle": "Settings for prayer times, tracking, and related configurations.",
   "prayerSettingsTitle": "Prayer Settings",
   "prayerTimeAdjustmentsTitle": "Prayer Time Adjustments (minutes)",

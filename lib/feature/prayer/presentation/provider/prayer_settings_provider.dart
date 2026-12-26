@@ -21,12 +21,31 @@ part 'prayer_settings_provider.g.dart';
 final deviceTimezoneLookupProvider = Provider<Future<Location> Function()>((
   ref,
 ) {
-  return () async => getLocation(
+  return () async => verifiedDeviceTimezone(
     (await FlutterTimezone.getLocalTimezone().timeout(
       const Duration(seconds: 5),
     )).identifier,
+    deviceOffset: DateTime.now().timeZoneOffset,
   );
 });
+
+/// Resolves the timezone name the platform reported.
+///
+/// Linux systems without `timedatectl` or `/etc/timezone` report UTC whatever
+/// the clock says. [deviceOffset] exposes that, so the user is asked instead.
+Location verifiedDeviceTimezone(
+  String identifier, {
+  required Duration deviceOffset,
+}) {
+  final location = getLocation(identifier);
+  const utcNames = {'UTC', 'Etc/UTC', 'Etc/GMT', 'GMT', 'Etc/Universal'};
+  if (utcNames.contains(identifier) && deviceOffset != Duration.zero) {
+    throw StateError(
+      'Platform reported $identifier but the clock is at $deviceOffset',
+    );
+  }
+  return location;
+}
 
 const String _prayerLogPrefix = '[PrayerSettingsNotifier]';
 

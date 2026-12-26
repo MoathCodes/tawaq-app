@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidParametersDescription.
   ///
   /// In en, this message translates to:
-  /// **'Please check your input values.'**
+  /// **'Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.'**
   String get invalidParametersDescription;
 
   /// No description provided for @invalidParametersTitle.
@@ -1729,12 +1729,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid Parameters'**
   String get invalidParametersTitle;
-
-  /// No description provided for @invalidParametersWithError.
-  ///
-  /// In en, this message translates to:
-  /// **'{message} {error}'**
-  String invalidParametersWithError(String message, String error);
 
   /// No description provided for @iqamah.
   ///
@@ -2677,6 +2671,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your location'**
   String get prayerLocationRequiredTitle;
+
+  /// No description provided for @prayerMethodRequiredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.'**
+  String get prayerMethodRequiredSubtitle;
+
+  /// No description provided for @prayerMethodRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calculation method'**
+  String get prayerMethodRequiredTitle;
 
   /// No description provided for @prayerSettingsSubtitle.
   ///
