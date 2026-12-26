@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
@@ -94,101 +96,107 @@ class TafsirReaderScreen extends HookConsumerWidget {
         AppShortcut.quranAyahNext: () => unawaited(navigation.navigateAyah(1)),
         AppShortcut.quranAyahPrev: () => unawaited(navigation.navigateAyah(-1)),
       },
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final canCompare = constraints.maxWidth >= _compareWidth;
-            final compare = comparing.value && canCompare;
-            return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: compare ? 1400 : 860),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.md,
-                  children: [
-                    Wrap(
-                      spacing: AppSpacing.md,
-                      runSpacing: AppSpacing.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        FButton.icon(
-                          variant: .ghost,
-                          onPress: onBack,
-                          child: Icon(
-                            context.isArabic
-                                ? FLucideIcons.arrowRight
-                                : FLucideIcons.arrowLeft,
-                            semanticLabel: l10n.back,
-                          ),
-                        ),
-                        SizedBox(
-                          width: 200,
-                          child: SurahSearchSelect(
-                            value: surahNumber,
-                            label: QuranSemantics.surahFieldName(l10n),
-                            showLabel: false,
-                            onChanged: (surah) => unawaited(goTo(surah, 1)),
-                          ),
-                        ),
-                        AyahInSurahSelect(
-                          compact: true,
-                          surah: surahNumber,
-                          ayah: ayahNumber,
-                          label: l10n.ayahLabel,
-                          onChanged: (number) =>
-                              unawaited(goTo(surahNumber, number)),
-                        ),
-                        if (canCompare)
-                          FButton(
-                            size: .sm,
-                            variant: compare ? .secondary : .ghost,
-                            mainAxisSize: .min,
-                            prefix: Icon(
-                              compare ? FLucideIcons.x : FLucideIcons.columns2,
-                            ),
-                            onPress: () => comparing.value = !comparing.value,
-                            child: Text(
-                              compare
-                                  ? l10n.tafsirCompareClose
-                                  : l10n.tafsirCompare,
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (ayah != null) _AyahCard(ayah),
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: PageKeys(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final canCompare = constraints.maxWidth >= _compareWidth;
+              final compare = comparing.value && canCompare;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: compare ? 1400 : 860),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: [
+                      Wrap(
                         spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.sm,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: _TafsirColumn(
-                              sura: surahNumber,
-                              aya: ayahNumber,
-                              edition: selected,
-                              onSelected: ref
-                                  .read(quranScreenSettingsProvider.notifier)
-                                  .setSelectedTafsir,
+                          FButton.icon(
+                            variant: .ghost,
+                            onPress: onBack,
+                            child: Icon(
+                              // Mirrors itself in right-to-left layouts.
+                              FLucideIcons.arrowLeft,
+                              semanticLabel: l10n.back,
                             ),
                           ),
-                          if (compare)
-                            Expanded(
-                              child: _TafsirColumn(
-                                sura: surahNumber,
-                                aya: ayahNumber,
-                                edition: comparison(),
-                                onSelected: (edition) => other.value = edition,
+                          SizedBox(
+                            width: 200,
+                            child: SurahSearchSelect(
+                              value: surahNumber,
+                              label: QuranSemantics.surahFieldName(l10n),
+                              showLabel: false,
+                              onChanged: (surah) => unawaited(goTo(surah, 1)),
+                            ),
+                          ),
+                          AyahInSurahSelect(
+                            compact: true,
+                            surah: surahNumber,
+                            ayah: ayahNumber,
+                            label: l10n.ayahLabel,
+                            onChanged: (number) =>
+                                unawaited(goTo(surahNumber, number)),
+                          ),
+                          if (canCompare)
+                            FButton(
+                              size: .sm,
+                              variant: compare ? .secondary : .ghost,
+                              mainAxisSize: .min,
+                              prefix: Icon(
+                                compare
+                                    ? FLucideIcons.x
+                                    : FLucideIcons.columns2,
+                              ),
+                              onPress: () => comparing.value = !comparing.value,
+                              child: Text(
+                                compare
+                                    ? l10n.tafsirCompareClose
+                                    : l10n.tafsirCompare,
                               ),
                             ),
                         ],
                       ),
-                    ),
-                  ],
+                      if (ayah != null)
+                        _AyahCard(ayah, maxHeight: constraints.maxHeight * 0.3),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.md,
+                          children: [
+                            Expanded(
+                              child: _TafsirColumn(
+                                sura: surahNumber,
+                                aya: ayahNumber,
+                                edition: selected,
+                                onSelected: ref
+                                    .read(quranScreenSettingsProvider.notifier)
+                                    .setSelectedTafsir,
+                              ),
+                            ),
+                            if (compare)
+                              Expanded(
+                                child: _TafsirColumn(
+                                  sura: surahNumber,
+                                  aya: ayahNumber,
+                                  edition: comparison(),
+                                  onSelected: (edition) =>
+                                      other.value = edition,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -196,9 +204,12 @@ class TafsirReaderScreen extends HookConsumerWidget {
 }
 
 class _AyahCard extends ConsumerWidget {
-  const new(this.ayah);
+  const new(this.ayah, {required this.maxHeight});
 
   final Ayah ayah;
+
+  /// Al-Baqarah 282 fills a page; the commentary must stay in view.
+  final double maxHeight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -215,10 +226,7 @@ class _AyahCard extends ConsumerWidget {
     return StaticCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: ConstrainedBox(
-        // Al-Baqarah 282 fills a page; the commentary must stay in view.
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.28,
-        ),
+        constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -14,79 +14,19 @@ import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 
+import '../../../support/fake_quranpedia.dart';
+
 final QuranEdition _mujahid = QuranEditions.byId('mujahid')!;
 final QuranEdition _muqatil = QuranEditions.byId('muqatil')!;
 
-List<int> _dump(String text) => gzip.encode(
-  utf8.encode(
-    jsonEncode({
-      'ayahs': [
-        {
-          'surah': 1,
-          'ayah': 1,
-          'content': [
-            {'text': text, 'part': '1', 'page': 1, 'ayahs': '1'},
-          ],
-        },
-      ],
-    }),
-  ),
-);
-
-/// Quranpedia with one book, whose file and manifest a test can change.
-class _Publisher {
-  List<int> file = _dump('قال مجاهد');
-  String builtAt = '2026-01-01T00:00:00+00:00';
-  String key = 'tafsir-book-269';
-  String? digest;
-  List<Object?> removed = const [];
-  int status = 200;
-  bool offline = false;
-  StreamController<List<int>>? body;
-
-  http.Client get client => MockClient.streaming((request, _) async {
-    if (offline) throw const SocketException('No route');
-    if (request.url.host == 'quranenc.com') {
-      return http.StreamedResponse(
-        Stream.value(utf8.encode('{"translations": []}')),
-        200,
-      );
-    }
-    if (request.url.path.endsWith('manifest.json')) {
-      final json = utf8.encode(
-        jsonEncode({
-          'removed_books': [
-            {'books': removed},
-          ],
-          'files': [
-            {
-              'name': '$key.json.gz',
-              'dataset': key,
-              'bytes': file.length,
-              'built_at': builtAt,
-              'sha256': digest ?? '${sha256.convert(file)}',
-            },
-          ],
-        }),
-      );
-      return http.StreamedResponse(Stream.value(json), 200);
-    }
-    return http.StreamedResponse(
-      body?.stream ?? Stream.value(file),
-      status,
-      contentLength: file.length,
-    );
-  });
-}
-
 void main() {
   late Directory temp;
-  late _Publisher publisher;
+  late FakeQuranpedia publisher;
   late ProviderContainer container;
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('editions');
-    publisher = _Publisher();
+    publisher = FakeQuranpedia();
     final store = EditionStore(
       downloads: () async => Directory(p.join(temp.path, 'editions')),
       bundledFallback: () async => Directory(p.join(temp.path, 'bundled')),
@@ -144,10 +84,7 @@ void main() {
     expect(await attempt(), isNull);
     expect(files(), ['mujahid.db']);
     expect(state().installed['mujahid']!.version, '2026-01-01');
-    expect(
-      (await container.read(passages.future))!.single.text,
-      'قال مجاهد',
-    );
+    expect((await container.read(passages.future))!.single.text, 'قال مجاهد');
 
     await container.read(editionLibraryProvider.notifier).remove(_mujahid);
     expect(files(), isEmpty);
@@ -181,7 +118,7 @@ void main() {
     // The same book succeeds once the publisher is well again.
     publisher
       ..removed = const []
-      ..file = _dump('نص');
+      ..file = quranpediaDump('نص');
     expect(await attempt(), isNull);
     expect(files(), ['mujahid.db']);
   });
@@ -201,7 +138,7 @@ void main() {
 
     publisher
       ..digest = null
-      ..file = _dump('مصحح');
+      ..file = quranpediaDump('مصحح');
     expect(await attempt(), isNull);
     expect(state().updates, isNot(contains('mujahid')));
     expect((await store.read(_mujahid, 1, 1)).single.text, 'مصحح');
@@ -229,7 +166,7 @@ void main() {
       'brings the bundled text back', () async {
     publisher
       ..key = 'tafsir-book-27755'
-      ..file = _dump('نسخة أحدث');
+      ..file = quranpediaDump('نسخة أحدث');
     final store = container.read(editionStoreProvider);
     final bundled = (await store.read(_muqatil, 1, 1)).first.text;
     expect(await attempt(_muqatil), isNull);

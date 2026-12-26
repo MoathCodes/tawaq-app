@@ -3566,4 +3566,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qiblaWestShort => 'غ';
+
+  @override
+  String get editionOnThisComputer => 'على هذا الجهاز';
 }

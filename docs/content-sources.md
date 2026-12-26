@@ -42,3 +42,10 @@ label; it is now the Ministry of Religious Affairs translation from QuranEnc.
 - Use only a source whose terms allow it, and record them here.
 - Never correct, shorten or merge the text. Convert markup only.
 - Check that every ayah has text, or that the app says when one has none.
+
+### Chinese font
+
+`NotoSansSC.ttf` holds only the characters the bundled Chinese text uses plus
+GB 2312, which takes it from 17.7 MB to 4.1 MB.
+`tool/content/subset_chinese_font.py` makes it. Run it again after changing the
+Chinese text.

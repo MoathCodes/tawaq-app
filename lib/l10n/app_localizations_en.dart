@@ -3495,4 +3495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qiblaWestShort => 'W';
+
+  @override
+  String get editionOnThisComputer => 'On this computer';
 }

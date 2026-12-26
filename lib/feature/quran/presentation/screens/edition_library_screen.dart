@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
@@ -49,6 +51,7 @@ class EditionLibraryScreen extends HookConsumerWidget {
       context,
       isTafsir ? QuranEditions.tafsirs : QuranEditions.translations,
       query.value,
+      library,
     );
     final rows = [
       for (final MapEntry(:key, :value) in sections.entries) ...[
@@ -88,107 +91,125 @@ class EditionLibraryScreen extends HookConsumerWidget {
       }
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: CenteredViewportShell(
-        maxContentWidth: _contentWidth,
-        header: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            Row(
-              spacing: AppSpacing.sm,
-              children: [
-                FButton.icon(
-                  variant: .ghost,
-                  onPress: onBack,
-                  child: Icon(
-                    isArabic ? FLucideIcons.arrowRight : FLucideIcons.arrowLeft,
-                    semanticLabel: l10n.back,
+    return PageKeys(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: CenteredViewportShell(
+          maxContentWidth: _contentWidth,
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.md,
+            children: [
+              Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  FButton.icon(
+                    variant: .ghost,
+                    onPress: onBack,
+                    child: Icon(
+                      // Mirrors itself in right-to-left layouts.
+                      FLucideIcons.arrowLeft,
+                      semanticLabel: l10n.back,
+                    ),
                   ),
+                  Expanded(
+                    child: Text(
+                      l10n.editionLibraryTitle,
+                      style: context.theme.typography.body.xl.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  FButton(
+                    size: .sm,
+                    variant: .ghost,
+                    mainAxisSize: .min,
+                    prefix: checking.value
+                        ? const FCircularProgress()
+                        : const Icon(FLucideIcons.refreshCw),
+                    onPress: checking.value ? null : () => unawaited(check()),
+                    child: Text(l10n.editionCheckUpdates),
+                  ),
+                ],
+              ),
+              FTabs(
+                control: .lifted(
+                  index: isTafsir ? 0 : 1,
+                  onChange: (index) =>
+                      shown.value = index == 0 ? .tafsir : .translation,
                 ),
-                Expanded(
-                  child: Text(
-                    l10n.editionLibraryTitle,
-                    style: context.theme.typography.body.xl.copyWith(
-                      fontWeight: FontWeight.w600,
+                children: [
+                  FTabEntry(
+                    label: Text(l10n.editionTafsirsTab),
+                    child: const SizedBox.shrink(),
+                  ),
+                  FTabEntry(
+                    label: Text(l10n.editionTranslationsTab),
+                    child: const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+              FTextField(
+                control: .managed(
+                  onChange: (value) => query.value = value.text,
+                ),
+                hint: isTafsir
+                    ? l10n.editionSearchTafsirs
+                    : l10n.editionSearchTranslations,
+                prefixBuilder: (_, _, _) => const Padding(
+                  padding: EdgeInsetsDirectional.only(start: AppSpacing.md),
+                  child: Icon(FLucideIcons.search, size: 16),
+                ),
+                clearable: (value) => value.text.isNotEmpty,
+              ),
+            ],
+          ),
+          body: rows.isEmpty
+              ? EmptyStatePanel(
+                  icon: FLucideIcons.searchX,
+                  title: l10n.editionNoMatches,
+                )
+              : ListView.builder(
+                  key: PageStorageKey(shown.value),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                  itemCount: rows.length,
+                  // The list spans the window so its margins scroll too.
+                  itemBuilder: (_, index) => Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _contentWidth,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: rows[index],
+                      ),
                     ),
                   ),
                 ),
-                FButton(
-                  size: .sm,
-                  variant: .ghost,
-                  mainAxisSize: .min,
-                  prefix: checking.value
-                      ? const FCircularProgress()
-                      : const Icon(FLucideIcons.refreshCw),
-                  onPress: checking.value ? null : () => unawaited(check()),
-                  child: Text(l10n.editionCheckUpdates),
-                ),
-              ],
-            ),
-            FTabs(
-              control: .lifted(
-                index: isTafsir ? 0 : 1,
-                onChange: (index) =>
-                    shown.value = index == 0 ? .tafsir : .translation,
-              ),
-              children: [
-                FTabEntry(
-                  label: Text(l10n.editionTafsirsTab),
-                  child: const SizedBox.shrink(),
-                ),
-                FTabEntry(
-                  label: Text(l10n.editionTranslationsTab),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
-            ),
-            FTextField(
-              control: .managed(onChange: (value) => query.value = value.text),
-              hint: isTafsir
-                  ? l10n.editionSearchTafsirs
-                  : l10n.editionSearchTranslations,
-              prefixBuilder: (_, _, _) => const Padding(
-                padding: EdgeInsetsDirectional.only(start: AppSpacing.md),
-                child: Icon(FLucideIcons.search, size: 16),
-              ),
-              clearable: (value) => value.text.isNotEmpty,
-            ),
-          ],
         ),
-        body: rows.isEmpty
-            ? EmptyStatePanel(
-                icon: FLucideIcons.searchX,
-                title: l10n.editionNoMatches,
-              )
-            : ListView.builder(
-                key: PageStorageKey(shown.value),
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                itemCount: rows.length,
-                // The list spans the window so its margins scroll too.
-                itemBuilder: (_, index) => Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: _contentWidth),
-                    child: SizedBox(width: double.infinity, child: rows[index]),
-                  ),
-                ),
-              ),
       ),
     );
   }
 
-  /// Tafsirs by category in catalogue order, translations by language.
+  /// Tafsirs by category in catalogue order. Translations by language, after
+  /// the ones that can be read now.
   static Map<String, List<QuranEdition>> _sections(
     BuildContext context,
     List<QuranEdition> editions,
     String query,
+    EditionLibraryState library,
   ) {
     final l10n = context.l10n;
     final isArabic = context.isArabic;
+    final here = <QuranEdition>[];
     final sections = <String, List<QuranEdition>>{};
     for (final edition in editions) {
       if (!editionMatches(edition, query)) continue;
+      if (edition.kind == .translation && library.isAvailable(edition)) {
+        here.add(edition);
+        continue;
+      }
       final category = edition.category;
       final heading = category == null
           ? edition.language(isArabic: isArabic)
@@ -197,7 +218,10 @@ class EditionLibraryScreen extends HookConsumerWidget {
     }
     if (editions.firstOrNull?.kind != .translation) return sections;
     final languages = sections.keys.toList()..sort();
-    return {for (final language in languages) language: sections[language]!};
+    return {
+      if (here.isNotEmpty) l10n.editionOnThisComputer: here,
+      for (final language in languages) language: sections[language]!,
+    };
   }
 }
 
@@ -243,7 +267,11 @@ class _EditionRow extends ConsumerWidget {
       color: theme.colors.mutedForeground,
     );
     final installed = library.installed[edition.id];
+    final available = library.isAvailable(edition);
     final details = [
+      // Its heading says where it is, so the row has to say the language.
+      if (edition.kind == .translation && available)
+        edition.language(isArabic: isArabic),
       ?l10n.editionAuthor(edition),
       l10n.editionPublisher(edition.publisher),
       // What a download costs, or what deleting it gives back.
@@ -261,6 +289,10 @@ class _EditionRow extends ConsumerWidget {
           style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
         ),
         Text(details, style: muted),
+        if (library.transfers[edition.id] case EditionTransferFailed(
+          :final failure,
+        ))
+          EditionFailureText(failure),
         if (library.withdrawn.contains(edition.id))
           Text(
             l10n.editionWithdrawnNote,
@@ -311,9 +343,13 @@ class _EditionRow extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (!available)
-          EditionDownloadControl(edition: edition)
+          EditionDownloadControl(edition: edition, showFailure: false)
         else if (updatable)
-          EditionDownloadControl(edition: edition, label: l10n.editionUpdate),
+          EditionDownloadControl(
+            edition: edition,
+            label: l10n.editionUpdate,
+            showFailure: false,
+          ),
         if (available)
           if (selected)
             Row(
@@ -366,6 +402,8 @@ class _EditionRow extends ConsumerWidget {
     final name = edition.label(isArabic: context.isArabic);
     final confirmed = await showFDialog<bool>(
       context: context,
+      // Above the whole window, so Escape reaches it.
+      useRootNavigator: true,
       builder: (dialogContext, style, animation) => FDialog(
         style: style,
         animation: animation,

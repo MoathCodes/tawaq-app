@@ -73,7 +73,7 @@ abstract final class StudyPanelTextStyles {
   /// Null keeps the app's font, which falls back to the system's.
   static String? fontFor(String languageCode) => switch (languageCode) {
     'bn' || 'as' => FontFamily.notoSansBengali,
-    'zh' || 'ja' => FontFamily.notoSansSC,
+    'zh' => FontFamily.notoSansSC,
     'ru' ||
     'ky' ||
     'tg' ||

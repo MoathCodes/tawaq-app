@@ -1,12 +1,10 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -57,7 +55,7 @@ class PrayerSubpage extends ConsumerWidget {
     final l10n = context.l10n;
     final setup = ref.watch(prayerSetupNeededProvider);
 
-    return _PageKeys(
+    return PageKeys(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): onBack,
         if (setup == null) ...shortcuts,
@@ -137,63 +135,6 @@ class PrayerSubpage extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Runs [bindings] while this route is on top.
-///
-/// Focused buttons and scroll views use some of the same keys, so they are read
-/// before the focused control, as the Quran reader does. Text fields, menus and
-/// popovers keep their own keys.
-class _PageKeys extends HookWidget {
-  const new({required this.bindings, required this.child});
-
-  final Map<SingleActivator, VoidCallback> bindings;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final focus = useFocusNode(debugLabel: 'Prayer page');
-    final latest = useRef(bindings)..value = bindings;
-
-    useEffect(() {
-      KeyEventResult handle(KeyEvent event) {
-        if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-          return KeyEventResult.ignored;
-        }
-        if (ModalRoute.of(context)?.isCurrent == false) {
-          return KeyEventResult.ignored;
-        }
-        final primary = FocusManager.instance.primaryFocus;
-        // Focus falls back to the root after an overlay closes. The open page
-        // still owns its keys then.
-        final atRoot =
-            primary == null || primary == FocusManager.instance.rootScope;
-        // The sidebar and title bar sit outside, and a popover has its own
-        // focus scope.
-        if (!atRoot &&
-            (!focus.hasFocus || primary.nearestScope != focus.nearestScope)) {
-          return KeyEventResult.ignored;
-        }
-        if (isTextInputFocused()) return KeyEventResult.ignored;
-        for (final MapEntry(:key, :value) in latest.value.entries) {
-          if (key.accepts(event, HardwareKeyboard.instance)) {
-            value();
-            return KeyEventResult.handled;
-          }
-        }
-        return KeyEventResult.ignored;
-      }
-
-      FocusManager.instance.addEarlyKeyEventHandler(handle);
-      return () => FocusManager.instance.removeEarlyKeyEventHandler(handle);
-    }, [focus]);
-
-    return DesktopSelectionFocusAnchor(
-      focusNode: focus,
-      autofocus: true,
-      child: child,
     );
   }
 }

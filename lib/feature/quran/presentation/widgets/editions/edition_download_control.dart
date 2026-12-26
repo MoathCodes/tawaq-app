@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
+import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/editions/edition_labels.dart';
@@ -14,10 +15,18 @@ import 'package:tawaq/theme/theme.dart';
 /// what happened with a way to try again.
 class EditionDownloadControl extends ConsumerWidget {
   /// Creates the control. [label] replaces the plain download wording.
-  const new({required this.edition, this.label, super.key});
+  ///
+  /// Without [showFailure] the caller says why a download failed.
+  const new({
+    required this.edition,
+    this.label,
+    this.showFailure = true,
+    super.key,
+  });
 
   final QuranEdition edition;
   final String? label;
+  final bool showFailure;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,6 +57,7 @@ class EditionDownloadControl extends ConsumerWidget {
 
     return switch (transfer) {
       null => button,
+      EditionTransferFailed() when !showFailure => button,
       EditionTransferRunning(:final progress) => Row(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.sm,
@@ -87,16 +97,27 @@ class EditionDownloadControl extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.xs,
-        children: [
-          Text(
-            l10n.editionFailure(failure),
-            style: theme.typography.body.xs.copyWith(color: theme.colors.error),
-          ),
-          button,
-        ],
+        children: [EditionFailureText(failure), button],
       ),
     };
   }
+}
+
+/// Says why a download failed.
+class EditionFailureText extends StatelessWidget {
+  /// Creates the message for [failure].
+  const new(this.failure, {super.key});
+
+  final EditionDownloadFailure failure;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.l10n.editionFailure(failure),
+    style: context.theme.typography.body.xs.copyWith(
+      color: context.theme.colors.error,
+      height: 1.4,
+    ),
+  );
 }
 
 /// Stands in for an edition's text until the reader downloads it.

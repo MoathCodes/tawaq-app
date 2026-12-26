@@ -6047,6 +6047,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'W'**
   String get qiblaWestShort;
+
+  /// No description provided for @editionOnThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer'**
+  String get editionOnThisComputer;
 }
 
 class _AppLocalizationsDelegate

@@ -60,7 +60,10 @@ void main() {
       version: '7',
     );
     expect(validateEditionPack(path, expectedId: 'x').version, '7');
-    expect(() => validateEditionPack(path, expectedId: 'y'), throwsFormatException);
+    expect(
+      () => validateEditionPack(path, expectedId: 'y'),
+      throwsFormatException,
+    );
     expect(
       () => validateEditionPack(path, expectedId: 'x', minimumAyat: 4),
       throwsFormatException,
