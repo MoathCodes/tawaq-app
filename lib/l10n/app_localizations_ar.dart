@@ -4157,4 +4157,99 @@ class AppLocalizationsAr extends AppLocalizations {
   String hadithAbuDawud(String number) {
     return 'سنن أبي داود $number، صححه الألباني';
   }
+
+  @override
+  String get reminderSectionTitle => 'التذكيرات';
+
+  @override
+  String get reminderSectionSubtitle =>
+      'إشعارات بلا صوت ما دام توّاق يعمل. كلها متوقفة حتى تفعّلها. وكتم تنبيهات الصلاة يكتمها أيضًا.';
+
+  @override
+  String get reminderBeforeAdhan => 'قبل الأذان';
+
+  @override
+  String get reminderOff => 'متوقف';
+
+  @override
+  String reminderMinutesBefore(int count, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبله بـ $minutes دقيقة',
+      few: 'قبله بـ $minutes دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي على $prayer $minutes دقيقة',
+      few: 'بقي على $prayer $minutes دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderMorningAdhkar => 'أذكار الصباح';
+
+  @override
+  String reminderMorningAdhkarHint(String minutes) {
+    return 'بعد الفجر بـ $minutes دقيقة';
+  }
+
+  @override
+  String get reminderEveningAdhkar => 'أذكار المساء';
+
+  @override
+  String reminderEveningAdhkarHint(String minutes) {
+    return 'بعد العصر بـ $minutes دقيقة';
+  }
+
+  @override
+  String get reminderKahf => 'سورة الكهف يوم الجمعة';
+
+  @override
+  String reminderKahfHint(String minutes, String number) {
+    return 'بعد الشروق بـ $minutes دقيقة. اختلف العلماء في حديثها (المستدرك $number): صححه الألباني، ورجّح البيهقي وقفه على الصحابي.';
+  }
+
+  @override
+  String get reminderOpen => 'فتح';
+
+  @override
+  String get reminderFastingGroup => 'أيام الصيام، في الليلة التي قبلها';
+
+  @override
+  String get reminderFastMondayThursday => 'الاثنين والخميس';
+
+  @override
+  String get reminderFastWhiteDays => 'الأيام البيض: ١٣ و١٤ و١٥ من كل شهر هجري';
+
+  @override
+  String get reminderFastAshuraDays => 'تاسوعاء وعاشوراء: ٩ و١٠ محرم';
+
+  @override
+  String get reminderFastingTitle => 'غدًا يوم صيام تطوع';
+
+  @override
+  String get reminderFastMonday => 'الاثنين';
+
+  @override
+  String get reminderFastThursday => 'الخميس';
+
+  @override
+  String get reminderFastWhiteDay => 'من الأيام البيض';
+
+  @override
+  String get reminderFastTasua => 'تاسوعاء';
+
+  @override
+  String get reminderFastAshura => 'عاشوراء';
+
+  @override
+  String get reminderFastArafah => 'يوم عرفة';
 }

@@ -18,9 +18,11 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_scr
 import 'package:tawaq/feature/prayer/data/models/prayer_analytics_prefs.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
+import 'package:tawaq/feature/prayer/domain/reminders/reminder_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_provider.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
@@ -145,6 +147,18 @@ final kBackedUpSettings = <SettingBackup<Object>>[
       adhanSettingsProvider,
       () => ref
           .read(adhanSettingsProvider.notifier)
+          .update((_) => value, onError: (_, _) => value),
+    ),
+  ),
+  SettingBackup<ReminderSettings>(
+    'ReminderSettingsNotifier',
+    _object(ReminderSettings.fromJson),
+    ReminderSettings.defaults,
+    (ref, value) => _setLive(
+      ref,
+      reminderSettingsProvider,
+      () => ref
+          .read(reminderSettingsProvider.notifier)
           .update((_) => value, onError: (_, _) => value),
     ),
   ),
