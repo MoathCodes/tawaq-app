@@ -2512,6 +2512,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trayNewVersion(String version) {
+    return 'Get Tawaq $version';
+  }
+
+  @override
   String get trayQuit => 'Quit';
 
   @override

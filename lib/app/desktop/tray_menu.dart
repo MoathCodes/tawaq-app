@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
 import 'package:tawaq/core/desktop/window_state_provider.dart';
+import 'package:tawaq/core/utils/external_link_provider.dart';
+import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// One row in the tray context menu.
@@ -71,6 +73,28 @@ final class TrayMenuStop extends TrayMenuEntry {
   }
 }
 
+/// Opens the download page of a newer version.
+final class TrayMenuNewVersion extends TrayMenuEntry {
+  /// Creates [TrayMenuNewVersion].
+  const new([this.version = '']);
+
+  /// The version to download.
+  final String version;
+
+  @override
+  String get key => 'new_version';
+
+  @override
+  TrayMenuItem toTrayMenuItem(AppLocalizations l10n) =>
+      TrayMenuItem(key: key, label: l10n.trayNewVersion(version));
+
+  @override
+  Future<void> handle(Ref ref) async {
+    final page = ref.read(newVersionProvider).value?.page;
+    if (page != null) await ref.read(externalLinkLauncherProvider)(page);
+  }
+}
+
 /// Visual separator between menu sections.
 final class TrayMenuSeparator extends TrayMenuEntry {
   /// Creates [TrayMenuSeparator].
@@ -117,6 +141,7 @@ const trayMenuRegistry = <TrayMenuEntry>[
 final Map<String, TrayMenuEntry> trayMenuEntryByKey = {
   for (final entry in trayMenuRegistry) ?entry.key: entry,
   'stop': const TrayMenuStop(),
+  'new_version': const TrayMenuNewVersion(),
 };
 
 /// Builds the native tray context menu for [l10n].
@@ -125,12 +150,14 @@ final Map<String, TrayMenuEntry> trayMenuEntryByKey = {
 /// prayer) is shown at the top, followed by a separator. This is the only way
 /// to surface prayer state on Linux, where the tray has no tooltip API.
 ///
-/// When [alertActive] is true, a Stop row is inserted above Show.
+/// When [alertActive] is true, a Stop row is inserted above Show. When
+/// [newVersion] is set, a row to download it comes last before Quit.
 TrayMenu buildTrayMenu({
   required AppLocalizations l10n,
   required bool windowVisible,
   required bool alertActive,
   String? headerLabel,
+  String? newVersion,
 }) => TrayMenu(
   items: [
     if (headerLabel != null && headerLabel.isNotEmpty) ...[
@@ -138,7 +165,9 @@ TrayMenu buildTrayMenu({
       TrayMenuItem.separator(),
     ],
     if (alertActive) const TrayMenuStop().toTrayMenuItem(l10n),
-    for (final entry in trayMenuRegistry)
+    for (final entry in trayMenuRegistry) ...[
+      if (entry is TrayMenuQuit && newVersion != null)
+        TrayMenuNewVersion(newVersion).toTrayMenuItem(l10n),
       switch (entry) {
         TrayMenuShow() => entry.toTrayMenuItemWithVisibility(
           l10n,
@@ -146,5 +175,6 @@ TrayMenu buildTrayMenu({
         ),
         _ => entry.toTrayMenuItem(l10n),
       },
+    ],
   ],
 );
