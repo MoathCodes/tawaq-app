@@ -5736,6 +5736,18 @@ abstract class AppLocalizations {
   /// **'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.'**
   String get prayerCalendarNoTimesHint;
 
+  /// No description provided for @prayerNoLiveTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Live times are paused today'**
+  String get prayerNoLiveTimes;
+
+  /// No description provided for @prayerNoLiveTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun gave no usable times last night, so Tawaq cannot follow this day or sound the adhan. Today\'s times are in the calendar.'**
+  String get prayerNoLiveTimesHint;
+
   /// No description provided for @prayerCalendarHijriSource.
   ///
   /// In en, this message translates to:

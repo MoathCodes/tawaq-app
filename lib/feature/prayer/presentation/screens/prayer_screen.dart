@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
+import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
@@ -37,6 +38,42 @@ class _PrayerSetupScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Takes the place of the live times on the few polar days without them.
+class _NoLiveTimes extends StatelessWidget {
+  const new({required this.gap, required this.onOpenCalendar});
+  final PrayerTimesGap gap;
+  final VoidCallback? onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (title, body) = switch (gap) {
+      .today => (l10n.prayerCalendarNoTimes, l10n.prayerCalendarNoTimesHint),
+      .lastNight => (l10n.prayerNoLiveTimes, l10n.prayerNoLiveTimesHint),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        FAlert(
+          icon: const Icon(FLucideIcons.sunDim),
+          title: Text(title),
+          subtitle: Text(body),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FButton(
+            mainAxisSize: MainAxisSize.min,
+            onPress: onOpenCalendar,
+            prefix: const Icon(FLucideIcons.calendarDays),
+            child: Text(l10n.prayerCalendarOpen),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -101,6 +138,7 @@ class PrayerScreen extends ConsumerWidget {
       );
     }
 
+    final gap = ref.watch(prayerTimesGapProvider);
     final maxContentWidth = responsiveValue<double>(
       context,
       belowSm: double.infinity,
@@ -128,6 +166,9 @@ class PrayerScreen extends ConsumerWidget {
               return _PrayerMainContent(
                 pageSplit: pageSplit,
                 analysisSideBySide: analysisSideBySide,
+                notice: gap == null
+                    ? null
+                    : _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
                 // Wider windows list both pages in the sidebar.
                 tools: isAtLeast(context, FBreakpoint.sm)
                     ? null
@@ -148,11 +189,15 @@ class _PrayerMainContent extends StatelessWidget {
   const new({
     required this.pageSplit,
     required this.analysisSideBySide,
+    required this.notice,
     required this.tools,
   });
 
   final bool pageSplit;
   final bool analysisSideBySide;
+
+  /// Shown instead of the live times and today's schedule.
+  final Widget? notice;
   final Widget? tools;
 
   static const _hero = AnimationEntry(
@@ -186,7 +231,11 @@ class _PrayerMainContent extends StatelessWidget {
             flex: 6,
             child: Column(
               spacing: AppSpacing.lg,
-              children: [_hero, ?tools, _schedule],
+              children: [
+                notice ?? _hero,
+                ?tools,
+                if (notice == null) _schedule,
+              ],
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -198,9 +247,10 @@ class _PrayerMainContent extends StatelessWidget {
     return Column(
       spacing: AppSpacing.md,
       children: [
-        _hero,
+        notice ?? _hero,
         ?tools,
-        PrayerScheduleList(compact: MediaQuery.sizeOf(context).height <= 700),
+        if (notice == null)
+          PrayerScheduleList(compact: MediaQuery.sizeOf(context).height <= 700),
         analysis,
       ],
     );

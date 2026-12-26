@@ -104,6 +104,17 @@ class PrayerScheduleList extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // A polar day of the past week without times.
+              if (scheduleRows.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Text(
+                    l10n.prayerCalendarNoTimesHint,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ),
               for (final (i, row) in scheduleRows.indexed) ...[
                 if (i > 0) Container(height: 1, color: theme.surfaces.hairline),
                 SchedulePrayerRow(

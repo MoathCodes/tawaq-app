@@ -94,7 +94,7 @@ void main() {
       expect(container.read(prayerTimeInputsProvider), isNotNull);
       expect(container.read(prayerDayIsLoadingProvider), isTrue);
 
-      final states = <AsyncValue<PrayerDaySnapshot>>[];
+      final states = <AsyncValue<PrayerDaySnapshot?>>[];
       final sub = container.listen(
         prayerDayProvider,
         (_, next) => states.add(next),

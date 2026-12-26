@@ -568,8 +568,6 @@ class OnboardingFinishStep extends ConsumerWidget {
     final l10n = context.l10n;
     final day = ref.watch(prayerDayProvider).value;
     final bundle = day?.bundle;
-    final dayKey = ref.watch(prayerCalendarDayKeyProvider);
-    final rows = ref.watch(prayerScheduleProvider(dayKey));
     final settings = ref.watch(prayerSettingsProvider).value;
     final alerts = ref.watch(adhanSettingsProvider).value;
     String enabled(bool value) => value
@@ -586,6 +584,8 @@ class OnboardingFinishStep extends ConsumerWidget {
         title: Text(l10n.onboardingFinishPreviewUnavailable),
       );
     }
+    final dayKey = ref.watch(prayerCalendarDayKeyProvider);
+    final rows = ref.watch(prayerScheduleProvider(dayKey));
 
     final place = settings == null
         ? ''

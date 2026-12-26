@@ -14,7 +14,7 @@ final prayerAlertsReadyProvider = Provider<bool>((ref) {
   final onboarding = ref.watch(onboardingStateProvider);
   final prayer = ref.watch(prayerSettingsProvider);
   final adhan = ref.watch(adhanSettingsProvider);
-  final timelineReady = ref.watch(prayerDayProvider.select((day) => day.asData != null));
+  final timelineReady = ref.watch(prayerDayProvider.select((day) => day.asData?.value != null));
   return onboarding.asData?.value.completed == true &&
       !onboarding.isLoading && !prayer.isLoading && !adhan.isLoading &&
       adhan.hasValue && prayer.asData?.value.isLocationReady == true &&

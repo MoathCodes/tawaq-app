@@ -3344,6 +3344,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.';
 
   @override
+  String get prayerNoLiveTimes => 'Live times are paused today';
+
+  @override
+  String get prayerNoLiveTimesHint =>
+      'The sun gave no usable times last night, so Tawaq cannot follow this day or sound the adhan. Today\'s times are in the calendar.';
+
+  @override
   String get prayerCalendarHijriSource =>
       'Hijri dates follow the Umm al-Qura calendar.';
 
