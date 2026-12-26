@@ -68,23 +68,25 @@ class _DialPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2 - 1;
-    // Two half circles, not drawCircle or addOval. Impeller's circle shader
-    // paints the whole square around a large circle on OpenGL ES. Seen at a
-    // radius of 280 physical pixels.
-    final bounds = Rect.fromCircle(center: center, radius: radius);
-    final face = Path()
-      ..addArc(bounds, 0, math.pi)
-      ..arcTo(bounds, math.pi, math.pi, false)
-      ..close();
+    // Flutter draws circles with 16-bit numbers on some graphics cards. From a
+    // radius of about 180 they overflow and the outline fills a whole square,
+    // so draw a small circle and scale it up.
+    const unit = 64.0;
+    final scale = radius / unit;
     canvas
-      ..drawPath(face, Paint()..color = colors.card)
-      ..drawPath(
-        face,
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..scale(scale)
+      ..drawCircle(Offset.zero, unit, Paint()..color = colors.card)
+      ..drawCircle(
+        Offset.zero,
+        unit,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
+          ..strokeWidth = 1.5 / scale
           ..color = colors.border,
-      );
+      )
+      ..restore();
 
     for (var degrees = 0; degrees < 360; degrees += 5) {
       final direction = _towards(degrees.toDouble());
