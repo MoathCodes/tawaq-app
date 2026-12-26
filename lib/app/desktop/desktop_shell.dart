@@ -29,11 +29,17 @@ class DesktopShell extends ConsumerStatefulWidget {
 
 class _DesktopShellState extends ConsumerState<DesktopShell>
     with WindowListener {
+  AppLifecycleListener? _exitRequests;
+
   @override
   void initState() {
     super.initState();
     if (!isDesktopPlatform) return;
     windowManager.addListener(this);
+    _exitRequests = AppLifecycleListener(
+      onExitRequested: () =>
+          ref.read(desktopWindowControllerProvider).handleExitRequest(),
+    );
     unawaited(_bootstrapDesktop());
   }
 
@@ -79,6 +85,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
   void dispose() {
     if (isDesktopPlatform) {
       windowManager.removeListener(this);
+      _exitRequests?.dispose();
     }
     super.dispose();
   }

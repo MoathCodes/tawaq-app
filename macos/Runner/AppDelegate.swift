@@ -97,6 +97,18 @@ final class DesktopInstance {
 
 @main
 class AppDelegate: FlutterAppDelegate {
+  private var alertActivity: NSObjectProtocol?
+
+  override func applicationWillFinishLaunching(_ notification: Notification) {
+    super.applicationWillFinishLaunching(notification)
+    // macOS delays the timers of a hidden app (App Nap), and with them the
+    // adhan. The Mac itself may still sleep.
+    alertActivity = ProcessInfo.processInfo.beginActivity(
+      options: .userInitiatedAllowingIdleSystemSleep,
+      reason: "Prayer time alerts"
+    )
+  }
+
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return false
   }

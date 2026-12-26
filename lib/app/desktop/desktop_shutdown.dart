@@ -8,7 +8,7 @@ import 'package:window_manager/window_manager.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 
-Future<void>? _shutdownFuture;
+Future<bool>? _teardown;
 
 /// A failed reflection flush keeps the window open and offers a real retry.
 final desktopQuitFailureProvider = NotifierProvider<DesktopQuitFailure, bool>(
@@ -21,25 +21,34 @@ class DesktopQuitFailure extends Notifier<bool> {
   void setFailed(bool value) => state = value;
 }
 
-/// Ordered teardown for desktop quit paths (window close, tray quit).
-///
-/// Single-flight: concurrent quit callers await the same teardown. Force-shuts
-/// down prayer alerts, stops and disposes audio, removes the tray icon, then
-/// destroys the native window.
+/// Saves and stops everything, then destroys the native window (window close,
+/// tray quit).
 ///
 /// [tray] must be passed when called from [DesktopTrayService] itself —
 /// reading [desktopTrayServiceProvider] through that provider's [Ref]
 /// asserts ("A provider cannot depend on itself").
-Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) {
-  if (!isDesktopPlatform) return Future<void>.value();
-  return _shutdownFuture ??= _runShutdownDesktop(ref, tray: tray).whenComplete(
-    () {
-      _shutdownFuture = null;
-    },
-  );
+Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
+  if (!isDesktopPlatform) return;
+  if (await prepareDesktopQuit(ref, tray: tray)) await windowManager.destroy();
 }
 
-Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
+/// Ordered teardown before the app ends. Flushes reflections and the recitation
+/// position, force-shuts down prayer alerts, disposes audio and the tray icon.
+///
+/// Runs once: concurrent callers share it, and so does the exit request macOS
+/// sends back for the destroyed window. False means that a reflection could not
+/// be saved, so the app must stay open.
+Future<bool> prepareDesktopQuit(Ref ref, {DesktopTrayService? tray}) async {
+  final teardown = _teardown ??= _runTeardown(ref, tray: tray);
+  var ready = false;
+  try {
+    return ready = await teardown;
+  } finally {
+    if (!ready && identical(_teardown, teardown)) _teardown = null;
+  }
+}
+
+Future<bool> _runTeardown(Ref ref, {DesktopTrayService? tray}) async {
   ref.read(desktopQuitFailureProvider.notifier).setFailed(false);
   try {
     await ref.read(quranNotesStoreProvider.notifier).flush();
@@ -53,7 +62,7 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
         );
     ref.read(desktopQuitFailureProvider.notifier).setFailed(true);
     await windowManager.show();
-    return;
+    return false;
   }
   final log = ref.read(loggerProvider);
   // A step that fails or hangs must not leave the app running without a window.
@@ -83,5 +92,5 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
   final DesktopTrayService trayService =
       tray ?? ref.read(desktopTrayServiceProvider);
   await step('tray', trayService.dispose);
-  await windowManager.destroy();
+  return true;
 }

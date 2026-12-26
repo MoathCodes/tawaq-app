@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/app/desktop/desktop_shutdown.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
@@ -89,4 +91,10 @@ class DesktopWindowController {
   Future<void> quit() async {
     await shutdownDesktop(_ref);
   }
+
+  /// Answers a quit that did not start in Tawaq, such as Cmd+Q on macOS.
+  Future<AppExitResponse> handleExitRequest() async =>
+      await prepareDesktopQuit(_ref)
+      ? AppExitResponse.exit
+      : AppExitResponse.cancel;
 }
