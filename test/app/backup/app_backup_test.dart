@@ -390,6 +390,19 @@ void main() {
 
     setUp(() => service().export(file, appVersion: _version));
 
+    test('a khatmah started again here is not undone by an older backup', () {
+      final old = _khatmah('plan', read: 120);
+      final restarted = old.copyWith(startDay: '2026-05-20', marks: const []);
+      Map<String, Object?> one(Khatmah plan) => {
+        'plan': jsonDecode(jsonEncode(plan)),
+      };
+      expect(mergeKhatmahs(one(restarted), one(old)), one(restarted));
+      expect(
+        mergeKhatmahs(one(_khatmah('plan', read: 20)), one(old)),
+        one(old),
+      );
+    });
+
     test('foreign files', () async {
       for (final content in ['hello', '{"a":1}', '[]', '', 'null']) {
         await File(file).writeAsString(content);

@@ -286,7 +286,8 @@ class _TafsirColumn extends HookConsumerWidget {
           ),
           Expanded(
             child: switch (documents) {
-              AsyncValue(value: final documents?) when documents.isNotEmpty =>
+              AsyncValue(value: final documents, hasValue: true)
+                  when documents != null && documents.isNotEmpty =>
                 _TafsirList(
                   key: ValueKey((edition.id, sura, aya)),
                   documents: documents,

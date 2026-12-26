@@ -5,18 +5,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:forui_hooks/forui_hooks.dart';
-import 'package:free_map/free_map.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
 import 'package:tawaq/feature/prayer/presentation/location_display_name.dart';
+import 'package:tawaq/feature/prayer/domain/models/place.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/domain/services/timezone_catalog.dart';
 import 'package:tawaq/feature/settings/presentation/provider/location_provider.dart';
@@ -43,9 +43,7 @@ String localizeLocationFailure(AppLocalizations l10n, Object error) {
       l10n.locationPermissionDeniedForever,
     LocationFailureCode.coordinatesLookupFailed =>
       l10n.locationCoordinatesLookupFailed,
-    LocationFailureCode.noPlaceFound => l10n.locationNoPlaceFound(
-      error.detail ?? '',
-    ),
+    LocationFailureCode.placeLookupFailed => l10n.placeSearchFailed,
   };
 }
 
@@ -100,7 +98,7 @@ class PlaceSearchField extends HookConsumerWidget {
     final queryController = useTextEditingController();
     final focusNode = useFocusNode();
     final popoverController = useFPopoverController();
-    final searchState = useState<AsyncValue<List<FmData>>?>(null);
+    final searchState = useState<AsyncValue<List<Place>>?>(null);
     final requestId = useRef(0);
     final inFlight = useRef(false);
 
@@ -163,7 +161,7 @@ class PlaceSearchField extends HookConsumerWidget {
       unawaited(hideResults());
     }
 
-    void selectPlace(FmData place) {
+    void selectPlace(Place place) {
       if (!manualLocationControlsEnabled(ref)) return;
       invalidateSearch();
       unawaited(popoverController.hide());
@@ -264,8 +262,8 @@ class PlaceSearchField extends HookConsumerWidget {
 class _PlaceSearchResults extends StatelessWidget {
   const new({required this.state, required this.onSelect});
 
-  final AsyncValue<List<FmData>>? state;
-  final ValueChanged<FmData> onSelect;
+  final AsyncValue<List<Place>>? state;
+  final ValueChanged<Place> onSelect;
 
   @override
   Widget build(BuildContext context) {

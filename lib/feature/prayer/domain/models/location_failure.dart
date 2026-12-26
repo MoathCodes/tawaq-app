@@ -15,21 +15,18 @@ enum LocationFailureCode {
   /// Offline timezone lookup from coordinates failed.
   coordinatesLookupFailed,
 
-  /// Reverse geocoding returned no place for the coordinates.
-  noPlaceFound,
+  /// The place service could not be reached or gave no usable answer.
+  placeLookupFailed,
 }
 
 /// Exception thrown when a location-related error occurs.
 class LocationException implements Exception {
   /// Creates a [LocationException] for [code].
-  const new(this.code, {this.detail});
+  const new(this.code);
 
   /// The failure category.
   final LocationFailureCode code;
 
-  /// Optional detail (e.g. coordinates) for parameterized messages.
-  final String? detail;
-
   @override
-  String toString() => detail == null ? code.name : '${code.name}: $detail';
+  String toString() => code.name;
 }

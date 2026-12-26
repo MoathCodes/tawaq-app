@@ -14,7 +14,7 @@ void main() {
           locale: Locale(locale),
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: appLocalizationsDelegates,
-          // free_map, fl_chart and mushaf_reader still use legacy Material.
+          // fl_chart and mushaf_reader still use legacy Material.
           builder: (_, child) => MaterialUiCompatibilityBridge(child: child!),
           home: const legacy.Scaffold(body: legacy.TextField()),
         ),

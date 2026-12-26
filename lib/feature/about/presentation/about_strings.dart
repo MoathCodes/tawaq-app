@@ -43,4 +43,10 @@ abstract final class AboutStrings {
     en: 'Link copied to clipboard',
     ar: 'تم نسخ الرابط',
   );
+
+  /// Names the version that can be downloaded.
+  static AboutText newVersion(String version) => AboutText(
+    en: 'Tawaq $version is available',
+    ar: 'يتوفر توّاق $version',
+  );
 }

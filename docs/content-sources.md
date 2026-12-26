@@ -64,6 +64,12 @@ edition the app offers.
 | [Tanzil](https://tanzil.net/trans/) | Bengali, French, Russian, Swedish, Turkish and Urdu (bundled) | Non-commercial use, with a link back |
 | [King Fahd Complex](https://qurancomplex.gov.sa) | Al-Muyassar (bundled) | The complex's own terms |
 
+Tafsir Center marks 43 ayat of Ibn Kathir and 121 of As-Sa'di with its own note
+that the author did not explain them. Those notes are not stored, so nobody
+reads them as the author's words. Where a neighbouring passage covers the ayah
+(27 in Ibn Kathir, 7 in As-Sa'di), the app opens that passage; `NOTICES` in the
+build script lists each one. For the others the app says it has no tafsir.
+
 Quranpedia does not state which printed edition its text of Muqatil follows.
 
 Two labels were wrong before December 2026. The Urdu text was labelled

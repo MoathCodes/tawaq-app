@@ -38,13 +38,16 @@ void main() {
     });
   });
 
+  // Their publisher says the author left the other ayat without an explanation.
+  const explained = {'ibnKathir': 6220, 'asSadi': 6122};
+
   for (final edition in all.where((edition) => edition.isBundled)) {
-    test('${edition.id} explains all 6,236 ayat', () {
+    test('${edition.id} explains every ayah its author did', () {
       final path = 'assets/database/quran/${edition.id}.db';
       final info = validateEditionPack(
         path,
         expectedId: edition.id,
-        minimumAyat: quranAyahCount,
+        minimumAyat: explained[edition.id] ?? quranAyahCount,
       );
       expect(info.version, isNotEmpty);
       expect(File(path).lengthSync(), edition.bytes);
@@ -63,6 +66,39 @@ void main() {
       }
     });
   }
+
+  test('a publisher note never shows as the words of the author', () {
+    List<EditionPassage> read(String id, int sura, int aya) {
+      final pack = EditionPack.open('assets/database/quran/$id.db');
+      addTearDown(pack.close);
+      return pack.read(sura, aya);
+    }
+
+    // Ibn Kathir explains 113:4 and 113:5 together.
+    final last = read('ibnKathir', 113, 5).single;
+    expect((last.firstAya, last.lastAya), (4, 5));
+    expect(read('ibnKathir', 96, 13), isEmpty);
+    expect(read('asSadi', 3, 70), isEmpty);
+    expect(read('asSadi', 2, 103), isEmpty);
+
+    final notice = RegExp('لم يفسر(ها)? *(ابن كثير|المفسر|الشيخ)');
+    for (final id in ['ibnKathir', 'asSadi', 'baghawi', 'mukhtasar']) {
+      final pack = EditionPack.open('assets/database/quran/$id.db');
+      addTearDown(pack.close);
+      for (var sura = 1; sura <= 114; sura++) {
+        for (var aya = 1; aya <= 286; aya++) {
+          for (final passage in pack.read(sura, aya)) {
+            if (passage.text.length > 600) continue;
+            expect(
+              passage.text.replaceAll(RegExp('[\u064b-\u0652]'), ''),
+              isNot(contains(notice)),
+              reason: '$id $sura:$aya',
+            );
+          }
+        }
+      }
+    }
+  });
 
   group('saved selections', () {
     const tafsir = TafsirEditionConverter();

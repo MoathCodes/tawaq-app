@@ -198,9 +198,6 @@ class FortressRepository {
       return FortressSearchResults.empty;
     }
 
-    // Keep the catalog's symmetric title matching when the single field
-    // switches from browsing to content search. The upstream title index only
-    // strips tashkeel, so passing a sourced vowelled title to it loses matches.
     final titles = loadChapters()
         .where((chapter) => arabicSearchContains(chapter.title, trimmed))
         .toList();

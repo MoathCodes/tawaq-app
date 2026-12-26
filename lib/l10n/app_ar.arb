@@ -474,14 +474,6 @@
   "loadingLocationSettings": "جارٍ تحميل إعدادات الموقع",
   "loadingSchedule": "جارٍ تحميل الجدول",
   "locationCoordinatesLookupFailed": "تعذّر تحديد المنطقة الزمنية من الإحداثيات.",
-  "locationNoPlaceFound": "لم يُعثر على مكان عند {coordinates}.",
-  "@locationNoPlaceFound": {
-    "placeholders": {
-      "coordinates": {
-        "type": "String"
-      }
-    }
-  },
   "locationPermissionDenied": "تم رفض إذن الموقع.",
   "locationPermissionDeniedForever": "إذن الموقع مرفوض بشكل دائم. فعّله من إعدادات النظام.",
   "locationSectionSubtitle": "حدد موقعك الجغرافي والمنطقة الزمنية لأوقات صلاة دقيقة.",
@@ -1961,5 +1953,38 @@
   "fortressTasbihLoadFailed": "تعذّر تحميل المسبحة",
   "backupSectionTasbih": "عدّ المسبحة",
   "fortressTasbihRounds": "{count, plural, =0 {لم تكتمل دورة بعد} =1 {اكتملت دورة واحدة} =2 {اكتملت دورتان} few {اكتملت {count} دورات} other {اكتملت {count} دورة}}",
-  "fortressTasbihTotalOf": "المجموع: {count}"
+  "fortressTasbihTotalOf": "المجموع: {count}",
+  "placeSearchFailed": "تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.",
+  "trayNewVersion": "تنزيل توّاق {version}",
+  "@trayNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSectionTitle": "التذكيرات",
+  "reminderSectionSubtitle": "إشعارات بلا صوت ما دام توّاق يعمل. كلها متوقفة حتى تفعّلها. وكتم تنبيهات الصلاة يكتمها أيضًا.",
+  "reminderBeforeAdhan": "قبل الأذان",
+  "reminderOff": "متوقف",
+  "reminderMinutesBefore": "{count, plural, few {قبله بـ {minutes} دقائق} other {قبله بـ {minutes} دقيقة}}",
+  "reminderBeforeAdhanTitle": "{count, plural, =1 {بقيت على {prayer} دقيقة} =2 {بقيت على {prayer} دقيقتان} few {بقي على {prayer} {minutes} دقائق} other {بقي على {prayer} {minutes} دقيقة}}",
+  "reminderMorningAdhkar": "أذكار الصباح",
+  "reminderMorningAdhkarHint": "بعد الفجر بـ {minutes} دقيقة",
+  "reminderEveningAdhkar": "أذكار المساء",
+  "reminderEveningAdhkarHint": "بعد العصر بـ {minutes} دقيقة",
+  "reminderKahf": "سورة الكهف يوم الجمعة",
+  "reminderKahfHint": "بعد الشروق بـ {minutes} دقيقة. اختلف العلماء في حديثها: صححه الألباني (صحيح الجامع {number})، ورجّح غيره وقفه على الصحابي.",
+  "reminderOpen": "فتح",
+  "reminderFastingGroup": "أيام الصيام، في الليلة التي قبلها",
+  "reminderFastMondayThursday": "الاثنين والخميس",
+  "reminderFastWhiteDays": "الأيام البيض: ١٣ و١٤ و١٥ من كل شهر هجري",
+  "reminderFastAshuraDays": "تاسوعاء وعاشوراء: ٩ و١٠ محرم",
+  "reminderFastingTitle": "غدًا يوم صيام تطوع",
+  "reminderFastMonday": "الاثنين",
+  "reminderFastThursday": "الخميس",
+  "reminderFastWhiteDay": "من الأيام البيض",
+  "reminderFastTasua": "تاسوعاء",
+  "reminderFastAshura": "عاشوراء",
+  "reminderFastArafah": "يوم عرفة"
 }

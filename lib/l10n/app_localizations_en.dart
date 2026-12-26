@@ -1088,11 +1088,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not determine timezone from coordinates.';
 
   @override
-  String locationNoPlaceFound(String coordinates) {
-    return 'No place found at $coordinates.';
-  }
-
-  @override
   String get locationPermissionDenied => 'Location permission was denied.';
 
   @override
@@ -4241,4 +4236,108 @@ class AppLocalizationsEn extends AppLocalizations {
   String fortressTasbihTotalOf(int count) {
     return 'All time: $count';
   }
+
+  @override
+  String get placeSearchFailed =>
+      'Could not search for places. Check your connection and try again.';
+
+  @override
+  String trayNewVersion(String version) {
+    return 'Get Tawaq $version';
+  }
+
+  @override
+  String get reminderSectionTitle => 'Reminders';
+
+  @override
+  String get reminderSectionSubtitle =>
+      'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.';
+
+  @override
+  String get reminderBeforeAdhan => 'Before the adhan';
+
+  @override
+  String get reminderOff => 'Off';
+
+  @override
+  String reminderMinutesBefore(int count, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$minutes minutes before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$prayer in $minutes minutes',
+      one: '$prayer in 1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderMorningAdhkar => 'Morning adhkar';
+
+  @override
+  String reminderMorningAdhkarHint(String minutes) {
+    return '$minutes minutes after Fajr';
+  }
+
+  @override
+  String get reminderEveningAdhkar => 'Evening adhkar';
+
+  @override
+  String reminderEveningAdhkarHint(String minutes) {
+    return '$minutes minutes after Asr';
+  }
+
+  @override
+  String get reminderKahf => 'Surat al-Kahf on Friday';
+
+  @override
+  String reminderKahfHint(String minutes, String number) {
+    return '$minutes minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' $number), and others held it to be the words of the Companion.';
+  }
+
+  @override
+  String get reminderOpen => 'Open';
+
+  @override
+  String get reminderFastingGroup => 'Fasting days, the evening before';
+
+  @override
+  String get reminderFastMondayThursday => 'Mondays and Thursdays';
+
+  @override
+  String get reminderFastWhiteDays =>
+      'The white days: 13, 14 and 15 of each Hijri month';
+
+  @override
+  String get reminderFastAshuraDays => 'Tasu\'a and Ashura: 9 and 10 Muharram';
+
+  @override
+  String get reminderFastingTitle => 'Tomorrow is a day for voluntary fasting';
+
+  @override
+  String get reminderFastMonday => 'Monday';
+
+  @override
+  String get reminderFastThursday => 'Thursday';
+
+  @override
+  String get reminderFastWhiteDay => 'A white day';
+
+  @override
+  String get reminderFastTasua => 'Tasu\'a';
+
+  @override
+  String get reminderFastAshura => 'Ashura';
+
+  @override
+  String get reminderFastArafah => 'The day of Arafah';
 }

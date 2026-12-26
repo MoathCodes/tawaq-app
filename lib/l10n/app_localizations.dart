@@ -1952,12 +1952,6 @@ abstract class AppLocalizations {
   /// **'Could not determine timezone from coordinates.'**
   String get locationCoordinatesLookupFailed;
 
-  /// No description provided for @locationNoPlaceFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No place found at {coordinates}.'**
-  String locationNoPlaceFound(String coordinates);
-
   /// No description provided for @locationPermissionDenied.
   ///
   /// In en, this message translates to:
@@ -7253,6 +7247,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All time: {count}'**
   String fortressTasbihTotalOf(int count);
+
+  /// No description provided for @placeSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search for places. Check your connection and try again.'**
+  String get placeSearchFailed;
+
+  /// No description provided for @trayNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Tawaq {version}'**
+  String trayNewVersion(String version);
+
+  /// No description provided for @reminderSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminderSectionTitle;
+
+  /// No description provided for @reminderSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.'**
+  String get reminderSectionSubtitle;
+
+  /// No description provided for @reminderBeforeAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the adhan'**
+  String get reminderBeforeAdhan;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @reminderMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other {{minutes} minutes before}}'**
+  String reminderMinutesBefore(int count, String minutes);
+
+  /// No description provided for @reminderBeforeAdhanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}'**
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes);
+
+  /// No description provided for @reminderMorningAdhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning adhkar'**
+  String get reminderMorningAdhkar;
+
+  /// No description provided for @reminderMorningAdhkarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after Fajr'**
+  String reminderMorningAdhkarHint(String minutes);
+
+  /// No description provided for @reminderEveningAdhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening adhkar'**
+  String get reminderEveningAdhkar;
+
+  /// No description provided for @reminderEveningAdhkarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after Asr'**
+  String reminderEveningAdhkarHint(String minutes);
+
+  /// No description provided for @reminderKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Surat al-Kahf on Friday'**
+  String get reminderKahf;
+
+  /// No description provided for @reminderKahfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' {number}), and others held it to be the words of the Companion.'**
+  String reminderKahfHint(String minutes, String number);
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reminderOpen;
+
+  /// No description provided for @reminderFastingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting days, the evening before'**
+  String get reminderFastingGroup;
+
+  /// No description provided for @reminderFastMondayThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Mondays and Thursdays'**
+  String get reminderFastMondayThursday;
+
+  /// No description provided for @reminderFastWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days: 13, 14 and 15 of each Hijri month'**
+  String get reminderFastWhiteDays;
+
+  /// No description provided for @reminderFastAshuraDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a and Ashura: 9 and 10 Muharram'**
+  String get reminderFastAshuraDays;
+
+  /// No description provided for @reminderFastingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow is a day for voluntary fasting'**
+  String get reminderFastingTitle;
+
+  /// No description provided for @reminderFastMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get reminderFastMonday;
+
+  /// No description provided for @reminderFastThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get reminderFastThursday;
+
+  /// No description provided for @reminderFastWhiteDay.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day'**
+  String get reminderFastWhiteDay;
+
+  /// No description provided for @reminderFastTasua.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a'**
+  String get reminderFastTasua;
+
+  /// No description provided for @reminderFastAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get reminderFastAshura;
+
+  /// No description provided for @reminderFastArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'The day of Arafah'**
+  String get reminderFastArafah;
 }
 
 class _AppLocalizationsDelegate
