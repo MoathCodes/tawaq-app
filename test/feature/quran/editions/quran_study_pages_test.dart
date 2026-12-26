@@ -78,6 +78,25 @@ void main() {
       );
     });
 
+    testWidgets('names the publisher and version of a translation', (
+      tester,
+    ) async {
+      final page = await QuranStudyHarness.pump(
+        tester,
+        path: editionLibraryLocation(.translation),
+      );
+      await page.settle(tester);
+      for (final text in [
+        'Issued by Noor International Center.',
+        'QuranEnc.com · Version 1.1.2',
+      ]) {
+        expect(
+          _inRow(kDefaultTranslation, find.textContaining(text)),
+          findsOneWidget,
+        );
+      }
+    });
+
     testWidgets('says when it is offline and tries again', (tester) async {
       final page = await QuranStudyHarness.pump(tester, path: _library);
       page.publisher.offline = true;

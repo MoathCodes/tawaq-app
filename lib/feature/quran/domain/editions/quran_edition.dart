@@ -65,6 +65,8 @@ class QuranEdition {
     this.englishLanguage = 'Arabic',
     this.arabicAuthor,
     this.englishAuthor,
+    this.arabicCredit,
+    this.englishCredit,
     this.authorDeathHijri,
     this.isRtl = true,
     this.sourceKey,
@@ -91,6 +93,10 @@ class QuranEdition {
   final String englishLanguage;
   final String? arabicAuthor;
   final String? englishAuthor;
+
+  /// Who translated and issued the text, in its publisher's own words.
+  final String? arabicCredit;
+  final String? englishCredit;
 
   /// Hijri year in which a classical author died.
   final int? authorDeathHijri;
@@ -119,6 +125,10 @@ class QuranEdition {
   /// Language name in the interface language.
   String language({required bool isArabic}) =>
       isArabic ? arabicLanguage : englishLanguage;
+
+  /// Credit in the interface language.
+  String? credit({required bool isArabic}) =>
+      isArabic ? arabicCredit : englishCredit;
 
   /// Author in the interface language.
   String? author({required bool isArabic}) =>

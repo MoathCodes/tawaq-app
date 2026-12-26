@@ -158,6 +158,37 @@ void main() {
     expect(state().installed, contains('mujahid'));
   });
 
+  test('stopping it while the file is prepared installs nothing', () async {
+    await container.read(editionLibraryProvider.future);
+    final library = container.read(editionLibraryProvider.notifier)
+      ..download(_mujahid);
+    bool preparing() => switch (state().transfers['mujahid']) {
+      EditionTransferRunning(progress: null) => true,
+      _ => false,
+    };
+    while (!preparing()) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    library.cancel(_mujahid);
+    await Future<void>.delayed(const Duration(seconds: 2));
+    expect(files(), isEmpty);
+  });
+
+  test('deleting a book stops the update that is running', () async {
+    expect(await attempt(), isNull);
+    publisher.builtAt = '2026-02-02T00:00:00+00:00';
+    final library = container.read(editionLibraryProvider.notifier)
+      ..download(_mujahid);
+    final removing = library.remove(_mujahid);
+    // Pressing Update again before the deletion is done starts nothing.
+    library.download(_mujahid);
+    await removing;
+    await Future<void>.delayed(const Duration(seconds: 2));
+    expect(files(), isEmpty);
+    expect(state().installed, isEmpty);
+    expect(state().transfers, isEmpty);
+  });
+
   test('a downloaded update replaces a bundled book, and deleting it '
       'brings the bundled text back', () async {
     publisher

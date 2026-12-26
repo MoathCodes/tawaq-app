@@ -53,6 +53,10 @@ NOTICES = {
     }),
 }
 
+# Ayat whose row in the publisher's file holds the text of another ayah. The
+# app says it has nothing for them. In the grammar book, 36:69 repeats 36:70.
+MISPLACED = {'irab': {(36, 69): (36, 70)}}
+
 
 class Pack:
     """Mirror of EditionPackWriter in edition_pack.dart."""
@@ -171,6 +175,10 @@ def tafsir_center(source, out, edition, table, columns, version):
     assert len(notices) == count and links.keys() <= notices, (edition, len(notices))
     rows = [(s, a, t if (s, a) not in notices else texts.get((s, links.get((s, a)))))
             for s, a, t in rows]
+    misplaced = MISPLACED.get(edition, {})
+    assert all(texts[k] == texts[other] for k, other in misplaced.items()), edition
+    # None, unlike a blank row, is never filled from the next one.
+    rows = [(s, a, None if (s, a) in misplaced else t) for s, a, t in rows]
     return grouped(Pack(out / f'{name}.db', edition, version), rows)
 
 
@@ -279,7 +287,8 @@ def main():
                          'turkish': 'tr.diyanet', 'urdu': 'ur.maududi'}.items():
         tanzil(source, edition, key)
     tafsir_center(source, HOSTED, 'jamiAlBayan', 'tafsir_tabary', center, revision)
-    tafsir_center(source, HOSTED, 'irab', 'ayah_content_irab', 'surahNo, ayahNo, irabAyah1', revision)
+    tafsir_center(source, HOSTED, 'irab', 'ayah_content_irab', 'surahNo, ayahNo, irabAyah1',
+                  f'{revision}.2')
 
 
 if __name__ == '__main__':
