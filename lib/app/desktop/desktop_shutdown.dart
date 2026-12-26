@@ -6,6 +6,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/core/audio/audio_player_provider.dart';
+import 'package:tawaq/core/desktop/window_state_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
@@ -100,5 +101,6 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
       tray ?? ref.read(desktopTrayServiceProvider);
   await step('tray', trayService.dispose);
   _readyToExit = true;
+  ref.read(nativeWindowStateProvider.notifier).close();
   await windowManager.destroy();
 }
