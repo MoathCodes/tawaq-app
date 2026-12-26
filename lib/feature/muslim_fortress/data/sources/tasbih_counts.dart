@@ -17,7 +17,7 @@ Box<String, TasbihCount> tasbihCountsBox(Ref ref) {
 }
 
 /// Today's date as the `yyyy-MM-dd` that [TasbihCount.day] holds.
-@riverpod
+@Riverpod(keepAlive: true)
 String tasbihToday(Ref ref) {
   final day = ref.watch(calendarTodayProvider) ?? DateTime.now();
   return '${day.year.toString().padLeft(4, '0')}-'
