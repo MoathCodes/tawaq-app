@@ -43,8 +43,9 @@ class SoundAlertChannel implements PrayerAlertChannel {
     // capturing volume so this alert cannot nest on top of preview volume.
     await _onSettlePreview?.call();
     _capturedVolume = await _onCaptureRecitationVolume();
-    await _onSuspend();
+    // Armed first, so cancel resumes the recitation even if a step below fails.
     _armed = true;
+    await _onSuspend();
 
     await _adhanPlayer.setVolume(event.volume);
     await _adhanPlayer.playTrack(

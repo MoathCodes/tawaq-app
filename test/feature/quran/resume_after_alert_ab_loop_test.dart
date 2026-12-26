@@ -67,7 +67,7 @@ void main() {
       expect(result.effects.whereType<PauseAudio>(), isEmpty);
     });
 
-    test('paused session reloads then pauses (no URI shortcut)', () {
+    test('paused session reloads without sound (no URI shortcut)', () {
       const paused = RecitationState(
         reciter: _reciter,
         moshaf: _moshaf,
@@ -87,7 +87,7 @@ void main() {
         paused.position,
       );
       expect(result.effects.whereType<LoadAyahLoop>(), hasLength(1));
-      expect(result.effects.whereType<PauseAudio>(), hasLength(1));
+      expect(result.effects.whereType<LoadSurah>().first.startPaused, isTrue);
     });
 
     test('loading session reloads via LoadSurah', () {

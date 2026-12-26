@@ -125,6 +125,15 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
     return state.value ?? RecitationSettings.initial();
   }
 
+  /// Awaits a durable disk write of the current settings (kill-boundary safe).
+  Future<void> flush() async {
+    final value = state.value;
+    if (value == null) return;
+    final storage = await ref.read(settingsStorageProvider.future);
+    if (!ref.mounted) return;
+    await flushPersistedValue(storage, key, value);
+  }
+
   void _commit(
     RecitationSettings Function(RecitationSettings) fn,
     String field,
@@ -197,6 +206,8 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
   );
 
   /// Persists the current playback state (surah/range) for session restore.
+  ///
+  /// The saved position belonged to the previous selection, so it is cleared.
   void setPlaybackState({
     int? surah,
     int? rangeFromSurah,
@@ -210,6 +221,7 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
       lastRangeFromAyah: rangeFromAyah,
       lastRangeToSurah: rangeToSurah,
       lastRangeToAyah: rangeToAyah,
+      lastPlaybackPositionMs: null,
     ),
     'Playback state',
   );

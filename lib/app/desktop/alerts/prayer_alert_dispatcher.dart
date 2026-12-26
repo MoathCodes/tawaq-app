@@ -220,8 +220,20 @@ class PrayerAlertCoordinator {
 
   void _watchPlaybackCompletion(int generation) {
     if (_disposed || generation != _generation) return;
-    final initial = _currentPlayback?.call() ?? const PlaybackIdle();
+    final initial = _currentPlayback?.call();
     var sawPlaying = initial is PlaybackPlaying;
+
+    // Without sound the card is the only sign of the prayer, so it stays as
+    // long as for an alert that has no sound.
+    void soundFailed() {
+      sawPlaying = false;
+      _finishTimer?.cancel();
+      _finishTimer = Timer(
+        notifyOnlyTimeout,
+        () => _scheduleFinish(generation),
+      );
+    }
+
     _playbackSub = _playbackStream.listen((playback) {
       if (_disposed || generation != _generation) return;
 
@@ -233,7 +245,7 @@ class PrayerAlertCoordinator {
         return;
       }
       if (playback is PlaybackError) {
-        _scheduleFinish(generation);
+        soundFailed();
         return;
       }
       if (playback is PlaybackCompleted && sawPlaying) {
@@ -248,6 +260,8 @@ class PrayerAlertCoordinator {
       _soundSafetyCap,
       () => _scheduleFinish(generation),
     );
+    // The track can fail before this watch starts.
+    if (initial is PlaybackError || initial is PlaybackIdle) soundFailed();
   }
 
   void _scheduleFinish(int generation) {

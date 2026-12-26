@@ -6,6 +6,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:mushaf_reader/src/data/hive/hive_adapters.dart';
 import 'package:path/path.dart' as p;
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
+import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 
 class _BoundsTestRepo implements IQuranRepository {
@@ -137,6 +138,14 @@ class _BoundsTestRepo implements IQuranRepository {
   Future<void> warmUpSearchIndex() async {}
 }
 
+Moshaf _surahs(List<int> surahs) => Moshaf(
+  id: 1,
+  name: 'Hafs',
+  server: 'https://example.com/',
+  surahList: surahs,
+  surahTotal: surahs.length,
+);
+
 void main() {
   group('recitation_range division resolution', () {
     late MushafReaderController controller;
@@ -244,7 +253,7 @@ void main() {
     });
   });
 
-  group('firstSegmentForRange / nextSegmentForRange', () {
+  group('firstSegmentForRange', () {
     late MushafReaderController controller;
 
     setUp(() async {
@@ -261,17 +270,22 @@ void main() {
       final first = firstSegmentForRange(
         from: from,
         to: to,
+        moshaf: _surahs([8, 9]),
         mushaf: controller,
       );
       expect(first, (surah: 8, startAyah: 41, endAyah: 75));
+    });
 
-      final next = nextSegmentForRange(
-        from: from,
-        to: to,
-        currentSurah: 8,
-        mushaf: controller,
-      );
-      expect(next, (surah: 9, startAyah: 1, endAyah: 92));
+    test('a range starts at its first published surah', () {
+      ({int surah, int startAyah, int endAyah}) first(List<int> surahs) =>
+          firstSegmentForRange(
+            from: const AyahReference(surah: 8, ayah: 41),
+            to: const AyahReference(surah: 9, ayah: 92),
+            moshaf: _surahs(surahs),
+            mushaf: controller,
+          );
+      expect(first([9]), (surah: 9, startAyah: 1, endAyah: 92));
+      expect(first([1, 10]), (surah: 8, startAyah: 41, endAyah: 75));
     });
 
     test('open-ended range first segment runs to end of starting surah', () {
@@ -280,33 +294,10 @@ void main() {
       final first = firstSegmentForRange(
         from: from,
         to: null,
+        moshaf: _surahs([8, 9]),
         mushaf: controller,
       );
       expect(first, (surah: 8, startAyah: 41, endAyah: 75));
-    });
-
-    test('open-ended range next segment runs to end of next surah', () {
-      const from = AyahReference(surah: 8, ayah: 41);
-
-      final next = nextSegmentForRange(
-        from: from,
-        to: null,
-        currentSurah: 8,
-        mushaf: controller,
-      );
-      expect(next, (surah: 9, startAyah: 1, endAyah: 129));
-    });
-
-    test('open-ended range stops after surah 114', () {
-      const from = AyahReference(surah: 114, ayah: 1);
-
-      final next = nextSegmentForRange(
-        from: from,
-        to: null,
-        currentSurah: 114,
-        mushaf: controller,
-      );
-      expect(next, isNull);
     });
 
     test(
