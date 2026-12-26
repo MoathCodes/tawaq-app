@@ -4,6 +4,8 @@ import 'package:tawaq/feature/hadith/data/models/hadith_favorite.dart';
 import 'package:tawaq/feature/hadith/data/models/hadith_recent_search.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/quran/data/models/quran_note.dart';
+import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
+import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 
 part 'hive_adapters.g.dart';
 
@@ -16,6 +18,12 @@ part 'hive_adapters.g.dart';
     AdapterSpec<HadithFavorite>(),
     AdapterSpec<HadithRecentSearch>(),
     AdapterSpec<QuranNote>(),
+    AdapterSpec<QuranBookmark>(),
+    AdapterSpec<QuranBookmarkKind>(),
+    AdapterSpec<QuranBookmarkColor>(),
+    AdapterSpec<Khatmah>(),
+    AdapterSpec<KhatmahMark>(),
+    AdapterSpec<KhatmahCatchUp>(),
   ],
 )
 class HiveAdapters {}

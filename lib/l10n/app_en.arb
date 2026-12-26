@@ -232,7 +232,7 @@
   "errorUpdatingLocationDescription": "Your coordinates were updated successfully, but we couldn't get your location name. This won't affect the app's functionality.",
   "errorUpdatingLocationTitle": "Error occurred while updating location",
   "expandPanel": "Expand panel",
-  "fajr": "Fajir",
+  "fajr": "Fajr",
   "fajrAngleLabel": "Fajr Angle (°)",
   "footnote": "Footnote",
   "fortressAllChapters": "All adhkar",
@@ -493,7 +493,7 @@
   "keyboardShortcutsCategorySubtitle": "Available when using the app on desktop.",
   "keyboardShortcutsSectionSubtitle": "Reference list of keyboard shortcuts available on desktop. Shortcuts work app-wide from any screen, including this one. They cannot be customized.",
   "keyboardShortcutsSectionTitle": "Keyboard shortcuts",
-  "keyboardShortcutsTabTitle": "Keyboard shortcuts",
+  "keyboardShortcutsTabTitle": "Shortcuts",
   "kuwait": "Kuwait",
   "languageLabel": "Language",
   "lastThirdOfTheNight": "Last Third Of The Night",
@@ -701,8 +701,6 @@
   "prayerLocationRequiredAction": "Open location settings",
   "prayerLocationRequiredSubtitle": "Prayer times need your coordinates. Open location settings to pick a city on the map or enter them manually.",
   "prayerLocationRequiredTitle": "Set your location",
-  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
-  "prayerMethodRequiredTitle": "Choose a calculation method",
   "prayerSettingsSubtitle": "Settings for prayer times, tracking, and related configurations.",
   "prayerSettingsTitle": "Prayer Settings",
   "prayerTimeAdjustmentsTitle": "Prayer Time Adjustments (minutes)",
@@ -1232,8 +1230,6 @@
     }
   },
   "tafsir": "Tafsir",
-  "tafsirAlMuyassar": "Tafsir Al-Muyassar",
-  "tafsirTextMayBeIncomplete": "This commentary may be cut off in the source text.",
   "tehran": "Tehran",
   "timeFormat": "Time Format",
   "timeSectionSubtitle": "Configure calculation method, time format, and Iqamah settings.",
@@ -1490,5 +1486,737 @@
   "hadithSearchEmptyHint": "Try another phrase or adjust your search filters.",
   "hadithEditSearchAction": "Edit search",
   "notificationsSummaryEnabled": "Enabled",
-  "notificationsSummaryDisabled": "Off"
+  "notificationsSummaryDisabled": "Off",
+  "quranBookmarkLibraryTitle": "Bookmarks and khatmah",
+  "quranBookmarkTab": "Bookmarks",
+  "quranBookmarkAdd": "Bookmark",
+  "quranBookmarkRemove": "Remove bookmark",
+  "quranBookmarkPageAdd": "Bookmark this page",
+  "quranBookmarkPageRemove": "Remove this page's bookmark",
+  "quranBookmarkPageHasAyat": "{count, plural, one{1 bookmarked ayah on this page} other{{count} bookmarked ayat on this page}}",
+  "@quranBookmarkPageHasAyat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkAdded": "Bookmarked: {place}",
+  "@quranBookmarkAdded": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkRemoved": "Bookmark removed: {place}",
+  "@quranBookmarkRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkUndo": "Undo",
+  "quranBookmarkEdit": "Label and color",
+  "quranBookmarkLabelField": "Label (optional)",
+  "quranBookmarkLabelHint": "For example: my memorization",
+  "quranBookmarkColorField": "Color",
+  "quranBookmarkColorAccent": "Theme color",
+  "quranBookmarkColorGreen": "Green",
+  "quranBookmarkColorBlue": "Blue",
+  "quranBookmarkColorRose": "Rose",
+  "quranBookmarkOrderMushaf": "Mushaf order",
+  "quranBookmarkOrderNewest": "Newest first",
+  "quranBookmarkCount": "{count, plural, one{1 bookmark} other{{count} bookmarks}}",
+  "@quranBookmarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkEmptyTitle": "No bookmarks yet",
+  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.",
+  "@quranBookmarkEmptyHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkOpen": "Open",
+  "quranBookmarkLoadFailed": "Your bookmarks could not be loaded.",
+  "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
+  "quranBookmarkOpenFailed": "This place could not be opened.",
+  "quranBookmarkShortcutLabel": "Bookmark",
+  "quranBookmarkShortcutDescription": "Bookmark the selected ayah, or the page when no ayah is selected",
+  "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
+  "quranBookmarkLibraryShortcutDescription": "Open your bookmarks and khatmah plan",
+  "khatmahTab": "Khatmah",
+  "khatmahSetupTitle": "Plan a khatmah",
+  "khatmahSetupHint": "Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.",
+  "khatmahStartFrom": "Start from",
+  "khatmahStartBeginning": "Beginning",
+  "khatmahStartJuz": "Juz",
+  "khatmahStartSurah": "Surah",
+  "khatmahStartCurrentPage": "Page {page}",
+  "@khatmahStartCurrentPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPace": "Pace",
+  "khatmahPaceDays": "{count, plural, one{1 day} other{{count} days}}",
+  "@khatmahPaceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPaceJuz": "A juz a day",
+  "khatmahPaceCustomDays": "Other length",
+  "khatmahPaceCustomPages": "Pages a day",
+  "khatmahDaysField": "Days to finish",
+  "khatmahPagesField": "Pages a day",
+  "khatmahFewer": "Fewer",
+  "khatmahMore": "More",
+  "khatmahPageRange": "Pages {from} to {to}",
+  "@khatmahPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSinglePage": "Page {page}",
+  "@khatmahSinglePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSurahRange": "{first} to {last}",
+  "@khatmahSurahRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahSummaryDaily": "{count, plural, one{1 page a day} other{{count} pages a day}}",
+  "@khatmahSummaryDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryDailyRange": "{from} to {to} pages a day",
+  "@khatmahSummaryDailyRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryFinish": "{days}, finishing {date}",
+  "@khatmahSummaryFinish": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahStart": "Start khatmah",
+  "khatmahToday": "Today's portion",
+  "khatmahTodayDone": "Today's portion is read",
+  "khatmahNothingDue": "Nothing is due today",
+  "khatmahNextPortion": "Next: {pages}",
+  "@khatmahNextPortion": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahMarkToday": "Mark today's portion read",
+  "khatmahMarkNext": "Mark the next portion read",
+  "khatmahMarkThroughPage": "I read through page {page}",
+  "@khatmahMarkThroughPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahOpenPage": "Open page {page}",
+  "@khatmahOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahUndoMark": "Undo last mark",
+  "khatmahProgress": "{read} of {total} pages read",
+  "@khatmahProgress": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDaysLeft": "{count, plural, one{1 day left} other{{count} days left}}",
+  "@khatmahDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahFinishDate": "Finish date",
+  "khatmahStatus": "Status",
+  "khatmahTimeLeft": "Time left",
+  "khatmahOnTrack": "On track",
+  "khatmahBehind": "{count, plural, one{1 page behind} other{{count} pages behind}}",
+  "@khatmahBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahAhead": "{count, plural, one{1 page ahead} other{{count} pages ahead}}",
+  "@khatmahAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDatePassed": "The first finish date has passed. You now read one planned portion a day until the end.",
+  "khatmahMissedTitle": "If you miss a day",
+  "khatmahKeepDate": "Keep the finish date",
+  "khatmahKeepDateHint": "Unread pages are spread over the days left.",
+  "khatmahKeepPortion": "Keep the daily portion",
+  "khatmahKeepPortionHint": "The finish date moves later.",
+  "khatmahRestart": "Start again",
+  "khatmahRestartTitle": "Start this khatmah again?",
+  "khatmahRestartBody": "The plan starts today from page {page}. Your progress so far is cleared.",
+  "@khatmahRestartBody": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahRestarted": "The khatmah starts again today",
+  "khatmahDelete": "Delete plan",
+  "khatmahDeleteTitle": "Delete this plan?",
+  "khatmahDeleteBody": "The plan and its progress are removed. Finished khatmahs stay.",
+  "khatmahDeleted": "Khatmah plan deleted",
+  "khatmahAllRead": "Every page of this plan is read",
+  "khatmahAllReadHint": "Finish it to keep it in your list and start another.",
+  "khatmahFinish": "Finish khatmah",
+  "khatmahFinished": "Khatmah finished and saved",
+  "khatmahCompletedCount": "{count, plural, one{1 finished khatmah} other{{count} finished khatmahs}}",
+  "@khatmahCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahCompletedOn": "Finished {date}",
+  "@khatmahCompletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahRemoveCompleted": "Remove from the list",
+  "khatmahRemoved": "Khatmah removed",
+  "khatmahLoadFailed": "Your khatmah could not be loaded.",
+  "khatmahSaveFailed": "This change could not be saved. Nothing changed.",
+  "backupTabTitle": "Backup",
+  "backupSectionTitle": "Backup and restore",
+  "backupSectionSubtitle": "Keep a copy of your own data in one file, or move it to another computer.",
+  "backupPrivacyTitle": "The file holds your location and personal notes",
+  "backupPrivacyBody": "It is not encrypted. Anyone who opens it can read them.",
+  "backupIncludes": "In the file",
+  "backupExcludes": "Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.",
+  "backupCreate": "Save a backup",
+  "backupCreating": "Saving…",
+  "backupRestore": "Restore from a file",
+  "backupFileType": "Tawaq backup",
+  "backupSaved": "Backup saved",
+  "backupSaveFailed": "The backup could not be saved. Choose another place and try again.",
+  "backupPickerFailed": "The file window could not be opened.",
+  "backupSafetyCopies": "Open safety copies",
+  "backupReviewTitle": "Restore this backup?",
+  "backupMadeOn": "Made on {date} by Tawaq {version}",
+  "@backupMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSectionSettings": "Settings and location",
+  "backupSectionPrayerHistory": "Prayer history",
+  "backupSectionQuranNotes": "Quran reflections",
+  "backupSectionQuranBookmarks": "Quran bookmarks",
+  "backupSectionKhatmahs": "Khatmah plans",
+  "backupSectionHadithFavorites": "Saved hadiths",
+  "backupSectionFortressFavorites": "Favorite Fortress chapters",
+  "backupMerge": "Merge",
+  "backupMergeHint": "Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.",
+  "backupReplace": "Replace",
+  "backupReplaceHint": "Makes this computer match the file. Anything that is not in the file is removed.",
+  "backupColumnFile": "In the file",
+  "backupColumnHere": "Here now",
+  "backupColumnAfter": "After",
+  "backupSettingsKept": "Kept",
+  "backupSettingsReplaced": "Replaced",
+  "backupSafetyNote": "A safety copy of this computer's data is saved first.",
+  "backupApplyMerge": "Merge backup",
+  "backupApplyReplace": "Replace my data",
+  "backupApplying": "Restoring. Keep Tawaq open.",
+  "backupRestored": "Your data is restored",
+  "backupRestoredHint": "The data from before is in your safety copies.",
+  "backupProblemTitle": "This file was not restored",
+  "backupProblemForeign": "This is not a Tawaq backup.",
+  "backupProblemNewer": "A newer version of Tawaq made this backup. Update Tawaq, then try again.",
+  "backupProblemDamaged": "The backup is damaged or was changed outside Tawaq.",
+  "backupProblemUnreadable": "The file could not be opened. Check that it still exists and that you may read it.",
+  "backupProblemUnchanged": "Nothing on this computer changed.",
+  "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
+  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.",
+  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
+  "prayerMethodRequiredTitle": "Choose a calculation method",
+  "editionLibraryTitle": "Tafsirs and translations",
+  "editionMoreTafsirs": "More tafsirs",
+  "editionMoreTranslations": "More translations",
+  "editionTafsirsTab": "Tafsirs",
+  "editionTranslationsTab": "Translations",
+  "editionSearchTafsirs": "Search by book or author",
+  "editionSearchTranslations": "Search by language or translator",
+  "editionNoMatches": "No book matches your search",
+  "tafsirCategoryBrief": "Brief",
+  "tafsirCategoryNarrated": "By narration",
+  "tafsirCategoryComprehensive": "Comprehensive",
+  "tafsirCategorySciences": "Words, grammar and occasions of revelation",
+  "editionPublisherKingFahd": "King Fahd Quran Complex",
+  "editionPublisherTafsirCenter": "Tafsir Center",
+  "editionPublisherQuranpedia": "Quranpedia",
+  "editionAuthorDied": "{author} (d. {year} AH)",
+  "@editionAuthorDied": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDownload": "Download",
+  "editionDownloadSize": "Download ({size})",
+  "@editionDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "editionDownloading": "Downloading {percent}%",
+  "@editionDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editionPreparing": "Preparing",
+  "editionUse": "Use",
+  "editionInUse": "In use",
+  "editionUpdate": "Update",
+  "editionCheckUpdates": "Check for updates",
+  "editionUpdatesFound": "{count, plural, =0{Everything is up to date} =1{1 update available} other{{count} updates available}}",
+  "@editionUpdatesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDelete": "Delete download",
+  "editionDeleteFailed": "The file could not be deleted",
+  "editionDeleteConfirm": "Delete {name} from this computer? You can download it again.",
+  "@editionDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionDeleteUpdateConfirm": "Delete the downloaded update of {name}? The version that came with the app will be used.",
+  "@editionDeleteUpdateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionNotDownloaded": "{name} is not on this computer yet. Download it once and read it without internet.",
+  "@editionNotDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionFailedOffline": "Could not reach the publisher. Check your internet connection and try again.",
+  "editionFailedUnavailable": "The publisher's site did not provide the file. Try again later.",
+  "editionFailedWithdrawn": "The publisher no longer offers this book.",
+  "editionFailedDamaged": "The file arrived damaged, so it was not installed. Try again.",
+  "editionFailedStorage": "The file could not be saved. Check that the disk has free space.",
+  "editionWithdrawnNote": "The publisher has taken this book down. Please delete your copy.",
+  "tafsirCoversAyat": "Ayat {first} to {last}",
+  "@tafsirCoversAyat": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirPrintedPlace": "Vol. {volume}, p. {page}",
+  "@tafsirPrintedPlace": {
+    "placeholders": {
+      "volume": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirPrintedPage": "p. {page}",
+  "@tafsirPrintedPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirFootnotes": "Footnotes",
+  "tafsirContinueReading": "Continue reading",
+  "tafsirOpenReader": "Open in full view",
+  "tafsirCompare": "Compare with another tafsir",
+  "tafsirCompareClose": "Close comparison",
+  "prayerCalendarOpen": "Calendar",
+  "prayerCalendarTitle": "Prayer times calendar",
+  "prayerCalendarByGregorian": "Gregorian months",
+  "prayerCalendarByHijri": "Hijri months",
+  "prayerCalendarPagingLabel": "Turn pages by",
+  "prayerCalendarPreviousMonth": "Previous month",
+  "prayerCalendarNextMonth": "Next month",
+  "prayerCalendarToday": "Today",
+  "prayerCalendarChooseMonth": "Choose month and year",
+  "prayerCalendarYear": "Year",
+  "prayerCalendarPreviousYear": "Previous year",
+  "prayerCalendarNextYear": "Next year",
+  "prayerCalendarYearRange": "Enter a year from {first} to {last}.",
+  "@prayerCalendarYearRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarGregorianDate": "Date",
+  "prayerCalendarHijriDate": "Hijri",
+  "prayerCalendarHijriYear": "{year} AH",
+  "@prayerCalendarHijriYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarWeekday": "Weekday",
+  "prayerCalendarNotes": "Notes",
+  "prayerCalendarFastLength": "Length of the fast",
+  "prayerCalendarFastLengthHint": "From Fajr to Maghrib",
+  "prayerCalendarHours": "{hours} h",
+  "@prayerCalendarHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarHoursMinutes": "{hours} h {minutes} min",
+  "@prayerCalendarHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarHoursMinutesSpoken": "{hours, plural, =1{1 hour} other{{hours} hours}} {minutes, plural, =0{} =1{1 minute} other{{minutes} minutes}}",
+  "@prayerCalendarHoursMinutesSpoken": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerCalendarNightSection": "The night that follows",
+  "prayerCalendarMiddleOfNight": "Middle of the night",
+  "prayerCalendarLastThird": "Last third begins",
+  "prayerCalendarIqamahAt": "Iqamah {time}",
+  "@prayerCalendarIqamahAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarEstimated": "Estimated",
+  "prayerCalendarEstimatedHint": "≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.",
+  "prayerCalendarNoTimes": "No times for this day",
+  "prayerCalendarNoTimesHint": "At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.",
+  "prayerCalendarHijriSource": "Hijri dates follow the Umm al-Qura calendar.",
+  "prayerCalendarHijriSourceAdjusted": "Hijri dates follow the Umm al-Qura calendar, set {days}.",
+  "@prayerCalendarHijriSourceAdjusted": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarLoading": "Loading the prayer times calendar",
+  "prayerCalendarLoadFailed": "Could not work out the prayer times for this month.",
+  "prayerCalendarExport": "Export",
+  "prayerCalendarCopyText": "Copy as text",
+  "prayerCalendarExportCsv": "Spreadsheet (CSV)",
+  "prayerCalendarExportIcs": "Calendar file (ICS)",
+  "prayerCalendarExportPdf": "Printable page (PDF)",
+  "prayerCalendarCopied": "Month copied",
+  "prayerCalendarCopyFailed": "Could not copy the month. Try again.",
+  "prayerCalendarSaved": "Calendar saved",
+  "prayerCalendarExportFailed": "Could not save the file. Try again.",
+  "prayerCalendarOccasionRamadan": "Ramadan",
+  "prayerCalendarOccasionEidAlFitr": "Eid al-Fitr",
+  "prayerCalendarOccasionTasua": "9 Muharram (Tasua)",
+  "prayerCalendarOccasionAshura": "Ashura",
+  "prayerCalendarOccasionArafah": "Day of Arafah",
+  "prayerCalendarOccasionEidAlAdha": "Eid al-Adha",
+  "prayerCalendarOccasionTashriq": "Day of Tashriq",
+  "prayerCalendarOccasionWhiteDays": "White day",
+  "hijriAdjustmentTitle": "Hijri date adjustment",
+  "hijriAdjustmentSubtitle": "The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.",
+  "hijriAdjustmentValue": "{value, select, minus2{2 days behind} minus1{1 day behind} plus1{1 day ahead} plus2{2 days ahead} other{No change}}",
+  "@hijriAdjustmentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriAdjustmentToday": "Today: {date}",
+  "@hijriAdjustmentToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriAdjustmentDecrease": "Move the Hijri date back one day",
+  "hijriAdjustmentIncrease": "Move the Hijri date forward one day",
+  "hijriAdjustmentIshaNote": "With the Umm al-Qura method, the later Ramadan Isha follows this date too.",
+  "qiblaOpen": "Qibla",
+  "qiblaTitle": "Qibla direction",
+  "qiblaDegrees": "{degrees}°",
+  "@qiblaDegrees": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaFromTrueNorth": "clockwise from true north",
+  "qiblaDistance": "{distance} km to the Kaaba",
+  "@qiblaDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaTrueNorthTitle": "This is not a magnetic compass",
+  "qiblaTrueNorthNote": "The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.",
+  "qiblaSunTitle": "Find it with the sun today",
+  "qiblaSunTowards": "The sun is in the direction of the Qibla. Face the sun.",
+  "qiblaSunOpposite": "The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.",
+  "qiblaSunNone": "The sun does not line up with the Qibla in daylight today.",
+  "qiblaSunSafety": "Never look straight at the sun. Use the shadow of an upright object.",
+  "qiblaAtKaaba": "You are at the Kaaba",
+  "qiblaAtKaabaHint": "Your saved location is too close to the Kaaba for a bearing to help.",
+  "qiblaDialLabel": "Qibla dial. North is at the top. The Qibla is {degrees} degrees, {direction}.",
+  "@qiblaDialLabel": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaNorth": "north",
+  "qiblaNorthEast": "north-east",
+  "qiblaEast": "east",
+  "qiblaSouthEast": "south-east",
+  "qiblaSouth": "south",
+  "qiblaSouthWest": "south-west",
+  "qiblaWest": "west",
+  "qiblaNorthWest": "north-west",
+  "qiblaNorthShort": "N",
+  "qiblaEastShort": "E",
+  "qiblaSouthShort": "S",
+  "qiblaWestShort": "W",
+  "editionOnThisComputer": "On this computer",
+  "hadithBukhari": "Sahih al-Bukhari {number}",
+  "@hadithBukhari": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "hadithMuslim": "Sahih Muslim {number}",
+  "@hadithMuslim": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "hadithAbuDawud": "Sunan Abi Dawud {number}, graded sahih by al-Albani",
+  "@hadithAbuDawud": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSectionTitle": "Reminders",
+  "reminderSectionSubtitle": "Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.",
+  "reminderBeforeAdhan": "Before the adhan",
+  "reminderOff": "Off",
+  "reminderMinutesBefore": "{count, plural, other {{minutes} minutes before}}",
+  "@reminderMinutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBeforeAdhanTitle": "{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}",
+  "@reminderBeforeAdhanTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMorningAdhkar": "Morning adhkar",
+  "reminderMorningAdhkarHint": "{minutes} minutes after Fajr",
+  "@reminderMorningAdhkarHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveningAdhkar": "Evening adhkar",
+  "reminderEveningAdhkarHint": "{minutes} minutes after Asr",
+  "@reminderEveningAdhkarHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderKahf": "Surat al-Kahf on Friday",
+  "reminderKahfHint": "{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami' {number}), and others held it to be the words of the Companion.",
+  "@reminderKahfHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOpen": "Open",
+  "reminderFastingGroup": "Fasting days, the evening before",
+  "reminderFastMondayThursday": "Mondays and Thursdays",
+  "reminderFastWhiteDays": "The white days: 13, 14 and 15 of each Hijri month",
+  "reminderFastAshuraDays": "Tasu'a and Ashura: 9 and 10 Muharram",
+  "reminderFastingTitle": "Tomorrow is a day for voluntary fasting",
+  "reminderFastMonday": "Monday",
+  "reminderFastThursday": "Thursday",
+  "reminderFastWhiteDay": "A white day",
+  "reminderFastTasua": "Tasu'a",
+  "reminderFastAshura": "Ashura",
+  "reminderFastArafah": "The day of Arafah"
 }

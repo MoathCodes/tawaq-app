@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_scheduler_provider.dart';
+import 'package:tawaq/app/desktop/alerts/reminder_scheduler_provider.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/app/desktop/desktop_tray_sync_provider.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
@@ -29,11 +31,21 @@ class DesktopShell extends ConsumerStatefulWidget {
 
 class _DesktopShellState extends ConsumerState<DesktopShell>
     with WindowListener {
+  AppLifecycleListener? _exitRequests;
+
   @override
   void initState() {
     super.initState();
     if (!isDesktopPlatform) return;
     windowManager.addListener(this);
+    // Elsewhere a quit request is a window close, which may only hide.
+    if (Platform.isMacOS) {
+      _exitRequests = AppLifecycleListener(
+        onExitRequested: ref
+            .read(desktopWindowControllerProvider)
+            .answerExitRequest,
+      );
+    }
     unawaited(_bootstrapDesktop());
   }
 
@@ -79,6 +91,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
   void dispose() {
     if (isDesktopPlatform) {
       windowManager.removeListener(this);
+      _exitRequests?.dispose();
     }
     super.dispose();
   }
@@ -93,6 +106,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
     if (isDesktopPlatform) {
       ref
         ..watch(prayerAlertSchedulerProvider)
+        ..watch(reminderSchedulerProvider)
         ..watch(desktopTraySyncProvider)
         ..watch(mediaSessionCommandRouterProvider);
     }

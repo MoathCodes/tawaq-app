@@ -32,9 +32,19 @@ final class AppStoragePaths {
   /// Hive databases for settings and user-owned feature state.
   Directory get hive => Directory(p.join(root.path, 'hive'));
 
+  /// Copies of the user's data made just before a restore.
+  Directory get safetyCopies => Directory(p.join(root.path, 'safety-copies'));
+
   /// Installed copies of bundled content databases.
   Directory get contentDatabases =>
       Directory(p.join(root.path, 'content', 'databases'));
+
+  /// Tafsirs and translations the user downloaded.
+  Directory get editions => Directory(p.join(root.path, 'content', 'editions'));
+
+  /// Copies of bundled tafsirs, only where assets cannot be read in place.
+  Directory get bundledQuran =>
+      Directory(p.join(contentDatabases.path, 'quran'));
 
   /// Bundled Quran Hive boxes.
   Directory get quran => Directory(p.join(root.path, 'content', 'quran'));

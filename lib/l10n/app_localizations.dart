@@ -1007,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @fajr.
   ///
   /// In en, this message translates to:
-  /// **'Fajir'**
+  /// **'Fajr'**
   String get fajr;
 
   /// No description provided for @fajrAngleLabel.
@@ -1883,7 +1883,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboardShortcutsTabTitle.
   ///
   /// In en, this message translates to:
-  /// **'Keyboard shortcuts'**
+  /// **'Shortcuts'**
   String get keyboardShortcutsTabTitle;
 
   /// No description provided for @kuwait.
@@ -2671,18 +2671,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set your location'**
   String get prayerLocationRequiredTitle;
-
-  /// No description provided for @prayerMethodRequiredSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.'**
-  String get prayerMethodRequiredSubtitle;
-
-  /// No description provided for @prayerMethodRequiredTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a calculation method'**
-  String get prayerMethodRequiredTitle;
 
   /// No description provided for @prayerSettingsSubtitle.
   ///
@@ -4278,18 +4266,6 @@ abstract class AppLocalizations {
   /// **'Tafsir'**
   String get tafsir;
 
-  /// No description provided for @tafsirAlMuyassar.
-  ///
-  /// In en, this message translates to:
-  /// **'Tafsir Al-Muyassar'**
-  String get tafsirAlMuyassar;
-
-  /// No description provided for @tafsirTextMayBeIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'This commentary may be cut off in the source text.'**
-  String get tafsirTextMayBeIncomplete;
-
   /// No description provided for @tehran.
   ///
   /// In en, this message translates to:
@@ -5285,6 +5261,1824 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get notificationsSummaryDisabled;
+
+  /// No description provided for @quranBookmarkLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks and khatmah'**
+  String get quranBookmarkLibraryTitle;
+
+  /// No description provided for @quranBookmarkTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get quranBookmarkTab;
+
+  /// No description provided for @quranBookmarkAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranBookmarkAdd;
+
+  /// No description provided for @quranBookmarkRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get quranBookmarkRemove;
+
+  /// No description provided for @quranBookmarkPageAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark this page'**
+  String get quranBookmarkPageAdd;
+
+  /// No description provided for @quranBookmarkPageRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this page\'s bookmark'**
+  String get quranBookmarkPageRemove;
+
+  /// No description provided for @quranBookmarkPageHasAyat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 bookmarked ayah on this page} other{{count} bookmarked ayat on this page}}'**
+  String quranBookmarkPageHasAyat(int count);
+
+  /// No description provided for @quranBookmarkAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked: {place}'**
+  String quranBookmarkAdded(String place);
+
+  /// No description provided for @quranBookmarkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark removed: {place}'**
+  String quranBookmarkRemoved(String place);
+
+  /// No description provided for @quranBookmarkUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get quranBookmarkUndo;
+
+  /// No description provided for @quranBookmarkEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Label and color'**
+  String get quranBookmarkEdit;
+
+  /// No description provided for @quranBookmarkLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (optional)'**
+  String get quranBookmarkLabelField;
+
+  /// No description provided for @quranBookmarkLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: my memorization'**
+  String get quranBookmarkLabelHint;
+
+  /// No description provided for @quranBookmarkColorField.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get quranBookmarkColorField;
+
+  /// No description provided for @quranBookmarkColorAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme color'**
+  String get quranBookmarkColorAccent;
+
+  /// No description provided for @quranBookmarkColorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get quranBookmarkColorGreen;
+
+  /// No description provided for @quranBookmarkColorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get quranBookmarkColorBlue;
+
+  /// No description provided for @quranBookmarkColorRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get quranBookmarkColorRose;
+
+  /// No description provided for @quranBookmarkOrderMushaf.
+  ///
+  /// In en, this message translates to:
+  /// **'Mushaf order'**
+  String get quranBookmarkOrderMushaf;
+
+  /// No description provided for @quranBookmarkOrderNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get quranBookmarkOrderNewest;
+
+  /// No description provided for @quranBookmarkCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 bookmark} other{{count} bookmarks}}'**
+  String quranBookmarkCount(int count);
+
+  /// No description provided for @quranBookmarkEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookmarks yet'**
+  String get quranBookmarkEmptyTitle;
+
+  /// No description provided for @quranBookmarkEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.'**
+  String quranBookmarkEmptyHint(String shortcut);
+
+  /// No description provided for @quranBookmarkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get quranBookmarkOpen;
+
+  /// No description provided for @quranBookmarkLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bookmarks could not be loaded.'**
+  String get quranBookmarkLoadFailed;
+
+  /// No description provided for @quranBookmarkSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The bookmark could not be saved. Nothing changed.'**
+  String get quranBookmarkSaveFailed;
+
+  /// No description provided for @quranBookmarkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This place could not be opened.'**
+  String get quranBookmarkOpenFailed;
+
+  /// No description provided for @quranBookmarkShortcutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get quranBookmarkShortcutLabel;
+
+  /// No description provided for @quranBookmarkShortcutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark the selected ayah, or the page when no ayah is selected'**
+  String get quranBookmarkShortcutDescription;
+
+  /// No description provided for @quranBookmarkLibraryShortcutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks and khatmah'**
+  String get quranBookmarkLibraryShortcutLabel;
+
+  /// No description provided for @quranBookmarkLibraryShortcutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your bookmarks and khatmah plan'**
+  String get quranBookmarkLibraryShortcutDescription;
+
+  /// No description provided for @khatmahTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah'**
+  String get khatmahTab;
+
+  /// No description provided for @khatmahSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a khatmah'**
+  String get khatmahSetupTitle;
+
+  /// No description provided for @khatmahSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.'**
+  String get khatmahSetupHint;
+
+  /// No description provided for @khatmahStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from'**
+  String get khatmahStartFrom;
+
+  /// No description provided for @khatmahStartBeginning.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginning'**
+  String get khatmahStartBeginning;
+
+  /// No description provided for @khatmahStartJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz'**
+  String get khatmahStartJuz;
+
+  /// No description provided for @khatmahStartSurah.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah'**
+  String get khatmahStartSurah;
+
+  /// No description provided for @khatmahStartCurrentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String khatmahStartCurrentPage(int page);
+
+  /// No description provided for @khatmahPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace'**
+  String get khatmahPace;
+
+  /// No description provided for @khatmahPaceDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
+  String khatmahPaceDays(int count);
+
+  /// No description provided for @khatmahPaceJuz.
+  ///
+  /// In en, this message translates to:
+  /// **'A juz a day'**
+  String get khatmahPaceJuz;
+
+  /// No description provided for @khatmahPaceCustomDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Other length'**
+  String get khatmahPaceCustomDays;
+
+  /// No description provided for @khatmahPaceCustomPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages a day'**
+  String get khatmahPaceCustomPages;
+
+  /// No description provided for @khatmahDaysField.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to finish'**
+  String get khatmahDaysField;
+
+  /// No description provided for @khatmahPagesField.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages a day'**
+  String get khatmahPagesField;
+
+  /// No description provided for @khatmahFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get khatmahFewer;
+
+  /// No description provided for @khatmahMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get khatmahMore;
+
+  /// No description provided for @khatmahPageRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {from} to {to}'**
+  String khatmahPageRange(int from, int to);
+
+  /// No description provided for @khatmahSinglePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}'**
+  String khatmahSinglePage(int page);
+
+  /// No description provided for @khatmahSurahRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} to {last}'**
+  String khatmahSurahRange(String first, String last);
+
+  /// No description provided for @khatmahSummaryDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 page a day} other{{count} pages a day}}'**
+  String khatmahSummaryDaily(int count);
+
+  /// No description provided for @khatmahSummaryDailyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to} pages a day'**
+  String khatmahSummaryDailyRange(int from, int to);
+
+  /// No description provided for @khatmahSummaryFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}, finishing {date}'**
+  String khatmahSummaryFinish(String days, String date);
+
+  /// No description provided for @khatmahStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start khatmah'**
+  String get khatmahStart;
+
+  /// No description provided for @khatmahToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s portion'**
+  String get khatmahToday;
+
+  /// No description provided for @khatmahTodayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s portion is read'**
+  String get khatmahTodayDone;
+
+  /// No description provided for @khatmahNothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due today'**
+  String get khatmahNothingDue;
+
+  /// No description provided for @khatmahNextPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {pages}'**
+  String khatmahNextPortion(String pages);
+
+  /// No description provided for @khatmahMarkToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark today\'s portion read'**
+  String get khatmahMarkToday;
+
+  /// No description provided for @khatmahMarkNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the next portion read'**
+  String get khatmahMarkNext;
+
+  /// No description provided for @khatmahMarkThroughPage.
+  ///
+  /// In en, this message translates to:
+  /// **'I read through page {page}'**
+  String khatmahMarkThroughPage(int page);
+
+  /// No description provided for @khatmahOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open page {page}'**
+  String khatmahOpenPage(int page);
+
+  /// No description provided for @khatmahUndoMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last mark'**
+  String get khatmahUndoMark;
+
+  /// No description provided for @khatmahProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {total} pages read'**
+  String khatmahProgress(int read, int total);
+
+  /// No description provided for @khatmahDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day left} other{{count} days left}}'**
+  String khatmahDaysLeft(int count);
+
+  /// No description provided for @khatmahFinishDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish date'**
+  String get khatmahFinishDate;
+
+  /// No description provided for @khatmahStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get khatmahStatus;
+
+  /// No description provided for @khatmahTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Time left'**
+  String get khatmahTimeLeft;
+
+  /// No description provided for @khatmahOnTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On track'**
+  String get khatmahOnTrack;
+
+  /// No description provided for @khatmahBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 page behind} other{{count} pages behind}}'**
+  String khatmahBehind(int count);
+
+  /// No description provided for @khatmahAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 page ahead} other{{count} pages ahead}}'**
+  String khatmahAhead(int count);
+
+  /// No description provided for @khatmahDatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The first finish date has passed. You now read one planned portion a day until the end.'**
+  String get khatmahDatePassed;
+
+  /// No description provided for @khatmahMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you miss a day'**
+  String get khatmahMissedTitle;
+
+  /// No description provided for @khatmahKeepDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the finish date'**
+  String get khatmahKeepDate;
+
+  /// No description provided for @khatmahKeepDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread pages are spread over the days left.'**
+  String get khatmahKeepDateHint;
+
+  /// No description provided for @khatmahKeepPortion.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the daily portion'**
+  String get khatmahKeepPortion;
+
+  /// No description provided for @khatmahKeepPortionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The finish date moves later.'**
+  String get khatmahKeepPortionHint;
+
+  /// No description provided for @khatmahRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get khatmahRestart;
+
+  /// No description provided for @khatmahRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start this khatmah again?'**
+  String get khatmahRestartTitle;
+
+  /// No description provided for @khatmahRestartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan starts today from page {page}. Your progress so far is cleared.'**
+  String khatmahRestartBody(int page);
+
+  /// No description provided for @khatmahRestarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The khatmah starts again today'**
+  String get khatmahRestarted;
+
+  /// No description provided for @khatmahDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete plan'**
+  String get khatmahDelete;
+
+  /// No description provided for @khatmahDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this plan?'**
+  String get khatmahDeleteTitle;
+
+  /// No description provided for @khatmahDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan and its progress are removed. Finished khatmahs stay.'**
+  String get khatmahDeleteBody;
+
+  /// No description provided for @khatmahDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah plan deleted'**
+  String get khatmahDeleted;
+
+  /// No description provided for @khatmahAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Every page of this plan is read'**
+  String get khatmahAllRead;
+
+  /// No description provided for @khatmahAllReadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish it to keep it in your list and start another.'**
+  String get khatmahAllReadHint;
+
+  /// No description provided for @khatmahFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish khatmah'**
+  String get khatmahFinish;
+
+  /// No description provided for @khatmahFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah finished and saved'**
+  String get khatmahFinished;
+
+  /// No description provided for @khatmahCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 finished khatmah} other{{count} finished khatmahs}}'**
+  String khatmahCompletedCount(int count);
+
+  /// No description provided for @khatmahCompletedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {date}'**
+  String khatmahCompletedOn(String date);
+
+  /// No description provided for @khatmahRemoveCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the list'**
+  String get khatmahRemoveCompleted;
+
+  /// No description provided for @khatmahRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah removed'**
+  String get khatmahRemoved;
+
+  /// No description provided for @khatmahLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your khatmah could not be loaded.'**
+  String get khatmahLoadFailed;
+
+  /// No description provided for @khatmahSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This change could not be saved. Nothing changed.'**
+  String get khatmahSaveFailed;
+
+  /// No description provided for @backupTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTabTitle;
+
+  /// No description provided for @backupSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and restore'**
+  String get backupSectionTitle;
+
+  /// No description provided for @backupSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of your own data in one file, or move it to another computer.'**
+  String get backupSectionSubtitle;
+
+  /// No description provided for @backupPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds your location and personal notes'**
+  String get backupPrivacyTitle;
+
+  /// No description provided for @backupPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not encrypted. Anyone who opens it can read them.'**
+  String get backupPrivacyBody;
+
+  /// No description provided for @backupIncludes.
+  ///
+  /// In en, this message translates to:
+  /// **'In the file'**
+  String get backupIncludes;
+
+  /// No description provided for @backupExcludes.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.'**
+  String get backupExcludes;
+
+  /// No description provided for @backupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a backup'**
+  String get backupCreate;
+
+  /// No description provided for @backupCreating.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get backupCreating;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a file'**
+  String get backupRestore;
+
+  /// No description provided for @backupFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Tawaq backup'**
+  String get backupFileType;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved. Choose another place and try again.'**
+  String get backupSaveFailed;
+
+  /// No description provided for @backupPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file window could not be opened.'**
+  String get backupPickerFailed;
+
+  /// No description provided for @backupSafetyCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Open safety copies'**
+  String get backupSafetyCopies;
+
+  /// No description provided for @backupReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup?'**
+  String get backupReviewTitle;
+
+  /// No description provided for @backupMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on {date} by Tawaq {version}'**
+  String backupMadeOn(String date, String version);
+
+  /// No description provided for @backupSectionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings and location'**
+  String get backupSectionSettings;
+
+  /// No description provided for @backupSectionPrayerHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer history'**
+  String get backupSectionPrayerHistory;
+
+  /// No description provided for @backupSectionQuranNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran reflections'**
+  String get backupSectionQuranNotes;
+
+  /// No description provided for @backupSectionQuranBookmarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Quran bookmarks'**
+  String get backupSectionQuranBookmarks;
+
+  /// No description provided for @backupSectionKhatmahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Khatmah plans'**
+  String get backupSectionKhatmahs;
+
+  /// No description provided for @backupSectionHadithFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved hadiths'**
+  String get backupSectionHadithFavorites;
+
+  /// No description provided for @backupSectionFortressFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Fortress chapters'**
+  String get backupSectionFortressFavorites;
+
+  /// No description provided for @backupMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get backupMerge;
+
+  /// No description provided for @backupMergeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.'**
+  String get backupMergeHint;
+
+  /// No description provided for @backupReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupReplace;
+
+  /// No description provided for @backupReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes this computer match the file. Anything that is not in the file is removed.'**
+  String get backupReplaceHint;
+
+  /// No description provided for @backupColumnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'In the file'**
+  String get backupColumnFile;
+
+  /// No description provided for @backupColumnHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Here now'**
+  String get backupColumnHere;
+
+  /// No description provided for @backupColumnAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get backupColumnAfter;
+
+  /// No description provided for @backupSettingsKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get backupSettingsKept;
+
+  /// No description provided for @backupSettingsReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaced'**
+  String get backupSettingsReplaced;
+
+  /// No description provided for @backupSafetyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A safety copy of this computer\'s data is saved first.'**
+  String get backupSafetyNote;
+
+  /// No description provided for @backupApplyMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge backup'**
+  String get backupApplyMerge;
+
+  /// No description provided for @backupApplyReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace my data'**
+  String get backupApplyReplace;
+
+  /// No description provided for @backupApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring. Keep Tawaq open.'**
+  String get backupApplying;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is restored'**
+  String get backupRestored;
+
+  /// No description provided for @backupRestoredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The data from before is in your safety copies.'**
+  String get backupRestoredHint;
+
+  /// No description provided for @backupProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was not restored'**
+  String get backupProblemTitle;
+
+  /// No description provided for @backupProblemForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Tawaq backup.'**
+  String get backupProblemForeign;
+
+  /// No description provided for @backupProblemNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version of Tawaq made this backup. Update Tawaq, then try again.'**
+  String get backupProblemNewer;
+
+  /// No description provided for @backupProblemDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is damaged or was changed outside Tawaq.'**
+  String get backupProblemDamaged;
+
+  /// No description provided for @backupProblemUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened. Check that it still exists and that you may read it.'**
+  String get backupProblemUnreadable;
+
+  /// No description provided for @backupProblemUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on this computer changed.'**
+  String get backupProblemUnchanged;
+
+  /// No description provided for @backupRestoreRolledBack.
+  ///
+  /// In en, this message translates to:
+  /// **'The restore failed partway. Your data was put back as it was.'**
+  String get backupRestoreRolledBack;
+
+  /// No description provided for @backupRestoreInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.'**
+  String get backupRestoreInterrupted;
+
+  /// No description provided for @prayerMethodRequiredSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.'**
+  String get prayerMethodRequiredSubtitle;
+
+  /// No description provided for @prayerMethodRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calculation method'**
+  String get prayerMethodRequiredTitle;
+
+  /// No description provided for @editionLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsirs and translations'**
+  String get editionLibraryTitle;
+
+  /// No description provided for @editionMoreTafsirs.
+  ///
+  /// In en, this message translates to:
+  /// **'More tafsirs'**
+  String get editionMoreTafsirs;
+
+  /// No description provided for @editionMoreTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'More translations'**
+  String get editionMoreTranslations;
+
+  /// No description provided for @editionTafsirsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsirs'**
+  String get editionTafsirsTab;
+
+  /// No description provided for @editionTranslationsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get editionTranslationsTab;
+
+  /// No description provided for @editionSearchTafsirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by book or author'**
+  String get editionSearchTafsirs;
+
+  /// No description provided for @editionSearchTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by language or translator'**
+  String get editionSearchTranslations;
+
+  /// No description provided for @editionNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No book matches your search'**
+  String get editionNoMatches;
+
+  /// No description provided for @tafsirCategoryBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief'**
+  String get tafsirCategoryBrief;
+
+  /// No description provided for @tafsirCategoryNarrated.
+  ///
+  /// In en, this message translates to:
+  /// **'By narration'**
+  String get tafsirCategoryNarrated;
+
+  /// No description provided for @tafsirCategoryComprehensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive'**
+  String get tafsirCategoryComprehensive;
+
+  /// No description provided for @tafsirCategorySciences.
+  ///
+  /// In en, this message translates to:
+  /// **'Words, grammar and occasions of revelation'**
+  String get tafsirCategorySciences;
+
+  /// No description provided for @editionPublisherKingFahd.
+  ///
+  /// In en, this message translates to:
+  /// **'King Fahd Quran Complex'**
+  String get editionPublisherKingFahd;
+
+  /// No description provided for @editionPublisherTafsirCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir Center'**
+  String get editionPublisherTafsirCenter;
+
+  /// No description provided for @editionPublisherQuranpedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Quranpedia'**
+  String get editionPublisherQuranpedia;
+
+  /// No description provided for @editionAuthorDied.
+  ///
+  /// In en, this message translates to:
+  /// **'{author} (d. {year} AH)'**
+  String editionAuthorDied(String author, int year);
+
+  /// No description provided for @editionDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get editionDownload;
+
+  /// No description provided for @editionDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ({size})'**
+  String editionDownloadSize(String size);
+
+  /// No description provided for @editionDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String editionDownloading(int percent);
+
+  /// No description provided for @editionPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get editionPreparing;
+
+  /// No description provided for @editionUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get editionUse;
+
+  /// No description provided for @editionInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get editionInUse;
+
+  /// No description provided for @editionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get editionUpdate;
+
+  /// No description provided for @editionCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get editionCheckUpdates;
+
+  /// No description provided for @editionUpdatesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Everything is up to date} =1{1 update available} other{{count} updates available}}'**
+  String editionUpdatesFound(int count);
+
+  /// No description provided for @editionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get editionDelete;
+
+  /// No description provided for @editionDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be deleted'**
+  String get editionDeleteFailed;
+
+  /// No description provided for @editionDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} from this computer? You can download it again.'**
+  String editionDeleteConfirm(String name);
+
+  /// No description provided for @editionDeleteUpdateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the downloaded update of {name}? The version that came with the app will be used.'**
+  String editionDeleteUpdateConfirm(String name);
+
+  /// No description provided for @editionNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not on this computer yet. Download it once and read it without internet.'**
+  String editionNotDownloaded(String name);
+
+  /// No description provided for @editionFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the publisher. Check your internet connection and try again.'**
+  String get editionFailedOffline;
+
+  /// No description provided for @editionFailedUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher\'s site did not provide the file. Try again later.'**
+  String get editionFailedUnavailable;
+
+  /// No description provided for @editionFailedWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher no longer offers this book.'**
+  String get editionFailedWithdrawn;
+
+  /// No description provided for @editionFailedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file arrived damaged, so it was not installed. Try again.'**
+  String get editionFailedDamaged;
+
+  /// No description provided for @editionFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved. Check that the disk has free space.'**
+  String get editionFailedStorage;
+
+  /// No description provided for @editionWithdrawnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher has taken this book down. Please delete your copy.'**
+  String get editionWithdrawnNote;
+
+  /// No description provided for @tafsirCoversAyat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat {first} to {last}'**
+  String tafsirCoversAyat(int first, int last);
+
+  /// No description provided for @tafsirPrintedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Vol. {volume}, p. {page}'**
+  String tafsirPrintedPlace(int volume, int page);
+
+  /// No description provided for @tafsirPrintedPage.
+  ///
+  /// In en, this message translates to:
+  /// **'p. {page}'**
+  String tafsirPrintedPage(int page);
+
+  /// No description provided for @tafsirFootnotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnotes'**
+  String get tafsirFootnotes;
+
+  /// No description provided for @tafsirContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get tafsirContinueReading;
+
+  /// No description provided for @tafsirOpenReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in full view'**
+  String get tafsirOpenReader;
+
+  /// No description provided for @tafsirCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with another tafsir'**
+  String get tafsirCompare;
+
+  /// No description provided for @tafsirCompareClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close comparison'**
+  String get tafsirCompareClose;
+
+  /// No description provided for @prayerCalendarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get prayerCalendarOpen;
+
+  /// No description provided for @prayerCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times calendar'**
+  String get prayerCalendarTitle;
+
+  /// No description provided for @prayerCalendarByGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian months'**
+  String get prayerCalendarByGregorian;
+
+  /// No description provided for @prayerCalendarByHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri months'**
+  String get prayerCalendarByHijri;
+
+  /// No description provided for @prayerCalendarPagingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages by'**
+  String get prayerCalendarPagingLabel;
+
+  /// No description provided for @prayerCalendarPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get prayerCalendarPreviousMonth;
+
+  /// No description provided for @prayerCalendarNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get prayerCalendarNextMonth;
+
+  /// No description provided for @prayerCalendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get prayerCalendarToday;
+
+  /// No description provided for @prayerCalendarChooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose month and year'**
+  String get prayerCalendarChooseMonth;
+
+  /// No description provided for @prayerCalendarYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get prayerCalendarYear;
+
+  /// No description provided for @prayerCalendarPreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get prayerCalendarPreviousYear;
+
+  /// No description provided for @prayerCalendarNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get prayerCalendarNextYear;
+
+  /// No description provided for @prayerCalendarYearRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year from {first} to {last}.'**
+  String prayerCalendarYearRange(String first, String last);
+
+  /// No description provided for @prayerCalendarGregorianDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get prayerCalendarGregorianDate;
+
+  /// No description provided for @prayerCalendarHijriDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri'**
+  String get prayerCalendarHijriDate;
+
+  /// No description provided for @prayerCalendarHijriYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} AH'**
+  String prayerCalendarHijriYear(String year);
+
+  /// No description provided for @prayerCalendarWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get prayerCalendarWeekday;
+
+  /// No description provided for @prayerCalendarNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get prayerCalendarNotes;
+
+  /// No description provided for @prayerCalendarFastLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of the fast'**
+  String get prayerCalendarFastLength;
+
+  /// No description provided for @prayerCalendarFastLengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Fajr to Maghrib'**
+  String get prayerCalendarFastLengthHint;
+
+  /// No description provided for @prayerCalendarHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String prayerCalendarHours(String hours);
+
+  /// No description provided for @prayerCalendarHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String prayerCalendarHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @prayerCalendarHoursMinutesSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}} {minutes, plural, =0{} =1{1 minute} other{{minutes} minutes}}'**
+  String prayerCalendarHoursMinutesSpoken(int hours, int minutes);
+
+  /// No description provided for @prayerCalendarNightSection.
+  ///
+  /// In en, this message translates to:
+  /// **'The night that follows'**
+  String get prayerCalendarNightSection;
+
+  /// No description provided for @prayerCalendarMiddleOfNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of the night'**
+  String get prayerCalendarMiddleOfNight;
+
+  /// No description provided for @prayerCalendarLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third begins'**
+  String get prayerCalendarLastThird;
+
+  /// No description provided for @prayerCalendarIqamahAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqamah {time}'**
+  String prayerCalendarIqamahAt(String time);
+
+  /// No description provided for @prayerCalendarEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get prayerCalendarEstimated;
+
+  /// No description provided for @prayerCalendarEstimatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.'**
+  String get prayerCalendarEstimatedHint;
+
+  /// No description provided for @prayerCalendarNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No times for this day'**
+  String get prayerCalendarNoTimes;
+
+  /// No description provided for @prayerCalendarNoTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.'**
+  String get prayerCalendarNoTimesHint;
+
+  /// No description provided for @prayerCalendarHijriSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates follow the Umm al-Qura calendar.'**
+  String get prayerCalendarHijriSource;
+
+  /// No description provided for @prayerCalendarHijriSourceAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates follow the Umm al-Qura calendar, set {days}.'**
+  String prayerCalendarHijriSourceAdjusted(String days);
+
+  /// No description provided for @prayerCalendarLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the prayer times calendar'**
+  String get prayerCalendarLoading;
+
+  /// No description provided for @prayerCalendarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not work out the prayer times for this month.'**
+  String get prayerCalendarLoadFailed;
+
+  /// No description provided for @prayerCalendarExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get prayerCalendarExport;
+
+  /// No description provided for @prayerCalendarCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get prayerCalendarCopyText;
+
+  /// No description provided for @prayerCalendarExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet (CSV)'**
+  String get prayerCalendarExportCsv;
+
+  /// No description provided for @prayerCalendarExportIcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar file (ICS)'**
+  String get prayerCalendarExportIcs;
+
+  /// No description provided for @prayerCalendarExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable page (PDF)'**
+  String get prayerCalendarExportPdf;
+
+  /// No description provided for @prayerCalendarCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Month copied'**
+  String get prayerCalendarCopied;
+
+  /// No description provided for @prayerCalendarCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the month. Try again.'**
+  String get prayerCalendarCopyFailed;
+
+  /// No description provided for @prayerCalendarSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar saved'**
+  String get prayerCalendarSaved;
+
+  /// No description provided for @prayerCalendarExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file. Try again.'**
+  String get prayerCalendarExportFailed;
+
+  /// No description provided for @prayerCalendarOccasionRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get prayerCalendarOccasionRamadan;
+
+  /// No description provided for @prayerCalendarOccasionEidAlFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get prayerCalendarOccasionEidAlFitr;
+
+  /// No description provided for @prayerCalendarOccasionTasua.
+  ///
+  /// In en, this message translates to:
+  /// **'9 Muharram (Tasua)'**
+  String get prayerCalendarOccasionTasua;
+
+  /// No description provided for @prayerCalendarOccasionAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get prayerCalendarOccasionAshura;
+
+  /// No description provided for @prayerCalendarOccasionArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Arafah'**
+  String get prayerCalendarOccasionArafah;
+
+  /// No description provided for @prayerCalendarOccasionEidAlAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get prayerCalendarOccasionEidAlAdha;
+
+  /// No description provided for @prayerCalendarOccasionTashriq.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Tashriq'**
+  String get prayerCalendarOccasionTashriq;
+
+  /// No description provided for @prayerCalendarOccasionWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'White day'**
+  String get prayerCalendarOccasionWhiteDays;
+
+  /// No description provided for @hijriAdjustmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date adjustment'**
+  String get hijriAdjustmentTitle;
+
+  /// No description provided for @hijriAdjustmentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.'**
+  String get hijriAdjustmentSubtitle;
+
+  /// No description provided for @hijriAdjustmentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, minus2{2 days behind} minus1{1 day behind} plus1{1 day ahead} plus2{2 days ahead} other{No change}}'**
+  String hijriAdjustmentValue(String value);
+
+  /// No description provided for @hijriAdjustmentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {date}'**
+  String hijriAdjustmentToday(String date);
+
+  /// No description provided for @hijriAdjustmentDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the Hijri date back one day'**
+  String get hijriAdjustmentDecrease;
+
+  /// No description provided for @hijriAdjustmentIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the Hijri date forward one day'**
+  String get hijriAdjustmentIncrease;
+
+  /// No description provided for @hijriAdjustmentIshaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With the Umm al-Qura method, the later Ramadan Isha follows this date too.'**
+  String get hijriAdjustmentIshaNote;
+
+  /// No description provided for @qiblaOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get qiblaOpen;
+
+  /// No description provided for @qiblaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla direction'**
+  String get qiblaTitle;
+
+  /// No description provided for @qiblaDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}°'**
+  String qiblaDegrees(String degrees);
+
+  /// No description provided for @qiblaFromTrueNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'clockwise from true north'**
+  String get qiblaFromTrueNorth;
+
+  /// No description provided for @qiblaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km to the Kaaba'**
+  String qiblaDistance(String distance);
+
+  /// No description provided for @qiblaTrueNorthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a magnetic compass'**
+  String get qiblaTrueNorthTitle;
+
+  /// No description provided for @qiblaTrueNorthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.'**
+  String get qiblaTrueNorthNote;
+
+  /// No description provided for @qiblaSunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it with the sun today'**
+  String get qiblaSunTitle;
+
+  /// No description provided for @qiblaSunTowards.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is in the direction of the Qibla. Face the sun.'**
+  String get qiblaSunTowards;
+
+  /// No description provided for @qiblaSunOpposite.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.'**
+  String get qiblaSunOpposite;
+
+  /// No description provided for @qiblaSunNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun does not line up with the Qibla in daylight today.'**
+  String get qiblaSunNone;
+
+  /// No description provided for @qiblaSunSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Never look straight at the sun. Use the shadow of an upright object.'**
+  String get qiblaSunSafety;
+
+  /// No description provided for @qiblaAtKaaba.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at the Kaaba'**
+  String get qiblaAtKaaba;
+
+  /// No description provided for @qiblaAtKaabaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved location is too close to the Kaaba for a bearing to help.'**
+  String get qiblaAtKaabaHint;
+
+  /// No description provided for @qiblaDialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla dial. North is at the top. The Qibla is {degrees} degrees, {direction}.'**
+  String qiblaDialLabel(String degrees, String direction);
+
+  /// No description provided for @qiblaNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'north'**
+  String get qiblaNorth;
+
+  /// No description provided for @qiblaNorthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'north-east'**
+  String get qiblaNorthEast;
+
+  /// No description provided for @qiblaEast.
+  ///
+  /// In en, this message translates to:
+  /// **'east'**
+  String get qiblaEast;
+
+  /// No description provided for @qiblaSouthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'south-east'**
+  String get qiblaSouthEast;
+
+  /// No description provided for @qiblaSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'south'**
+  String get qiblaSouth;
+
+  /// No description provided for @qiblaSouthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'south-west'**
+  String get qiblaSouthWest;
+
+  /// No description provided for @qiblaWest.
+  ///
+  /// In en, this message translates to:
+  /// **'west'**
+  String get qiblaWest;
+
+  /// No description provided for @qiblaNorthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'north-west'**
+  String get qiblaNorthWest;
+
+  /// No description provided for @qiblaNorthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get qiblaNorthShort;
+
+  /// No description provided for @qiblaEastShort.
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get qiblaEastShort;
+
+  /// No description provided for @qiblaSouthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get qiblaSouthShort;
+
+  /// No description provided for @qiblaWestShort.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get qiblaWestShort;
+
+  /// No description provided for @editionOnThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'On this computer'**
+  String get editionOnThisComputer;
+
+  /// No description provided for @hadithBukhari.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari {number}'**
+  String hadithBukhari(String number);
+
+  /// No description provided for @hadithMuslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim {number}'**
+  String hadithMuslim(String number);
+
+  /// No description provided for @hadithAbuDawud.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunan Abi Dawud {number}, graded sahih by al-Albani'**
+  String hadithAbuDawud(String number);
+
+  /// No description provided for @reminderSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminderSectionTitle;
+
+  /// No description provided for @reminderSectionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.'**
+  String get reminderSectionSubtitle;
+
+  /// No description provided for @reminderBeforeAdhan.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the adhan'**
+  String get reminderBeforeAdhan;
+
+  /// No description provided for @reminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get reminderOff;
+
+  /// No description provided for @reminderMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other {{minutes} minutes before}}'**
+  String reminderMinutesBefore(int count, String minutes);
+
+  /// No description provided for @reminderBeforeAdhanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}'**
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes);
+
+  /// No description provided for @reminderMorningAdhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning adhkar'**
+  String get reminderMorningAdhkar;
+
+  /// No description provided for @reminderMorningAdhkarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after Fajr'**
+  String reminderMorningAdhkarHint(String minutes);
+
+  /// No description provided for @reminderEveningAdhkar.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening adhkar'**
+  String get reminderEveningAdhkar;
+
+  /// No description provided for @reminderEveningAdhkarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after Asr'**
+  String reminderEveningAdhkarHint(String minutes);
+
+  /// No description provided for @reminderKahf.
+  ///
+  /// In en, this message translates to:
+  /// **'Surat al-Kahf on Friday'**
+  String get reminderKahf;
+
+  /// No description provided for @reminderKahfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' {number}), and others held it to be the words of the Companion.'**
+  String reminderKahfHint(String minutes, String number);
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reminderOpen;
+
+  /// No description provided for @reminderFastingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Fasting days, the evening before'**
+  String get reminderFastingGroup;
+
+  /// No description provided for @reminderFastMondayThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Mondays and Thursdays'**
+  String get reminderFastMondayThursday;
+
+  /// No description provided for @reminderFastWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'The white days: 13, 14 and 15 of each Hijri month'**
+  String get reminderFastWhiteDays;
+
+  /// No description provided for @reminderFastAshuraDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a and Ashura: 9 and 10 Muharram'**
+  String get reminderFastAshuraDays;
+
+  /// No description provided for @reminderFastingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow is a day for voluntary fasting'**
+  String get reminderFastingTitle;
+
+  /// No description provided for @reminderFastMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get reminderFastMonday;
+
+  /// No description provided for @reminderFastThursday.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get reminderFastThursday;
+
+  /// No description provided for @reminderFastWhiteDay.
+  ///
+  /// In en, this message translates to:
+  /// **'A white day'**
+  String get reminderFastWhiteDay;
+
+  /// No description provided for @reminderFastTasua.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasu\'a'**
+  String get reminderFastTasua;
+
+  /// No description provided for @reminderFastAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get reminderFastAshura;
+
+  /// No description provided for @reminderFastArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'The day of Arafah'**
+  String get reminderFastArafah;
 }
 
 class _AppLocalizationsDelegate

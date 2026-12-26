@@ -8,8 +8,10 @@ VERSION=$(grep '^version:' "$ROOT/pubspec.yaml" | head -n1 | sed 's/version: //'
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 PKG_NAME="tawaq"
 ARCH="x86_64"
-# Arch reserves '-' for the pkgver/pkgrel separator.
-ARCH_VERSION="${VERSION//-/.}"
+# Arch reserves '-' for the pkgver/pkgrel separator. Letters straight after a
+# number sort before the plain number, so 1.0.0beta.9 is older than 1.0.0. The
+# epoch puts every version after beta.8, which was published as 1.0.0.beta.8.
+ARCH_VERSION="${VERSION//-/}"
 PKG_FULL_NAME="${PKG_NAME}-${ARCH_VERSION}-${BUILD_NUMBER}-${ARCH}.pkg.tar.zst"
 
 STAGING="$ROOT/dist/arch-staging"
@@ -61,7 +63,7 @@ BUILD_DATE=$(date -u +%s)
 # .PKGINFO metadata file
 cat > "$STAGING/.PKGINFO" <<EOF
 pkgname = $PKG_NAME
-pkgver = ${ARCH_VERSION}-${BUILD_NUMBER}
+pkgver = 1:${ARCH_VERSION}-${BUILD_NUMBER}
 pkgdesc = Tawaq — Prayer times, Quran, Hadith, and Athkar
 url = https://github.com/MoathCodes/tawaq-app
 builddate = $BUILD_DATE
@@ -69,10 +71,13 @@ packager = Moath <moath@moathdev.me>
 size = $INSTALLED_SIZE
 arch = $ARCH
 license = MIT
+depend = glibc>=2.38
 depend = gtk3
 depend = libdbusmenu-gtk3
 depend = libnotify
-depend = mpv
+depend = alsa-lib
+depend = libpulse
+depend = libpipewire
 EOF
 
 # Build the .pkg.tar.zst package

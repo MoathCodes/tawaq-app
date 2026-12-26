@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mpv_audio_kit/mpv_audio_kit.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tawaq/core/database/unused_database_copies.dart';
 import 'package:tawaq/core/desktop/launch_at_login_service.dart';
 import 'package:tawaq/core/desktop/single_instance.dart';
 import 'package:tawaq/core/desktop/window_snapshot.dart';
@@ -39,6 +43,11 @@ Future<void> mushafInit(Ref ref) async {
   );
 }
 
+/// Repairs user data before anything reads it. The app layer supplies the work.
+final storageRecoveryProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
+
 /// Initializes Hive and registers adapters for persisted settings and data.
 @Riverpod(keepAlive: true)
 Future<void> hiveCoreInit(Ref ref) async {
@@ -46,6 +55,7 @@ Future<void> hiveCoreInit(Ref ref) async {
   final storagePaths = await AppStoragePaths.resolve();
   await Hive.initFlutter(storagePaths.hive.path);
   Hive.registerAdapters();
+  await ref.read(storageRecoveryProvider)();
 }
 
 /// Initializes the Dorar hadith client.
@@ -88,4 +98,17 @@ Future<void> appBootstrapReady(Ref ref) async {
   if (isDesktopPlatform) {
     await ref.watch(desktopShellInitProvider.future);
   }
+  // Starting never waits for this, and a failure is retried next time.
+  unawaited(
+    AppStoragePaths.resolve().then(deleteUnusedDatabaseCopies).onError((
+      error,
+      stack,
+    ) {
+      logger.w(
+        'Could not delete old database copies',
+        error: error,
+        stackTrace: stack,
+      );
+    }),
+  );
 }

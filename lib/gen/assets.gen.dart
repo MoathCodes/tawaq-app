@@ -24,53 +24,8 @@ class $AssetsAudioGen {
 class $AssetsDatabaseGen {
   const $AssetsDatabaseGen();
 
-  /// File path: assets/database/quran_bn.db
-  String get quranBn => 'assets/database/quran_bn.db';
-
-  /// File path: assets/database/quran_es.db
-  String get quranEs => 'assets/database/quran_es.db';
-
-  /// File path: assets/database/quran_fr.db
-  String get quranFr => 'assets/database/quran_fr.db';
-
-  /// File path: assets/database/quran_id.db
-  String get quranId => 'assets/database/quran_id.db';
-
-  /// File path: assets/database/quran_ru.db
-  String get quranRu => 'assets/database/quran_ru.db';
-
-  /// File path: assets/database/quran_sv.db
-  String get quranSv => 'assets/database/quran_sv.db';
-
-  /// File path: assets/database/quran_tr.db
-  String get quranTr => 'assets/database/quran_tr.db';
-
-  /// File path: assets/database/quran_ur.db
-  String get quranUr => 'assets/database/quran_ur.db';
-
-  /// File path: assets/database/quran_zh.db
-  String get quranZh => 'assets/database/quran_zh.db';
-
-  /// File path: assets/database/saheeh_international.db
-  String get saheehInternational => 'assets/database/saheeh_international.db';
-
-  /// Directory path: assets/database/tafseer_ar
-  $AssetsDatabaseTafseerArGen get tafseerAr =>
-      const $AssetsDatabaseTafseerArGen();
-
-  /// List of all assets
-  List<String> get values => [
-    quranBn,
-    quranEs,
-    quranFr,
-    quranId,
-    quranRu,
-    quranSv,
-    quranTr,
-    quranUr,
-    quranZh,
-    saheehInternational,
-  ];
+  /// Directory path: assets/database/quran
+  $AssetsDatabaseQuranGen get quran => const $AssetsDatabaseQuranGen();
 }
 
 class $AssetsFontsGen {
@@ -198,23 +153,77 @@ class $AssetsAudioIqamahGen {
   List<String> get values => [madinah, makkah, misharyAlafasi, yasserAlDossari];
 }
 
-class $AssetsDatabaseTafseerArGen {
-  const $AssetsDatabaseTafseerArGen();
+class $AssetsDatabaseQuranGen {
+  const $AssetsDatabaseQuranGen();
 
-  /// File path: assets/database/tafseer_ar/Quraan_AS.db
-  String get quraanAS => 'assets/database/tafseer_ar/Quraan_AS.db';
+  /// File path: assets/database/quran/asSadi.db
+  String get asSadi => 'assets/database/quran/asSadi.db';
 
-  /// File path: assets/database/tafseer_ar/Quraan_Ba.db
-  String get quraanBa => 'assets/database/tafseer_ar/Quraan_Ba.db';
+  /// File path: assets/database/quran/baghawi.db
+  String get baghawi => 'assets/database/quran/baghawi.db';
 
-  /// File path: assets/database/tafseer_ar/Quraan_IK.db
-  String get quraanIK => 'assets/database/tafseer_ar/Quraan_IK.db';
+  /// File path: assets/database/quran/bengali.db
+  String get bengali => 'assets/database/quran/bengali.db';
 
-  /// File path: assets/database/tafseer_ar/tafseer_mouaser.db
-  String get tafseerMouaser => 'assets/database/tafseer_ar/tafseer_mouaser.db';
+  /// File path: assets/database/quran/chinese.db
+  String get chinese => 'assets/database/quran/chinese.db';
+
+  /// File path: assets/database/quran/french.db
+  String get french => 'assets/database/quran/french.db';
+
+  /// File path: assets/database/quran/ibnKathir.db
+  String get ibnKathir => 'assets/database/quran/ibnKathir.db';
+
+  /// File path: assets/database/quran/indonesian.db
+  String get indonesian => 'assets/database/quran/indonesian.db';
+
+  /// File path: assets/database/quran/mukhtasar.db
+  String get mukhtasar => 'assets/database/quran/mukhtasar.db';
+
+  /// File path: assets/database/quran/muqatil.db
+  String get muqatil => 'assets/database/quran/muqatil.db';
+
+  /// File path: assets/database/quran/russian.db
+  String get russian => 'assets/database/quran/russian.db';
+
+  /// File path: assets/database/quran/saheehInternational.db
+  String get saheehInternational =>
+      'assets/database/quran/saheehInternational.db';
+
+  /// File path: assets/database/quran/spanish.db
+  String get spanish => 'assets/database/quran/spanish.db';
+
+  /// File path: assets/database/quran/swedish.db
+  String get swedish => 'assets/database/quran/swedish.db';
+
+  /// File path: assets/database/quran/tafseerMouaser.db
+  String get tafseerMouaser => 'assets/database/quran/tafseerMouaser.db';
+
+  /// File path: assets/database/quran/turkish.db
+  String get turkish => 'assets/database/quran/turkish.db';
+
+  /// File path: assets/database/quran/urdu.db
+  String get urdu => 'assets/database/quran/urdu.db';
 
   /// List of all assets
-  List<String> get values => [quraanAS, quraanBa, quraanIK, tafseerMouaser];
+  List<String> get values => [
+    asSadi,
+    baghawi,
+    bengali,
+    chinese,
+    french,
+    ibnKathir,
+    indonesian,
+    mukhtasar,
+    muqatil,
+    russian,
+    saheehInternational,
+    spanish,
+    swedish,
+    tafseerMouaser,
+    turkish,
+    urdu,
+  ];
 }
 
 class $AssetsFontsIBMPlexSansArabicGen {

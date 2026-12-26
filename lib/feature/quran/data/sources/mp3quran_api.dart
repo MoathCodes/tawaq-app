@@ -61,9 +61,7 @@ class Mp3QuranApi {
 
   /// Fetches per-ayah timing for [surah] from [readId].
   Future<SurahTiming> fetchSurahTiming(int surah, int readId) async {
-    final json = await _getJson(
-      '$_base/ayat_timing?surah=$surah&read=$readId',
-    );
+    final json = await _getJson('$_base/ayat_timing?surah=$surah&read=$readId');
     // The endpoint returns a bare JSON array; [_getJson] wraps it under `data`.
     final list = (json['data'] as List?) ?? const [];
     final ayat = list
@@ -140,9 +138,7 @@ class Mp3QuranApi {
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is List) return {'data': decoded};
       if (decoded is Map<String, dynamic>) return decoded;
-      throw Mp3QuranApiException(
-        'GET $url returned unexpected JSON',
-      );
+      throw Mp3QuranApiException('GET $url returned unexpected JSON');
     } on Object catch (error, stack) {
       _logger.e('mp3quran request failed', error: error, stackTrace: stack);
       rethrow;

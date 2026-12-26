@@ -88,6 +88,7 @@ dependencies:
     sdk: flutter
   pdf: ^3.13.1
   characters: ^1.4.1
+  file_selector: ^1.1.0
   pub_semver: ^2.2.1
 
 
@@ -199,8 +200,7 @@ flutter:
     - assets/images/
     - assets/audio/adhan/
     - assets/audio/iqamah/
-    - assets/database/
-    - assets/database/tafseer_ar/
+    - assets/database/quran/
 
 flutter_gen:
   output: lib/gen/

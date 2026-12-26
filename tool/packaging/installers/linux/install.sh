@@ -9,6 +9,7 @@ bundle_dir="$script_dir/app"
 icon_dir="$script_dir/icons/hicolor"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 install_root="$HOME/.local/opt/$app_name"
+autostart_file="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/me.moathdev.tawaq.desktop"
 desktop_dir="$data_home/applications"
 desktop_file="$desktop_dir/$app_name.desktop"
 icon_root="$data_home/icons/hicolor"
@@ -38,6 +39,10 @@ while [[ $# -gt 0 ]]; do
 done
 
 remove_installation() {
+  # A system package shares the login entry's name and may own it now.
+  if grep -qF "$install_root/" "$autostart_file" 2>/dev/null; then
+    rm -f "$autostart_file"
+  fi
   rm -rf "$install_root"
   rm -f "$desktop_file"
   find "$icon_root" -path '*/apps/tawaq.png' -delete 2>/dev/null || true
@@ -59,11 +64,25 @@ detect_package_manager() {
   fi
 }
 
-missing_libraries() {
+# Looks in the bundle first, as the app does. libdartjni.so needs Java and is
+# only used on Android.
+library_report() {
   local elf
   while IFS= read -r -d '' elf; do
-    ldd "$elf" 2>/dev/null | awk '/=> not found/ { print $1 }'
-  done < <(find "$bundle_dir" -type f \( -name "$binary_name" -o -name '*.so' \) -print0)
+    LD_LIBRARY_PATH="$bundle_dir/lib" ldd "$elf" 2>&1 || true
+  done < <(find "$bundle_dir" -type f \( -name "$binary_name" -o -name '*.so' \) \
+    ! -name libdartjni.so -print0)
+}
+
+missing_libraries() {
+  library_report | awk '/=> not found/ { print $1 }'
+}
+
+require_recent_linux() {
+  if library_report | grep "version \`GLIBC" | grep -q 'not found'; then
+    printf 'Tawaq needs glibc 2.38 or newer: Ubuntu 24.04, Debian 13, Fedora 39, or later.\n' >&2
+    exit 1
+  fi
 }
 
 package_for_library() {
@@ -87,7 +106,26 @@ package_for_library() {
         zypper) printf 'libdbusmenu-glib4\n' ;;
       esac ;;
     libnotify.so.4)
-      case "$manager" in apt) printf 'libnotify4\n' ;; *) printf 'libnotify\n' ;; esac ;;
+      case "$manager" in apt|zypper) printf 'libnotify4\n' ;; *) printf 'libnotify\n' ;; esac ;;
+    libasound.so.2)
+      case "$manager" in
+        apt) printf 'libasound2t64\n' ;;
+        zypper) printf 'libasound2\n' ;;
+        *) printf 'alsa-lib\n' ;;
+      esac ;;
+    libpulse.so.0)
+      case "$manager" in
+        apt|zypper) printf 'libpulse0\n' ;;
+        dnf) printf 'pulseaudio-libs\n' ;;
+        *) printf 'libpulse\n' ;;
+      esac ;;
+    libpipewire-0.3.so.0)
+      case "$manager" in
+        apt) printf 'libpipewire-0.3-0t64\n' ;;
+        dnf) printf 'pipewire-libs\n' ;;
+        zypper) printf 'libpipewire-0_3-0\n' ;;
+        *) printf 'libpipewire\n' ;;
+      esac ;;
     *) return 1 ;;
   esac
 }
@@ -163,6 +201,7 @@ fi
 [[ -d "$icon_dir" ]] || { printf 'The Tawaq icons are missing.\n' >&2; exit 1; }
 
 if [[ $skip_dependencies -eq 0 ]]; then
+  require_recent_linux
   ensure_dependencies
 fi
 
