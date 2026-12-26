@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 
@@ -21,9 +22,13 @@ int hijriAdjustmentDays(Ref ref) => ref.watch(
 String hijriClock(Ref ref) {
   // Day key, locale and adjustment are the reactive inputs; the instant is
   // read non-reactively so this does not recompute on every 1 Hz clock tick.
+  final clockDay = ref.watch(prayerClockDayKeyProvider);
   ref.watch(prayerCalendarDayKeyProvider);
   final langCode = ref.watch(localeProvider).value ?? 'en';
-  final now = ref.read(prayerDayProvider).value?.now;
+  // The date goes on when the sun gives no prayer times.
+  final now =
+      ref.read(prayerDayProvider).value?.now ??
+      (clockDay == 0 ? null : dateFromCalendarDayKey(clockDay));
   if (now == null) return '';
   return HijriFormat.formatDate(
     now,

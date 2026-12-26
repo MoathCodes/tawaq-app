@@ -3400,6 +3400,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'عند خط العرض هذا لا يتوفر شروق أو غروب يمكن الحساب به حول هذا اليوم. اتبع مسجدك المحلي.';
 
   @override
+  String get prayerNoLiveTimes => 'المتابعة المباشرة متوقفة اليوم';
+
+  @override
+  String get prayerNoLiveTimesHint =>
+      'لم تتوفر مواقيت لليلة الماضية، فلا يستطيع تَوَّاق متابعة هذا اليوم ولا رفع الأذان فيه. تجد مواقيت اليوم في التقويم.';
+
+  @override
   String get prayerCalendarHijriSource =>
       'التواريخ الهجرية وفق تقويم أم القرى.';
 

@@ -34,7 +34,7 @@ void main() {
     container.listen(scheduleCurrentPrayerProvider, (_, _) {});
     container.listen(prayerScheduleProvider(20261003), (_, _) {});
     container.listen(sunnahTimeLabelsProvider, (_, _) {});
-    final before = container.read(prayerDayProvider).requireValue;
+    final before = container.read(prayerDayProvider).requireValue!;
     final minute = container.read(currentMinuteBucketProvider);
     expect(container.read(scheduleCurrentPrayerProvider), Prayer.dhuhr);
     final rows = container.read(prayerScheduleProvider(20261003));
@@ -43,7 +43,7 @@ void main() {
     ));
     await pumpEventQueue();
     expect(container.read(currentMinuteBucketProvider), minute);
-    expect(container.read(prayerDayProvider).requireValue.now, before.now);
+    expect(container.read(prayerDayProvider).requireValue!.now, before.now);
     expect(container.read(scheduleCurrentPrayerProvider), Prayer.sunrise);
     final adjusted = container.read(prayerScheduleProvider(20261003));
     expect(adjusted[1].prayerTime.difference(rows[1].prayerTime), const Duration(minutes: 30));

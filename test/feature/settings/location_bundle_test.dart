@@ -486,15 +486,15 @@ void main() {
         final subscription = container.listen(prayerDayProvider, (_, _) {});
         addTearDown(subscription.close);
         await container.read(appClockProvider.future);
-        final day = await container
+        final day = (await container
             .read(prayerDayProvider.future)
-            .timeout(const Duration(seconds: 3));
+            .timeout(const Duration(seconds: 3)))!;
         expect(day.now.day, 12);
         expect(day.location.name, 'Asia/Riyadh');
         zone = 'America/New_York';
         await notifier.refreshSystemTimezone();
         await pumpEventQueue();
-        final changed = container.read(prayerDayProvider).requireValue;
+        final changed = container.read(prayerDayProvider).requireValue!;
         expect(changed.now.day, 11);
         expect(changed.location.name, zone);
         expect(changed.now.timeZoneOffset, const Duration(hours: -4));

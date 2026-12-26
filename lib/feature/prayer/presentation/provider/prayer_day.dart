@@ -64,37 +64,66 @@ PrayerTimeInputs? prayerTimeInputs(Ref ref) {
   );
 }
 
-/// Whether the sun gives no usable times today, or gave none yesterday.
+/// Why the live day cannot run although the settings are complete.
 ///
-/// Beyond the polar circles this happens for a few days when the polar day or
-/// night starts and ends. The live day needs both, because the hours before
-/// Fajr belong to yesterday's night.
+/// Beyond the polar circles the sun gives no usable times for a few days when
+/// the polar day or night starts and ends.
+enum PrayerTimesGap {
+  /// Today has no times.
+  today,
+
+  /// Today has times, but the hours before Fajr belong to a night without any.
+  lastNight,
+}
+
+/// Today's day key (`yyyymmdd`) in the prayer timezone, from the clock alone.
+/// Zero until the clock and the settings are ready.
 @Riverpod(keepAlive: true)
-bool prayerTimesUnavailable(Ref ref) {
-  final inputs = ref.watch(prayerTimeInputsProvider);
-  if (inputs == null) return false;
-  final today = ref.watch(
+int prayerClockDayKey(Ref ref) {
+  final location = ref.watch(
+    prayerTimeInputsProvider.select((inputs) => inputs?.location),
+  );
+  if (location == null) return 0;
+  return ref.watch(
     appClockProvider.select(
       (clock) => switch (clock.value) {
-        null => null,
-        final now => completionDayKey(now, inputs.location),
+        null => 0,
+        final now => completionDayKey(now, location),
       },
     ),
   );
-  if (today == null) return false;
+}
+
+/// The gap that stops the live day today, or null when there is none.
+@Riverpod(keepAlive: true)
+PrayerTimesGap? prayerTimesGap(Ref ref) {
+  final inputs = ref.watch(prayerTimeInputsProvider);
+  final today = ref.watch(prayerClockDayKeyProvider);
+  if (inputs == null || today == 0) return null;
+  final day = TZDateTime.from(
+    calendarDayFromKey(today, inputs.location),
+    inputs.location,
+  );
+  if (_orNull(() => computePrayerDaySchedule(inputs: inputs, day: day)) ==
+      null) {
+    return PrayerTimesGap.today;
+  }
+  return _orNull(
+            () => computePrayerDayBundle(inputs: inputs, anchorNow: day),
+          ) ==
+          null
+      ? PrayerTimesGap.lastNight
+      : null;
+}
+
+/// Null when the sun gives no usable times. Every other failure is a fault.
+T? _orNull<T>(T Function() compute) {
   try {
-    computePrayerDayBundle(
-      inputs: inputs,
-      anchorNow: TZDateTime.from(
-        calendarDayFromKey(today, inputs.location),
-        inputs.location,
-      ),
-    );
-    return false;
+    return compute();
     // adhan_dart rounds a NaN hour, which Dart reports as UnsupportedError.
     // ignore: avoid_catching_errors
   } on UnsupportedError {
-    return true;
+    return null;
   }
 }
 
@@ -103,6 +132,9 @@ bool prayerTimesUnavailable(Ref ref) {
 /// Ticks once per second app-wide. Features that need live updates (hero card,
 /// schedule, fortress recommendations) should watch this instead of running
 /// their own timers.
+///
+/// Null while [prayerTimesGapProvider] reports a gap, so nothing keeps showing
+/// the day before.
 @Riverpod(keepAlive: true)
 class PrayerDay extends _$PrayerDay {
   PrayerDayBundle? _cache;
@@ -110,18 +142,18 @@ class PrayerDay extends _$PrayerDay {
   TZDateTime? _cachedAnchorDate;
 
   @override
-  Stream<PrayerDaySnapshot> build() {
+  Stream<PrayerDaySnapshot?> build() {
     ref.watch(prayerTimeInputsProvider);
     final log = ref.read(loggerProvider);
 
     final inputs = ref.read(prayerTimeInputsProvider);
     if (inputs == null) {
-      return const Stream<PrayerDaySnapshot>.empty();
+      return const Stream<PrayerDaySnapshot?>.empty();
     }
 
     PrayerDaySnapshot? snapshot(DateTime instant) {
       final inputs = ref.read(prayerTimeInputsProvider);
-      if (inputs == null || ref.read(prayerTimesUnavailableProvider)) {
+      if (inputs == null || ref.read(prayerTimesGapProvider) != null) {
         return null;
       }
 
@@ -135,26 +167,20 @@ class PrayerDay extends _$PrayerDay {
       );
     }
 
-    PrayerDaySnapshot? safeSnapshot(DateTime instant) {
-      try {
-        return snapshot(instant);
-        // The first tick of such a day, before the provider above has changed.
-        // ignore: avoid_catching_errors
-      } on UnsupportedError {
-        return null;
-      } on Object catch (error, stack) {
-        log.e('PrayerDay tick failed', error: error, stackTrace: stack);
-        return null;
-      }
-    }
-
-    final output = StreamController<PrayerDaySnapshot>();
+    final output = StreamController<PrayerDaySnapshot?>();
     ref.onDispose(output.close);
     ref.listen(appClockProvider, (_, next) {
       final instant = next.value;
       if (instant == null || output.isClosed) return;
-      final snapshot = safeSnapshot(instant);
-      if (snapshot != null) output.add(snapshot);
+      try {
+        output.add(snapshot(instant));
+        // The first tick of a gap, before [prayerTimesGapProvider] knows it.
+        // ignore: avoid_catching_errors
+      } on UnsupportedError {
+        output.add(null);
+      } on Object catch (error, stack) {
+        log.e('PrayerDay tick failed', error: error, stackTrace: stack);
+      }
     }, fireImmediately: true);
     return output.stream;
   }
@@ -211,7 +237,9 @@ PrayerDayBundle? prayerDayBundleForDate(Ref ref, DateTime date) {
     date.day,
     12,
   );
-  return computePrayerDayBundle(inputs: inputs, anchorNow: anchor);
+  return _orNull(
+    () => computePrayerDayBundle(inputs: inputs, anchorNow: anchor),
+  );
 }
 
 /// Day-boundary signal from the live prayer-day stream.
@@ -256,7 +284,6 @@ PrayerDaySnapshot? prayerMinuteSnapshot(Ref ref) {
 /// Whether the live prayer-day stream has yet to produce its first snapshot.
 @riverpod
 bool prayerDayIsLoading(Ref ref) {
-  if (ref.watch(prayerTimesUnavailableProvider)) return false;
   final inputs = ref.watch(prayerTimeInputsProvider);
   if (inputs != null) {
     return ref.watch(
