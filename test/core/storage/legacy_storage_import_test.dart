@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:tawaq/core/storage/app_storage_paths.dart';
 import 'package:tawaq/core/storage/legacy_storage_import.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
@@ -127,6 +128,29 @@ void main() {
     await run();
     await expectImported();
   });
+
+  test('Linux without a Documents folder starts empty', () async {
+    await importLegacyStorage(
+      paths,
+      documentsDirectory: () async =>
+          throw MissingPlatformDirectoryException('none'),
+      isMacOS: false,
+      isWindows: false,
+    );
+    expect(paths.hive.existsSync(), isFalse);
+  });
+
+  test('records the system refuses to open are not skipped', () async {
+    await writeProfile(documents);
+    Process.runSync('chmod', ['000', documents.path]);
+    addTearDown(() => Process.runSync('chmod', ['700', documents.path]));
+    await expectLater(run(), throwsA(isA<FileSystemException>()));
+    expect(paths.hive.existsSync(), isFalse);
+
+    Process.runSync('chmod', ['700', documents.path]);
+    await run();
+    await expectImported();
+  }, testOn: 'linux || mac-os');
 
   test('macOS reads Documents only after an earlier version ran', () async {
     await writeProfile(documents);
