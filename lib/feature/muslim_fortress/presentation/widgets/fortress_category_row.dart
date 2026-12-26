@@ -45,12 +45,12 @@ class FortressCategoryRow extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '${fortressRecurrenceLabel(category.recurrence, l10n)} · '
+                '${fortressChapterCaption(category, l10n)} · '
                 '${localizedDigits(l10n, l10n.fortressSupplicationCount(category.supplicationCount))}',
                 style: theme.typography.body.xs.copyWith(
                   color: colors.mutedForeground,
                 ),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ],

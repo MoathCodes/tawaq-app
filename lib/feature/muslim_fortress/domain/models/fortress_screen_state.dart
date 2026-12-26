@@ -6,11 +6,14 @@ part 'fortress_screen_state.g.dart';
 
 /// The available tabs in the Muslim Fortress sidebar.
 enum FortressSidebarTab {
-  /// All chapters tab.
+  /// Hisn al-Muslim tab.
   allChapters,
 
   /// Favorites tab.
   favorites,
+
+  /// Tab of the other collections and the user's own adhkar.
+  collections,
 }
 
 /// Persisted UI state for the Muslim Fortress screen.

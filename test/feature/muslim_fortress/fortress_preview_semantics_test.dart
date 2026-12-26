@@ -162,7 +162,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          for (final kind in FortressDetailKind.values) {
+          for (final kind in FortressDetailKind.available(dua)) {
             final text = kind.label(lookupAppLocalizations(locale));
             final label = find.descendant(
               of: find.byType(FTabs),

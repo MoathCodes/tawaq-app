@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/experimental/json_persist.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -27,11 +28,17 @@ class FortressScreenSettingsNotifier extends _$FortressScreenSettingsNotifier {
     // Seed only when both hydrate and the Hisn repo are ready. Watching the
     // AsyncValue (not `.future`) lets settings resolve first, then rebuild and
     // seed once the repo loads — without a discarded in-flight await race.
-    final repository = ref.watch(fortressRepositoryProvider).asData?.value;
-    if (repository == null) return hydrated;
+    // Later repositories, one per edit of the user's own adhkar, seed the same.
+    final loaded = ref.watch(
+      fortressRepositoryProvider.select((repository) => repository.hasValue),
+    );
+    if (!loaded) return hydrated;
 
     final seeded = hydrated.seedDefaultBookmarks(
-      repository.defaultBookmarkChapterIds(),
+      ref
+          .read(fortressRepositoryProvider)
+          .requireValue
+          .defaultBookmarkChapterIds(),
     );
     if (seeded != hydrated) {
       ref

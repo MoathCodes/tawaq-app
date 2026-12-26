@@ -93,43 +93,50 @@ class _FortressSearchResultsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-      children: [
+    return CustomScrollView(
+      slivers: [
         if (results.titles.isNotEmpty) ...[
-          _SectionHeader(
-            icon: FLucideIcons.folderOpen,
-            title: l10n.fortressSearchTitles,
-            count: results.totalTitles,
+          SliverToBoxAdapter(
+            child: _SectionHeader(
+              icon: FLucideIcons.folderOpen,
+              title: l10n.fortressSearchTitles,
+              count: results.totalTitles,
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          for (var i = 0; i < results.titles.length; i++) ...[
-            _TitleResultTile(
-              category: results.titles[i],
-              onSelected: onSelected,
+          SliverPadding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.md,
+              bottom: AppSpacing.xl,
             ),
-            SizedBox(
-              height: i == results.titles.length - 1
-                  ? AppSpacing.xl
-                  : AppSpacing.sm,
+            sliver: SliverList.separated(
+              itemCount: results.titles.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, index) => _TitleResultTile(
+                category: results.titles[index],
+                onSelected: onSelected,
+              ),
             ),
-          ],
+          ),
         ],
         if (results.contents.isNotEmpty) ...[
-          _SectionHeader(
-            icon: FLucideIcons.textSearch,
-            title: l10n.fortressSearchContents,
-            count: results.totalContents,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          for (var i = 0; i < results.contents.length; i++)
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: i == results.contents.length - 1 ? 0 : AppSpacing.sm,
-              ),
-              child: _ContentResultTile(hit: results.contents[i]),
+          SliverToBoxAdapter(
+            child: _SectionHeader(
+              icon: FLucideIcons.textSearch,
+              title: l10n.fortressSearchContents,
+              count: results.totalContents,
             ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            sliver: SliverList.separated(
+              itemCount: results.contents.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (_, index) =>
+                  _ContentResultTile(hit: results.contents[index]),
+            ),
+          ),
         ],
+        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
       ],
     );
   }
@@ -198,6 +205,7 @@ class _TitleResultTile extends ConsumerWidget {
           child: FortressCategoryRow(
             category: category,
             l10n: l10n,
+            // Mirrors itself in right-to-left layouts.
             trailing: Icon(
               FLucideIcons.chevronRight,
               size: 16,
@@ -237,7 +245,11 @@ class _ContentResultTile extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      hit.categoryTitle,
+                      switch (item.collection) {
+                        FortressCollection.hisn => hit.categoryTitle,
+                        final other =>
+                          '${hit.categoryTitle} · ${other.author(l10n)}',
+                      },
                       style: theme.typography.body.xs.copyWith(
                         color: theme.colors.primary,
                         fontWeight: FontWeight.w600,

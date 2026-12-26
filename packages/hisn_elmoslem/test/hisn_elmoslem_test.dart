@@ -106,8 +106,13 @@ void main() {
     });
 
     test('loads expected row counts from lock expectations', () {
-      final titles = client.titles.all();
-      final contents = client.contents.all();
+      final titles = client.titles
+          .all()
+          .where((title) => title.collection == 'hisn');
+      final chapters = {for (final title in titles) title.id};
+      final contents = client.contents
+          .all()
+          .where((item) => chapters.contains(item.titleId));
       final fakeHadiths = client.fakeHadith.all();
 
       expect(titles.length, 135);
@@ -184,5 +189,111 @@ void main() {
         expect(item.hokm, HisnAuthenticity.sahih.dbValue);
       }
     });
+  });
+
+  group('collections beside Hisn', () {
+    late HisnClient client;
+    setUpAll(() async => client = await HisnClient.open());
+    tearDownAll(() => client.close());
+
+    test('keep their size, order and distinct ids', () {
+      final counts = client.contents.countByTitleId();
+      expect(
+        [
+          for (final title in client.titles.all())
+            if (title.collection != 'hisn')
+              (title.collection, title.id, counts[title.id]),
+        ],
+        [
+          ('ibnUthaymeen', 1201, 17),
+          ('quranDuas', 1001, 53),
+          ('sunnahDuas', 1101, 96),
+          ('ruqyah', 1303, 33),
+          ('ruqyah', 1302, 72),
+          ('ruqyah', 1301, 190),
+        ],
+      );
+      final titles = client.titles.all();
+      final ids = client.contents.all().map((item) => item.id).toList();
+      expect(titles.map((title) => title.id).toSet(), hasLength(titles.length));
+      expect(ids.toSet(), hasLength(ids.length));
+      expect(ids.where((id) => id <= 1000), hasLength(335));
+    });
+
+    test('say how often to recite only when the book does', () {
+      expect(client.titles.byId(1201)!.recurrence, HisnRecurrence.daily);
+      expect(client.titles.byId(1001)!.recurrence, isNull);
+    });
+
+    test('a shorter ruqyah repeats items of the long one, in order', () {
+      final long = client.contents.byTitleId(1301).map((i) => i.id).toList();
+      final short = client.contents.byTitleId(1303).map((i) => i.id).toList();
+      expect(short, long.where(short.contains));
+    });
+
+    test('Quran duas show the words of the bundled Quran', () {
+      // The last five are the author's own words, after an ayah.
+      final items = client.contents.byTitleId(1001).take(48);
+      for (final item in items) {
+        // The database holds a place in the Quran, never its text.
+        expect(item.rawContent, matches(r'^Quran(Text|Words)\[[\d:(),-]+\]$'));
+        expect(item.source, startsWith('سورة '));
+        final text = item.toPlainText(client.uthmani).trim();
+        expect(text, startsWith('﴿ '));
+        expect(text, endsWith(' ﴾'));
+      }
+      String shown(int number) =>
+          client.contents.byId(1001000 + number)!.toPlainText(client.uthmani);
+      final ayah = client.uthmani
+          .getArabicText(surah: 2, startAyah: 127, endAyah: 127)
+          .split(' ');
+      expect(shown(2), '﴿ ${ayah.skip(7).join(' ')} ﴾');
+      expect(shown(2), endsWith('ٱلۡعَلِيمُ ١٢٧ ﴾'));
+      // Ends inside the ayah, so it carries no ayah number.
+      expect(shown(47), endsWith('وَٱلۡمُؤۡمِنَٰتِۖ ﴾'));
+      // Runs over two ayat, with the number of the first between them.
+      expect(shown(16).split(' '), hasLength(19));
+      expect(shown(16), contains('١٥٥'));
+    });
+
+    test('keep the published reference and grading, and add none', () {
+      for (final item in client.contents.byTitleId(1101)) {
+        expect(item.source, isNotEmpty);
+        expect(item.hokm, isEmpty);
+      }
+      for (final item in client.contents.byTitleId(1301)) {
+        expect(item.source, isNotEmpty);
+        expect(item.authenticity, isNotNull);
+      }
+      final uthaymeen = client.contents.byTitleId(1201);
+      expect(uthaymeen.where((item) => item.hasSource), hasLength(2));
+      expect(uthaymeen.where((item) => item.hasHokm), isEmpty);
+      expect(client.contents.byId(1101064)!.rawContent, endsWith('وَاغْفِرْ لِي'));
+    });
+
+    test('Quran passages of Hisn can be found by their words', () {
+      final (_, items) = client.search.searchContents(
+        const HisnSearchQuery(value: 'لا تأخذه سنة ولا نوم', limit: -1),
+      );
+      expect(items.map((item) => item.id), containsAll([88, 93, 1201001]));
+      for (final item in client.contents.all().where((i) => i.isQuranic)) {
+        expect(item.searchText.trim(), contains(' '), reason: '${item.id}');
+      }
+    });
+  });
+
+  test('a search folds both sides and reads wildcards as text', () async {
+    final client = await HisnClient.openFromDirectory(
+      'assets/database',
+      searchKey: (text) => text.replaceAll('أ', 'ا'),
+    );
+    addTearDown(client.close);
+    int hits(String value) =>
+        client.search.searchContents(HisnSearchQuery(value: value)).$1;
+    expect(hits('أعوذ'), greaterThan(0));
+    expect(hits('اعوذ'), hits('أعوذ'));
+    expect(hits('%'), 0);
+    expect(hits('_'), 0);
+    expect(hits(r'\'), 0);
   });
 }

@@ -6,12 +6,15 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_commentary_text.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 
 enum FortressDetailKind {
+  note,
   virtue,
   source,
   benefit,
@@ -19,6 +22,7 @@ enum FortressDetailKind {
   hadith;
 
   String label(AppLocalizations l10n) => switch (this) {
+    note => l10n.fortressOwnNoteField,
     virtue => l10n.fortressVirtue,
     source => l10n.fortressSourceReference,
     benefit => l10n.fortressBenefit,
@@ -27,8 +31,9 @@ enum FortressDetailKind {
   };
 
   static List<FortressDetailKind> available(FortressDuaItem dua) => [
+    if (dua.hasNote) note,
     if (dua.hasDistinctVirtue) virtue,
-    if (dua.hasSource) source,
+    if (dua.hasSource || dua.lacksReference) source,
     if (dua.hasBenefit) benefit,
     if (dua.hasSharh) sharh,
     if (dua.hasHadith) hadith,
@@ -121,7 +126,7 @@ class FortressStudyPanel extends ConsumerWidget {
         );
       }
       return Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: dhikrDirection(text),
         child: PageStorage(
           bucket: bucket,
           child: _DetailScrollBody(
@@ -135,8 +140,9 @@ class FortressStudyPanel extends ConsumerWidget {
     }
 
     final content = switch (selected) {
+      FortressDetailKind.note => body(dua.note),
       FortressDetailKind.virtue => body(dua.virtue),
-      FortressDetailKind.source => body(dua.source),
+      FortressDetailKind.source => body(dua.sourceText(l10n)),
       _ =>
         dua.commentary != null
             ? body(_field(dua.commentary!, selected))
@@ -217,7 +223,9 @@ class FortressStudyPanel extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
                 itemNumber == null
-                    ? '${dua.category} · ${l10n.fortressItemIdentity(dua.contentId)}'
+                    ? dua.collection == FortressCollection.hisn
+                          ? '${dua.category} · ${l10n.fortressItemIdentity(dua.contentId)}'
+                          : '${dua.category} · ${dua.collection.author(l10n)}'
                     : '${dua.category} · ${l10n.fortressItemPosition(itemNumber!, itemTotal!)}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -324,12 +332,21 @@ class _DetailScrollBodyState extends State<_DetailScrollBody> {
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
       child: DesktopSelectionArea(
-        child: FortressCommentaryText(
-          text: widget.text,
-          baseStyle: context.theme.typography.body.md.copyWith(
-            fontSize: widget.source ? 16 : 18,
-            height: 1.8,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Commentary joins its line breaks into prose. A reference keeps
+            // them, so the grading stays on its own line.
+            for (final part
+                in widget.source ? widget.text.split('\n') : [widget.text])
+              FortressCommentaryText(
+                text: part,
+                baseStyle: context.theme.typography.body.md.copyWith(
+                  fontSize: widget.source ? 16 : 18,
+                  height: 1.8,
+                ),
+              ),
+          ],
         ),
       ),
     ),

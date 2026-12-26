@@ -13,12 +13,14 @@ import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_adhkar_actions.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
@@ -36,6 +38,19 @@ class FortressCategoryDetailView extends ConsumerWidget {
 
     final l10n = context.l10n;
     final repositoryAsync = ref.watch(fortressRepositoryProvider);
+    // The bundled chapters still open when the user's own cannot be read.
+    if (category.collection == FortressCollection.own &&
+        ref.watch(ownAdhkarStoreProvider.select((own) => own.hasError))) {
+      return Center(
+        child: ErrorStatePanel(
+          message: l10n.fortressOwnLoadFailed,
+          retryLabel: l10n.fortressRetry,
+          onRetry: () => ref
+            ..invalidate(ownAdhkarBoxProvider)
+            ..invalidate(ownAdhkarStoreProvider),
+        ),
+      );
+    }
 
     return repositoryAsync.when(
       data: (repository) => _FortressCategoryDetailBody(
@@ -51,7 +66,7 @@ class FortressCategoryDetailView extends ConsumerWidget {
         child: ErrorStatePanel(
           message: l10n.fortressLoadError,
           retryLabel: l10n.fortressRetry,
-          onRetry: () => ref.invalidate(fortressRepositoryProvider),
+          onRetry: () => reloadFortress(ref),
         ),
       ),
     );
@@ -102,10 +117,11 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                 spacing: AppSpacing.md,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  _FortressHeaderMeta(
-                    icon: FLucideIcons.repeat,
-                    label: fortressRecurrenceLabel(category.recurrence, l10n),
-                  ),
+                  if (category.recurrence case final recurrence?)
+                    _FortressHeaderMeta(
+                      icon: FLucideIcons.repeat,
+                      label: fortressRecurrenceLabel(recurrence, l10n),
+                    ),
                   _FortressHeaderMeta(
                     icon: FLucideIcons.list,
                     label: localizedDigits(
@@ -113,15 +129,35 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                       l10n.fortressSupplicationsInSection(duaCount),
                     ),
                   ),
+                  _FortressHeaderMeta(
+                    icon: category.collection == FortressCollection.own
+                        ? FLucideIcons.notebookPen
+                        : FLucideIcons.bookText,
+                    label: category.collection == FortressCollection.own
+                        ? l10n.fortressOwnNotice
+                        : '${category.collection.book(l10n)} · '
+                              '${category.collection.author(l10n)}',
+                  ),
+                  if (category.chapterId == kLongRuqyahChapterId)
+                    _FortressHeaderMeta(
+                      icon: FLucideIcons.info,
+                      label: l10n.fortressRuqyahLeftOut,
+                    ),
                 ],
               ),
             ],
           );
           final startButton = FButton(
+            // One main action at a time: with nothing to read, it is adding.
+            variant: onStartReading == null ? .outline : .primary,
             onPress: onStartReading,
             prefix: const Icon(FLucideIcons.bookOpen),
             child: Text(l10n.fortressStartReading),
           );
+
+          final addButton = category.collection == FortressCollection.own
+              ? AddOwnDhikrButton(primary: duaCount == 0)
+              : null;
 
           // Keep the action in the header on wide panes, but let it take a
           // natural second line when localized titles need the room.
@@ -138,6 +174,7 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                     runSpacing: AppSpacing.sm,
                     children: [
                       startButton,
+                      ?addButton,
                       if (onShareChapter != null)
                         FButton.icon(
                           variant: .ghost,
@@ -157,6 +194,10 @@ class FortressCategoryDetailHeader extends StatelessWidget {
               Expanded(child: titleAndMeta),
               const SizedBox(width: AppSpacing.lg),
               startButton,
+              if (addButton != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                addButton,
+              ],
               if (onShareChapter != null) const SizedBox(width: AppSpacing.sm),
               if (onShareChapter != null)
                 FButton.icon(
@@ -236,19 +277,26 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
           child: FSkeletonizer(
             enabled: isLoading,
             child: duas.isEmpty && !isLoading
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xxl,
-                      ),
-                      child: Text(
-                        context.l10n.noResultsFound,
-                        style: theme.typography.body.md.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                    ),
-                  )
+                ? category.collection == FortressCollection.own
+                      ? EmptyStatePanel(
+                          icon: FLucideIcons.notebookPen,
+                          title: l10n.fortressOwnEmptyTitle,
+                          hint: l10n.fortressOwnEmptyHint,
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                        )
+                      : Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xxl,
+                            ),
+                            child: Text(
+                              context.l10n.noResultsFound,
+                              style: theme.typography.body.md.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ),
+                        )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.md,
@@ -292,6 +340,15 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                                     : l10n.menuAddFavorite,
                                 onPressed: toggleFavorite,
                               ),
+                              if (dua.isOwn)
+                                contextMenuAction(
+                                  controller: menuController,
+                                  icon: FLucideIcons.trash2,
+                                  label: l10n.fortressOwnDelete,
+                                  onPressed: () => unawaited(
+                                    deleteOwnDhikr(context, dua.contentId),
+                                  ),
+                                ),
                               contextMenuAction(
                                 controller: menuController,
                                 icon: FLucideIcons.bookOpen,
@@ -306,6 +363,13 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                           index: index,
                           dua: dua,
                           isExpanded: isExpanded,
+                          actions: dua.isOwn
+                              ? OwnDhikrActions(
+                                  id: dua.contentId,
+                                  index: index,
+                                  total: duas.length,
+                                )
+                              : null,
                           onToggleExpanded: () {
                             expandedContentId.value = isExpanded
                                 ? null
@@ -328,8 +392,12 @@ class FortressDuaPreviewCard extends StatelessWidget {
     required this.dua,
     required this.isExpanded,
     required this.onToggleExpanded,
+    this.actions,
     super.key,
   });
+
+  /// Extra buttons for this item.
+  final Widget? actions;
 
   final int index;
   final FortressDuaItem dua;
@@ -416,6 +484,7 @@ class FortressDuaPreviewCard extends StatelessWidget {
                         onPress: () => showFortressShareDialog(context, dua),
                         child: Text(l10n.fortressShare),
                       ),
+                      ?actions,
                     ],
                   ),
                 ),
@@ -523,6 +592,7 @@ class FortressDuaPreviewCard extends StatelessWidget {
                       ),
                     ),
                   const Spacer(),
+                  ?actions,
                   FTooltip(
                     tipBuilder: (_, _) => Text(l10n.fortressShare),
                     child: FButton.icon(

@@ -1,22 +1,6 @@
-import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
-
-/// Presentation helpers for [FortressCategory] icons and loading placeholders.
-extension FortressCategoryUiX on FortressCategory {
-  /// Icon derived from Hisn recurrence.
-  IconData get icon => iconForRecurrence(recurrence);
-}
-
-/// Maps Hisn recurrence to a sidebar/card icon.
-IconData iconForRecurrence(HisnRecurrence recurrence) => switch (recurrence) {
-  HisnRecurrence.daily => FLucideIcons.sunrise,
-  HisnRecurrence.weekly => FLucideIcons.clock,
-  HisnRecurrence.monthly => FLucideIcons.sparkles,
-  HisnRecurrence.yearly => FLucideIcons.calendar,
-};
 
 /// Placeholder categories shown while Hisn data loads.
 ///

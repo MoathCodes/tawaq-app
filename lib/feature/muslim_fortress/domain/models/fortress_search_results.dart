@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 
@@ -18,6 +20,33 @@ class FortressSearchContentHit {
 
   /// Matching dhikr item.
   final FortressDuaItem item;
+}
+
+/// Hits that are built when they are first shown.
+///
+/// A common word matches hundreds of items, and only a few fit the screen.
+class FortressSearchHits extends ListBase<FortressSearchContentHit> {
+  /// Creates a list of [length] hits.
+  new(this.length, this._build);
+
+  @override
+  final int length;
+
+  final FortressSearchContentHit Function(int index) _build;
+  final _built = <int, FortressSearchContentHit>{};
+
+  @override
+  FortressSearchContentHit operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return _built[index] ??= _build(index);
+  }
+
+  @override
+  set length(int _) => throw UnsupportedError('Search hits are read-only');
+
+  @override
+  void operator []=(int _, FortressSearchContentHit _) =>
+      throw UnsupportedError('Search hits are read-only');
 }
 
 /// Aggregated Hisn search results for titles and contents.

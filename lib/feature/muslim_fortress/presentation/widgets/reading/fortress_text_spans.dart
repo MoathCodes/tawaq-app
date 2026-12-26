@@ -1,9 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 
+final _arabicLetter = RegExp('[\u0621-\u064A]');
+
+/// Bundled texts are Arabic. The user's own text may not be.
+TextDirection dhikrDirection(String text) => _arabicLetter.hasMatch(text)
+    ? TextDirection.rtl
+    : TextDirection.ltr;
+
 /// Keeps supplied Quran quotations in their own Arabic font; source strings
 /// stay untouched. The bundled Quran font owns the supplied ayah-number glyphs.
-TextSpan fortressDhikrSpan(String text, TextStyle style) {
+TextSpan fortressDhikrSpan(String text, TextStyle dhikrStyle) {
+  // The dhikr font has no Latin letters.
+  final style = dhikrStyle.copyWith(
+    fontFamilyFallback: const [FontFamily.iBMPlexSansArabic],
+  );
   final spans = <InlineSpan>[];
   var cursor = 0;
   for (final quote in RegExp(r'﴿([^﴾]+)﴾', dotAll: true).allMatches(text)) {

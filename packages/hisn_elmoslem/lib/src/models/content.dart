@@ -29,6 +29,36 @@ final class HisnQuranLine extends HisnContentLine {
   List<HisnVerseRange> get ranges => presentation.ranges;
 }
 
+/// Part of a Quran passage, from one word to another.
+///
+/// Only its place is stored. `UthmaniTextResolver` reads the words from the
+/// bundled Quran.
+final class HisnQuranExcerptLine extends HisnContentLine {
+  /// Creates an excerpt line.
+  const HisnQuranExcerptLine({
+    required this.surah,
+    required this.startAyah,
+    required this.startWord,
+    required this.endAyah,
+    required this.endWord,
+  });
+
+  /// Surah number (1–114).
+  final int surah;
+
+  /// Ayah holding the first word.
+  final int startAyah;
+
+  /// First word, counted from one in [startAyah].
+  final int startWord;
+
+  /// Ayah holding the last word.
+  final int endAyah;
+
+  /// Last word, counted from one in [endAyah].
+  final int endWord;
+}
+
 /// A single dhikr / dua item from Hisn al-Muslim.
 final class HisnContent {
   /// Creates content.

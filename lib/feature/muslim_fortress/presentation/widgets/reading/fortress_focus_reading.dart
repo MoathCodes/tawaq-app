@@ -18,12 +18,12 @@ import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/controller/fortress_focus_session.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_counter_dial.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/theme/theme.dart';
 
 class FortressFocusReadingView extends ConsumerWidget {
   const FortressFocusReadingView({super.key});
@@ -60,7 +60,7 @@ class FortressFocusReadingView extends ConsumerWidget {
                   child: ErrorStatePanel(
                     message: context.l10n.fortressLoadError,
                     retryLabel: context.l10n.fortressRetry,
-                    onRetry: () => ref.invalidate(fortressRepositoryProvider),
+                    onRetry: () => reloadFortress(ref),
                   ),
                 ),
               ],
@@ -1079,117 +1079,38 @@ class _Counter extends StatelessWidget {
           ],
         ),
       ],
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: session.progress),
-        duration: reduceMotion(context) ? Duration.zero : theme.durations.fast,
-        builder: (context, progress, _) => Semantics(
-          liveRegion: true,
-          label: l10n.fortressCountProgress(
-            session.completed,
-            session.targets[session.index],
-          ),
-          child: FTappable(
-            key: const ValueKey('fortress-counter'),
-            onPress: session.paused || session.remaining == 0 ? null : onCount,
-            builder: (context, states, _) => AnimatedScale(
-              scale:
-                  states.contains(FTappableVariant.pressed) &&
-                      !reduceMotion(context)
-                  ? .97
-                  : 1,
-              duration: reduceMotion(context)
-                  ? Duration.zero
-                  : theme.durations.instant,
-              child: Container(
-                width: size,
-                height: size,
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: states.contains(FTappableVariant.hovered)
-                      ? theme.colors.secondary
-                      : theme.colors.secondary.withValues(alpha: .55),
-                  border: states.contains(FTappableVariant.focused)
-                      ? Border.all(color: theme.colors.primary, width: 2)
-                      : null,
-                ),
-                child: CustomPaint(
-                  painter: _CounterRing(
-                    progress: progress,
-                    track: theme.colors.border,
-                    active: theme.colors.primary,
-                  ),
-                  child: Center(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          session.remaining == 0
-                              ? Icon(
-                                  FLucideIcons.check,
-                                  size: 34,
-                                  color: theme.colors.primary,
-                                )
-                              : Text(
-                                  '${session.completed}',
-                                  style: theme.typography.body.xl3.copyWith(
-                                    fontSize: size * .29,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                    height: 1.1,
-                                  ),
-                                ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${session.completed} / ${session.targets[session.index]}',
-                            textDirection: TextDirection.ltr,
-                            style: theme.typography.body.xs.copyWith(
-                              color: theme.colors.mutedForeground,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+      child: FortressCounterDial(
+        size: size,
+        progress: session.progress,
+        semanticsLabel: l10n.fortressCountProgress(
+          session.completed,
+          session.targets[session.index],
+        ),
+        onPress: session.paused || session.remaining == 0 ? null : onCount,
+        children: [
+          session.remaining == 0
+              ? Icon(FLucideIcons.check, size: 34, color: theme.colors.primary)
+              : Text(
+                  localizedDigits(l10n, '${session.completed}'),
+                  style: theme.typography.body.xl3.copyWith(
+                    fontSize: size * .29,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    height: 1.1,
                   ),
                 ),
-              ),
+          const SizedBox(height: 4),
+          Text(
+            localizedDigits(
+              l10n,
+              '${session.completed} / ${session.targets[session.index]}',
+            ),
+            textDirection: TextDirection.ltr,
+            style: theme.typography.body.xs.copyWith(
+              color: theme.colors.mutedForeground,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
-}
-
-class _CounterRing extends CustomPainter {
-  const _CounterRing({
-    required this.progress,
-    required this.track,
-    required this.active,
-  });
-  final double progress;
-  final Color track;
-  final Color active;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    canvas.drawOval(rect.deflate(3), paint..color = track);
-    if (progress > 0)
-      canvas.drawArc(
-        rect.deflate(3),
-        -math.pi / 2,
-        math.pi * 2 * progress,
-        false,
-        paint..color = active,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_CounterRing old) =>
-      old.progress != progress || old.track != track || old.active != active;
 }

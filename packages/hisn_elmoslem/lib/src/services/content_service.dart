@@ -18,11 +18,14 @@ final class ContentService {
   }
 
   /// Contents for a title, ordered by `order`.
+  ///
+  /// A chapter can repeat items whose [HisnContent.titleId] is another one.
   List<HisnContent> byTitleId(int titleId) {
     final rows = _database.hisn.select('''
-SELECT * FROM contents
-WHERE titleId = ?
-ORDER BY `order` ASC
+SELECT c.* FROM chapter_items i
+JOIN contents c ON c.id = i.contentId
+WHERE i.titleId = ?
+ORDER BY i."order" ASC
 ''', [titleId]);
     return rows.map(HisnRowMapper.mapContent).toList();
   }
@@ -41,7 +44,7 @@ ORDER BY `order` ASC
   Map<int, int> countByTitleId() {
     final rows = _database.hisn.select('''
 SELECT titleId, COUNT(*) AS count
-FROM contents
+FROM chapter_items
 GROUP BY titleId
 ''');
     return {

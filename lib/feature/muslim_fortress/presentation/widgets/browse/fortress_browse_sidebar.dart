@@ -15,11 +15,19 @@ import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_own_shortcuts.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_category_row.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/search/fortress_search_results.dart';
 import 'package:tawaq/theme/theme.dart';
+
+/// Tabs from start to end. The enum keeps the order it was stored with.
+const _tabs = [
+  FortressSidebarTab.allChapters,
+  FortressSidebarTab.collections,
+  FortressSidebarTab.favorites,
+];
 
 /// Sidebar catalog and the single search entry point for chapters and adhkar.
 class FortressBrowseSidebar extends HookConsumerWidget {
@@ -84,13 +92,13 @@ class FortressBrowseSidebar extends HookConsumerWidget {
         (v) => v.asData?.value.favoriteChapterIds ?? const [],
       ),
     );
-    final isFavoritesTab = ref.watch(
+    final tab = ref.watch(
       fortressScreenSettingsProvider.select(
-        (v) =>
-            (v.asData?.value.sidebarTab ?? FortressSidebarTab.allChapters) ==
-            FortressSidebarTab.favorites,
+        (v) => v.asData?.value.sidebarTab ?? FortressSidebarTab.allChapters,
       ),
     );
+    final isFavoritesTab = tab == FortressSidebarTab.favorites;
+    final isCollectionsTab = tab == FortressSidebarTab.collections;
 
     final sidebarQuery = filterController.text.trim();
     final categoriesById = {
@@ -102,13 +110,24 @@ class FortressBrowseSidebar extends HookConsumerWidget {
             for (final id in favoriteChapterIds)
               if (categoriesById[id] != null) categoriesById[id]!,
           ]
-        : categories;
+        : isCollectionsTab
+        ? [
+            ?categoriesById[kOwnAdhkarChapterId],
+            for (final category in categories)
+              if (category.collection != FortressCollection.hisn &&
+                  category.collection != FortressCollection.own)
+                category,
+          ]
+        : [
+            for (final category in categories)
+              if (category.collection == FortressCollection.hisn) category,
+          ];
 
     final filteredCategories = sourceCategories.where((category) {
       if (sidebarQuery.isEmpty) return true;
       return arabicSearchContains(category.title, sidebarQuery) ||
           arabicSearchContains(
-            fortressRecurrenceLabel(category.recurrence, l10n),
+            fortressChapterCaption(category, l10n),
             sidebarQuery,
           );
     }).toList();
@@ -183,42 +202,39 @@ class FortressBrowseSidebar extends HookConsumerWidget {
                   FTabs(
                     style: theme.tabs.compact.copyWith(minHeight: 32),
                     control: .lifted(
-                      index: isFavoritesTab ? 1 : 0,
+                      index: _tabs.indexOf(tab),
                       onChange: (index) => ref
                           .read(fortressScreenSettingsProvider.notifier)
-                          .setSidebarTab(
-                            index == 1 ? .favorites : .allChapters,
-                          ),
+                          .setSidebarTab(_tabs[index]),
                     ),
                     children: [
-                      FTabEntry(
-                        label: NonSelectable(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: AppSpacing.sm,
-                            children: [
-                              const Icon(FLucideIcons.bookOpenText, size: 16),
-                              Flexible(child: Text(l10n.fortressAllChapters)),
-                            ],
+                      for (final entry in _tabs)
+                        FTabEntry(
+                          label: NonSelectable(
+                            child: Text(
+                              switch (entry) {
+                                FortressSidebarTab.allChapters =>
+                                  l10n.fortressHisnTab,
+                                FortressSidebarTab.collections =>
+                                  l10n.fortressCollections,
+                                FortressSidebarTab.favorites =>
+                                  l10n.fortressFavorites,
+                              },
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
+                          child: const SizedBox.shrink(),
                         ),
-                        child: const SizedBox.shrink(),
-                      ),
-                      FTabEntry(
-                        label: NonSelectable(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: AppSpacing.sm,
-                            children: [
-                              const Icon(FLucideIcons.bookmark, size: 16),
-                              Flexible(child: Text(l10n.fortressFavorites)),
-                            ],
-                          ),
-                        ),
-                        child: const SizedBox.shrink(),
-                      ),
                     ],
                   ),
+                  if (isCollectionsTab) ...[
+                    SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),
+                    const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TasbihButton(),
+                    ),
+                  ],
                 ],
               ),
             ),

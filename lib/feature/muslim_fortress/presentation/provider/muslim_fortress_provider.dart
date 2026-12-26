@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart' show WidgetRef;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -9,6 +10,11 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 
 part 'muslim_fortress_provider.freezed.dart';
 part 'muslim_fortress_provider.g.dart';
+
+/// Reads the adhkar again after they failed to load.
+void reloadFortress(WidgetRef ref) => ref
+  ..invalidate(hisnClientProvider)
+  ..invalidate(fortressRepositoryProvider);
 
 /// Mutable session state for the Muslim Fortress screen.
 @freezed
@@ -41,9 +47,13 @@ class FortressScreenController extends _$FortressScreenController {
   }
 
   /// Force-selects a chapter (no toggle). Used by search result open paths.
-  void _openCategory(FortressCategory category) {
+  void _openCategory(FortressCategory category) =>
+      openChapter(category.chapterId);
+
+  /// Shows the chapter with [chapterId] in the main pane.
+  void openChapter(int chapterId) {
     state = state.copyWith(
-      selectedChapterId: category.chapterId,
+      selectedChapterId: chapterId,
       isFocusMode: false,
       // Opening a chapter restores the sidebar catalog.
       query: '',

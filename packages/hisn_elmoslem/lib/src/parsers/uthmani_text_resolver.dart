@@ -33,11 +33,30 @@ ORDER BY ayah
     return buffer.toString().trim();
   }
 
+  /// Fetches the words of [excerpt], with the number after each whole ending.
+  String getExcerpt(HisnQuranExcerptLine excerpt) {
+    final parts = <String>[];
+    for (var ayah = excerpt.startAyah; ayah <= excerpt.endAyah; ayah++) {
+      final words = (_database.uthmani.select(
+        'SELECT text FROM arabic_text WHERE sura = ? AND ayah = ?',
+        [excerpt.surah, ayah],
+      ).single['text']! as String).split(' ');
+      final first = ayah == excerpt.startAyah ? excerpt.startWord - 1 : 0;
+      final last = ayah == excerpt.endAyah ? excerpt.endWord : words.length;
+      parts.addAll(words.sublist(first, last));
+      if (last == words.length) parts.add(_toArabicNumeral(ayah));
+    }
+    return parts.join(' ');
+  }
+
   /// Resolves all Quranic lines in [content] to plain Arabic text.
   HisnContent resolvePlainText(HisnContent content) {
-    if (!content.isQuranic) return content;
+    if (content.lines.every((line) => line is HisnPlainLine)) return content;
 
     final resolvedLines = content.lines.map((line) {
+      if (line is HisnQuranExcerptLine) {
+        return HisnPlainLine('﴿ ${getExcerpt(line)} ﴾');
+      }
       if (line is! HisnQuranLine) return line;
 
       final texts = <String>[];
@@ -91,7 +110,7 @@ extension HisnContentPlainTextX on HisnContent {
     return resolved.lines
         .map((line) => switch (line) {
               HisnPlainLine(:final text) => text,
-              HisnQuranLine() => '',
+              _ => '',
             })
         .where((text) => text.isNotEmpty)
         .join('\n\n');

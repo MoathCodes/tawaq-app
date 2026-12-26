@@ -163,6 +163,65 @@
       "source_version": "2026-12-26",
       "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
       "sha256": "0924dbe8fbfaf1f8a9728d411ae7bb49e428cb5aa2bdb3dce2a32a7afae01ee9"
+    },
+    {
+      "path": "packages/hisn_elmoslem/assets/database/hisn_elmoslem.db",
+      "edition": "Hisn al-Muslim",
+      "publisher": "muslimpack",
+      "source": "https://github.com/muslimpack/HisnElmoslem_App",
+      "source_version": "commit 2883fbea9213be41020cb5cc831a45d0425c2bd5, 2026-11-17",
+      "terms": "GPL-3.0 (the publishing repository). Its reach over the religious texts is not settled.",
+      "sha256": "3c3542cb8c3d52a9182406b6693e105398b9a0d968d9d5b8da61361fcfd8ba04"
+    },
+    {
+      "path": "packages/hisn_elmoslem/assets/database/commentary.db",
+      "edition": "Hisn al-Muslim commentary",
+      "publisher": "muslimpack",
+      "source": "https://github.com/muslimpack/HisnElmoslem_App",
+      "source_version": "commit 2883fbea9213be41020cb5cc831a45d0425c2bd5, 2026-11-17",
+      "terms": "GPL-3.0 (the publishing repository). Its reach over the religious texts is not settled.",
+      "sha256": "90bb9219300e905a06d88725ac3352126fa474bb4f0dd9c23e30cc152d97356e"
+    },
+    {
+      "path": "packages/hisn_elmoslem/assets/database/collections.db",
+      "edition": "Adhkar collections beside Hisn al-Muslim",
+      "built_by": "tool/content/build_adhkar_collections.py",
+      "parts": [
+        {
+          "titles": [
+            1001,
+            1101
+          ],
+          "edition": "Al-Du'a min al-Kitab wa al-Sunnah, Sa'id ibn 'Ali ibn Wahf al-Qahtani",
+          "publisher": "IslamHouse",
+          "source": "https://enc.islamhouse.com/en/books/1170/1",
+          "source_version": "collected 2026-12-26",
+          "terms": "No reuse terms stated."
+        },
+        {
+          "titles": [
+            1201
+          ],
+          "edition": "Al-Adhkar allati tuqal sabahan wa masa'an, Muhammad ibn Salih al-Uthaymeen, 20-1-1418 AH",
+          "publisher": "IslamHouse",
+          "source": "https://enc.islamhouse.com/en/books/12290/1",
+          "source_version": "collected 2026-12-26",
+          "terms": "No reuse terms stated."
+        },
+        {
+          "titles": [
+            1301,
+            1302,
+            1303
+          ],
+          "edition": "Ruqyah, Khalid al-Juraisi",
+          "publisher": "muslimpack",
+          "source": "https://github.com/muslimpack/Ruqayyah",
+          "source_version": "commit 86a4b1096f75f85007ee7497682f507962ed4bd8, 2026-11-20",
+          "terms": "GPL-3.0 (the publishing repository). Its reach over the religious texts is not settled."
+        }
+      ],
+      "sha256": "1ac78d85a3791b3d05f0aaa2cb10a24c9d5ee1421c7aa2063fd50048e41ec6b0"
     }
   ]
 }

@@ -41,7 +41,7 @@ final class HisnVerseRange {
   String toString() => 'HisnVerseRange($surah:$startAyah-$endAyah)';
 }
 
-/// A chapter/title in Hisn al-Muslim.
+/// A chapter/title in Hisn al-Muslim or another bundled collection.
 final class HisnTitle {
   /// Creates a title.
   const HisnTitle({
@@ -49,6 +49,7 @@ final class HisnTitle {
     required this.name,
     required this.order,
     required this.recurrence,
+    this.collection = 'hisn',
     this.searchText = '',
     this.audioFileName,
   });
@@ -62,8 +63,11 @@ final class HisnTitle {
   /// Display order.
   final int order;
 
-  /// How often this title is recited.
-  final HisnRecurrence recurrence;
+  /// How often this title is recited, or null when its book does not say.
+  final HisnRecurrence? recurrence;
+
+  /// Key of the collection it belongs to; `hisn` for Hisn al-Muslim.
+  final String collection;
 
   /// Normalized search text from the database.
   final String searchText;

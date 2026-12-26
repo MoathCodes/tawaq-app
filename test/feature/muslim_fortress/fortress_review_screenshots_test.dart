@@ -205,7 +205,7 @@ class _BaselineHeader extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          fortressRecurrenceLabel(_category.recurrence, l10n),
+          fortressChapterCaption(_category, l10n),
           style: theme.typography.body.md.copyWith(
             color: theme.colors.mutedForeground,
           ),

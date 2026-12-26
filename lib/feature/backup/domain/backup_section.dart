@@ -20,6 +20,12 @@ enum BackupSectionId {
 
   /// Favourite Muslim Fortress chapters.
   fortressFavorites,
+
+  /// Adhkar the user wrote.
+  ownAdhkar,
+
+  /// Tasbih counts and totals.
+  tasbihCounts,
 }
 
 /// JSON-ready contents of one section, keyed by each item's durable key.
