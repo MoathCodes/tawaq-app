@@ -3,14 +3,14 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_pdf_export.dart';
+import 'package:tawaq/core/utils/image_pdf_export.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory directory;
   late String page;
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('fortress-pdf-worker-');
+    directory = await Directory.systemTemp.createTemp('image-pdf-worker-');
     final recorder = ui.PictureRecorder();
     ui.Canvas(recorder).drawRect(
       const ui.Rect.fromLTWH(0, 0, 8, 8),
@@ -29,9 +29,10 @@ void main() {
   test('worker creates every ordered PDF page and reports progress', () async {
     final destination = '${directory.path}/booklet.pdf';
     final progress = <int>[];
-    await FortressPdfExport().run(
+    await ImagePdfExport().run(
       pages: List.filled(4, page),
       destination: destination,
+      pageSize: (width: 432, height: 540),
       onProgress: progress.add,
     );
     final text = latin1.decode(await File(destination).readAsBytes());
@@ -41,18 +42,20 @@ void main() {
   });
 
   test('cancellation stops assembly and allows a fresh job', () async {
-    final job = FortressPdfExport();
+    final job = ImagePdfExport();
     final destination = '${directory.path}/cancelled.pdf';
     final result = job.run(
       pages: List.filled(100, page),
       destination: destination,
+      pageSize: (width: 432, height: 540),
       onProgress: (_) => job.cancel(),
     );
-    await expectLater(result, throwsA(isA<FortressPdfCancelled>()));
+    await expectLater(result, throwsA(isA<ImagePdfCancelled>()));
     expect(await File(destination).exists(), isFalse);
-    await FortressPdfExport().run(
+    await ImagePdfExport().run(
       pages: [page],
       destination: destination,
+      pageSize: (width: 432, height: 540),
       onProgress: (_) {},
     );
     expect(await File(destination).exists(), isTrue);
@@ -60,9 +63,10 @@ void main() {
 
   test('worker file failures propagate without hanging', () async {
     await expectLater(
-      FortressPdfExport().run(
+      ImagePdfExport().run(
         pages: ['${directory.path}/missing.png'],
         destination: '${directory.path}/failed.pdf',
+        pageSize: (width: 432, height: 540),
         onProgress: (_) {},
       ),
       throwsA(isA<StateError>()),

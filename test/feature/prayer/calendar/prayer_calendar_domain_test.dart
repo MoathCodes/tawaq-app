@@ -81,9 +81,10 @@ void main() {
       for (final month in [3, 4, 10]) {
         final days = gregorian(2026, month).days(hijriAdjustmentDays: 0);
         final length = month == 4 ? 30 : 31;
-        expect([for (final day in days) day.day], [
-          for (var d = 1; d <= length; d++) d,
-        ]);
+        expect(
+          [for (final day in days) day.day],
+          [for (var d = 1; d <= length; d++) d],
+        );
         expect(days.every((day) => day.month == month), isTrue);
       }
     });
@@ -131,8 +132,10 @@ void main() {
       final ramadan = hijri(1447, 9).days(hijriAdjustmentDays: 0);
       expect(ramadan.first, DateTime.utc(2026, 2, 18));
       expect(ramadan.last, DateTime.utc(2026, 3, 19));
-      expect(hijri(1448, 1).days(hijriAdjustmentDays: 0).first,
-          DateTime.utc(2026, 6, 16));
+      expect(
+        hijri(1448, 1).days(hijriAdjustmentDays: 0).first,
+        DateTime.utc(2026, 6, 16),
+      );
     });
 
     test('follow each other without a gap for every adjustment', () {
@@ -159,9 +162,10 @@ void main() {
       );
       expect(rows.first.date, DateTime.utc(2026, 2, 19));
       expect(rows.map((row) => row.hijriMonth).toSet(), {9});
-      expect([for (final row in rows) row.hijriDay], [
-        for (var d = 1; d <= rows.length; d++) d,
-      ]);
+      expect(
+        [for (final row in rows) row.hijriDay],
+        [for (var d = 1; d <= rows.length; d++) d],
+      );
     });
 
     test('containing finds the page of a day in both calendars', () {
@@ -307,7 +311,10 @@ void main() {
       );
       expect(january, hasLength(31));
       expect(
-        [for (final day in january) if (day.schedule == null) day.date.day],
+        [
+          for (final day in january)
+            if (day.schedule == null) day.date.day,
+        ],
         [14, 15],
       );
       expect(january[13].timeOf(Prayer.fajr), isNull);

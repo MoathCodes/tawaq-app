@@ -3090,4 +3090,319 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'متوقف';
+
+  @override
+  String get prayerCalendarOpen => 'التقويم';
+
+  @override
+  String get prayerCalendarTitle => 'تقويم مواقيت الصلاة';
+
+  @override
+  String get prayerCalendarByGregorian => 'أشهر ميلادية';
+
+  @override
+  String get prayerCalendarByHijri => 'أشهر هجرية';
+
+  @override
+  String get prayerCalendarPagingLabel => 'التنقل حسب';
+
+  @override
+  String get prayerCalendarPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get prayerCalendarNextMonth => 'الشهر التالي';
+
+  @override
+  String get prayerCalendarToday => 'اليوم';
+
+  @override
+  String get prayerCalendarChooseMonth => 'اختيار الشهر والسنة';
+
+  @override
+  String get prayerCalendarYear => 'السنة';
+
+  @override
+  String get prayerCalendarPreviousYear => 'السنة السابقة';
+
+  @override
+  String get prayerCalendarNextYear => 'السنة التالية';
+
+  @override
+  String prayerCalendarYearRange(String first, String last) {
+    return 'أدخل سنة من $first إلى $last.';
+  }
+
+  @override
+  String get prayerCalendarGregorianDate => 'التاريخ';
+
+  @override
+  String get prayerCalendarHijriDate => 'الهجري';
+
+  @override
+  String prayerCalendarHijriYear(String year) {
+    return '$year هـ';
+  }
+
+  @override
+  String get prayerCalendarWeekday => 'اليوم';
+
+  @override
+  String get prayerCalendarNotes => 'ملاحظات';
+
+  @override
+  String get prayerCalendarFastLength => 'مدة الصيام';
+
+  @override
+  String get prayerCalendarFastLengthHint => 'من الفجر إلى المغرب';
+
+  @override
+  String prayerCalendarHoursMinutes(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String prayerCalendarHoursMinutesSpoken(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'و$minutes دقيقة',
+      few: 'و$minutes دقائق',
+      two: 'ودقيقتان',
+      one: 'ودقيقة',
+      zero: '',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get prayerCalendarNightSection => 'الليلة التالية';
+
+  @override
+  String get prayerCalendarMiddleOfNight => 'منتصف الليل';
+
+  @override
+  String get prayerCalendarLastThird => 'بداية الثلث الأخير';
+
+  @override
+  String prayerCalendarIqamahAt(String time) {
+    return 'الإقامة $time';
+  }
+
+  @override
+  String get prayerCalendarEstimated => 'تقديري';
+
+  @override
+  String get prayerCalendarEstimatedHint =>
+      'علامة ≈ تعني وقتًا تقديريًا. عند خط العرض هذا لا تبلغ الشمس في ذلك اليوم الزاوية التي تتطلبها طريقة الحساب.';
+
+  @override
+  String get prayerCalendarNoTimes => 'لا مواقيت لهذا اليوم';
+
+  @override
+  String get prayerCalendarNoTimesHint =>
+      'عند خط العرض هذا لا يتوفر شروق أو غروب يمكن الحساب به حول هذا اليوم. اتبع مسجدك المحلي.';
+
+  @override
+  String get prayerCalendarHijriSource =>
+      'التواريخ الهجرية وفق تقويم أم القرى.';
+
+  @override
+  String prayerCalendarHijriSourceAdjusted(String days) {
+    return 'التواريخ الهجرية وفق تقويم أم القرى، والتعديل: $days.';
+  }
+
+  @override
+  String get prayerCalendarLoading => 'جارٍ تحميل تقويم مواقيت الصلاة';
+
+  @override
+  String get prayerCalendarLoadFailed => 'تعذّر حساب مواقيت الصلاة لهذا الشهر.';
+
+  @override
+  String get prayerCalendarExport => 'تصدير';
+
+  @override
+  String get prayerCalendarCopyText => 'نسخ كنص';
+
+  @override
+  String get prayerCalendarExportCsv => 'جدول بيانات (CSV)';
+
+  @override
+  String get prayerCalendarExportIcs => 'ملف تقويم (ICS)';
+
+  @override
+  String get prayerCalendarExportPdf => 'صفحة للطباعة (PDF)';
+
+  @override
+  String get prayerCalendarCopied => 'تم نسخ الشهر';
+
+  @override
+  String get prayerCalendarCopyFailed => 'تعذّر نسخ الشهر. حاول مرة أخرى.';
+
+  @override
+  String get prayerCalendarSaved => 'تم حفظ التقويم';
+
+  @override
+  String get prayerCalendarExportFailed => 'تعذّر حفظ الملف. حاول مرة أخرى.';
+
+  @override
+  String get prayerCalendarOccasionRamadan => 'رمضان';
+
+  @override
+  String get prayerCalendarOccasionEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get prayerCalendarOccasionTasua => 'تاسوعاء';
+
+  @override
+  String get prayerCalendarOccasionAshura => 'عاشوراء';
+
+  @override
+  String get prayerCalendarOccasionArafah => 'يوم عرفة';
+
+  @override
+  String get prayerCalendarOccasionEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get prayerCalendarOccasionTashriq => 'من أيام التشريق';
+
+  @override
+  String get prayerCalendarOccasionWhiteDays => 'من الأيام البيض';
+
+  @override
+  String get hijriAdjustmentTitle => 'تعديل التاريخ الهجري';
+
+  @override
+  String get hijriAdjustmentSubtitle =>
+      'يعتمد التطبيق تقويم أم القرى. عدّل التاريخ إذا اختلفت رؤية الهلال في بلدك.';
+
+  @override
+  String hijriAdjustmentValue(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'minus2': 'متأخر يومين',
+      'minus1': 'متأخر يومًا',
+      'plus1': 'متقدم يومًا',
+      'plus2': 'متقدم يومين',
+      'other': 'بلا تعديل',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriAdjustmentToday(String date) {
+    return 'اليوم: $date';
+  }
+
+  @override
+  String get hijriAdjustmentDecrease => 'إرجاع التاريخ الهجري يومًا';
+
+  @override
+  String get hijriAdjustmentIncrease => 'تقديم التاريخ الهجري يومًا';
+
+  @override
+  String get hijriAdjustmentIshaNote =>
+      'في طريقة أم القرى يتبع تأخير العشاء في رمضان هذا التاريخ أيضًا.';
+
+  @override
+  String get qiblaOpen => 'القبلة';
+
+  @override
+  String get qiblaTitle => 'اتجاه القبلة';
+
+  @override
+  String qiblaDegrees(String degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String get qiblaFromTrueNorth => 'من الشمال الحقيقي باتجاه عقارب الساعة';
+
+  @override
+  String qiblaDistance(String distance) {
+    return '$distance كم إلى الكعبة';
+  }
+
+  @override
+  String get qiblaDistanceLabel => 'المسافة';
+
+  @override
+  String get qiblaDirectionLabel => 'الاتجاه';
+
+  @override
+  String get qiblaTrueNorthTitle => 'هذه ليست بوصلة مغناطيسية';
+
+  @override
+  String get qiblaTrueNorthNote =>
+      'يُقاس الاتجاه من الشمال الحقيقي، أي اتجاه القطب الشمالي على الخريطة. أما البوصلة المغناطيسية فتشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات في مكانك.';
+
+  @override
+  String get qiblaSunTitle => 'اعرفها بالشمس اليوم';
+
+  @override
+  String get qiblaSunTowards => 'تكون الشمس في اتجاه القبلة. استقبل الشمس.';
+
+  @override
+  String get qiblaSunOpposite =>
+      'تكون الشمس عكس اتجاه القبلة تمامًا. اجعلها خلفك فيشير ظلك إلى القبلة.';
+
+  @override
+  String get qiblaSunNone => 'لا تكون الشمس على خط القبلة في نهار هذا اليوم.';
+
+  @override
+  String get qiblaSunSafety => 'لا تنظر إلى الشمس مباشرة. استعن بظل جسم قائم.';
+
+  @override
+  String get qiblaAtKaaba => 'أنت عند الكعبة';
+
+  @override
+  String get qiblaAtKaabaHint =>
+      'موقعك المحفوظ أقرب إلى الكعبة من أن يفيد معه اتجاه.';
+
+  @override
+  String qiblaDialLabel(String degrees, String direction) {
+    return 'قرص القبلة. الشمال في الأعلى. القبلة عند $degrees درجة، $direction.';
+  }
+
+  @override
+  String get qiblaNorth => 'شمال';
+
+  @override
+  String get qiblaNorthEast => 'شمال شرق';
+
+  @override
+  String get qiblaEast => 'شرق';
+
+  @override
+  String get qiblaSouthEast => 'جنوب شرق';
+
+  @override
+  String get qiblaSouth => 'جنوب';
+
+  @override
+  String get qiblaSouthWest => 'جنوب غرب';
+
+  @override
+  String get qiblaWest => 'غرب';
+
+  @override
+  String get qiblaNorthWest => 'شمال غرب';
+
+  @override
+  String get qiblaNorthShort => 'ش';
+
+  @override
+  String get qiblaEastShort => 'ق';
+
+  @override
+  String get qiblaSouthShort => 'ج';
+
+  @override
+  String get qiblaWestShort => 'غ';
 }
