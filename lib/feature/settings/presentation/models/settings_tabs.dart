@@ -4,9 +4,11 @@ import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/keyboard_shortcuts/keyboard_shortcuts_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/adhan_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/location_section/prayer_location_settings.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/reminder_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/time_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/tabs/settings_appearance_tab.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/tabs/settings_backup_tab.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -15,7 +17,8 @@ enum SettingsTabId {
   appearance('appearance'),
   prayerTimes('prayer-times'),
   location('location'),
-  keyboardShortcuts('keyboard-shortcuts');
+  keyboardShortcuts('keyboard-shortcuts'),
+  backup('backup');
 
   new(this.wireValue);
 
@@ -45,6 +48,7 @@ SettingsTabId? settingsTabIdFromWire(String? value) => switch (value) {
   'location' || 'locationSectionTitle' => SettingsTabId.location,
   'keyboard-shortcuts' ||
   'keyboardShortcutsTabTitle' => SettingsTabId.keyboardShortcuts,
+  'backup' => SettingsTabId.backup,
   _ => null,
 };
 
@@ -102,6 +106,13 @@ const kSettingsTabs = <SettingsTab>[
     builder: _locationBody,
   ),
   SettingsTab(
+    id: SettingsTabId.backup,
+    icon: FLucideIcons.archive,
+    label: _backupLabel,
+    visible: _alwaysVisible,
+    builder: _backupBody,
+  ),
+  SettingsTab(
     id: SettingsTabId.keyboardShortcuts,
     icon: FLucideIcons.keyboard,
     label: _keyboardShortcutsLabel,
@@ -124,6 +135,8 @@ String _locationLabel(AppLocalizations l10n) => l10n.locationSectionTitle;
 String _keyboardShortcutsLabel(AppLocalizations l10n) =>
     l10n.keyboardShortcutsTabTitle;
 
+String _backupLabel(AppLocalizations l10n) => l10n.backupTabTitle;
+
 Widget _appearanceBody(AppLocalizations l10n) => const SettingsAppearanceTab();
 
 Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
@@ -132,6 +145,7 @@ Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
   children: [
     PrayerTimeSettings(),
     PrayerAdhanSettings(chrome: SettingsChrome.section),
+    ReminderSettingsSection(),
   ],
 );
 
@@ -140,6 +154,8 @@ Widget _locationBody(AppLocalizations l10n) =>
 
 Widget _keyboardShortcutsBody(AppLocalizations l10n) =>
     const KeyboardShortcutsSection();
+
+Widget _backupBody(AppLocalizations l10n) => const SettingsBackupTab();
 
 /// Resolves a persisted tab key, defaulting to appearance.
 SettingsTab tabForKey(String? key) {

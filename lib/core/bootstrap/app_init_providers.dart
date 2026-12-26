@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +43,11 @@ Future<void> mushafInit(Ref ref) async {
   );
 }
 
+/// Repairs user data before anything reads it. The app layer supplies the work.
+final storageRecoveryProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
+
 /// Initializes Hive and registers adapters for persisted settings and data.
 @Riverpod(keepAlive: true)
 Future<void> hiveCoreInit(Ref ref) async {
@@ -49,6 +55,7 @@ Future<void> hiveCoreInit(Ref ref) async {
   final storagePaths = await AppStoragePaths.resolve();
   await Hive.initFlutter(storagePaths.hive.path);
   Hive.registerAdapters();
+  await ref.read(storageRecoveryProvider)();
 }
 
 /// Initializes the Dorar hadith client.

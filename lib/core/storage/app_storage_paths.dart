@@ -32,6 +32,9 @@ final class AppStoragePaths {
   /// Hive databases for settings and user-owned feature state.
   Directory get hive => Directory(p.join(root.path, 'hive'));
 
+  /// Copies of the user's data made just before a restore.
+  Directory get safetyCopies => Directory(p.join(root.path, 'safety-copies'));
+
   /// Installed copies of bundled content databases.
   Directory get contentDatabases =>
       Directory(p.join(root.path, 'content', 'databases'));

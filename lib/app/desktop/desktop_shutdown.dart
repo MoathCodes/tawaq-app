@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
@@ -9,6 +12,7 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 
 Future<void>? _shutdownFuture;
+var _readyToExit = false;
 
 /// A failed reflection flush keeps the window open and offers a real retry.
 final desktopQuitFailureProvider = NotifierProvider<DesktopQuitFailure, bool>(
@@ -37,6 +41,18 @@ Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) {
       _shutdownFuture = null;
     },
   );
+}
+
+/// Answers the macOS request to quit, from Cmd+Q or from [shutdownDesktop]
+/// destroying the window.
+///
+/// Flutter ends the app at once when a second request comes before the first
+/// answer. So this never waits: it refuses, and the shutdown it starts asks
+/// again when everything is saved.
+AppExitResponse answerMacExitRequest(Ref ref) {
+  if (_readyToExit) return AppExitResponse.exit;
+  unawaited(shutdownDesktop(ref));
+  return AppExitResponse.cancel;
 }
 
 Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
@@ -83,5 +99,6 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
   final DesktopTrayService trayService =
       tray ?? ref.read(desktopTrayServiceProvider);
   await step('tray', trayService.dispose);
+  _readyToExit = true;
   await windowManager.destroy();
 }

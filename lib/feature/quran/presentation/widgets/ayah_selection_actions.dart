@@ -14,6 +14,7 @@ import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/range_repeat_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -196,6 +197,7 @@ class _AyahSelectionActionsContent extends ConsumerWidget {
             ),
             shareButton,
             copyButton,
+            AyahBookmarkButton(ayah: ayah),
             dismissButton,
           ],
         );
