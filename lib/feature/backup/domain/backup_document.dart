@@ -89,6 +89,7 @@ class BackupDocument {
     final decoded = <BackupSectionId, BackupItems>{};
     for (final id in BackupSectionId.values) {
       final items = sections[id.name];
+      if (items == null && _addedLater.contains(id)) continue;
       if (items is! Map<String, dynamic>) {
         throw const BackupFileException(BackupProblem.damaged);
       }
@@ -107,14 +108,13 @@ class BackupDocument {
   /// App version that made the backup.
   final String appVersion;
 
-  /// Items of every section.
+  /// Items of every section the file has.
   final Map<BackupSectionId, BackupItems> sections;
 
   /// Bytes of the backup file.
   List<int> encode() {
     final wire = {
-      for (final id in BackupSectionId.values)
-        id.name: sections[id] ?? const <String, Object?>{},
+      for (final id in BackupSectionId.values) id.name: ?sections[id],
     };
     return utf8.encode(
       jsonEncode({
@@ -127,6 +127,13 @@ class BackupDocument {
       }),
     );
   }
+
+  /// Sections the first backups did not have. A file without one says nothing
+  /// about it, so restoring that file leaves the section as it is.
+  static const _addedLater = {
+    BackupSectionId.ownAdhkar,
+    BackupSectionId.tasbihCounts,
+  };
 
   static String _checksum(Object? sections) =>
       sha256.convert(utf8.encode(jsonEncode(sections))).toString();

@@ -352,7 +352,8 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
   bool _available(FortressShareInclude kind) => _items.any(
     (item) => switch (kind) {
       FortressShareInclude.repetition || FortressShareInclude.appName => true,
-      FortressShareInclude.source => item.hasSource,
+      FortressShareInclude.source => item.hasSource || item.lacksReference,
+      FortressShareInclude.note => item.hasNote,
       FortressShareInclude.virtue => item.hasVirtue,
       FortressShareInclude.sharh => item.hasSharh,
       FortressShareInclude.hadith => item.hasHadith,
@@ -369,6 +370,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
     final labels = {
       FortressShareInclude.repetition: l10n.fortressRepetition,
       FortressShareInclude.source: l10n.fortressSourceReference,
+      FortressShareInclude.note: l10n.fortressOwnNoteField,
       FortressShareInclude.virtue: l10n.fortressVirtue,
       FortressShareInclude.sharh: l10n.fortressSharh,
       FortressShareInclude.hadith: l10n.fortressRelatedHadith,

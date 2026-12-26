@@ -44,7 +44,7 @@ class FortressCategoryRow extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                fortressRecurrenceLabel(category.recurrence, l10n),
+                fortressChapterCaption(category, l10n),
                 style: theme.typography.body.sm.copyWith(
                   // The selected tile already tints its surface with a
                   // low-alpha primary fill. Keep the recurrence label opaque
@@ -52,7 +52,7 @@ class FortressCategoryRow extends StatelessWidget {
                   // into a low-contrast overlay.
                   color: selected ? colors.primary : colors.mutedForeground,
                 ),
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               if (!compact) ...[

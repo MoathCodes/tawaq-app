@@ -52,7 +52,7 @@ class FortressDhikrText extends StatelessWidget {
   Widget build(BuildContext context) => Text.rich(
     fortressDhikrSpan(text, style),
     style: style,
-    textDirection: TextDirection.rtl,
+    textDirection: dhikrDirection(text),
     textAlign: textAlign,
     maxLines: maxLines,
     overflow: overflow,
@@ -118,7 +118,21 @@ class FortressDuaContent extends ConsumerWidget {
               ),
             ),
           ],
-          if (dua.hasSource) ...[
+          if (dua.isOwn) ...[
+            const SizedBox(height: 12),
+            Text(
+              [
+                context.l10n.fortressOwnNotice,
+                if (dua.hasNote)
+                  '${context.l10n.fortressOwnNoteField}: ${dua.note}',
+              ].join('\n'),
+              style: context.theme.typography.body.sm.copyWith(
+                color: context.theme.colors.mutedForeground,
+                height: 1.65,
+              ),
+            ),
+          ],
+          if (dua.sourceText(context.l10n) case final source?) ...[
             const SizedBox(height: 12),
             FortressReadingTapControl(
               child: FTappable(
@@ -128,9 +142,9 @@ class FortressDuaContent extends ConsumerWidget {
                   kind: FortressDetailKind.source,
                 ),
                 builder: (_, _, _) => Text(
-                  '${context.l10n.fortressSourceReference}: ${dua.source}',
-                  textDirection: TextDirection.rtl,
-                  maxLines: 2,
+                  '${context.l10n.fortressSourceReference}: $source',
+                  textDirection: dhikrDirection(source),
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: context.theme.typography.body.sm.copyWith(
                     color: context.theme.colors.mutedForeground,

@@ -13,6 +13,8 @@ extension BackupSectionLabel on BackupSectionId {
     BackupSectionId.khatmahs => l10n.backupSectionKhatmahs,
     BackupSectionId.hadithFavorites => l10n.backupSectionHadithFavorites,
     BackupSectionId.fortressFavorites => l10n.backupSectionFortressFavorites,
+    BackupSectionId.ownAdhkar => l10n.fortressOwnAdhkar,
+    BackupSectionId.tasbihCounts => l10n.backupSectionTasbih,
   };
 }
 

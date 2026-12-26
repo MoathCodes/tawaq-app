@@ -11,7 +11,11 @@ abstract final class HisnRowMapper {
       id: row['id']! as int,
       name: row['name']! as String,
       order: row['order']! as int,
-      recurrence: HisnRecurrence.fromDb(row['freq']! as String),
+      collection: row['collection']! as String,
+      recurrence: switch (row['freq']) {
+        final String code => HisnRecurrence.fromDb(code),
+        _ => null,
+      },
       searchText: row['search'] as String? ?? '',
       audioFileName: row['audio'] as String?,
     );

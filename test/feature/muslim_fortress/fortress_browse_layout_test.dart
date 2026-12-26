@@ -142,7 +142,7 @@ void main() {
         expect(
           find.descendant(
             of: sidebar,
-            matching: find.text(l10n.fortressAllChapters),
+            matching: find.text(l10n.fortressHisnTab),
           ),
           findsOneWidget,
         );

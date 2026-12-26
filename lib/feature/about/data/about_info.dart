@@ -79,6 +79,22 @@ const aboutContent = AboutContent(
       url: 'https://github.com/muslimpack/HisnElmoslem_App',
     ),
     AboutAcknowledgement(
+      name: 'Ruqayyah',
+      description: AboutText(
+        en: 'Ruqyah texts by Khalid al-Juraisi, digitised by muslimpack',
+        ar: 'نصوص الرقية لخالد الجريسي، من مشروع muslimpack',
+      ),
+      url: 'https://github.com/muslimpack/Ruqayyah',
+    ),
+    AboutAcknowledgement(
+      name: 'IslamHouse',
+      description: AboutText(
+        en: "Al-Qahtani's Quran and Sunnah duas, and Ibn Uthaymeen's morning and evening adhkar",
+        ar: 'أدعية الكتاب والسنة للقحطاني، وأذكار الصباح والمساء لابن عثيمين',
+      ),
+      url: 'https://islamhouse.com',
+    ),
+    AboutAcknowledgement(
       name: 'King Fahd Quran Printing Complex',
       description: AboutText(
         en: 'Mushaf and Quran fonts; separate source terms',

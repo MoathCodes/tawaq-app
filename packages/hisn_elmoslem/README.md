@@ -12,7 +12,7 @@ Works in **any Dart program** (CLI, server, tests) and in **Flutter apps** with 
 - **Structured content** with sealed classes (`HisnPlainLine`, `HisnQuranLine`) for switch-based rendering
 - **Quranic passages** parsed from `QuranText[(surah:ayah:ayah)]` markers into typed `HisnVerseRange` objects
 - **Takhreej / source** (`source`), **virtue** (`fadl`), and **authenticity** (`hokm`) on every item
-- **Commentary** (sharh, related hadith, benefit) from a separate database (~311 entries)
+- **Commentary** (sharh, related hadith, benefit) from a separate database (335 entries)
 - **Fake hadith warnings** — known weak or fabricated narrations (~20 entries)
 - **Remote audio URLs** from the `audio_url` column (no bundled MP3s)
 - **Full-text search** over titles and contents with three matching modes
@@ -29,9 +29,26 @@ Current bundled snapshot (see `assets/upstream.lock.json`):
 | Database | Tables | Rows |
 |---|---|---|
 | `hisn_elmoslem.db` | `titles`, `contents` | 135, 335 |
-| `commentary.db` | `commentary` | 311 |
+| `commentary.db` | `commentary` | 335 |
 | `fake_hadith.db` | `fakeHadith` | 20 |
 | `quran.ar.uthmani.v2.db` | `arabic_text` | 6236 |
+
+### Collections beside Hisn
+
+`collections.db` adds six chapters from four other books. It has the same
+`titles` and `contents` tables, and `HisnDatabase` reads both files as one, so
+every service returns both. `HisnTitle.collection` tells them apart. Title ids
+start at 1001 and item ids are the title id times 1000 plus the number in the
+source.
+
+Quran passages are stored as places, never as text. `QuranText[(2:255:255)]`
+marks whole ayat and `QuranWords[2:127:8-127:14]` marks words 8 to 14 of an
+ayah.
+
+`tool/content/build_adhkar_collections.py` in the Tawaq repository builds the
+file. Upstream sync does not touch it. Sources and terms are in
+`docs/content-sources.md`. Run the script again after a sync that adds Quran
+passages to Hisn, because it also holds their search words.
 
 ## Installation
 
@@ -110,7 +127,7 @@ HisnClient
 └── uthmani     → UthmaniTextResolver
          ↓
     HisnDatabase (sqlite3, read-only)
-    ├── hisn_elmoslem.db
+    ├── hisn_elmoslem.db + collections.db
     ├── commentary.db
     ├── fake_hadith.db
     └── quran.ar.uthmani.v2.db
@@ -463,6 +480,7 @@ import 'package:path_provider/path_provider.dart';
 const _assetPrefix = 'packages/hisn_elmoslem/assets/database/';
 const _files = [
   HisnDatabaseNames.hisn,
+  HisnDatabaseNames.collections,
   HisnDatabaseNames.commentary,
   HisnDatabaseNames.fakeHadith,
   HisnDatabaseNames.uthmani,
@@ -528,8 +546,8 @@ GitHub Actions workflow `.github/workflows/sync-hisn-upstream.yml` runs weekly (
 ```json
 {
   "source_repo": "https://github.com/muslimpack/HisnElmoslem_App",
-  "source_commit": "1d52411b6d8457630693a9394190ef30265e68f5",
-  "synced_at": "2026-06-03T04:28:12.230606Z",
+  "source_commit": "2883fbea9213be41020cb5cc831a45d0425c2bd5",
+  "synced_at": "2026-12-26T04:07:00.000Z",
   "databases": { ... }
 }
 ```

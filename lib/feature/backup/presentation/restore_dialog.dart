@@ -227,7 +227,7 @@ class _Counts extends StatelessWidget {
                   style.copyWith(fontWeight: FontWeight.w600),
                 ),
               ] else ...[
-                cell('${plan.countIn(id)}', style),
+                cell('${plan.countIn(id) ?? '–'}', style),
                 cell('${plan.countHere(id)}', style),
                 cell(
                   '${plan.countAfter(id, mode)}',

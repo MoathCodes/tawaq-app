@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
+import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 
 void main() {
@@ -19,7 +20,10 @@ void main() {
     expect(items.first.text, isNotEmpty);
   });
   test('unified search preserves symmetric Arabic chapter matching and source names', () async {
-    final client = await HisnClient.open();
+    final client = await HisnClient.openFromDirectory(
+      'packages/hisn_elmoslem/assets/database',
+      searchKey: normalizeArabicForSearch,
+    );
     addTearDown(client.close);
     final repository = FortressRepository(client);
     final chapter = repository.loadChapters()[3];

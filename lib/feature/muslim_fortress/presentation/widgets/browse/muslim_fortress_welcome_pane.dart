@@ -9,6 +9,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_stat
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_own_shortcuts.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -18,7 +19,7 @@ String _fortressCategoryMetaLine(
   AppLocalizations l10n,
 ) {
   return [
-    fortressRecurrenceLabel(category.recurrence, l10n),
+    fortressChapterCaption(category, l10n),
     l10n.fortressSupplicationCount(category.supplicationCount),
   ].join(' · ');
 }
@@ -66,7 +67,9 @@ class MuslimFortressWelcomePane extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _WelcomeHeader(),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.lg),
+              const FortressOwnShortcuts(),
+              const SizedBox(height: AppSpacing.xl),
               FTileGroup(
                 label: Text(l10n.fortressRecommendedNow),
                 description: repositoryAsync.hasValue &&
@@ -214,7 +217,7 @@ List<FTileMixin> _fortressCategoryTiles(
         semanticsLabel: FortressA11y.categoryCardLabel(
           l10n,
           title: categories[i].title,
-          recurrence: fortressRecurrenceLabel(categories[i].recurrence, l10n),
+          recurrence: fortressChapterCaption(categories[i], l10n),
           supplicationCount: categories[i].supplicationCount,
         ),
         onPress: () => ref

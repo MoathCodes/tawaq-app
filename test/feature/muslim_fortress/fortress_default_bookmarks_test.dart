@@ -96,6 +96,37 @@ void main() {
       expect(withFavorites.defaultBookmarksSeeded, isTrue);
     });
 
+    test('a new repository does not reload the settings', () async {
+      var repository = FortressRepository(client);
+      final container = ProviderContainer(
+        overrides: [
+          hiveCoreInitProvider.overrideWith((ref) async {}),
+          settingsStorageProvider.overrideWith(
+            (ref) async => Storage<String, String>.inMemory(),
+          ),
+          fortressRepositoryProvider.overrideWith((ref) => repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      final states = <AsyncValue<FortressScreenState>>[];
+      container.listen(
+        fortressScreenSettingsProvider,
+        (_, next) => states.add(next),
+      );
+      await pumpEventQueue();
+      expect(states.last.requireValue.defaultBookmarksSeeded, isTrue);
+
+      states.clear();
+      repository = FortressRepository(client);
+      container.invalidate(fortressRepositoryProvider);
+      await pumpEventQueue();
+      expect(
+        container.read(fortressRepositoryProvider).requireValue,
+        same(repository),
+      );
+      expect(states, isEmpty);
+    });
+
     test('settings seeds once when repo becomes ready after hydrate', () async {
       final storage = Storage<String, String>.inMemory();
       final repoCompleter = Completer<FortressRepository>();

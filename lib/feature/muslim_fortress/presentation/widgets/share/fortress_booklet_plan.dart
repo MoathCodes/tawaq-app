@@ -155,6 +155,15 @@ class FortressBookletPlan {
           dhikr: true,
           quran: item.isQuranicPassage && cursor == 0,
         );
+      // The reader of a shared page must see whose words these are.
+      if (item.isOwn) {
+        add(
+          'own',
+          l10n.fortressOwnWriter,
+          l10n.fortressOwnSharedNotice,
+          source: true,
+        );
+      }
       final details = commentary[item.contentId] ?? item.commentary;
       void study(
         FortressShareInclude include,
@@ -178,11 +187,13 @@ class FortressBookletPlan {
 
       if (options.contains(FortressShareInclude.virtue) && item.hasVirtue)
         add('virtue', l10n.fortressVirtue, item.virtue!, virtue: true);
-      if (options.contains(FortressShareInclude.source) && item.hasSource)
+      if (options.contains(FortressShareInclude.note) && item.hasNote)
+        add('note', l10n.fortressOwnNoteField, item.note!, virtue: true);
+      if (options.contains(FortressShareInclude.source))
         add(
           'source',
           '${l10n.fortressSourceReference} [${index + 1}]',
-          item.source!,
+          item.sourceText(l10n) ?? '',
           source: true,
         );
       study(
@@ -406,9 +417,11 @@ class FortressBookletPlan {
       text: style.fontFamily == FontFamily.uthmanicHafs
           ? fortressQuranDisplayText(text)
           : text,
-      style: style,
+      style: style.copyWith(
+        fontFamilyFallback: const [FontFamily.iBMPlexSansArabic],
+      ),
     ),
-    textDirection: TextDirection.rtl,
+    textDirection: dhikrDirection(text),
     textAlign: align,
     textScaler: TextScaler.noScaling,
   );
