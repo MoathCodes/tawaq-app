@@ -174,8 +174,14 @@ class _WeekDay extends ConsumerWidget {
     final key = calendarDayKeyFromDate(date);
     final selected = key == selectedKey;
     final logged = ref.watch(
-      prayerCompletionsForDateProvider(key)
-          .select((completions) => completions.value?.length ?? 0),
+      prayerCompletionsForDateProvider(key).select(
+        // Older versions could also log sunrise, which is no prayer.
+        (completions) => {
+          for (final completion in completions.value ?? const [])
+            if (kObligatoryPrayers.contains(completion.prayer))
+              completion.prayer,
+        }.length,
+      ),
     );
     final total = kObligatoryPrayers.length;
     final ink = selected ? colors.primaryForeground : colors.foreground;

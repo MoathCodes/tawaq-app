@@ -32,6 +32,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/offline_
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/range_repeat_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/sleep_timer_dialog.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_initialization_alert.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport_controls.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/segmented_seek_bar.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
@@ -233,6 +234,7 @@ class _DrawerPanel extends HookConsumerWidget {
           reciter: p.reciter,
           moshaf: p.moshaf,
           isInitializing: p.isInitializing,
+          failed: p.hasInitializationError,
         ),
       ),
     );
@@ -359,11 +361,20 @@ class _DrawerPanel extends HookConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: needsReciter
                           ? [
-                              const _DrawerIdle(),
+                              // The reciter list is empty until this is
+                              // solved, so the retry takes its place.
+                              if (meta.failed)
+                                const RecitationInitializationAlert()
+                              else
+                                const _DrawerIdle(),
                               const SizedBox(height: AppSpacing.xl),
                               actions,
                             ]
                           : [
+                              if (meta.failed) ...[
+                                const RecitationInitializationAlert(),
+                                const SizedBox(height: AppSpacing.lg),
+                              ],
                               _DrawerTransportSection(
                                 surahLeftSlot: surahLeftSlot,
                                 surahRightSlot: surahRightSlot,

@@ -197,7 +197,9 @@ class _TransportPill extends ConsumerWidget {
             !isLoading &&
             !isInitializing &&
             !playback.hasInitializationError;
-        final isRtl = Directionality.of(context) == TextDirection.rtl;
+        // The title bar is forced left-to-right for the window controls, so
+        // the language decides, as in the open player.
+        final isRtl = l10n.localeName == 'ar';
 
         return ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),

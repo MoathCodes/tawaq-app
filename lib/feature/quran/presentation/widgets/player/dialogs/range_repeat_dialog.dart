@@ -23,6 +23,7 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_initialization_alert.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/range_endpoint_row.dart';
@@ -240,17 +241,14 @@ class _RangeRepeatDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final initialization = ref.watch(
       recitationControllerProvider.select(
-        (state) => (
-          status: state.initializationStatus,
-          error: state.initializationError,
-        ),
+        (state) => state.initializationStatus,
       ),
     );
-    if (initialization.status == RecitationInitializationStatus.initializing) {
+    if (initialization == RecitationInitializationStatus.initializing) {
       return const _RangeRepeatDialogLoading();
     }
-    if (initialization.status == RecitationInitializationStatus.failed) {
-      return _RangeRepeatDialogFailure(error: initialization.error);
+    if (initialization == RecitationInitializationStatus.failed) {
+      return const _RangeRepeatDialogFailure();
     }
 
     final l10n = context.l10n;
@@ -597,41 +595,16 @@ class _RangeRepeatDialogLoading extends StatelessWidget {
   }
 }
 
-class _RangeRepeatDialogFailure extends ConsumerWidget {
-  const new({this.error});
-
-  final String? error;
+class _RangeRepeatDialogFailure extends StatelessWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    return TawaqDialogShell(
-      title: l10n.quranRangeTitle,
-      maxHeight: 720,
-      width: context.theme.breakpoints.md,
-      child: FAlert(
-        variant: .destructive,
-        icon: const Icon(FLucideIcons.triangleAlert),
-        title: Text(l10n.quranRecitationInitializationFailed),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(error!),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            FButton(
-              onPress: () => ref
-                  .read(recitationControllerProvider.notifier)
-                  .retryInitialization(),
-              child: Text(l10n.quranRecitationRetryInitialization),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TawaqDialogShell(
+    title: context.l10n.quranRangeTitle,
+    maxHeight: 720,
+    width: context.theme.breakpoints.md,
+    child: const RecitationInitializationAlert(),
+  );
 }
 
 /// State and callbacks for resolving range presets in the range/repeat dialog.
