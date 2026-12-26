@@ -31,6 +31,9 @@ class DesktopWindowController {
       await windowManager.close();
       return;
     }
+    // Destroying the window reports one more close. Acting on it would touch a
+    // window that no longer exists, which crashes on Linux.
+    if (isDesktopShuttingDown) return;
 
     final settings = _ref.read(desktopSettingsProvider).value;
     if (settings?.minimizeToTrayOnClose ?? true) {

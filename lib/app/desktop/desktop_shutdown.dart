@@ -15,6 +15,9 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 Future<void>? _shutdownFuture;
 var _readyToExit = false;
 
+/// Whether Tawaq is quitting. It stays true once the window is gone.
+bool get isDesktopShuttingDown => _shutdownFuture != null;
+
 /// A failed reflection flush keeps the window open and offers a real retry.
 final desktopQuitFailureProvider = NotifierProvider<DesktopQuitFailure, bool>(
   DesktopQuitFailure.new,
@@ -39,7 +42,8 @@ Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) {
   if (!isDesktopPlatform) return Future<void>.value();
   return _shutdownFuture ??= _runShutdownDesktop(ref, tray: tray).whenComplete(
     () {
-      _shutdownFuture = null;
+      // Only a quit that failed to save may be asked for again.
+      if (!_readyToExit) _shutdownFuture = null;
     },
   );
 }

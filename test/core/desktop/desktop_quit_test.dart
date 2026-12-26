@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/experimental/persist.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/app/desktop/desktop_shutdown.dart';
@@ -10,6 +11,7 @@ import 'package:tawaq/core/audio/audio_player_provider.dart';
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
 import 'package:tawaq/core/desktop/window_state_provider.dart';
+import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 
 class _Notes extends QuranNotesStore {
@@ -69,6 +71,8 @@ void main() {
         windowCalls.add(call.method);
         if (call.method == 'destroy') {
           await sendWindowEvent('hide');
+          // window_manager reports this close to the app's close handler.
+          await container.read(desktopWindowControllerProvider).requestClose();
           // macOS asks again when Tawaq itself ends the app.
           answerAfterDestroy = await container
               .read(desktopWindowControllerProvider)
@@ -85,6 +89,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         tawaqAudioServiceProvider.overrideWithValue(audio),
+        settingsStorageProvider.overrideWith((ref) async => Storage.inMemory()),
         quranNotesStoreProvider.overrideWith(
           () => _Notes(() async {
             flushes++;
@@ -120,8 +125,10 @@ void main() {
     saving.complete();
     await controller.quit();
     await pumpEventQueue();
-    // Closing sends window events. On Linux, asking a destroyed window for its
-    // state crashes the app.
+    await controller.requestClose();
+    await controller.quit();
+    // Closing sends window events. On Linux, any call to a destroyed window
+    // crashes the app.
     expect(windowCalls.last, 'destroy');
     expect(windowCalls.where((call) => call == 'destroy'), hasLength(1));
     expect(answerAfterDestroy, AppExitResponse.exit);
