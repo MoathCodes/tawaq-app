@@ -6,6 +6,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/core/audio/audio_player_provider.dart';
+import 'package:tawaq/core/desktop/window_state_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
@@ -13,6 +14,9 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 
 Future<void>? _shutdownFuture;
 var _readyToExit = false;
+
+/// Whether Tawaq is quitting. It stays true once the window is gone.
+bool get isDesktopShuttingDown => _shutdownFuture != null;
 
 /// A failed reflection flush keeps the window open and offers a real retry.
 final desktopQuitFailureProvider = NotifierProvider<DesktopQuitFailure, bool>(
@@ -38,7 +42,8 @@ Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) {
   if (!isDesktopPlatform) return Future<void>.value();
   return _shutdownFuture ??= _runShutdownDesktop(ref, tray: tray).whenComplete(
     () {
-      _shutdownFuture = null;
+      // Only a quit that failed to save may be asked for again.
+      if (!_readyToExit) _shutdownFuture = null;
     },
   );
 }
@@ -100,5 +105,6 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
       tray ?? ref.read(desktopTrayServiceProvider);
   await step('tray', trayService.dispose);
   _readyToExit = true;
+  ref.read(nativeWindowStateProvider.notifier).close();
   await windowManager.destroy();
 }
