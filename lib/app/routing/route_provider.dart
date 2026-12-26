@@ -21,7 +21,9 @@ import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/screens/prayer_calendar_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
+import 'package:tawaq/feature/prayer/presentation/screens/qibla_screen.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
 import 'package:tawaq/feature/quran/presentation/screens/edition_library_screen.dart';
@@ -50,7 +52,13 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
 /// Shell route that hosts the app's primary navigation destinations.
 @TypedShellRoute<AppShellRoute>(
   routes: [
-    TypedGoRoute<PrayerRoute>(path: '/prayer'),
+    TypedGoRoute<PrayerRoute>(
+      path: '/prayer',
+      routes: [
+        TypedGoRoute<PrayerCalendarRoute>(path: 'calendar'),
+        TypedGoRoute<QiblaRoute>(path: 'qibla'),
+      ],
+    ),
     TypedGoRoute<QuranRoute>(path: '/quran'),
     TypedGoRoute<TafsirReaderRoute>(path: kTafsirReaderPath),
     TypedGoRoute<EditionLibraryRoute>(path: kEditionLibraryPath),
@@ -101,9 +109,9 @@ abstract class AppNavigationRoute extends GoRouteData {
   /// e.g. showing a dialog — instead of changing the current route.
   void activate(BuildContext context) => go(context);
 
-  /// Whether this route matches [location].
+  /// Whether this route or one of its sub-routes matches [location].
   bool containsLocation(String? location) =>
-      location != null && path == location;
+      location != null && (path == location || location.startsWith('$path/'));
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
@@ -135,6 +143,50 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
     return PrayerScreen(
       onSetLocation: () =>
           const SettingsRoute(tab: kSettingsLocationTabKey).push<void>(context),
+      onOpenCalendar: () => const PrayerCalendarRoute().go(context),
+      onOpenQibla: () => const QiblaRoute().go(context),
+    );
+  }
+}
+
+/// Route for the prayer times calendar, opened from the prayer screen.
+@immutable
+class PrayerCalendarRoute extends GoRouteData with $PrayerCalendarRoute {
+  /// Creates the prayer calendar route.
+  const new();
+
+  @override
+  /// Shows the calendar without a transition, like the other destinations.
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return NoTransitionPage<void>(
+      key: state.pageKey,
+      child: PrayerCalendarScreen(
+        onBack: () => const PrayerRoute().go(context),
+        onSetLocation: () =>
+            const SettingsRoute(tab: kSettingsLocationTabKey)
+                .push<void>(context),
+      ),
+    );
+  }
+}
+
+/// Route for the Qibla page, opened from the prayer screen.
+@immutable
+class QiblaRoute extends GoRouteData with $QiblaRoute {
+  /// Creates the Qibla route.
+  const new();
+
+  @override
+  /// Shows the Qibla without a transition, like the other destinations.
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    return NoTransitionPage<void>(
+      key: state.pageKey,
+      child: QiblaScreen(
+        onBack: () => const PrayerRoute().go(context),
+        onSetLocation: () =>
+            const SettingsRoute(tab: kSettingsLocationTabKey)
+                .push<void>(context),
+      ),
     );
   }
 }

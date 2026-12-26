@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
+import 'package:tawaq/core/utils/hijri_format.dart' show kMaxHijriAdjustmentDays;
 import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
@@ -96,6 +97,17 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
   /// Sets whether to use 24-hour time format.
   void set24HourFormat({required bool value}) =>
       _commit((s) => s.copyWith(is24Hours: value), '24h format');
+
+  /// Moves every Hijri date by [days], within the supported range.
+  void setHijriAdjustment(int days) => _commit(
+    (s) => s.copyWith(
+      hijriAdjustmentDays: days.clamp(
+        -kMaxHijriAdjustmentDays,
+        kMaxHijriAdjustmentDays,
+      ),
+    ),
+    'Hijri adjustment',
+  );
 
   /// Sets the iqamah times for prayers.
   void setIqamahTimes(Map<Prayer, int> t) =>

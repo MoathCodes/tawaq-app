@@ -10,6 +10,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provi
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/calculation_method_selector.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/custom_parameters_content.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/hijri_adjustment_settings.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/prayer_iqamah_tile.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -198,6 +199,8 @@ class PrayerTimeSettings extends ConsumerWidget {
       spacing: AppSpacing.lg,
       children: [
         PrayerCalculationSettings(),
+        FDivider(),
+        HijriAdjustmentSettings(),
         FDivider(),
         PrayerIqamahSettings(showSaveButton: true),
       ],

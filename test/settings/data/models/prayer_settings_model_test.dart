@@ -188,5 +188,40 @@ void main() {
         expect(restored.adhanAdjustments[Prayer.fajr], -3);
       });
     });
+
+    group('Hijri adjustment', () {
+      test('is zero for settings saved before it existed', () {
+        final json = PrayerSettings.defaultSettings().toJson()
+          ..remove('hijri_adjustment');
+        expect(PrayerSettings.fromJson(json).hijriAdjustmentDays, 0);
+      });
+
+      test('survives a restart', () {
+        for (var days = -2; days <= 2; days++) {
+          final saved = PrayerSettings.defaultSettings()
+              .copyWith(hijriAdjustmentDays: days)
+              .toJson();
+          expect(PrayerSettings.fromJson(saved).hijriAdjustmentDays, days);
+        }
+      });
+
+      test('never leaves two days either way, whatever is on disk', () {
+        for (final (saved, expected) in [
+          (9, 2),
+          (-9, -2),
+          ('1', 0),
+          (null, 0),
+          (true, 0),
+        ]) {
+          final json = PrayerSettings.defaultSettings().toJson()
+            ..['hijri_adjustment'] = saved;
+          expect(
+            PrayerSettings.fromJson(json).hijriAdjustmentDays,
+            expected,
+            reason: '$saved',
+          );
+        }
+      });
+    });
   });
 }

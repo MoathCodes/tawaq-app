@@ -5537,6 +5537,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close comparison'**
   String get tafsirCompareClose;
+
+  /// No description provided for @prayerCalendarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get prayerCalendarOpen;
+
+  /// No description provided for @prayerCalendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times calendar'**
+  String get prayerCalendarTitle;
+
+  /// No description provided for @prayerCalendarByGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian months'**
+  String get prayerCalendarByGregorian;
+
+  /// No description provided for @prayerCalendarByHijri.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri months'**
+  String get prayerCalendarByHijri;
+
+  /// No description provided for @prayerCalendarPagingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages by'**
+  String get prayerCalendarPagingLabel;
+
+  /// No description provided for @prayerCalendarPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get prayerCalendarPreviousMonth;
+
+  /// No description provided for @prayerCalendarNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get prayerCalendarNextMonth;
+
+  /// No description provided for @prayerCalendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get prayerCalendarToday;
+
+  /// No description provided for @prayerCalendarChooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose month and year'**
+  String get prayerCalendarChooseMonth;
+
+  /// No description provided for @prayerCalendarYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get prayerCalendarYear;
+
+  /// No description provided for @prayerCalendarPreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get prayerCalendarPreviousYear;
+
+  /// No description provided for @prayerCalendarNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get prayerCalendarNextYear;
+
+  /// No description provided for @prayerCalendarYearRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a year from {first} to {last}.'**
+  String prayerCalendarYearRange(String first, String last);
+
+  /// No description provided for @prayerCalendarGregorianDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get prayerCalendarGregorianDate;
+
+  /// No description provided for @prayerCalendarHijriDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri'**
+  String get prayerCalendarHijriDate;
+
+  /// No description provided for @prayerCalendarHijriYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} AH'**
+  String prayerCalendarHijriYear(String year);
+
+  /// No description provided for @prayerCalendarWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get prayerCalendarWeekday;
+
+  /// No description provided for @prayerCalendarNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get prayerCalendarNotes;
+
+  /// No description provided for @prayerCalendarFastLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of the fast'**
+  String get prayerCalendarFastLength;
+
+  /// No description provided for @prayerCalendarFastLengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From Fajr to Maghrib'**
+  String get prayerCalendarFastLengthHint;
+
+  /// No description provided for @prayerCalendarHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String prayerCalendarHours(String hours);
+
+  /// No description provided for @prayerCalendarHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String prayerCalendarHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @prayerCalendarHoursMinutesSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}} {minutes, plural, =0{} =1{1 minute} other{{minutes} minutes}}'**
+  String prayerCalendarHoursMinutesSpoken(int hours, int minutes);
+
+  /// No description provided for @prayerCalendarNightSection.
+  ///
+  /// In en, this message translates to:
+  /// **'The night that follows'**
+  String get prayerCalendarNightSection;
+
+  /// No description provided for @prayerCalendarMiddleOfNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle of the night'**
+  String get prayerCalendarMiddleOfNight;
+
+  /// No description provided for @prayerCalendarLastThird.
+  ///
+  /// In en, this message translates to:
+  /// **'Last third begins'**
+  String get prayerCalendarLastThird;
+
+  /// No description provided for @prayerCalendarIqamahAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Iqamah {time}'**
+  String prayerCalendarIqamahAt(String time);
+
+  /// No description provided for @prayerCalendarEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get prayerCalendarEstimated;
+
+  /// No description provided for @prayerCalendarEstimatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.'**
+  String get prayerCalendarEstimatedHint;
+
+  /// No description provided for @prayerCalendarNoTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'No times for this day'**
+  String get prayerCalendarNoTimes;
+
+  /// No description provided for @prayerCalendarNoTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.'**
+  String get prayerCalendarNoTimesHint;
+
+  /// No description provided for @prayerCalendarHijriSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates follow the Umm al-Qura calendar.'**
+  String get prayerCalendarHijriSource;
+
+  /// No description provided for @prayerCalendarHijriSourceAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri dates follow the Umm al-Qura calendar, set {days}.'**
+  String prayerCalendarHijriSourceAdjusted(String days);
+
+  /// No description provided for @prayerCalendarLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the prayer times calendar'**
+  String get prayerCalendarLoading;
+
+  /// No description provided for @prayerCalendarLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not work out the prayer times for this month.'**
+  String get prayerCalendarLoadFailed;
+
+  /// No description provided for @prayerCalendarExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get prayerCalendarExport;
+
+  /// No description provided for @prayerCalendarCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get prayerCalendarCopyText;
+
+  /// No description provided for @prayerCalendarExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Spreadsheet (CSV)'**
+  String get prayerCalendarExportCsv;
+
+  /// No description provided for @prayerCalendarExportIcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar file (ICS)'**
+  String get prayerCalendarExportIcs;
+
+  /// No description provided for @prayerCalendarExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable page (PDF)'**
+  String get prayerCalendarExportPdf;
+
+  /// No description provided for @prayerCalendarCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Month copied'**
+  String get prayerCalendarCopied;
+
+  /// No description provided for @prayerCalendarCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the month. Try again.'**
+  String get prayerCalendarCopyFailed;
+
+  /// No description provided for @prayerCalendarSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar saved'**
+  String get prayerCalendarSaved;
+
+  /// No description provided for @prayerCalendarExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file. Try again.'**
+  String get prayerCalendarExportFailed;
+
+  /// No description provided for @prayerCalendarOccasionRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get prayerCalendarOccasionRamadan;
+
+  /// No description provided for @prayerCalendarOccasionEidAlFitr.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Fitr'**
+  String get prayerCalendarOccasionEidAlFitr;
+
+  /// No description provided for @prayerCalendarOccasionTasua.
+  ///
+  /// In en, this message translates to:
+  /// **'9 Muharram (Tasua)'**
+  String get prayerCalendarOccasionTasua;
+
+  /// No description provided for @prayerCalendarOccasionAshura.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashura'**
+  String get prayerCalendarOccasionAshura;
+
+  /// No description provided for @prayerCalendarOccasionArafah.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Arafah'**
+  String get prayerCalendarOccasionArafah;
+
+  /// No description provided for @prayerCalendarOccasionEidAlAdha.
+  ///
+  /// In en, this message translates to:
+  /// **'Eid al-Adha'**
+  String get prayerCalendarOccasionEidAlAdha;
+
+  /// No description provided for @prayerCalendarOccasionTashriq.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of Tashriq'**
+  String get prayerCalendarOccasionTashriq;
+
+  /// No description provided for @prayerCalendarOccasionWhiteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'White day'**
+  String get prayerCalendarOccasionWhiteDays;
+
+  /// No description provided for @hijriAdjustmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hijri date adjustment'**
+  String get hijriAdjustmentTitle;
+
+  /// No description provided for @hijriAdjustmentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.'**
+  String get hijriAdjustmentSubtitle;
+
+  /// No description provided for @hijriAdjustmentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, select, minus2{2 days behind} minus1{1 day behind} plus1{1 day ahead} plus2{2 days ahead} other{No change}}'**
+  String hijriAdjustmentValue(String value);
+
+  /// No description provided for @hijriAdjustmentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {date}'**
+  String hijriAdjustmentToday(String date);
+
+  /// No description provided for @hijriAdjustmentDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the Hijri date back one day'**
+  String get hijriAdjustmentDecrease;
+
+  /// No description provided for @hijriAdjustmentIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the Hijri date forward one day'**
+  String get hijriAdjustmentIncrease;
+
+  /// No description provided for @hijriAdjustmentIshaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With the Umm al-Qura method, the later Ramadan Isha follows this date too.'**
+  String get hijriAdjustmentIshaNote;
+
+  /// No description provided for @qiblaOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla'**
+  String get qiblaOpen;
+
+  /// No description provided for @qiblaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla direction'**
+  String get qiblaTitle;
+
+  /// No description provided for @qiblaDegrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}°'**
+  String qiblaDegrees(String degrees);
+
+  /// No description provided for @qiblaFromTrueNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'clockwise from true north'**
+  String get qiblaFromTrueNorth;
+
+  /// No description provided for @qiblaDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km to the Kaaba'**
+  String qiblaDistance(String distance);
+
+  /// No description provided for @qiblaTrueNorthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a magnetic compass'**
+  String get qiblaTrueNorthTitle;
+
+  /// No description provided for @qiblaTrueNorthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.'**
+  String get qiblaTrueNorthNote;
+
+  /// No description provided for @qiblaSunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find it with the sun today'**
+  String get qiblaSunTitle;
+
+  /// No description provided for @qiblaSunTowards.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is in the direction of the Qibla. Face the sun.'**
+  String get qiblaSunTowards;
+
+  /// No description provided for @qiblaSunOpposite.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.'**
+  String get qiblaSunOpposite;
+
+  /// No description provided for @qiblaSunNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun does not line up with the Qibla in daylight today.'**
+  String get qiblaSunNone;
+
+  /// No description provided for @qiblaSunSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'Never look straight at the sun. Use the shadow of an upright object.'**
+  String get qiblaSunSafety;
+
+  /// No description provided for @qiblaAtKaaba.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at the Kaaba'**
+  String get qiblaAtKaaba;
+
+  /// No description provided for @qiblaAtKaabaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved location is too close to the Kaaba for a bearing to help.'**
+  String get qiblaAtKaabaHint;
+
+  /// No description provided for @qiblaDialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Qibla dial. North is at the top. The Qibla is {degrees} degrees, {direction}.'**
+  String qiblaDialLabel(String degrees, String direction);
+
+  /// No description provided for @qiblaNorth.
+  ///
+  /// In en, this message translates to:
+  /// **'north'**
+  String get qiblaNorth;
+
+  /// No description provided for @qiblaNorthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'north-east'**
+  String get qiblaNorthEast;
+
+  /// No description provided for @qiblaEast.
+  ///
+  /// In en, this message translates to:
+  /// **'east'**
+  String get qiblaEast;
+
+  /// No description provided for @qiblaSouthEast.
+  ///
+  /// In en, this message translates to:
+  /// **'south-east'**
+  String get qiblaSouthEast;
+
+  /// No description provided for @qiblaSouth.
+  ///
+  /// In en, this message translates to:
+  /// **'south'**
+  String get qiblaSouth;
+
+  /// No description provided for @qiblaSouthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'south-west'**
+  String get qiblaSouthWest;
+
+  /// No description provided for @qiblaWest.
+  ///
+  /// In en, this message translates to:
+  /// **'west'**
+  String get qiblaWest;
+
+  /// No description provided for @qiblaNorthWest.
+  ///
+  /// In en, this message translates to:
+  /// **'north-west'**
+  String get qiblaNorthWest;
+
+  /// No description provided for @qiblaNorthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get qiblaNorthShort;
+
+  /// No description provided for @qiblaEastShort.
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get qiblaEastShort;
+
+  /// No description provided for @qiblaSouthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get qiblaSouthShort;
+
+  /// No description provided for @qiblaWestShort.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get qiblaWestShort;
 }
 
 class _AppLocalizationsDelegate

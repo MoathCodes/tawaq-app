@@ -1,6 +1,6 @@
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:hijri_date/hijri.dart';
 import 'package:logger/logger.dart';
+import 'package:tawaq/core/utils/hijri_format.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
 import 'package:tawaq/feature/prayer/domain/services/adhan_time_utils.dart';
@@ -9,24 +9,40 @@ import 'package:timezone/timezone.dart';
 /// Shared rounding policy for all prayer-time reads (live and historical).
 const kPrayerTimesRoundToMinutes = false;
 
-/// Computes prayer times for [anchor] using [inputs].
+/// Computes prayer times for [anchor]'s calendar day using [inputs].
+///
+/// Only the year, month and day of [anchor] matter, read as they stand. Pass a
+/// day already expressed in the prayer timezone.
 ///
 /// Does **not** apply user [PrayerTimeInputs.adhanAdjustments] — those are
-/// baked into the day timeline by [computePrayerDayBundle] after sunnah times
-/// are derived from the raw schedule.
+/// added by [computePrayerDaySchedule] after sunnah times are derived from the
+/// raw schedule.
 PrayerTimes computePrayerTimesForAnchor({
   required PrayerTimeInputs inputs,
   required DateTime anchor,
   Logger? log,
 }) {
   var times = PrayerTimes(
-    date: anchor,
+    // adhan_dart reaches the neighbouring days by adding 24 hours. From noon
+    // that always lands on the next or previous calendar day, including around
+    // the 23 and 25 hour days of a clock change. From midnight it does not.
+    date: DateTime(anchor.year, anchor.month, anchor.day, 12),
     coordinates: inputs.coordinates,
     calculationMethod: inputs.method,
     roundToMinutes: kPrayerTimesRoundToMinutes,
   );
 
-  if (HijriDate.fromDate(anchor).hMonth == 9 && inputs.method is UmmAlQura) {
+  // Umm al-Qura puts Isha 90 minutes after Maghrib, and 120 in Ramadan. The
+  // extra half hour belongs to the Ramadan people are actually fasting, so the
+  // rule follows the user's Hijri adjustment. Otherwise the app could say
+  // "1 Ramadan" while still using the Sha'ban Isha, and keep the late Isha on
+  // Eid night.
+  if (inputs.method is UmmAlQura &&
+      HijriFormat.resolve(
+            anchor,
+            adjustmentDays: inputs.hijriAdjustmentDays,
+          ).hMonth ==
+          9) {
     log?.d('Adjusting Isha for Ramadan');
     times = times.copyWith(isha: times.isha.add(const Duration(minutes: 30)));
   }
@@ -34,12 +50,33 @@ PrayerTimes computePrayerTimesForAnchor({
   return times;
 }
 
+/// Computes the schedule of one calendar [day] (year, month and day as given).
+///
+/// The single per-day computation behind the live Prayer screen, its past days
+/// and the prayer calendar, so all three show the same minute.
+///
+/// Sunnah night windows stay derived from the **unadjusted** schedule so
+/// middle/last-third of night do not shift with per-prayer adhan offsets.
+PrayerDaySchedule computePrayerDaySchedule({
+  required PrayerTimeInputs inputs,
+  required DateTime day,
+  Logger? log,
+}) {
+  final raw = computePrayerTimesForAnchor(
+    inputs: inputs,
+    anchor: day,
+    log: log,
+  );
+  return PrayerDaySchedule(
+    times: _applyAdhanAdjustments(raw, inputs.adhanAdjustments),
+    sunnah: SunnahTimes(raw),
+  );
+}
+
 /// Builds today/yesterday prayer bundles for the calendar day of [anchorNow].
 ///
 /// Obligatory adhan times in [PrayerDayBundle.today] / [PrayerDayBundle.yesterday]
 /// and [PrayerDayTimeline] include [PrayerTimeInputs.adhanAdjustments].
-/// Sunnah night windows stay derived from the **unadjusted** schedule so
-/// middle/last-third of night do not shift with per-prayer adhan offsets.
 PrayerDayBundle computePrayerDayBundle({
   required PrayerTimeInputs inputs,
   required TZDateTime anchorNow,
@@ -48,26 +85,15 @@ PrayerDayBundle computePrayerDayBundle({
   final location = inputs.location;
   final localNow = TZDateTime.from(anchorNow, location);
 
-  final rawToday = computePrayerTimesForAnchor(
-    inputs: inputs,
-    anchor: localNow,
-    log: log,
-  );
-  final rawYesterday = computePrayerTimesForAnchor(
-    inputs: inputs,
-    anchor: localNow.subtract(const Duration(days: 1)),
-    log: log,
-  );
-
-  // Sunnah from raw times — adjustments must not move night windows.
-  final todaySunnah = SunnahTimes(rawToday);
-  final yesterdaySunnah = SunnahTimes(rawYesterday);
-
-  final today = _applyAdhanAdjustments(rawToday, inputs.adhanAdjustments);
-  final yesterday = _applyAdhanAdjustments(
-    rawYesterday,
-    inputs.adhanAdjustments,
-  );
+  final PrayerDaySchedule(times: today, sunnah: todaySunnah) =
+      computePrayerDaySchedule(inputs: inputs, day: localNow, log: log);
+  final PrayerDaySchedule(times: yesterday, sunnah: yesterdaySunnah) =
+      computePrayerDaySchedule(
+        inputs: inputs,
+        // Calendar step, not 24 hours: the day before may be 23 or 25 long.
+        day: DateTime.utc(localNow.year, localNow.month, localNow.day - 1),
+        log: log,
+      );
 
   final timeline = PrayerDayTimeline(
     fajrToday: TZDateTime.from(today.fajr, location),
