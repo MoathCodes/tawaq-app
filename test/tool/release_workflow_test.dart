@@ -49,6 +49,8 @@ void main() {
         candidate['run'] as String,
         startsWith('flutter build $platform --release'),
       );
+      // PowerShell reported success without building anything.
+      if (platform == 'windows') expect(candidate['shell'], 'bash');
     }
   });
 

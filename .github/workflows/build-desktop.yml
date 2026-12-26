@@ -298,6 +298,8 @@ jobs:
       # Flutter Build (Manual 'build')
       - name: Candidate build (no upload)
         if: github.event.inputs.action == 'build'
+        # PowerShell ends this command at once, without a build or an error.
+        shell: bash
         run: flutter build windows --release --build-number ${{ env.BUILD_NUMBER }}
 
       # Packaging (Inno Setup EXE) - Only for release or build (not patch)
