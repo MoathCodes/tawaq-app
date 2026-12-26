@@ -183,6 +183,29 @@ abstract final class AppShortcut {
     activators: [plainShortcut(LogicalKeyboardKey.arrowUp)],
   );
 
+  static final quranBookmark = ShortcutDef(
+    id: 'quranBookmark',
+    category: AppShortcutCategory.quran,
+    scope: ShortcutScope.route,
+    routePath: '/quran',
+    activators: desktopModShortcut(
+      LogicalKeyboardKey.keyB,
+      includeRepeats: false,
+    ),
+  );
+
+  static final quranLibrary = ShortcutDef(
+    id: 'quranLibrary',
+    category: AppShortcutCategory.quran,
+    scope: ShortcutScope.route,
+    routePath: '/quran',
+    activators: desktopModShortcut(
+      LogicalKeyboardKey.keyB,
+      shift: true,
+      includeRepeats: false,
+    ),
+  );
+
   static final fortressCount = ShortcutDef(
     id: 'fortressCount',
     category: AppShortcutCategory.fortress,
@@ -280,6 +303,8 @@ abstract final class AppShortcut {
     quranZoomReset,
     quranAyahNext,
     quranAyahPrev,
+    quranBookmark,
+    quranLibrary,
     fortressCount,
     fortressUndo,
     fortressThikrNext,

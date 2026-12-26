@@ -1551,13 +1551,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerLocationRequiredTitle => 'حدّد موقعك';
 
   @override
-  String get prayerMethodRequiredSubtitle =>
-      'لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.';
-
-  @override
-  String get prayerMethodRequiredTitle => 'اختر طريقة الحساب';
-
-  @override
   String get prayerSettingsSubtitle => 'إعدادات الصلاة ومواقيتها ومتابعتها.';
 
   @override
@@ -3092,6 +3085,586 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsSummaryDisabled => 'متوقف';
 
   @override
+  String get quranBookmarkLibraryTitle => 'العلامات والختمة';
+
+  @override
+  String get quranBookmarkTab => 'العلامات';
+
+  @override
+  String get quranBookmarkAdd => 'إضافة علامة';
+
+  @override
+  String get quranBookmarkRemove => 'إزالة العلامة';
+
+  @override
+  String get quranBookmarkPageAdd => 'إضافة علامة لهذه الصفحة';
+
+  @override
+  String get quranBookmarkPageRemove => 'إزالة علامة هذه الصفحة';
+
+  @override
+  String quranBookmarkPageHasAyat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count آية معلَّمة في هذه الصفحة',
+      many: '$count آية معلَّمة في هذه الصفحة',
+      few: '$count آيات معلَّمة في هذه الصفحة',
+      two: 'آيتان معلَّمتان في هذه الصفحة',
+      one: 'آية معلَّمة في هذه الصفحة',
+      zero: '0 آية معلَّمة في هذه الصفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quranBookmarkAdded(String place) {
+    return 'أُضيفت علامة: $place';
+  }
+
+  @override
+  String quranBookmarkRemoved(String place) {
+    return 'أُزيلت العلامة: $place';
+  }
+
+  @override
+  String get quranBookmarkUndo => 'تراجع';
+
+  @override
+  String get quranBookmarkEdit => 'الوصف واللون';
+
+  @override
+  String get quranBookmarkLabelField => 'الوصف (اختياري)';
+
+  @override
+  String get quranBookmarkLabelHint => 'مثال: موضع حفظي';
+
+  @override
+  String get quranBookmarkColorField => 'اللون';
+
+  @override
+  String get quranBookmarkColorAccent => 'لون المظهر';
+
+  @override
+  String get quranBookmarkColorGreen => 'أخضر';
+
+  @override
+  String get quranBookmarkColorBlue => 'أزرق';
+
+  @override
+  String get quranBookmarkColorRose => 'وردي';
+
+  @override
+  String get quranBookmarkOrderMushaf => 'ترتيب المصحف';
+
+  @override
+  String get quranBookmarkOrderNewest => 'الأحدث أولًا';
+
+  @override
+  String quranBookmarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count علامة',
+      many: '$count علامة',
+      few: '$count علامات',
+      two: 'علامتان',
+      one: 'علامة واحدة',
+      zero: '0 علامة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranBookmarkEmptyTitle => 'لا توجد علامات بعد';
+
+  @override
+  String quranBookmarkEmptyHint(String shortcut) {
+    return 'حدِّد آية واضغط $shortcut لإضافة علامة عليها. وإذا لم تحدِّد آية فالعلامة للصفحة.';
+  }
+
+  @override
+  String get quranBookmarkOpen => 'فتح';
+
+  @override
+  String get quranBookmarkLoadFailed => 'تعذّر تحميل علاماتك.';
+
+  @override
+  String get quranBookmarkSaveFailed => 'تعذّر حفظ العلامة. لم يتغيّر شيء.';
+
+  @override
+  String get quranBookmarkOpenFailed => 'تعذّر فتح هذا الموضع.';
+
+  @override
+  String get quranBookmarkShortcutLabel => 'إضافة علامة أو إزالتها';
+
+  @override
+  String get quranBookmarkShortcutDescription =>
+      'علامة على الآية المحدَّدة، أو على الصفحة إن لم تُحدَّد آية';
+
+  @override
+  String get quranBookmarkLibraryShortcutLabel => 'العلامات والختمة';
+
+  @override
+  String get quranBookmarkLibraryShortcutDescription =>
+      'فتح علاماتك وخطة ختمتك';
+
+  @override
+  String get khatmahTab => 'الختمة';
+
+  @override
+  String get khatmahSetupTitle => 'خطة ختمة جديدة';
+
+  @override
+  String get khatmahSetupHint =>
+      'اختر موضع البداية ومقدار القراءة. فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.';
+
+  @override
+  String get khatmahStartFrom => 'البداية';
+
+  @override
+  String get khatmahStartBeginning => 'أول المصحف';
+
+  @override
+  String get khatmahStartJuz => 'جزء';
+
+  @override
+  String get khatmahStartSurah => 'سورة';
+
+  @override
+  String khatmahStartCurrentPage(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String get khatmahPace => 'المقدار';
+
+  @override
+  String khatmahPaceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+      zero: '0 يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahPaceJuz => 'جزء كل يوم';
+
+  @override
+  String get khatmahPaceCustomDays => 'مدة أخرى';
+
+  @override
+  String get khatmahPaceCustomPages => 'صفحات كل يوم';
+
+  @override
+  String get khatmahDaysField => 'أيام الختمة';
+
+  @override
+  String get khatmahPagesField => 'صفحات اليوم';
+
+  @override
+  String get khatmahFewer => 'أقل';
+
+  @override
+  String get khatmahMore => 'أكثر';
+
+  @override
+  String khatmahPageRange(int from, int to) {
+    return 'الصفحات من $from إلى $to';
+  }
+
+  @override
+  String khatmahSinglePage(int page) {
+    return 'الصفحة $page';
+  }
+
+  @override
+  String khatmahSurahRange(String first, String last) {
+    return '$first إلى $last';
+  }
+
+  @override
+  String khatmahSummaryDaily(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة كل يوم',
+      many: '$count صفحة كل يوم',
+      few: '$count صفحات كل يوم',
+      two: 'صفحتان كل يوم',
+      one: 'صفحة كل يوم',
+      zero: '0 صفحة كل يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahSummaryDailyRange(int from, int to) {
+    return 'من $from إلى $to صفحة كل يوم';
+  }
+
+  @override
+  String khatmahSummaryFinish(String days, String date) {
+    return '$days، وتنتهي في $date';
+  }
+
+  @override
+  String get khatmahStart => 'ابدأ الختمة';
+
+  @override
+  String get khatmahToday => 'ورد اليوم';
+
+  @override
+  String get khatmahTodayDone => 'أتممتَ ورد اليوم';
+
+  @override
+  String get khatmahNothingDue => 'لا ورد عليك اليوم';
+
+  @override
+  String khatmahNextPortion(String pages) {
+    return 'التالي: $pages';
+  }
+
+  @override
+  String get khatmahMarkToday => 'قرأتُ ورد اليوم';
+
+  @override
+  String get khatmahMarkNext => 'قرأتُ الورد التالي';
+
+  @override
+  String khatmahMarkThroughPage(int page) {
+    return 'قرأتُ حتى الصفحة $page';
+  }
+
+  @override
+  String khatmahOpenPage(int page) {
+    return 'فتح الصفحة $page';
+  }
+
+  @override
+  String get khatmahUndoMark => 'التراجع عن آخر تأكيد';
+
+  @override
+  String khatmahProgress(int read, int total) {
+    return 'قرأتَ $read من $total صفحة';
+  }
+
+  @override
+  String khatmahDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي $count يومًا',
+      many: 'بقي $count يومًا',
+      few: 'بقيت $count أيام',
+      two: 'بقي يومان',
+      one: 'بقي يوم واحد',
+      zero: '0 يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahFinishDate => 'تاريخ الختم';
+
+  @override
+  String get khatmahStatus => 'الحالة';
+
+  @override
+  String get khatmahTimeLeft => 'المدة الباقية';
+
+  @override
+  String get khatmahOnTrack => 'ملتزم بالموعد';
+
+  @override
+  String khatmahBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متأخّر بـ$count صفحة',
+      many: 'متأخّر بـ$count صفحة',
+      few: 'متأخّر بـ$count صفحات',
+      two: 'متأخّر بصفحتين',
+      one: 'متأخّر بصفحة واحدة',
+      zero: '0 صفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متقدّم بـ$count صفحة',
+      many: 'متقدّم بـ$count صفحة',
+      few: 'متقدّم بـ$count صفحات',
+      two: 'متقدّم بصفحتين',
+      one: 'متقدّم بصفحة واحدة',
+      zero: '0 صفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahDatePassed =>
+      'مضى تاريخ الختم الأول. تقرأ الآن وردًا واحدًا من الخطة كل يوم حتى النهاية.';
+
+  @override
+  String get khatmahMissedTitle => 'إذا فاتك يوم';
+
+  @override
+  String get khatmahKeepDate => 'تثبيت تاريخ الختم';
+
+  @override
+  String get khatmahKeepDateHint =>
+      'توزَّع الصفحات الباقية على الأيام الباقية.';
+
+  @override
+  String get khatmahKeepPortion => 'تثبيت ورد اليوم';
+
+  @override
+  String get khatmahKeepPortionHint => 'يتأخّر تاريخ الختم.';
+
+  @override
+  String get khatmahRestart => 'البدء من جديد';
+
+  @override
+  String get khatmahRestartTitle => 'أتبدأ هذه الختمة من جديد؟';
+
+  @override
+  String khatmahRestartBody(int page) {
+    return 'تبدأ الخطة اليوم من الصفحة $page، ويُمحى ما أكّدتَه من القراءة.';
+  }
+
+  @override
+  String get khatmahRestarted => 'بدأت الختمة من جديد اليوم';
+
+  @override
+  String get khatmahDelete => 'حذف الخطة';
+
+  @override
+  String get khatmahDeleteTitle => 'أتحذف هذه الخطة؟';
+
+  @override
+  String get khatmahDeleteBody =>
+      'تُحذف الخطة وما أكّدتَه من القراءة. وتبقى الختمات المكتملة.';
+
+  @override
+  String get khatmahDeleted => 'حُذفت خطة الختمة';
+
+  @override
+  String get khatmahAllRead => 'قرأتَ كل صفحات هذه الخطة';
+
+  @override
+  String get khatmahAllReadHint => 'أنهِ الختمة لتُحفظ في قائمتك وتبدأ غيرها.';
+
+  @override
+  String get khatmahFinish => 'إنهاء الختمة';
+
+  @override
+  String get khatmahFinished => 'اكتملت الختمة وحُفظت';
+
+  @override
+  String khatmahCompletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ختمة مكتملة',
+      many: '$count ختمة مكتملة',
+      few: '$count ختمات مكتملة',
+      two: 'ختمتان مكتملتان',
+      one: 'ختمة مكتملة واحدة',
+      zero: '0 ختمة مكتملة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahCompletedOn(String date) {
+    return 'اكتملت في $date';
+  }
+
+  @override
+  String get khatmahRemoveCompleted => 'إزالة من القائمة';
+
+  @override
+  String get khatmahRemoved => 'أُزيلت الختمة';
+
+  @override
+  String get khatmahLoadFailed => 'تعذّر تحميل ختمتك.';
+
+  @override
+  String get khatmahSaveFailed => 'تعذّر حفظ التغيير. لم يتغيّر شيء.';
+
+  @override
+  String get backupTabTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupSectionTitle => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get backupSectionSubtitle =>
+      'احفظ نسخة من بياناتك في ملف واحد، أو انقلها إلى جهاز آخر.';
+
+  @override
+  String get backupPrivacyTitle => 'يحتوي الملف على موقعك وخواطرك الشخصية';
+
+  @override
+  String get backupPrivacyBody =>
+      'الملف غير مشفّر، ويمكن لكل من يفتحه أن يقرأها.';
+
+  @override
+  String get backupIncludes => 'محتوى الملف';
+
+  @override
+  String get backupExcludes =>
+      'ليس في الملف: التلاوات المنزّلة، وعمليات البحث الأخيرة في الأحاديث، وإعداد الفتح عند تسجيل الدخول.';
+
+  @override
+  String get backupCreate => 'حفظ نسخة احتياطية';
+
+  @override
+  String get backupCreating => 'جارٍ الحفظ…';
+
+  @override
+  String get backupRestore => 'الاستعادة من ملف';
+
+  @override
+  String get backupFileType => 'نسخة تواق الاحتياطية';
+
+  @override
+  String get backupSaved => 'حُفظت النسخة الاحتياطية';
+
+  @override
+  String get backupSaveFailed =>
+      'تعذّر حفظ النسخة الاحتياطية. اختر مكانًا آخر وحاول مجددًا.';
+
+  @override
+  String get backupPickerFailed => 'تعذّر فتح نافذة اختيار الملفات.';
+
+  @override
+  String get backupSafetyCopies => 'فتح نسخ الأمان';
+
+  @override
+  String get backupReviewTitle => 'أتستعيد هذه النسخة؟';
+
+  @override
+  String backupMadeOn(String date, String version) {
+    return 'أُنشئت في $date بتواق $version';
+  }
+
+  @override
+  String get backupSectionSettings => 'الإعدادات والموقع';
+
+  @override
+  String get backupSectionPrayerHistory => 'سجل الصلوات';
+
+  @override
+  String get backupSectionQuranNotes => 'خواطر القرآن';
+
+  @override
+  String get backupSectionQuranBookmarks => 'علامات القرآن';
+
+  @override
+  String get backupSectionKhatmahs => 'خطط الختمة';
+
+  @override
+  String get backupSectionHadithFavorites => 'الأحاديث المحفوظة';
+
+  @override
+  String get backupSectionFortressFavorites => 'أبواب الحصن المفضلة';
+
+  @override
+  String get backupMerge => 'دمج';
+
+  @override
+  String get backupMergeHint =>
+      'يضيف ما ينقص هذا الجهاز ولا يحذف منه شيئًا. وتبقى إعداداته وختمته الجارية كما هي.';
+
+  @override
+  String get backupReplace => 'استبدال';
+
+  @override
+  String get backupReplaceHint =>
+      'يجعل بيانات هذا الجهاز مطابقة للملف، ويُحذف منه كل ما ليس في الملف.';
+
+  @override
+  String get backupColumnFile => 'في الملف';
+
+  @override
+  String get backupColumnHere => 'هنا الآن';
+
+  @override
+  String get backupColumnAfter => 'بعد الاستعادة';
+
+  @override
+  String get backupSettingsKept => 'تبقى';
+
+  @override
+  String get backupSettingsReplaced => 'تُستبدل';
+
+  @override
+  String get backupSafetyNote => 'تُحفظ أولًا نسخة أمان من بيانات هذا الجهاز.';
+
+  @override
+  String get backupApplyMerge => 'دمج النسخة';
+
+  @override
+  String get backupApplyReplace => 'استبدال بياناتي';
+
+  @override
+  String get backupApplying => 'جارٍ الاستعادة. أبقِ تواق مفتوحًا.';
+
+  @override
+  String get backupRestored => 'استُعيدت بياناتك';
+
+  @override
+  String get backupRestoredHint => 'بياناتك السابقة محفوظة في نسخ الأمان.';
+
+  @override
+  String get backupProblemTitle => 'لم يُستعَد هذا الملف';
+
+  @override
+  String get backupProblemForeign => 'هذا الملف ليس نسخة احتياطية من تواق.';
+
+  @override
+  String get backupProblemNewer =>
+      'أُنشئت هذه النسخة بإصدار أحدث من تواق. حدِّث تواق ثم حاول مجددًا.';
+
+  @override
+  String get backupProblemDamaged => 'النسخة تالفة أو عُدِّلت خارج تواق.';
+
+  @override
+  String get backupProblemUnreadable =>
+      'تعذّر فتح الملف. تأكّد من وجوده ومن صلاحية قراءته.';
+
+  @override
+  String get backupProblemUnchanged => 'لم يتغيّر شيء على هذا الجهاز.';
+
+  @override
+  String get backupRestoreRolledBack =>
+      'تعثّرت الاستعادة قبل أن تكتمل، فأُعيدت بياناتك كما كانت.';
+
+  @override
+  String get backupRestoreInterrupted =>
+      'تعثّرت الاستعادة ولم يمكن التراجع عنها بعد. أغلق تواق وافتحه من جديد لإعادة بياناتك.';
+
+  @override
+  String get prayerMethodRequiredSubtitle =>
+      'لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.';
+
+  @override
+  String get prayerMethodRequiredTitle => 'اختر طريقة الحساب';
+
+  @override
   String get editionLibraryTitle => 'التفاسير والترجمات';
 
   @override
@@ -3588,4 +4161,101 @@ class AppLocalizationsAr extends AppLocalizations {
   String hadithAbuDawud(String number) {
     return 'سنن أبي داود $number، صححه الألباني';
   }
+
+  @override
+  String get reminderSectionTitle => 'التذكيرات';
+
+  @override
+  String get reminderSectionSubtitle =>
+      'إشعارات بلا صوت ما دام توّاق يعمل. كلها متوقفة حتى تفعّلها. وكتم تنبيهات الصلاة يكتمها أيضًا.';
+
+  @override
+  String get reminderBeforeAdhan => 'قبل الأذان';
+
+  @override
+  String get reminderOff => 'متوقف';
+
+  @override
+  String reminderMinutesBefore(int count, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبله بـ $minutes دقيقة',
+      few: 'قبله بـ $minutes دقائق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reminderBeforeAdhanTitle(int count, String prayer, String minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بقي على $prayer $minutes دقيقة',
+      few: 'بقي على $prayer $minutes دقائق',
+      two: 'بقيت على $prayer دقيقتان',
+      one: 'بقيت على $prayer دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderMorningAdhkar => 'أذكار الصباح';
+
+  @override
+  String reminderMorningAdhkarHint(String minutes) {
+    return 'بعد الفجر بـ $minutes دقيقة';
+  }
+
+  @override
+  String get reminderEveningAdhkar => 'أذكار المساء';
+
+  @override
+  String reminderEveningAdhkarHint(String minutes) {
+    return 'بعد العصر بـ $minutes دقيقة';
+  }
+
+  @override
+  String get reminderKahf => 'سورة الكهف يوم الجمعة';
+
+  @override
+  String reminderKahfHint(String minutes, String number) {
+    return 'بعد الشروق بـ $minutes دقيقة. اختلف العلماء في حديثها: صححه الألباني (صحيح الجامع $number)، ورجّح غيره وقفه على الصحابي.';
+  }
+
+  @override
+  String get reminderOpen => 'فتح';
+
+  @override
+  String get reminderFastingGroup => 'أيام الصيام، في الليلة التي قبلها';
+
+  @override
+  String get reminderFastMondayThursday => 'الاثنين والخميس';
+
+  @override
+  String get reminderFastWhiteDays => 'الأيام البيض: ١٣ و١٤ و١٥ من كل شهر هجري';
+
+  @override
+  String get reminderFastAshuraDays => 'تاسوعاء وعاشوراء: ٩ و١٠ محرم';
+
+  @override
+  String get reminderFastingTitle => 'غدًا يوم صيام تطوع';
+
+  @override
+  String get reminderFastMonday => 'الاثنين';
+
+  @override
+  String get reminderFastThursday => 'الخميس';
+
+  @override
+  String get reminderFastWhiteDay => 'من الأيام البيض';
+
+  @override
+  String get reminderFastTasua => 'تاسوعاء';
+
+  @override
+  String get reminderFastAshura => 'عاشوراء';
+
+  @override
+  String get reminderFastArafah => 'يوم عرفة';
 }
