@@ -183,20 +183,20 @@ jobs:
         run: flutter build macos --release --build-number ${{ env.BUILD_NUMBER }}
 
       - name: Flutter build (Intel)
-        if: matrix.architecture == 'x64' && github.event.inputs.action != 'patch'
+        if: matrix.architecture == 'x64' && github.event.inputs.action == 'build'
         run: flutter build macos --release --build-number ${{ env.BUILD_NUMBER }}
 
       # Packaging (.dmg) - Only for release or build (not patch)
       - name: Ad-hoc sign
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         run: codesign --force --deep --sign - --entitlements macos/Runner/Release.entitlements build/macos/Build/Products/Release/Tawaq.app
 
       - name: Install create-dmg
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         run: brew install create-dmg
 
       - name: Package DMG
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         run: |
           mkdir -p dist
           create-dmg \
@@ -212,7 +212,7 @@ jobs:
           || test $? -eq 2
 
       - name: Package installer archive
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         run: |
           VERSION="$(sed -n "s/^version: *\([^+]*\).*/\1/p" pubspec.yaml | head -n1)"
           ARCHIVE_ROOT="tawaq-${VERSION}-macos-${{ matrix.architecture }}"
@@ -226,12 +226,12 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "$STAGING" "dist/$ARCHIVE_ROOT-installer.zip"
 
       - name: Record actual candidate toolchain
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         shell: bash
         run: python3 tool/release/record_toolchain.py --platform macos-${{ matrix.architecture }} --output dist/toolchain-macos-${{ matrix.architecture }}.json --tool 'shorebird=shorebird --version' --tool 'create-dmg=brew list --versions create-dmg' --tool 'xcode=xcodebuild -version'
 
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         with:
           name: tawaq-macos-${{ matrix.architecture }}
           path: dist/*
@@ -304,24 +304,24 @@ jobs:
 
       # Packaging (Inno Setup EXE) - Only for release or build (not patch)
       - name: Install Inno Setup
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         shell: pwsh
         run: choco install innosetup -y --no-progress
 
       - name: Package EXE installer
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         shell: pwsh
         run: |
           $version = (Select-String -Path pubspec.yaml -Pattern '^version: (.+)\+').Matches[0].Groups[1].Value
           iscc /DAppVersion="$version" /DBuildNumber="$env:BUILD_NUMBER" tool/packaging/inno-setup.iss
 
       - name: Record actual candidate toolchain
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         shell: bash
         run: python3 tool/release/record_toolchain.py --platform windows-x64 --output dist/toolchain-windows-x64.json --tool 'shorebird=shorebird --version' --tool 'inno-setup=powershell -NoProfile -Command "(Get-Item (Get-Command iscc).Source).VersionInfo.FileVersion"'
 
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         with:
           name: tawaq-windows
           path: |
@@ -403,7 +403,7 @@ jobs:
 
       # Packaging (.deb, .rpm, .pkg.tar.zst, portable ZIP) - Only for release or build (not patch)
       - name: Package Linux installers and portable ZIP
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         run: |
           bash tool/packaging/build-deb.sh
           bash tool/packaging/build-rpm.sh
@@ -424,12 +424,12 @@ jobs:
           )
 
       - name: Record actual candidate toolchain
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         shell: bash
         run: python3 tool/release/record_toolchain.py --platform linux-x64 --output dist/toolchain-linux-x64.json --tool 'shorebird=shorebird --version' --tool 'clang=clang --version' --tool 'cmake=cmake --version' --tool 'rpm=rpm --version' --tool 'zstd=zstd --version'
 
       - uses: actions/upload-artifact@v4
-        if: github.event.inputs.action != 'patch'
+        if: github.event.inputs.action == 'build'
         with:
           name: tawaq-linux
           path: |
@@ -693,6 +693,13 @@ jobs:
           # private for an operator to inspect/withdraw; it is never announced.
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release already exists; inspect it before retrying" >&2
+            exit 1
+          fi
+          # --target does not move an existing tag, and the source archives
+          # come from the tag.
+          TAGGED="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n1 | cut -f1)"
+          if [[ -n "$TAGGED" && "$TAGGED" != "$GITHUB_SHA" ]]; then
+            echo "Tag $TAG already points at $TAGGED, not at the reviewed $GITHUB_SHA" >&2
             exit 1
           fi
           gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" \

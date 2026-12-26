@@ -64,10 +64,12 @@ class LinuxInstallerTests(Sandbox):
 
         autostart = self.home / '.config/autostart/me.moathdev.tawaq.desktop'
         autostart.parent.mkdir(parents=True)
-        autostart.write_text('[Desktop Entry]')
-        self.assertEqual(self.run_script(self.archive / 'install.sh', '--uninstall').returncode, 0)
-        self.assertFalse((self.home / '.local/opt/tawaq').exists())
-        self.assertFalse(autostart.exists())
+        for app, stays in [(self.home / '.local/opt/tawaq', False), (Path('/opt/tawaq'), True)]:
+            autostart.write_text(f'[Desktop Entry]\nExec="{app}/Tawaq" --autostart\n')
+            result = self.run_script(self.archive / 'install.sh', '--uninstall')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((self.home / '.local/opt/tawaq').exists())
+            self.assertEqual(autostart.exists(), stays, 'only the entry of this copy goes')
 
     def test_names_the_packages_for_missing_sound_libraries(self):
         write_command(self.bin, 'ldd', '''
@@ -91,7 +93,9 @@ class BootstrapTests(Sandbox):
         """A curl that answers from files instead of the network."""
         site = self.root / 'site'
         site.mkdir()
-        (site / 'releases').write_text(json.dumps(releases))
+        # One release to a page, so that finding a later one needs paging.
+        for page, release in enumerate([*releases, None], start=1):
+            (site / f'releases-{page}').write_text(json.dumps([release] if release else []))
         if latest is not None:
             (site / 'latest').write_text(json.dumps(latest))
         for name, data in dict(files).items():
@@ -102,7 +106,9 @@ while [[ $# -gt 0 ]]; do
   case "$1" in -o) output="$2"; shift ;; --retry|--retry-delay) shift ;; -*) ;; *) url="$1" ;; esac
   shift
 done
-name="${{url##*/}}"; file="{site}/${{name%%\\?*}}"
+name="${{url##*/}}"
+[[ "$name" != *page=* ]] || name="releases-${{name##*page=}}"
+file="{site}/$name"
 [[ -f "$file" ]] || exit 22
 if [[ -n "$output" ]]; then cp "$file" "$output"; else cat "$file"; fi''')
 

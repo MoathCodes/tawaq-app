@@ -39,8 +39,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 remove_installation() {
+  # A system package shares the login entry's name and may own it now.
+  if grep -qF "$install_root/" "$autostart_file" 2>/dev/null; then
+    rm -f "$autostart_file"
+  fi
   rm -rf "$install_root"
-  rm -f "$desktop_file" "$autostart_file"
+  rm -f "$desktop_file"
   find "$icon_root" -path '*/apps/tawaq.png' -delete 2>/dev/null || true
   update-desktop-database "$desktop_dir" 2>/dev/null || true
   printf 'Removed %s.\n' "$display_name"

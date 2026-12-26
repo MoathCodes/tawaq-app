@@ -41,10 +41,13 @@ esac
 # The latest stable release, or else the newest beta that has this platform.
 latest="$(curl -fsSL "$api/latest" 2>/dev/null || true)"
 download_url="$(asset_url "$latest" "$asset_expression")"
-if [[ -z "$download_url" ]]; then
-  releases="$(curl -fsSL "$api?per_page=20")" || fail 'Could not reach the Tawaq release service.'
+page=1
+while [[ -z "$download_url" ]]; do
+  releases="$(curl -fsSL "$api?per_page=100&page=$page")" || fail 'Could not reach the Tawaq release service.'
+  [[ "$releases" == *'"tag_name"'* ]] || break
   download_url="$(asset_url "$releases" "$asset_expression")"
-fi
+  page=$((page + 1))
+done
 [[ -n "$download_url" ]] || fail "No Tawaq release has an installer for this computer yet. See https://github.com/$repo/releases"
 checksums_url="${download_url%/*}/SHA256SUMS"
 archive_name="${download_url##*/}"
