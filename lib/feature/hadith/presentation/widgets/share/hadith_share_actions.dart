@@ -13,6 +13,7 @@ class HadithShareActions extends StatelessWidget {
     required this.hadith,
     this.favoriteButton,
     this.trailingAction,
+    this.iconsOnly = false,
     super.key,
   });
 
@@ -20,29 +21,52 @@ class HadithShareActions extends StatelessWidget {
   final Widget? favoriteButton;
   final Widget? trailingAction;
 
+  /// Drops the visible labels, for a list where every row repeats them.
+  final bool iconsOnly;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    Widget action({
+      required IconData icon,
+      required String label,
+      required VoidCallback onPress,
+    }) => iconsOnly
+        ? FTooltip(
+            tipBuilder: (_, _) => Text(label),
+            child: FButton.icon(
+              variant: .ghost,
+              semanticsLabel: label,
+              onPress: onPress,
+              child: Icon(
+                icon,
+                size: 18,
+                color: context.theme.colors.mutedForeground,
+              ),
+            ),
+          )
+        : FButton(
+            mainAxisSize: MainAxisSize.min,
+            size: .sm,
+            variant: .ghost,
+            prefix: Icon(icon, size: 16),
+            semanticsLabel: label,
+            onPress: onPress,
+            child: Flexible(child: Text(label)),
+          );
     return Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        FButton(
-          mainAxisSize: MainAxisSize.min,
-          size: .sm,
-          variant: .ghost,
-          prefix: const Icon(FLucideIcons.share2, size: 16),
-          semanticsLabel: l10n.hadithShare,
+        action(
+          icon: FLucideIcons.share2,
+          label: l10n.hadithShare,
           onPress: () => showHadithShareDialog(context, hadith),
-          child: Flexible(child: Text(l10n.hadithShare)),
         ),
-        FButton(
-          mainAxisSize: MainAxisSize.min,
-          size: .sm,
-          variant: .ghost,
-          prefix: const Icon(FLucideIcons.copy, size: 16),
-          semanticsLabel: l10n.menuCopyText,
+        action(
+          icon: FLucideIcons.copy,
+          label: l10n.menuCopyText,
           onPress: () async {
             try {
               await Clipboard.setData(
@@ -60,7 +84,6 @@ class HadithShareActions extends StatelessWidget {
               }
             }
           },
-          child: Flexible(child: Text(l10n.menuCopyText)),
         ),
         ?favoriteButton,
         ?trailingAction,

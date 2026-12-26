@@ -120,7 +120,7 @@ void main() {
       await mount(tester);
       final remove = find.byWidgetPredicate(
         (widget) =>
-            widget is FButton &&
+            widget is FTappable &&
             widget.semanticsLabel ==
                 hadithRemoveRecentSearchSemanticsLabel('saved search', l10n),
       );
@@ -133,7 +133,7 @@ void main() {
       await tester.tap(remove);
       await tester.pumpAndSettle();
       expect(find.text('saved search'), findsNothing);
-      expect(find.text(l10n.hadithNoRecentSearches), findsOneWidget);
+      expect(find.text(l10n.hadithClearAllRecents), findsNothing);
       expect(persisted, isEmpty);
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant({TargetPlatform.linux}));
@@ -163,7 +163,7 @@ void main() {
       fail = false;
       await clear();
       expect(find.text('saved search'), findsNothing);
-      expect(find.text(l10n.hadithNoRecentSearches), findsOneWidget);
+      expect(find.text(l10n.hadithClearAllRecents), findsNothing);
       expect(persisted, isEmpty);
       expect(tester.takeException(), isNull);
     }, variant: TargetPlatformVariant({TargetPlatform.linux}));

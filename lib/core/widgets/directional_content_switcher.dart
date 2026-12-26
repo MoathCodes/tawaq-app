@@ -17,7 +17,7 @@ class DirectionalContentSwitcher extends StatelessWidget {
   /// Active item key (drives [ValueKey]).
   final Object? currentKey;
 
-  /// `1` for previous, `-1` for next.
+  /// `1` for previous, `-1` for next. Next enters from the reading end.
   final int slideDirection;
 
   /// Content for the active item.
@@ -41,7 +41,7 @@ class DirectionalContentSwitcher extends StatelessWidget {
 
         final dir =
             slideDirection.toDouble() *
-            (Directionality.of(context) == TextDirection.rtl ? -1 : 1);
+            (Directionality.of(context) == TextDirection.rtl ? 1 : -1);
         final slide = animation.drive(
           Tween<Offset>(
             begin: Offset(dir * 0.18, 0),

@@ -48,13 +48,13 @@ class QuranLibraryDialog extends HookWidget {
           ],
         ),
       ),
-      child: Flexible(
-        child: SizedBox(
-          height: dialogConstraints(context, preferredHeight: 620).maxHeight,
-          child: tab.value == 0
-              ? BookmarksView(onOpened: close)
-              : KhatmahView(onOpened: close),
-        ),
+      // The lists scroll to the dialog's edge and bring their own gutter.
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: dialogConstraints(context, preferredHeight: 620).maxHeight,
+        child: tab.value == 0
+            ? BookmarksView(onOpened: close)
+            : KhatmahView(onOpened: close),
       ),
     );
   }

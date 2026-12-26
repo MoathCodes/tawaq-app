@@ -107,9 +107,7 @@ Widget _app({
       ayahCount: 7,
     ),
   );
-  final mushaf = MushafReaderController.withRepository(
-    repository: repository,
-  );
+  final mushaf = MushafReaderController.withRepository(repository: repository);
   return ProviderScope(
     overrides: [
       recitationControllerProvider.overrideWith(
@@ -158,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('اقتراح'), findsOneWidget);
-    expect(find.text('حفظ المدى'), findsOneWidget);
+    expect(find.text('تشغيل المدى'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -178,20 +176,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Suggested'), findsNothing);
-    expect(find.text('Save range'), findsOneWidget);
+    expect(find.text('Play range'), findsOneWidget);
     expect(find.text('Select reciter'), findsOneWidget);
-    final saveButton = find.ancestor(
-      of: find.text('Save range'),
+    final playButton = find.ancestor(
+      of: find.text('Play range'),
       matching: find.byType(FButton),
     );
-    expect(
-      tester.widget<FButton>(saveButton).onPress,
-      isNull,
-    );
+    expect(tester.widget<FButton>(playButton).onPress, isNull);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows a disabled save action while initializing', (
+  testWidgets('shows a disabled play action while initializing', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -203,8 +198,8 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Range & repeat for memorization'), findsOneWidget);
-    expect(find.text('Save range'), findsOneWidget);
+    expect(find.text('Range & repeat'), findsOneWidget);
+    expect(find.text('Play range'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

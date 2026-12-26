@@ -236,7 +236,7 @@ class PrayerCalendarTable extends HookWidget {
       decoration: BoxDecoration(
         color: colors.card,
         borderRadius: theme.radii.lg,
-        border: Border.all(color: colors.border),
+        border: Border.all(color: context.theme.surfaces.hairline),
       ),
       child: ClipRRect(
         borderRadius: theme.radii.lg,
@@ -390,7 +390,9 @@ class _HeaderRow extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.secondary,
-          border: Border(bottom: BorderSide(color: colors.border)),
+          border: Border(
+            bottom: BorderSide(color: context.theme.surfaces.hairline),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -579,7 +581,7 @@ class _DayRow extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: colors.border.withValues(alpha: 0.6)),
+          bottom: BorderSide(color: context.theme.surfaces.hairline),
         ),
       ),
       child: Column(

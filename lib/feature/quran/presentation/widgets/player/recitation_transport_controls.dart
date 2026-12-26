@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Visual density for shared recitation transport controls.
@@ -34,7 +35,7 @@ class RecitationTransportIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
     final iconSize = switch (density) {
-      RecitationTransportDensity.compact => 18.0,
+      RecitationTransportDensity.compact => 16.0,
       RecitationTransportDensity.expanded => 24.0,
     };
 
@@ -83,8 +84,8 @@ class RecitationPlayButton extends StatelessWidget {
     final colors = context.theme.colors;
     final (size, iconSize, progressSize) = switch (density) {
       RecitationTransportDensity.compact => (
-        36.0,
-        18.0,
+        30.0,
+        15.0,
         FCircularProgressSizeVariant.sm,
       ),
       RecitationTransportDensity.expanded => (
@@ -112,8 +113,8 @@ class RecitationPlayButton extends StatelessWidget {
               isEnded
                   ? FLucideIcons.rotateCcw
                   : isPlaying
-                  ? FLucideIcons.pause
-                  : FLucideIcons.play,
+                  ? TawaqIcons.pause
+                  : TawaqIcons.play,
               size: iconSize,
               color: enabled
                   ? colors.primaryForeground
@@ -155,10 +156,7 @@ class RecitationPlayButton extends StatelessWidget {
     );
 
     if (tooltip == null) return tappable;
-    return FTooltip(
-      tipBuilder: (_, _) => Text(tooltipLabel),
-      child: tappable,
-    );
+    return FTooltip(tipBuilder: (_, _) => Text(tooltipLabel), child: tappable);
   }
 }
 
@@ -181,7 +179,7 @@ SkipControl leftSkipControl({
   required SkipAction skipNext,
   required String previousLabel,
   required String nextLabel,
-  IconData icon = FLucideIcons.skipBack,
+  IconData icon = TawaqIcons.skipBack,
 }) {
   if (isRtl) {
     return (icon: icon, label: nextLabel, onPress: skipNext);
@@ -199,7 +197,7 @@ SkipControl rightSkipControl({
   required SkipAction skipNext,
   required String previousLabel,
   required String nextLabel,
-  IconData icon = FLucideIcons.skipForward,
+  IconData icon = TawaqIcons.skipForward,
 }) {
   if (isRtl) {
     return (icon: icon, label: previousLabel, onPress: skipPrevious);
@@ -340,8 +338,8 @@ class RecitationTransportControls extends StatelessWidget {
           if (showSkip) ...[
             RecitationTransportIcon(
               icon: leftSlot.icon,
-              tooltip: rightSlot.label,
-              onPress: rightSlot.onPress,
+              tooltip: leftSlot.label,
+              onPress: leftSlot.onPress,
               density: density,
             ),
             SizedBox(width: gap),
@@ -361,8 +359,8 @@ class RecitationTransportControls extends StatelessWidget {
             SizedBox(width: gap),
             RecitationTransportIcon(
               icon: rightSlot.icon,
-              tooltip: leftSlot.label,
-              onPress: leftSlot.onPress,
+              tooltip: rightSlot.label,
+              onPress: rightSlot.onPress,
               density: density,
             ),
           ],

@@ -51,21 +51,21 @@ class MacOSWindowControls extends StatelessWidget {
           _MacOSControlButton(
             color: const Color(0xFFFF5F57), // Red
             hoverColor: const Color(0xFFFF4A40),
-            icon: Icons.close,
+            icon: FLucideIcons.x,
             semanticsLabel: ShellA11y.windowClose(l10n),
             onPressed: onClose,
           ),
           _MacOSControlButton(
             color: const Color(0xFFFFBD2E), // Yellow
             hoverColor: const Color(0xFFFFAA00),
-            icon: Icons.minimize,
+            icon: FLucideIcons.minus,
             semanticsLabel: ShellA11y.windowMinimize(l10n),
             onPressed: onMinimize,
           ),
           _MacOSControlButton(
             color: const Color(0xFF28CA42), // Green
             hoverColor: const Color(0xFF00FF57),
-            icon: Icons.fullscreen,
+            icon: FLucideIcons.maximize2,
             semanticsLabel: isMaximized
                 ? ShellA11y.windowRestore(l10n)
                 : ShellA11y.windowMaximize(l10n),
@@ -155,7 +155,7 @@ class WindowControls extends ConsumerWidget {
       textDirection: TextDirection.ltr,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 6,
+        spacing: 2,
         children: children.reversed.toList(),
       ),
     );

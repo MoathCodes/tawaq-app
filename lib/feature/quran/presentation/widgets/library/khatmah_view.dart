@@ -5,8 +5,10 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -48,7 +50,12 @@ class KhatmahView extends HookConsumerWidget {
     }
     return SingleChildScrollView(
       controller: scroll,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        TawaqDialogShell.gutter,
+        0,
+        TawaqDialogShell.gutter,
+        TawaqDialogShell.gutter,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
@@ -116,7 +123,7 @@ class _ActiveKhatmah extends ConsumerWidget {
                     style: typography.body.sm,
                   ),
                 ),
-                Text('$percent%', style: muted),
+                Text(localizedDigits(l10n, '$percent%'), style: muted),
               ],
             ),
             FDeterminateProgress(

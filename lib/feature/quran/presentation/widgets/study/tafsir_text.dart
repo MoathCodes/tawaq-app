@@ -124,7 +124,7 @@ class TafsirExcerpt extends HookWidget {
             alignment: AlignmentDirectional.centerStart,
             child: FButton(
               size: .sm,
-              variant: shown.length < parts.length ? .secondary : .ghost,
+              variant: shown.length < parts.length ? .secondary : .outline,
               mainAxisSize: .min,
               prefix: const Icon(FLucideIcons.maximize2),
               onPress: onOpenReader,
@@ -337,7 +337,7 @@ class _PoemBlock extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.secondary.withAlpha(theme.isDark ? 40 : 55),
           borderRadius: theme.radii.sm,
-          border: Border.all(color: colors.border.withAlpha(90)),
+          border: Border.all(color: colors.border.faded(0.35)),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(

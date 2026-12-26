@@ -32,7 +32,7 @@ Widget _quranInlineSelectPrefix(BuildContext context, String label) {
           child: VerticalDivider(
             width: 1,
             thickness: 1,
-            color: colors.border.withValues(alpha: 0.65),
+            color: colors.border.faded(0.65),
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
@@ -122,9 +122,7 @@ class QuranDivisionSearchSelect<T> extends StatelessWidget {
 
     final select = FSelect<T>.searchBuilder(
       enabled: ready && enabled,
-      label: showLabel && !inlineLabel
-          ? Text(fieldName)
-          : const SizedBox.shrink(),
+      label: showLabel && !inlineLabel ? Text(fieldName) : null,
       prefixBuilder: inlineLabel
           ? _quranInlineSelectPrefixBuilder(fieldName)
           : null,

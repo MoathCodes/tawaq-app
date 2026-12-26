@@ -97,8 +97,10 @@ void main() {
     for (final (button, path) in [
       ('prayer-open-calendar', '/prayer/calendar'),
       ('prayer-open-qibla', '/prayer/qibla'),
+      ('prayer-sidebar-calendar', '/prayer/calendar'),
+      ('prayer-sidebar-qibla', '/prayer/qibla'),
     ]) {
-      testWidgets('$path opens, and leaves by the button or Escape', (
+      testWidgets('$button opens $path, and leaves by the button or Escape', (
         tester,
       ) async {
         final page = await PrayerPageHarness.pump(tester, path: '/prayer');

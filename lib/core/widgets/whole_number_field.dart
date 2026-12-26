@@ -4,7 +4,6 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// Whole number from 1 to [max]. Empty input reports null.
 class WholeNumberField extends HookWidget {
@@ -33,24 +32,25 @@ class WholeNumberField extends HookWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final controller = useTextEditingController(text: '${value ?? ''}');
+    final focusNode = useFocusNode();
+    useListenable(focusNode);
     void step(int delta) {
       final next = ((value ?? 0) + delta).clamp(1, max);
       controller.text = '$next';
       onChanged(next);
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.sm,
+    return StepperFrame(
+      highlighted: focusNode.hasFocus,
       children: [
         NumericStepButton(
           icon: FLucideIcons.minus,
           enabled: (value ?? 0) > 1,
-          semanticsLabel: '$label: ${l10n.khatmahFewer}',
+          label: '$label: ${l10n.khatmahFewer}',
           onPress: () => step(-1),
         ),
         SizedBox(
-          width: 88,
+          width: 64,
           child: Semantics(
             label: label,
             child: FTextField(
@@ -61,7 +61,14 @@ class WholeNumberField extends HookWidget {
                   if (number != value) onChanged(number);
                 },
               ),
+              focusNode: focusNode,
+              size: .sm,
               textAlign: TextAlign.center,
+              style: const .delta(
+                border: FVariants.all(InputBorder.none),
+                contentPadding: .value(EdgeInsets.only(top: 9, bottom: 7)),
+                color: FVariants.all(Colors.transparent),
+              ),
               keyboardType: TextInputType.number,
               inputFormatters: [_NumberFormatter(max)],
             ),
@@ -70,7 +77,7 @@ class WholeNumberField extends HookWidget {
         NumericStepButton(
           icon: FLucideIcons.plus,
           enabled: (value ?? 0) < max,
-          semanticsLabel: '$label: ${l10n.khatmahMore}',
+          label: '$label: ${l10n.khatmahMore}',
           onPress: () => step(1),
         ),
       ],

@@ -27,38 +27,30 @@ void main() {
         );
       });
 
-      test(
-        'onTime returns blended color between primary and mutedForeground',
-        () {
-          final color = CompletionStatus.onTime.getBadgeColor(lightColors);
-
-          expect(color, isNot(equals(lightColors.primary)));
-          expect(color, isNot(equals(lightColors.mutedForeground)));
-          expect(color, isNot(equals(Colors.transparent)));
+      test('each lesser status is a clearly lighter step of the last', () {
+        for (final colors in [lightColors, darkColors]) {
+          double distance(CompletionStatus status) =>
+              (status.getBadgeColor(colors).computeLuminance() -
+                      colors.card.computeLuminance())
+                  .abs();
           expect(
-            color,
-            Color.lerp(lightColors.primary, lightColors.mutedForeground, 0.35),
+            distance(CompletionStatus.jamaah),
+            greaterThan(distance(CompletionStatus.onTime) * 1.2),
           );
-        },
-      );
-
-      test('late returns further blended color toward mutedForeground', () {
-        final color = CompletionStatus.late.getBadgeColor(lightColors);
-
-        expect(color, isNot(equals(lightColors.primary)));
-        expect(
-          color,
-          Color.lerp(lightColors.primary, lightColors.mutedForeground, 0.65),
-        );
+          expect(
+            distance(CompletionStatus.onTime),
+            greaterThan(distance(CompletionStatus.late) * 1.5),
+          );
+        }
       });
 
-      test('missed returns mostly mutedForeground blend', () {
+      test('missed is a faint neutral', () {
         final color = CompletionStatus.missed.getBadgeColor(lightColors);
 
         expect(color, isNot(equals(lightColors.primary)));
         expect(
           color,
-          Color.lerp(lightColors.primary, lightColors.mutedForeground, 0.85),
+          Color.lerp(lightColors.card, lightColors.mutedForeground, 0.2),
         );
       });
 
@@ -145,10 +137,7 @@ void main() {
           CompletionStatus.jamaah.trackerCycleNext,
           CompletionStatus.onTime,
         );
-        expect(
-          CompletionStatus.onTime.trackerCycleNext,
-          CompletionStatus.late,
-        );
+        expect(CompletionStatus.onTime.trackerCycleNext, CompletionStatus.late);
         expect(CompletionStatus.late.trackerCycleNext, isNull);
         expect(CompletionStatus.missed.trackerCycleNext, isNull);
       });

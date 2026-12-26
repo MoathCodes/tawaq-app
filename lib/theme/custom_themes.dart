@@ -10,13 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// light "Manuscript" theme tuned for readability and contrast.
 ///
 /// **Design Philosophy:**
-/// Both themes share the same visual language - warm manuscript/parchment
-/// aesthetic with rich golden accents. The dark theme is designed as a
-/// true "inverted" version of the light theme, not a separate design.
+/// Both themes share one language: parchment, ink and gold leaf. Light mode
+/// lays paper cards on a parchment canvas. Dark mode raises warm ink planes
+/// from a near-black canvas.
 class ManuscriptTheme {
-  static const double _primaryHue = 42;
-  static const double _warmHue = 35;
-
   /// Dark manuscript theme with both touch and desktop variants.
   static final FPlatformThemeData darkManuscript = FPlatformThemeData(
     touch: () => _darkThemeData(touch: true),
@@ -33,72 +30,48 @@ class ManuscriptTheme {
     final colors = FColors(
       brightness: Brightness.dark,
       systemOverlayStyle: SystemUiOverlayStyle.light,
-      barrier: Colors.black.withValues(alpha: 0.75),
-      background: const HSLColor.fromAHSL(1, _warmHue, 0.08, 0.11).toColor(),
-      foreground: const HSLColor.fromAHSL(1, 40, 0.30, 0.90).toColor(),
-      primary: const HSLColor.fromAHSL(1, _primaryHue, 0.80, 0.50).toColor(),
-      primaryForeground: const HSLColor.fromAHSL(
-        1,
-        _warmHue,
-        0.10,
-        0.08,
-      ).toColor(),
-      secondary: const HSLColor.fromAHSL(1, _warmHue, 0.10, 0.18).toColor(),
-      card: const HSLColor.fromAHSL(1, _warmHue, 0.09, 0.15).toColor(),
-      secondaryForeground: const HSLColor.fromAHSL(1, 40, 0.25, 0.88).toColor(),
-      muted: const HSLColor.fromAHSL(1, _warmHue, 0.08, 0.20).toColor(),
-      mutedForeground: const HSLColor.fromAHSL(1, 38, 0.15, 0.60).toColor(),
-      destructive: const HSLColor.fromAHSL(1, 0, 0.72, 0.66).toColor(),
-      destructiveForeground: const HSLColor.fromAHSL(
-        1,
-        _warmHue,
-        0.10,
-        0.08,
-      ).toColor(),
-      error: const HSLColor.fromAHSL(1, 5, 0.75, 0.66).toColor(),
-      errorForeground: const HSLColor.fromAHSL(
-        1,
-        _warmHue,
-        0.10,
-        0.08,
-      ).toColor(),
-      border: const HSLColor.fromAHSL(1, _warmHue, 0.10, 0.22).toColor(),
+      barrier: const Color(0xFF0B0907).withValues(alpha: 0.72),
+      background: const Color(0xFF1A1714),
+      foreground: const Color(0xFFF2EADB),
+      primary: const Color(0xFFE2AE45),
+      primaryForeground: const Color(0xFF1F1709),
+      secondary: const Color(0xFF312B23),
+      secondaryForeground: const Color(0xFFEBE2D1),
+      card: const Color(0xFF24201B),
+      muted: const Color(0xFF2B2620),
+      mutedForeground: const Color(0xFFB3A48D),
+      destructive: const Color(0xFFF0897B),
+      destructiveForeground: const Color(0xFF2A0F0B),
+      error: const Color(0xFFF0897B),
+      errorForeground: const Color(0xFF2A0F0B),
+      border: const Color(0xFF3D362C),
     );
 
     return _buildThemeData(colors: colors, touch: touch);
   }
 
   static FThemeData _lightThemeData({required bool touch}) {
+    // Cards are paper laid on parchment, so they are lighter than the canvas.
+    // Every text role keeps 4.5:1 on canvas, card, secondary and muted; see
+    // manuscript_theme_contrast_test.dart.
     final colors = FColors(
       brightness: Brightness.light,
       systemOverlayStyle: SystemUiOverlayStyle.dark,
-      barrier: Colors.black.withValues(alpha: 0.15),
-      background: const HSLColor.fromAHSL(1, 40, 0.40, 0.95).toColor(),
-      foreground: const HSLColor.fromAHSL(1, 25, 0.45, 0.18).toColor(),
-      // Keep the gold accent warm and saturated while giving it enough depth
-      // for both primary text on cards and its light foreground on controls.
-      // This accent is also used for compact metadata labels and status copy
-      // on the light secondary/muted surfaces, not only for borders and icons.
-      // Keep the gold hue while giving those active labels a 4.5:1 floor.
-      primary: const HSLColor.fromAHSL(1, _primaryHue, 0.85, 0.23).toColor(),
-      primaryForeground: const HSLColor.fromAHSL(1, 45, 0.30, 0.98).toColor(),
-      secondary: const HSLColor.fromAHSL(1, 38, 0.30, 0.84).toColor(),
-      card: const HSLColor.fromAHSL(1, _primaryHue, 0.28, 0.88).toColor(),
-      secondaryForeground: const HSLColor.fromAHSL(1, 25, 0.40, 0.22).toColor(),
-      muted: const HSLColor.fromAHSL(1, 38, 0.25, 0.86).toColor(),
-      // This role is used for normal metadata and supporting copy on card,
-      // secondary, and muted surfaces, so it must remain readable on each.
-      mutedForeground: const HSLColor.fromAHSL(1, 25, 0.30, 0.35).toColor(),
-      destructive: const HSLColor.fromAHSL(1, 0, 0.72, 0.45).toColor(),
-      destructiveForeground: const HSLColor.fromAHSL(
-        1,
-        45,
-        0.30,
-        0.98,
-      ).toColor(),
-      error: const HSLColor.fromAHSL(1, 5, 0.78, 0.42).toColor(),
-      errorForeground: const HSLColor.fromAHSL(1, 45, 0.30, 0.98).toColor(),
-      border: const HSLColor.fromAHSL(1, 35, 0.25, 0.72).toColor(),
+      barrier: const Color(0xFF33241A).withValues(alpha: 0.28),
+      background: const Color(0xFFFAF6EC),
+      foreground: const Color(0xFF33241A),
+      primary: const Color(0xFF7F5207),
+      primaryForeground: const Color(0xFFFFFBF2),
+      secondary: const Color(0xFFEFE5D1),
+      secondaryForeground: const Color(0xFF46331F),
+      card: const Color(0xFFFFFDF8),
+      muted: const Color(0xFFF3ECDD),
+      mutedForeground: const Color(0xFF6B5644),
+      destructive: const Color(0xFFA8322A),
+      destructiveForeground: const Color(0xFFFFFBF2),
+      error: const Color(0xFFA8322A),
+      errorForeground: const Color(0xFFFFFBF2),
+      border: const Color(0xFFE0D3BA),
     );
 
     return _buildThemeData(colors: colors, touch: touch);

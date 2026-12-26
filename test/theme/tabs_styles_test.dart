@@ -39,42 +39,21 @@ void main() {
       }
 
       final radii = [
-        for (final tabs in [
-          theme.tabs.standard,
-          theme.tabs.compact,
-          theme.tabs.primary,
-        ]) ...[radiusOf(tabs.decoration), radiusOf(tabs.indicatorDecoration)],
+        for (final tabs in [theme.tabs.standard, theme.tabs.compact]) ...[
+          radiusOf(tabs.decoration),
+          radiusOf(tabs.indicatorDecoration),
+        ],
       ];
 
       expect(radii, everyElement(theme.radii.md));
     });
 
-    test('primary tints the indicator with the palette primary', () {
-      final theme = _theme();
-      final indicator = theme.tabs.primary.indicatorDecoration;
-
-      expect(indicator, isA<ShapeDecoration>());
+    test('every density shares one look', () {
+      final tabs = _theme().tabs;
+      expect(tabs.compact.decoration, tabs.standard.decoration);
       expect(
-        (indicator as ShapeDecoration).color,
-        theme.colors.primary.withValues(alpha: 0.18),
-      );
-      expect(
-        theme.tabs.standard.indicatorDecoration,
-        isNot(theme.tabs.primary.indicatorDecoration),
-      );
-    });
-
-    test('compact reuses the primary treatment at a smaller scale', () {
-      final theme = _theme();
-
-      expect(theme.tabs.compact.decoration, theme.tabs.primary.decoration);
-      expect(
-        theme.tabs.compact.indicatorDecoration,
-        theme.tabs.primary.indicatorDecoration,
-      );
-      expect(
-        theme.tabs.compact.minHeight,
-        lessThan(theme.tabs.primary.minHeight),
+        tabs.compact.indicatorDecoration,
+        tabs.standard.indicatorDecoration,
       );
     });
 
@@ -93,8 +72,8 @@ void main() {
     });
 
     test('label styles follow the persisted app text scale', () {
-      final small = _theme(textScale: 0.9).tabs.primary;
-      final large = _theme(textScale: 1.2).tabs.primary;
+      final small = _theme(textScale: 0.9).tabs.standard;
+      final large = _theme(textScale: 1.2).tabs.standard;
 
       expect(
         large.labelTextStyle.resolve({}).fontSize,

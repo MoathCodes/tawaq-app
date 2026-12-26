@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
@@ -264,10 +265,7 @@ class _TasbihCounter extends HookConsumerWidget {
         ),
         Text(
           phrase.isOwn
-              ? [
-                  l10n.fortressOwnNotice,
-                  ?phrase.sourceText(l10n),
-                ].join('\n')
+              ? [l10n.fortressOwnNotice, ?phrase.sourceText(l10n)].join('\n')
               : '${phrase.collection.book(l10n)} · ${phrase.category}\n'
                     '${phrase.sourceText(l10n)}',
           textAlign: TextAlign.center,
@@ -285,12 +283,12 @@ class _TasbihCounter extends HookConsumerWidget {
         Text(l10n.fortressTasbihTarget, style: muted),
         for (final preset in _presetTargets)
           targetButton(
-            '$preset',
+            localizedDigits(l10n, '$preset'),
             preset == target,
             () => unawaited(run((store) => store.setTarget(id, preset))),
           ),
         targetButton(
-          custom ? '$target' : l10n.fortressTasbihOther,
+          custom ? localizedDigits(l10n, '$target') : l10n.fortressTasbihOther,
           custom,
           () => unawaited(chooseTarget()),
         ),
@@ -320,7 +318,7 @@ class _TasbihCounter extends HookConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: FittedBox(
                 child: Text(
-                  '$inRound',
+                  localizedDigits(l10n, '$inRound'),
                   style: theme.typography.body.xl3.copyWith(
                     fontSize: size * .29,
                     fontFeatures: const [FontFeature.tabularFigures()],
@@ -331,7 +329,7 @@ class _TasbihCounter extends HookConsumerWidget {
             ),
             if (target != 0)
               Text(
-                '$inRound / $target',
+                localizedDigits(l10n, '$inRound / $target'),
                 textDirection: TextDirection.ltr,
                 style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
@@ -340,7 +338,12 @@ class _TasbihCounter extends HookConsumerWidget {
           ],
         ),
         Text(
-          target == 0 ? '' : l10n.fortressTasbihRounds(row?.rounds ?? 0),
+          target == 0
+              ? ''
+              : localizedDigits(
+                  l10n,
+                  l10n.fortressTasbihRounds(row?.rounds ?? 0),
+                ),
           style: muted,
         ),
         Row(
@@ -463,7 +466,7 @@ class _Total extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              '$value',
+              localizedDigits(context.l10n, '$value'),
               style: theme.typography.body.lg.copyWith(
                 fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],

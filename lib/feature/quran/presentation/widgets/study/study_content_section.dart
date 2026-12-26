@@ -137,10 +137,7 @@ class StudyContentSection<T> extends StatelessWidget {
     return asyncValue.when(
       loading: () => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _selectorHeader(context, sourceSelector),
-          const FCircularProgress(),
-        ],
+        children: [_selectorHeader(sourceSelector), const FCircularProgress()],
       ),
       error: (_, _) => _statusColumn(
         context,
@@ -169,10 +166,7 @@ class StudyContentSection<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _selectorHeader(context, sourceSelector),
-              contentBuilder(data),
-            ],
+            children: [_selectorHeader(sourceSelector), contentBuilder(data)],
           ),
         );
         if (reduceMotion(context)) return content;
@@ -208,24 +202,15 @@ class StudyContentSection<T> extends StatelessWidget {
 
   Widget _statusColumn(BuildContext context, Widget status) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [_selectorHeader(context, sourceSelector), status],
+    children: [_selectorHeader(sourceSelector), status],
   );
 
-  Widget _selectorHeader(BuildContext context, Widget selector) {
-    final colors = context.theme.colors;
+  Widget _selectorHeader(Widget selector) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(alignment: AlignmentDirectional.centerStart, child: selector),
-          const SizedBox(height: AppSpacing.sm),
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: colors.border.withValues(alpha: 0.55),
-          ),
-        ],
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: selector,
       ),
     );
   }

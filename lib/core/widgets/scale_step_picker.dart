@@ -9,7 +9,7 @@ const List<double> kDefaultScalePreviewSizes = <double>[12, 14, 16, 18];
 
 /// Compact chip-style picker for discrete scale presets.
 ///
-/// Renders options in a [Wrap] with optional typographic previews instead of
+/// Renders options as even columns with optional typographic previews instead of
 /// large block buttons.
 class ScaleStepPicker extends StatelessWidget {
   /// Creates a [ScaleStepPicker].
@@ -44,21 +44,38 @@ class ScaleStepPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return NonSelectable(
-      child: Wrap(
-        spacing: AppSpacing.sm,
-        runSpacing: AppSpacing.sm,
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            _wrapStep(i, _ScaleStepChip(
-              label: labels[i],
-              selected: selectedIndex == i,
-              enabled: enabled,
-              previewSize: previewSizes != null && i < previewSizes!.length
-                  ? previewSizes![i]
-                  : null,
-              onPress: enabled ? () => onChanged(i) : null,
-            )),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // One even row when every step fits, two columns otherwise.
+          final gaps = AppSpacing.sm * (labels.length - 1);
+          final oneRow = (constraints.maxWidth - gaps) / labels.length;
+          final width = oneRow >= _ScaleStepChip._minWidth
+              ? oneRow
+              : (constraints.maxWidth - AppSpacing.sm) / 2;
+          return Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                SizedBox(
+                  width: width.floorToDouble(),
+                  child: _wrapStep(
+                    i,
+                    _ScaleStepChip(
+                      label: labels[i],
+                      selected: selectedIndex == i,
+                      enabled: enabled,
+                      previewSize:
+                          previewSizes != null && i < previewSizes!.length
+                          ? previewSizes![i]
+                          : null,
+                      onPress: enabled ? () => onChanged(i) : null,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -96,21 +113,20 @@ class _ScaleStepChip extends StatelessWidget {
       semanticsLabel: label,
       child: AnimatedContainer(
         duration: duration,
-        constraints: const BoxConstraints(minWidth: _minWidth),
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
+          horizontal: AppSpacing.xs,
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
           color: selected
               ? colors.primary.withValues(alpha: 0.12)
-              : colors.secondary,
+              : colors.card,
           borderRadius: theme.radii.md,
           border: Border.all(
             color: selected
                 ? colors.primary.withValues(alpha: 0.75)
-                : colors.border.withValues(alpha: 0.65),
-            width: selected ? 1.5 : 1,
+                : theme.surfaces.hairline,
+            width: 1,
           ),
         ),
         child: Column(
@@ -118,22 +134,25 @@ class _ScaleStepChip extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             if (previewSize != null)
-              Text(
-                'Aa',
-                style: theme.typography.body.sm.copyWith(
-                  fontSize: previewSize,
-                  fontWeight: FontWeight.w600,
-                  height: 1,
-                  color: selected ? colors.primary : colors.foreground,
+              SizedBox(
+                height: 22,
+                child: Center(
+                  child: Text(
+                    'Aa',
+                    style: theme.typography.body.sm.copyWith(
+                      fontSize: previewSize,
+                      fontWeight: FontWeight.w600,
+                      height: 1,
+                      color: selected ? colors.primary : colors.foreground,
+                    ),
+                  ),
                 ),
               ),
             Text(
               label,
               style: theme.typography.body.xs.copyWith(
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected
-                    ? colors.foreground
-                    : colors.mutedForeground,
+                color: selected ? colors.foreground : colors.mutedForeground,
               ),
               textAlign: TextAlign.center,
               maxLines: 2,

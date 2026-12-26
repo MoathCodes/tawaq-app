@@ -8,6 +8,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_display.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
@@ -76,11 +77,8 @@ class BookmarksView extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.md,
-            AppSpacing.lg,
-            0,
+          padding: const EdgeInsets.symmetric(
+            horizontal: TawaqDialogShell.gutter,
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -120,7 +118,10 @@ class BookmarksView extends HookConsumerWidget {
         ),
         Expanded(
           child: ListView.separated(
-            padding: hoverCardListPadding(bottom: AppSpacing.sm),
+            padding: hoverCardListPadding(
+              horizontal: TawaqDialogShell.gutter,
+              bottom: AppSpacing.sm,
+            ),
             itemCount: shown.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) => _BookmarkCard(
@@ -203,7 +204,7 @@ class _BookmarkCard extends ConsumerWidget {
       ].join(', '),
       padding: const EdgeInsets.all(AppSpacing.md),
       backgroundColor: colors.background,
-      borderColor: colors.border,
+      borderColor: theme.surfaces.hairline,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.md,

@@ -6,22 +6,24 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/hadith_loading_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
-import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
-import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
+import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.dart';
+import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/hadith_topics.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_help.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_loading_cards.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_topics.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/theme/theme.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/hadith_help.dart';
 
 /// Typed collections with one scroll/pager path and no modal detail destination.
 class HadithResultsColumn extends HookConsumerWidget {
@@ -292,8 +294,11 @@ class HadithResultsColumn extends HookConsumerWidget {
             (ref.watch(hadithFavoritesStoreProvider).value?.isNotEmpty ??
                 false))
           Text(
-            l10n.hadithResultsCount(
-              ref.watch(hadithFavoritesStoreProvider).value?.length ?? 0,
+            localizedDigits(
+              l10n,
+              l10n.hadithResultsCount(
+                ref.watch(hadithFavoritesStoreProvider).value?.length ?? 0,
+              ),
             ),
           ),
         if (session.searchOutcome.hasError && session.searchPage != null)
@@ -372,9 +377,12 @@ class _ResultTools extends ConsumerWidget {
                         child: Text(
                           refreshing
                               ? l10n.hadithUpdating
-                              : l10n.hadithResultsCount(
-                                  session.searchPage!.results.length +
-                                      session.searchPage!.snippets.length,
+                              : localizedDigits(
+                                  l10n,
+                                  l10n.hadithResultsCount(
+                                    session.searchPage!.results.length +
+                                        session.searchPage!.snippets.length,
+                                  ),
                                 ),
                           style: context.theme.typography.body.sm.copyWith(
                             fontWeight: refreshing ? FontWeight.w600 : null,
@@ -439,22 +447,24 @@ class _ResultTools extends ConsumerWidget {
                       ],
                     ),
                   ],
-                  builder: (_, popover, _) => FButton(
-                    variant: .ghost,
-                    size: .sm,
-                    mainAxisSize: MainAxisSize.min,
-                    prefix: const Icon(
-                      FLucideIcons.arrowDownWideNarrow,
-                      size: 16,
-                    ),
-                    onPress: popover.toggle,
-                    child: Text(
-                      session.supportsFilters &&
-                              session.filters.sort == HadithSort.degree
-                          ? l10n.hadithDegreeOrder
-                          : specialist
-                          ? l10n.hadithSpecialist
-                          : l10n.hadithDorarOrder,
+                  builder: (_, popover, _) => FlushEnd(
+                    child: FButton(
+                      variant: .ghost,
+                      size: .sm,
+                      mainAxisSize: MainAxisSize.min,
+                      prefix: const Icon(
+                        FLucideIcons.arrowDownWideNarrow,
+                        size: 16,
+                      ),
+                      onPress: popover.toggle,
+                      child: Text(
+                        session.supportsFilters &&
+                                session.filters.sort == HadithSort.degree
+                            ? l10n.hadithDegreeOrder
+                            : specialist
+                            ? l10n.hadithSpecialist
+                            : l10n.hadithDorarOrder,
+                      ),
                     ),
                   ),
                 ),
@@ -539,7 +549,7 @@ class _Pager extends ConsumerWidget {
               : null,
           child: const Icon(FLucideIcons.chevronLeft),
         ),
-        Text('${session.page}'),
+        Text(localizedDigits(context.l10n, '${session.page}')),
         FButton.icon(
           variant: .outline,
           semanticsTooltip: context.l10n.next,
@@ -580,136 +590,105 @@ class HadithRecentQueries extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => ref
       .watch(hadithRecentSearchesStoreProvider)
       .when(
-        loading: () => Text(context.l10n.loading),
+        loading: () => const SizedBox.shrink(),
         error: (_, _) => _Retry(
           message: context.l10n.hadithRecentsLoadFailed,
           onRetry: () => ref.invalidate(hadithRecentSearchesStoreProvider),
         ),
         data: (items) => items.isEmpty
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  Text(
-                    context.l10n.hadithRecentSearches,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.mutedForeground,
-                    ),
-                  ),
-                  Text(
-                    context.l10n.hadithNoRecentSearches,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.mutedForeground,
-                    ),
-                  ),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.sm,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(context.l10n.hadithRecentSearches)),
-                      FButton(
-                        variant: .ghost,
-                        size: .sm,
-                        mainAxisSize: MainAxisSize.min,
-                        onPress: () => _clearRecents(context, ref),
-                        child: Text(context.l10n.hadithClearAllRecents),
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      context.l10n.hadithRecentSearches,
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: context.theme.colors.mutedForeground,
                       ),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final query in items.take(5))
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Expanded(
-                              child: FButton(
-                                variant: .ghost,
-                                size: .sm,
-                                onPress: () => ref
-                                    .read(
-                                      hadithSessionControllerProvider.notifier,
-                                    )
-                                    .setQuery(query),
-                                child: Flexible(
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        FLucideIcons.history,
-                                        size: 14,
-                                        color: context
-                                            .theme
-                                            .colors
-                                            .mutedForeground,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          query,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: context
-                                              .theme
-                                              .typography
-                                              .body
-                                              .sm
-                                              .copyWith(
-                                                color: context
-                                                    .theme
-                                                    .colors
-                                                    .mutedForeground,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            FButton.icon(
-                              variant: .ghost,
-                              semanticsLabel:
-                                  hadithRemoveRecentSearchSemanticsLabel(
-                                    query,
-                                    context.l10n,
-                                  ),
-                              semanticsTooltip:
-                                  hadithRemoveRecentSearchSemanticsLabel(
-                                    query,
-                                    context.l10n,
-                                  ),
-                              onPress: () async {
-                                try {
-                                  await ref
-                                      .read(
-                                        hadithRecentSearchesStoreProvider
-                                            .notifier,
-                                      )
-                                      .removeQuery(query);
-                                } catch (_) {
-                                  if (context.mounted)
-                                    showFToast(
-                                      context: context,
-                                      title: Text(
-                                        context.l10n.hadithRecentsUpdateFailed,
-                                      ),
-                                    );
-                                }
-                              },
-                              child: const Icon(FLucideIcons.x, size: 14),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                ],
+                    ),
+                    for (final query in items.take(5)) _RecentQuery(query),
+                    FButton(
+                      variant: .ghost,
+                      size: .sm,
+                      mainAxisSize: MainAxisSize.min,
+                      onPress: () => _clearRecents(context, ref),
+                      child: Text(context.l10n.hadithClearAllRecents),
+                    ),
+                  ],
+                ),
               ),
       );
+}
+
+/// One recent search: press it to run it again, or its cross to forget it.
+class _RecentQuery extends ConsumerWidget {
+  const _RecentQuery(this.query);
+  final String query;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.theme;
+    final removeLabel = hadithRemoveRecentSearchSemanticsLabel(
+      query,
+      context.l10n,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colors.card,
+        borderRadius: theme.radii.full,
+        border: Border.all(color: theme.surfaces.hairline),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FTappable(
+            onPress: () => ref
+                .read(hadithSessionControllerProvider.notifier)
+                .setQuery(query),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 4, 6),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: Text(
+                  query,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.body.sm,
+                ),
+              ),
+            ),
+          ),
+          FTappable(
+            semanticsLabel: removeLabel,
+            onPress: () async {
+              try {
+                await ref
+                    .read(hadithRecentSearchesStoreProvider.notifier)
+                    .removeQuery(query);
+              } catch (_) {
+                if (context.mounted)
+                  showFToast(
+                    context: context,
+                    title: Text(context.l10n.hadithRecentsUpdateFailed),
+                  );
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(4, 8, 10, 8),
+              child: Icon(
+                FLucideIcons.x,
+                size: 14,
+                color: theme.colors.mutedForeground,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 Future<void> _clearRecents(BuildContext context, WidgetRef ref) async {

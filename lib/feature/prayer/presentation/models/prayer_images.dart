@@ -1,6 +1,6 @@
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 /// Extension on [Prayer] to provide UI-related assets and properties.
 extension PrayerImageExtension on Prayer {
@@ -21,16 +21,14 @@ extension PrayerImageExtension on Prayer {
   /// Returns the [IconData] associated with this prayer.
   IconData get icon {
     return switch (this) {
-      Prayer.fajr => FLucideIcons.sunrise,
-      Prayer.sunrise => FLucideIcons.sun,
-      Prayer.dhuhr => FLucideIcons.sunMedium,
-      Prayer.asr => FLucideIcons.sunDim,
-      Prayer.maghrib => FLucideIcons.sunset,
-      Prayer.isha => FLucideIcons.moon,
-      Prayer.ishaBefore => FLucideIcons.moonStar,
-      Prayer.fajrAfter => FLucideIcons.sunrise,
+      Prayer.fajr => TawaqIcons.fajr,
+      Prayer.sunrise => TawaqIcons.sunrise,
+      Prayer.dhuhr => TawaqIcons.dhuhr,
+      Prayer.asr => TawaqIcons.asr,
+      Prayer.maghrib => TawaqIcons.maghrib,
+      Prayer.isha => TawaqIcons.isha,
+      Prayer.ishaBefore => TawaqIcons.isha,
+      Prayer.fajrAfter => TawaqIcons.fajr,
     };
   }
-
-  
 }

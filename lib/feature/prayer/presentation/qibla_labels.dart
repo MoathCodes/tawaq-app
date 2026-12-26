@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:tawaq/feature/prayer/domain/qibla.dart';
-import 'package:tawaq/feature/prayer/presentation/localized_digits.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// Localized name of [point].

@@ -13,6 +13,7 @@ import 'package:tawaq/feature/quran/presentation/models/quran_mushaf_style.dart'
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/quran_page_turn_controls.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -154,17 +155,15 @@ class QuranMushafPane extends HookConsumerWidget {
                   child: child!,
                 );
               },
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  NotificationListener<ScrollEndNotification>(
-                    onNotification: (_) {
-                      publishPendingPage();
-                      return false;
-                    },
-                    child: NonSelectable(child: reader),
-                  ),
-                ],
+              child: QuranPageTurnControls(
+                controller: controller,
+                child: NotificationListener<ScrollEndNotification>(
+                  onNotification: (_) {
+                    publishPendingPage();
+                    return false;
+                  },
+                  child: NonSelectable(child: reader),
+                ),
               ),
             ),
           ),

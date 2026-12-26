@@ -6,11 +6,14 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
+import 'package:tawaq/core/widgets/settings_rows.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
@@ -20,8 +23,11 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_initialization_alert.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/range_endpoint_row.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Display order for range preset tabs (decoupled from enum declaration order).
@@ -235,21 +241,17 @@ class _RangeRepeatDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final initialization = ref.watch(
       recitationControllerProvider.select(
-        (state) => (
-          status: state.initializationStatus,
-          error: state.initializationError,
-        ),
+        (state) => state.initializationStatus,
       ),
     );
-    if (initialization.status == RecitationInitializationStatus.initializing) {
+    if (initialization == RecitationInitializationStatus.initializing) {
       return const _RangeRepeatDialogLoading();
     }
-    if (initialization.status == RecitationInitializationStatus.failed) {
-      return _RangeRepeatDialogFailure(error: initialization.error);
+    if (initialization == RecitationInitializationStatus.failed) {
+      return const _RangeRepeatDialogFailure();
     }
 
     final l10n = context.l10n;
-    final colors = context.theme.colors;
     final mushaf = ref.read(quranMushafControllerProvider);
 
     // Seed dialog fields once at open — do not live-track playback/selection.
@@ -337,8 +339,6 @@ class _RangeRepeatDialog extends HookConsumerWidget {
       from: fromRef,
       to: toRef,
     );
-    final presetIndex = _presetTabOrder.indexOf(range.preset.value);
-
     final needsTiming = rangeNeedsAyahTiming(
       preset: range.preset.value,
       from: fromRef,
@@ -371,192 +371,155 @@ class _RangeRepeatDialog extends HookConsumerWidget {
       moshafState.value = pick.moshaf;
     }
 
+    final surfaces = context.theme.surfaces;
+    final divider = Container(
+      height: 1,
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      color: surfaces.hairline,
+    );
+
     return TawaqDialogShell(
       title: l10n.quranRangeTitle,
       subtitle: rangeSummary,
       maxHeight: 720,
       width: context.theme.breakpoints.md,
       scrollableBody: true,
-      footer: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Row(
-          children: [
-            FButton(
-              onPress: saveEnabled
-                  ? () => _save(
-                      context,
-                      ref,
-                      from: fromRef,
-                      to: toRef,
-                      preset: range.preset.value,
-                      ayahRepeat: hasTiming ? ayahRepeat.value : 1,
-                      rangeRepeat: rangeRepeat.value,
-                      reciter: reciter.value,
-                      moshaf: moshafState.value,
-                    )
-                  : null,
-              prefix: range.isResolving.value
-                  ? const Icon(FLucideIcons.save)
-                  : null,
-              child: range.isResolving.value
-                  ? const FCircularProgress(
-                      size: FCircularProgressSizeVariant.sm,
-                    )
-                  : Text(l10n.quranRangeSave),
-            ),
-          ],
-        ),
+      action: FButton(
+        mainAxisSize: MainAxisSize.min,
+        onPress: saveEnabled
+            ? () => _play(
+                context,
+                ref,
+                from: fromRef,
+                to: toRef,
+                preset: range.preset.value,
+                ayahRepeat: hasTiming ? ayahRepeat.value : 1,
+                rangeRepeat: rangeRepeat.value,
+                reciter: reciter.value,
+                moshaf: moshafState.value,
+              )
+            : null,
+        prefix: range.isResolving.value
+            ? const FCircularProgress(size: FCircularProgressSizeVariant.sm)
+            : const Icon(TawaqIcons.play, size: 16),
+        child: Text(l10n.quranRangePlay),
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          AppSpacing.lg,
-          AppSpacing.xl,
-          AppSpacing.xl,
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final narrow = constraints.maxWidth < 480;
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (seed.isSuggestion)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: FAlert(
-                      icon: const Icon(FLucideIcons.info),
-                      title: Text(l10n.quranRangeSuggestedHint),
-                    ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final narrow = constraints.maxWidth < 560;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (seed.isSuggestion)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: FAlert(
+                    icon: const Icon(FLucideIcons.info),
+                    title: Text(l10n.quranRangeSuggestedHint),
                   ),
-                if (reciter.value == null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: FButton(
-                      onPress: pickReciter,
-                      child: Text(l10n.quranSelectReciter),
-                    ),
+                ),
+              if (reciter.value == null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: FButton(
+                    variant: .outline,
+                    onPress: pickReciter,
+                    child: Text(l10n.quranSelectReciter),
                   ),
-                if (showTimingAlert)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                    child: FAlert(
-                      icon: const Icon(FLucideIcons.info),
-                      title: Text(l10n.quranRangeRequiresTimedReciter),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: AppSpacing.sm),
-                          FButton(
-                            onPress: pickSyncedReciter,
-                            child: Text(l10n.quranRangeChooseSyncedReciter),
-                          ),
-                        ],
+                ),
+              if (showTimingAlert)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  child: FAlert(
+                    icon: const Icon(FLucideIcons.info),
+                    title: Text(l10n.quranRangeRequiresTimedReciter),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FButton(
+                          size: .sm,
+                          mainAxisSize: MainAxisSize.min,
+                          onPress: pickSyncedReciter,
+                          child: Text(l10n.quranRangeChooseSyncedReciter),
+                        ),
                       ),
                     ),
                   ),
-                _RangeRepeatSectionLabel(
-                  icon: FLucideIcons.bookOpen,
-                  label: l10n.quranRangeScope,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                if (narrow)
-                  _RangeRepeatPresetList(
-                    presetIndex: presetIndex,
-                    isResolving: range.isResolving.value,
-                    presetLabel: presetLabel,
-                    onPresetSelected: range.applyPreset,
-                  )
-                else
-                  FTabs(
-                    control: FTabControl.lifted(
-                      index: presetIndex,
-                      onChange: (index) {
-                        if (range.isResolving.value) return;
-                        range.applyPreset(_presetTabOrder[index]);
-                      },
-                    ),
-                    style: context.theme.tabs.compact,
-                    children: [
-                      for (final p in _presetTabOrder)
-                        FTabEntry(
-                          label: NonSelectable(child: Text(presetLabel(p))),
-                          child: const SizedBox.shrink(),
-                        ),
-                    ],
-                  ),
-                const SizedBox(height: AppSpacing.lg),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: colors.secondary,
-                    border: Border.all(
-                      color: range.preset.value == RangeScopePreset.custom
-                          ? colors.primary.withValues(alpha: 0.5)
-                          : colors.border,
-                    ),
-                    borderRadius: context.theme.radii.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      RangeEndpointRow(
-                        prefix: l10n.quranRangeFromShort,
-                        surah: range.fromSurah.value,
-                        ayah: range.fromAyah.value,
-                        surahLabel: l10n.quranRangeFromSurah,
-                        ayahLabel: l10n.quranRangeFromAyah,
-                        onSurahChanged: range.editFromSurah,
-                        onAyahChanged: range.editFromAyah,
+              for (final row
+                  in narrow
+                      ? [
+                          _presetTabOrder.sublist(0, 3),
+                          _presetTabOrder.sublist(3),
+                        ]
+                      : [_presetTabOrder]) ...[
+                SegmentedChoice<RangeScopePreset>(
+                  value: range.preset.value,
+                  onChange: range.isResolving.value ? null : range.applyPreset,
+                  options: [
+                    for (final preset in row)
+                      SegmentedOption(
+                        value: preset,
+                        label: presetLabel(preset),
                       ),
-                      if (!isOpenEnded) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.md,
-                          ),
-                          child: Container(
-                            height: 1,
-                            color: colors.border.withValues(alpha: 0.6),
-                          ),
-                        ),
-                        RangeEndpointRow(
-                          prefix: l10n.quranRangeToShort,
-                          surah: range.toSurah.value,
-                          ayah: range.toAyah.value,
-                          surahLabel: l10n.quranRangeToSurah,
-                          ayahLabel: l10n.quranRangeToAyah,
-                          onSurahChanged: range.editToSurah,
-                          onAyahChanged: range.editToAyah,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                _RangeRepeatSectionLabel(
-                  icon: FLucideIcons.repeat,
-                  label: l10n.quranRecitationRangeRepeat,
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                _RangeRepeatControls(
-                  ayahRepeat: ayahRepeat.value,
-                  rangeRepeat: rangeRepeat.value,
-                  narrow: narrow,
-                  ayahEnabled: hasTiming,
-                  ayahLabel: l10n.quranRecitationRepeatScopeEachAyah,
-                  rangeLabel: l10n.quranRecitationRepeatScopeSelection,
-                  onAyahChanged: (v) => ayahRepeat.value = v.clamp(1, 99),
-                  onRangeChanged: (v) => rangeRepeat.value = v.clamp(1, 99),
+              ],
+              const SizedBox(height: AppSpacing.sm),
+              RangeEndpointRow(
+                prefix: l10n.quranRangeFromShort,
+                surah: range.fromSurah.value,
+                ayah: range.fromAyah.value,
+                surahLabel: l10n.quranRangeFromSurah,
+                ayahLabel: l10n.quranRangeFromAyah,
+                onSurahChanged: range.editFromSurah,
+                onAyahChanged: range.editFromAyah,
+              ),
+              if (!isOpenEnded) ...[
+                const SizedBox(height: AppSpacing.md),
+                RangeEndpointRow(
+                  prefix: l10n.quranRangeToShort,
+                  surah: range.toSurah.value,
+                  ayah: range.toAyah.value,
+                  surahLabel: l10n.quranRangeToSurah,
+                  ayahLabel: l10n.quranRangeToAyah,
+                  onSurahChanged: range.editToSurah,
+                  onAyahChanged: range.editToAyah,
                 ),
               ],
-            );
-          },
-        ),
+              const SizedBox(height: AppSpacing.xs),
+              divider,
+              SettingsRow(
+                title: l10n.quranRecitationRepeatScopeEachAyah,
+                shrinkControl: true,
+                control: _RepeatStepper(
+                  label: l10n.quranRecitationRepeatScopeEachAyah,
+                  count: hasTiming ? ayahRepeat.value : 1,
+                  enabled: hasTiming,
+                  onChanged: (v) => ayahRepeat.value = v.clamp(1, 99),
+                ),
+              ),
+              divider,
+              SettingsRow(
+                title: l10n.quranRecitationRepeatScopeSelection,
+                shrinkControl: true,
+                control: _RepeatStepper(
+                  label: l10n.quranRecitationRepeatScopeSelection,
+                  count: rangeRepeat.value,
+                  onChanged: (v) => rangeRepeat.value = v.clamp(1, 99),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Future<void> _save(
+  Future<void> _play(
     BuildContext context,
     WidgetRef ref, {
     required AyahReference from,
@@ -610,69 +573,38 @@ class _RangeRepeatDialogLoading extends StatelessWidget {
       maxHeight: 720,
       width: context.theme.breakpoints.md,
       scrollableBody: true,
-      footer: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: FButton(onPress: null, child: Text(l10n.quranRangeSave)),
+      action: FButton(
+        mainAxisSize: MainAxisSize.min,
+        onPress: null,
+        prefix: const Icon(TawaqIcons.play, size: 16),
+        child: Text(l10n.quranRangePlay),
       ),
-      child: FSkeletonizer(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text('Range summary'),
-              const SizedBox(height: AppSpacing.lg),
-              Container(height: 36, color: context.theme.colors.secondary),
-              const SizedBox(height: AppSpacing.lg),
-              Container(height: 132, color: context.theme.colors.secondary),
-              const SizedBox(height: AppSpacing.xl),
-              Container(height: 64, color: context.theme.colors.secondary),
-            ],
-          ),
+      child: const FSkeletonizer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            Bone(height: 36),
+            Bone(height: 36),
+            Bone(height: 36),
+            Bone(height: 72),
+          ],
         ),
       ),
     );
   }
 }
 
-class _RangeRepeatDialogFailure extends ConsumerWidget {
-  const new({this.error});
-
-  final String? error;
+class _RangeRepeatDialogFailure extends StatelessWidget {
+  const new();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    return TawaqDialogShell(
-      title: l10n.quranRangeTitle,
-      maxHeight: 720,
-      width: context.theme.breakpoints.md,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: FAlert(
-          variant: .destructive,
-          icon: const Icon(FLucideIcons.triangleAlert),
-          title: Text(l10n.quranRecitationInitializationFailed),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (error != null) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(error!),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              FButton(
-                onPress: () => ref
-                    .read(recitationControllerProvider.notifier)
-                    .retryInitialization(),
-                child: Text(l10n.quranRecitationRetryInitialization),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TawaqDialogShell(
+    title: context.l10n.quranRangeTitle,
+    maxHeight: 720,
+    width: context.theme.breakpoints.md,
+    child: const RecitationInitializationAlert(),
+  );
 }
 
 /// State and callbacks for resolving range presets in the range/repeat dialog.
@@ -1005,142 +937,14 @@ _useRangePresetResolver({
   );
 }
 
-class _RangeRepeatSectionLabel extends StatelessWidget {
-  const new({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: colors.primary),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          label,
-          style: context.theme.typography.body.sm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: colors.foreground,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RangeRepeatPresetList extends StatelessWidget {
+class _RepeatStepper extends StatelessWidget {
   const new({
-    required this.presetIndex,
-    required this.isResolving,
-    required this.presetLabel,
-    required this.onPresetSelected,
-  });
-
-  final int presetIndex;
-  final bool isResolving;
-  final String Function(RangeScopePreset) presetLabel;
-  final ValueChanged<RangeScopePreset> onPresetSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, p) in _presetTabOrder.indexed)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: index < _presetTabOrder.length - 1 ? AppSpacing.xs : 0,
-            ),
-            child: FButton(
-              variant: presetIndex == index
-                  ? FButtonVariant.primary
-                  : FButtonVariant.outline,
-              onPress: isResolving ? null : () => onPresetSelected(p),
-              child: Text(presetLabel(p)),
-            ),
-          ),
-        if (isResolving) ...[
-          const SizedBox(height: AppSpacing.sm),
-          const Center(
-            child: FCircularProgress(size: FCircularProgressSizeVariant.sm),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _RangeRepeatControls extends StatelessWidget {
-  const new({
-    required this.ayahRepeat,
-    required this.rangeRepeat,
-    required this.ayahLabel,
-    required this.rangeLabel,
-    required this.onAyahChanged,
-    required this.onRangeChanged,
-    this.narrow = false,
-    this.ayahEnabled = true,
-  });
-
-  final int ayahRepeat;
-  final int rangeRepeat;
-  final String ayahLabel;
-  final String rangeLabel;
-  final ValueChanged<int> onAyahChanged;
-  final ValueChanged<int> onRangeChanged;
-  final bool narrow;
-  final bool ayahEnabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final eachAyah = _CompactRepeatStepper(
-      icon: FLucideIcons.audioLines,
-      label: ayahLabel,
-      count: ayahRepeat,
-      enabled: ayahEnabled,
-      onChanged: onAyahChanged,
-    );
-    final selection = _CompactRepeatStepper(
-      icon: FLucideIcons.repeat,
-      label: rangeLabel,
-      count: rangeRepeat,
-      onChanged: onRangeChanged,
-    );
-
-    if (narrow) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          eachAyah,
-          const SizedBox(height: AppSpacing.md),
-          selection,
-        ],
-      );
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: eachAyah),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(child: selection),
-      ],
-    );
-  }
-}
-
-class _CompactRepeatStepper extends StatelessWidget {
-  const new({
-    required this.icon,
     required this.label,
     required this.count,
     required this.onChanged,
     this.enabled = true,
   });
 
-  final IconData icon;
   final String label;
   final int count;
   final ValueChanged<int> onChanged;
@@ -1148,61 +952,36 @@ class _CompactRepeatStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final typography = context.theme.typography;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.secondary,
-        border: Border.all(color: colors.border),
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final theme = context.theme;
+    final l10n = context.l10n;
+    return QuranSemantics.labeledControl(
+      name: label,
+      value: '$count',
+      enabled: enabled,
+      child: StepperFrame(
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 14, color: colors.primary),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: typography.body.xs.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.foreground,
-                  ),
-                ),
-              ),
-            ],
+          NumericStepButton(
+            icon: FLucideIcons.minus,
+            label: l10n.stepDecrease,
+            enabled: enabled && count > 1,
+            onPress: () => onChanged(count - 1),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              NumericStepButton(
-                icon: FLucideIcons.minus,
-                enabled: enabled && count > 1,
-                onPress: () => onChanged(count - 1),
+          SizedBox(
+            width: 44,
+            child: Text(
+              localizedDigits(l10n, '×$count'),
+              textAlign: TextAlign.center,
+              style: theme.typography.body.md.copyWith(
+                fontWeight: FontWeight.w600,
+                color: enabled ? null : theme.colors.mutedForeground,
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Text(
-                  '×$count',
-                  style: typography.body.md.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.foreground,
-                  ),
-                ),
-              ),
-              NumericStepButton(
-                icon: FLucideIcons.plus,
-                enabled: enabled && count < 99,
-                onPress: () => onChanged(count + 1),
-              ),
-            ],
+            ),
+          ),
+          NumericStepButton(
+            icon: FLucideIcons.plus,
+            label: l10n.stepIncrease,
+            enabled: enabled && count < 99,
+            onPress: () => onChanged(count + 1),
           ),
         ],
       ),

@@ -9,7 +9,14 @@ class HadithHelpLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: Text(label, style: context.theme.typography.body.sm)),
+      Expanded(
+        child: Text(
+          label,
+          style: context.theme.typography.body.sm.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
       FTooltip(
         tipBuilder: (_, _) => ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 280),
@@ -17,9 +24,14 @@ class HadithHelpLabel extends StatelessWidget {
         ),
         builder: (_, controller, _) => FButton.icon(
           variant: .ghost,
+          size: .sm,
           semanticsLabel: '$label: $help',
           onPress: controller.toggle,
-          child: const Icon(FLucideIcons.circleHelp, size: 15),
+          child: Icon(
+            FLucideIcons.circleHelp,
+            size: 15,
+            color: context.theme.colors.mutedForeground,
+          ),
         ),
       ),
     ],

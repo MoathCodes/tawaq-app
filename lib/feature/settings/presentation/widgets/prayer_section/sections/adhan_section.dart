@@ -4,22 +4,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/platform.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/core/widgets/volume_slider.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_sound_preview.dart';
 import 'package:tawaq/feature/settings/presentation/adhan_locale_extensions.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/prayer_alert_position_preview.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/theme/theme.dart';
-import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/prayer_alert_position_preview.dart';
 
 /// Prayer alert notification and sound controls with optional settings chrome.
 class PrayerAdhanSettings extends ConsumerWidget {
   /// Creates [PrayerAdhanSettings].
   const new({this.chrome = SettingsChrome.none, super.key});
 
-  /// Outer card chrome for the settings screen.
+  /// Whether the section heading is shown.
   final SettingsChrome chrome;
 
   @override
@@ -51,11 +51,11 @@ class PrayerAdhanSettings extends ConsumerWidget {
       ),
     );
 
-    final soundControls = LayoutBuilder(
-      builder: (context, constraints) {
-        final soundFields = [
-          _AdhanSoundField(
-            label: l10n.adhanSoundLabel,
+    final content = SettingsRows(
+      children: [
+        SettingsRow(
+          title: l10n.adhanSoundLabel,
+          control: _SoundControl(
             select: FSelect<AdhanSound>(
               enabled: ready,
               contentConstraints: selectPopoverPortalConstraints(context),
@@ -76,8 +76,10 @@ class PrayerAdhanSettings extends ConsumerWidget {
               label: sound.getLocaleName(l10n),
             ),
           ),
-          _AdhanSoundField(
-            label: l10n.iqamahSoundLabel,
+        ),
+        SettingsRow(
+          title: l10n.iqamahSoundLabel,
+          control: _SoundControl(
             select: FSelect<IqamahSound>(
               enabled: ready,
               contentConstraints: selectPopoverPortalConstraints(context),
@@ -100,66 +102,10 @@ class PrayerAdhanSettings extends ConsumerWidget {
               label: iqamahSound.getLocaleName(l10n),
             ),
           ),
-        ];
-
-        if (constraints.maxWidth < 560) {
-          return Column(spacing: AppSpacing.md, children: soundFields);
-        }
-
-        return Row(
-          spacing: AppSpacing.lg,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final field in soundFields) Expanded(child: field)],
-        );
-      },
-    );
-
-    final alertChannels = LayoutBuilder(
-      builder: (context, constraints) {
-        final switchFields = [
-          NonSelectable(
-            child: FSwitch(
-              enabled: ready,
-              value: showAdhanAlert,
-              onChange: (value) => ref
-                  .read(adhanSettingsProvider.notifier)
-                  .setShowAdhanAlert(value: value),
-              label: Text(l10n.adhanShowAlertLabel),
-            ),
-          ),
-          NonSelectable(
-            child: FSwitch(
-              enabled: ready,
-              value: showOsNotification,
-              onChange: (value) => ref
-                  .read(adhanSettingsProvider.notifier)
-                  .setShowOsNotification(value: value),
-              label: Text(l10n.adhanShowOsNotificationLabel),
-            ),
-          ),
-        ];
-
-        if (constraints.maxWidth < 560) {
-          return Column(spacing: AppSpacing.sm, children: switchFields);
-        }
-
-        return Row(
-          spacing: AppSpacing.lg,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final field in switchFields) Expanded(child: field)],
-        );
-      },
-    );
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
-      children: [
-        soundControls,
-        const FDivider(),
-        SettingsGroup(
+        ),
+        SettingsRow(
           title: l10n.adhanVolumeLabel,
-          child: PersistedVolumeSlider(
+          control: PersistedVolumeSlider(
             enabled: ready,
             persistedVolume: volume,
             onPreview: (_) {},
@@ -167,39 +113,54 @@ class PrayerAdhanSettings extends ConsumerWidget {
                 ref.read(adhanSettingsProvider.notifier).setVolume(v),
           ),
         ),
-        const FDivider(),
-        alertChannels,
-        const FDivider(),
-        SettingsGroup(
-          title: l10n.adhanAlertPositionLabel,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.md,
-            children: [
-              FSelect<AdhanAlertPosition>(
-                enabled: ready,
-                contentConstraints: selectPopoverPortalConstraints(context),
-                control: .lifted(
-                  value: alertPosition,
-                  onChange: (value) {
-                    if (value == null) return;
-                    ref
-                        .read(adhanSettingsProvider.notifier)
-                        .setAlertPosition(value);
-                  },
-                ),
-                items: {
-                  l10n.adhanAlertPositionTopEnd: AdhanAlertPosition.topEnd,
-                  l10n.adhanAlertPositionTopStart: AdhanAlertPosition.topStart,
-                  l10n.adhanAlertPositionCenter: AdhanAlertPosition.center,
-                },
+        SettingsSwitch(
+          enabled: ready,
+          value: showOsNotification,
+          onChange: (value) => ref
+              .read(adhanSettingsProvider.notifier)
+              .setShowOsNotification(value: value),
+          label: l10n.adhanShowOsNotificationLabel,
+        ),
+        SettingsSwitch(
+          enabled: ready,
+          value: showAdhanAlert,
+          onChange: (value) => ref
+              .read(adhanSettingsProvider.notifier)
+              .setShowAdhanAlert(value: value),
+          label: l10n.adhanShowAlertLabel,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            SettingsRow(
+              title: l10n.adhanAlertPositionLabel,
+              control: SegmentedChoice<AdhanAlertPosition>(
+                value: alertPosition,
+                onChange: ready
+                    ? ref.read(adhanSettingsProvider.notifier).setAlertPosition
+                    : null,
+                options: [
+                  SegmentedOption(
+                    value: .topStart,
+                    label: l10n.adhanAlertPositionTopStart,
+                  ),
+                  SegmentedOption(
+                    value: .center,
+                    label: l10n.adhanAlertPositionCenter,
+                  ),
+                  SegmentedOption(
+                    value: .topEnd,
+                    label: l10n.adhanAlertPositionTopEnd,
+                  ),
+                ],
               ),
-              PrayerAlertPositionPreview(
-                position: alertPosition,
-                enabled: showAdhanAlert,
-              ),
-            ],
-          ),
+            ),
+            PrayerAlertPositionPreview(
+              position: alertPosition,
+              enabled: showAdhanAlert,
+            ),
+          ],
         ),
       ],
     );
@@ -215,24 +176,18 @@ class PrayerAdhanSettings extends ConsumerWidget {
   }
 }
 
-class _AdhanSoundField extends StatelessWidget {
-  const new({required this.label, required this.select, required this.preview});
+class _SoundControl extends StatelessWidget {
+  const new({required this.select, required this.preview});
 
-  final String label;
   final Widget select;
   final Widget preview;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: AppSpacing.sm,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: SettingsGroup(title: label, child: select),
-        ),
-        preview,
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Row(
+    spacing: AppSpacing.sm,
+    children: [
+      Expanded(child: select),
+      preview,
+    ],
+  );
 }

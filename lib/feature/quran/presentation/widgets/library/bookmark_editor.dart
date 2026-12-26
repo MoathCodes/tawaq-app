@@ -60,68 +60,62 @@ class _BookmarkEditor extends HookConsumerWidget {
       subtitle: place,
       width: 420,
       scrollableBody: true,
-      footer: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          spacing: AppSpacing.sm,
-          children: [
-            FButton(
-              variant: .outline,
-              mainAxisSize: MainAxisSize.min,
-              onPress: () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FButton(
-              mainAxisSize: MainAxisSize.min,
-              onPress: saving.value ? null : save,
-              child: Text(l10n.save),
-            ),
-          ],
-        ),
+      action: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        spacing: AppSpacing.sm,
+        children: [
+          FButton(
+            variant: .outline,
+            mainAxisSize: MainAxisSize.min,
+            onPress: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          FButton(
+            mainAxisSize: MainAxisSize.min,
+            onPress: saving.value ? null : save,
+            child: Text(l10n.save),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.lg,
-          children: [
-            FTextField(
-              control: FTextFieldControl.managed(controller: label),
-              label: Text(l10n.quranBookmarkLabelField),
-              hint: l10n.quranBookmarkLabelHint,
-              autofocus: true,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(kQuranBookmarkLabelMaxLength),
-              ],
-              onSubmit: (_) => save(),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.sm,
-              children: [
-                Text(
-                  l10n.quranBookmarkColorField,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.lg,
+        children: [
+          FTextField(
+            control: FTextFieldControl.managed(controller: label),
+            label: Text(l10n.quranBookmarkLabelField),
+            hint: l10n.quranBookmarkLabelHint,
+            autofocus: true,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(kQuranBookmarkLabelMaxLength),
+            ],
+            onSubmit: (_) => save(),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.sm,
+            children: [
+              Text(
+                l10n.quranBookmarkColorField,
+                style: theme.typography.body.sm.copyWith(
+                  fontWeight: FontWeight.w500,
                 ),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final option in QuranBookmarkColor.values)
-                      _ColorChoice(
-                        color: option,
-                        selected: option == color.value,
-                        onPress: () => color.value = option,
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final option in QuranBookmarkColor.values)
+                    _ColorChoice(
+                      color: option,
+                      selected: option == color.value,
+                      onPress: () => color.value = option,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

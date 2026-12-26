@@ -100,7 +100,10 @@ PrayerCardStaticInfo _buildPrayerCardStatic({
     prayer: decision.prayer,
     adhanTime: adhanTime,
     iqamahTime: iqamahTime,
-    canSetStatus: decision.referenceTime.isBefore(day.now),
+    // Sunrise, midnight and the last third are times, not prayers to log.
+    canSetStatus:
+        decision.prayer.isObligatory &&
+        decision.referenceTime.isBefore(day.now),
     showIqamah: iqamahMinutes > 0,
     isCountdown: decision.isCountdown,
     referenceTime: decision.referenceTime,

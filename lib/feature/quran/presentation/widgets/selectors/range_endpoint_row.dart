@@ -47,8 +47,7 @@ class RangeEndpointRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
-    final prefixStyle = theme.typography.body.sm.copyWith(
-      color: theme.colors.mutedForeground,
+    final prefixStyle = theme.typography.body.md.copyWith(
       fontWeight: FontWeight.w500,
     );
 
@@ -66,7 +65,6 @@ class RangeEndpointRow extends ConsumerWidget {
         ayah: ayah,
         label: ayahLabel,
         enabled: enabled,
-        compact: true,
         onChanged: onAyahChanged,
       );
 
@@ -77,7 +75,10 @@ class RangeEndpointRow extends ConsumerWidget {
           children: [
             surahSelect,
             const SizedBox(height: AppSpacing.sm),
-            ayahSelect,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ayahSelect,
+            ),
           ],
         );
       }
@@ -85,7 +86,7 @@ class RangeEndpointRow extends ConsumerWidget {
       return Row(
         children: [
           Expanded(child: surahSelect),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.md),
           ayahSelect,
         ],
       );
@@ -93,8 +94,8 @@ class RangeEndpointRow extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Container width inside the range dialog (~336px), not viewport sm.
-        final stacked = constraints.maxWidth < 280;
+        // Container width inside the range dialog , not viewport sm.
+        final stacked = constraints.maxWidth < 440;
 
         if (stacked) {
           return Column(
@@ -110,7 +111,7 @@ class RangeEndpointRow extends ConsumerWidget {
 
         return Row(
           children: [
-            SizedBox(width: 44, child: Text(prefix, style: prefixStyle)),
+            SizedBox(width: 72, child: Text(prefix, style: prefixStyle)),
             Expanded(child: controls(stacked: false)),
           ],
         );

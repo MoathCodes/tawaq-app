@@ -1,22 +1,25 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/accordion_chevron.dart';
+import 'package:tawaq/core/widgets/flush_switch.dart';
+import 'package:tawaq/core/widgets/settings_rows.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// Whether a settings block includes outer [SettingsSection] card chrome.
+export 'package:tawaq/core/widgets/settings_rows.dart';
+
+/// Whether a settings block includes its [SettingsSection] heading.
 enum SettingsChrome {
-  /// Title, subtitle, and card wrapper ([SettingsSection]).
+  /// Title and subtitle above the content ([SettingsSection]).
   section,
 
-  /// Content only — for onboarding and nested blocks.
+  /// Content only, for onboarding.
   none,
 }
 
-/// Top-level settings tab block with card chrome, title, and subtitle.
+/// Heading and supporting line above one settings surface.
 ///
-/// Use [SettingsSection] once per major settings area. Nest [SettingsGroup]
-/// inside for labeled sub-blocks — do not wrap [SettingsSection.child] in
-/// another [FCard].
+/// The [child] draws its own surface, normally [SettingsRows].
 class SettingsSection extends StatelessWidget {
   /// Creates a new [SettingsSection] instance.
   const new({
@@ -24,8 +27,6 @@ class SettingsSection extends StatelessWidget {
     required this.title,
     required this.subtitle,
     super.key,
-    this.crossAxisAlignment = .stretch,
-    this.leading,
     this.suffix,
   });
 
@@ -35,71 +36,162 @@ class SettingsSection extends StatelessWidget {
   /// The subtitle of the section.
   final String subtitle;
 
-  /// The leading widget of the section.
-  final Widget? leading;
-
-  /// The suffix widget of the section.
+  /// Optional action aligned with the heading.
   final Widget? suffix;
 
-  /// The child widget of the section.
+  /// The settings surface.
   final Widget child;
-
-  /// The cross axis alignment of the section.
-  final CrossAxisAlignment crossAxisAlignment;
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-    return FCard(
-      style: .delta(
-        decoration: .boxDelta(
-          color: Colors.transparent,
-          border: .all(color: Colors.transparent),
-        ),
-        padding: const .value(EdgeInsets.zero),
-        titleTextStyle: .value(
-          theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
-        ),
-        subtitleTextStyle: .value(
-          theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-      ),
-      builder: (context, style, _) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final theme = context.theme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        Row(
+          spacing: AppSpacing.md,
           children: [
-            ?leading,
-            Row(
-              children: [
-                Expanded(
-                  child: SettingsSemantics.sectionHeader(
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  SettingsSemantics.sectionHeader(
                     label: title,
-                    child: Text(title, style: style.titleTextStyle),
+                    child: Text(
+                      title,
+                      style: theme.typography.body.lg.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
-                ?suffix,
-              ],
+                  Text(
+                    subtitle,
+                    style: theme.typography.body.sm.copyWith(
+                      color: theme.colors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            Semantics(
-              label: subtitle,
-              child: Text(subtitle, style: style.subtitleTextStyle),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: crossAxisAlignment == CrossAxisAlignment.center
-                  ? Center(child: child)
-                  : child,
-            ),
+            ?suffix,
           ],
-        );
-      },
+        ),
+        child,
+      ],
     );
   }
 }
 
-/// Labeled sub-block inside a [SettingsSection] — heading only, no card.
+/// On/off setting: the name leads, the switch sits at the far edge, and a
+/// click anywhere on the row toggles it.
+class SettingsSwitch extends StatelessWidget {
+  /// Creates a [SettingsSwitch].
+  const new({
+    required this.label,
+    required this.value,
+    required this.onChange,
+    this.description,
+    this.enabled = true,
+    super.key,
+  });
+
+  /// Setting name.
+  final String label;
+
+  /// Optional supporting line.
+  final String? description;
+
+  /// Whether the setting is on.
+  final bool value;
+
+  /// Whether the setting can be changed.
+  final bool enabled;
+
+  /// Called with the new state.
+  final ValueChanged<bool> onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return FlushSwitch(
+      enabled: enabled,
+      value: value,
+      onChange: onChange,
+      label: Text(
+        label,
+        style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w500),
+      ),
+      description: description == null
+          ? null
+          : Text(
+              description!,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
+            ),
+    );
+  }
+}
+
+/// A collapsible row inside [SettingsRows], sized like its sibling rows.
+class SettingsExpandableRow extends StatelessWidget {
+  /// Creates a [SettingsExpandableRow].
+  const new({
+    required this.title,
+    required this.expanded,
+    required this.onExpandedChange,
+    required this.child,
+    super.key,
+  });
+
+  /// Row name.
+  final String title;
+
+  /// Whether [child] is visible.
+  final bool expanded;
+
+  /// Called when the row is opened or closed.
+  final ValueChanged<bool> onExpandedChange;
+
+  /// Settings revealed below the name.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return FAccordion(
+      control: .lifted(
+        expanded: (_) => expanded,
+        onChange: (_, value) => onExpandedChange(value),
+      ),
+      style: .delta(
+        titlePadding: const .value(EdgeInsets.symmetric(vertical: 6)),
+        childPadding: const .value(EdgeInsets.only(top: AppSpacing.md)),
+        titleTextStyle: FVariants.all(
+          theme.typography.body.md.copyWith(
+            color: theme.colors.foreground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        dividerStyle: const .delta(
+          color: Colors.transparent,
+          padding: .value(EdgeInsets.zero),
+        ),
+      ),
+      children: [
+        FAccordionItem(
+          title: Text(title),
+          icon: AccordionChevron(titleStyle: theme.typography.body.md),
+          child: child,
+        ),
+      ],
+    );
+  }
+}
+
+/// Labeled sub-block inside a settings surface. Heading only, no card.
 class SettingsGroup extends StatelessWidget {
   /// Creates a [SettingsGroup].
   const new({
@@ -142,7 +234,6 @@ class SettingsGroup extends StatelessWidget {
                     title!,
                     style: theme.typography.body.md.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: colors.mutedForeground,
                     ),
                   ),
                 ),
