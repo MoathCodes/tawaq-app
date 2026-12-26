@@ -2,18 +2,18 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/layout/centered_viewport_shell.dart';
 import 'package:tawaq/core/layout/lazy_tab_content.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/icon_label.dart';
+import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/settings_screen_settings_provider.dart';
 import 'package:tawaq/theme/theme.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 
 /// Screen for application settings.
 class SettingsScreen extends HookConsumerWidget {
@@ -87,7 +87,8 @@ class SettingsScreen extends HookConsumerWidget {
           if (!tabController.indexIsChanging && tabController.index != index) {
             tabController.animateTo(
               index,
-              duration: reduceMotion(context)
+              // Reopening on the last tab is not a move the person made.
+              duration: tabKey == null || reduceMotion(context)
                   ? Duration.zero
                   : context.theme.durations.normal,
             );
@@ -190,7 +191,7 @@ class SettingsScreen extends HookConsumerWidget {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: tabsStyle.spacing),
+            const SizedBox(height: AppSpacing.lg),
             Expanded(
               child: TabBarView(
                 controller: tabController,

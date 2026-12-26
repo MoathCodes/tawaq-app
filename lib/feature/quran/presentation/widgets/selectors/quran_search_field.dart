@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
@@ -276,12 +277,18 @@ class QuranSearchField extends HookConsumerWidget {
                                   Text(
                                     [
                                       if (found[index].surah?.ayahCount != null)
-                                        l10n.shareVerseCount(
-                                          found[index].surah!.ayahCount!,
+                                        localizedDigits(
+                                          l10n,
+                                          l10n.shareVerseCount(
+                                            found[index].surah!.ayahCount!,
+                                          ),
                                         ),
                                       if (found[index].surah?.startPage != null)
-                                        l10n.pageLabel(
-                                          found[index].surah!.startPage!,
+                                        localizedDigits(
+                                          l10n,
+                                          l10n.pageLabel(
+                                            found[index].surah!.startPage!,
+                                          ),
                                         ),
                                     ].join(' • '),
                                     style: context.theme.typography.body.xs

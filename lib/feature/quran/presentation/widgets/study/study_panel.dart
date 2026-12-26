@@ -109,7 +109,7 @@ class StudyPanel extends HookConsumerWidget {
                     return ReadingSwipeViewport(
                       viewportMinHeight: constraints.maxHeight,
                       horizontalPadding: 0,
-                      topPadding: AppSpacing.md,
+                      topPadding: 0,
                       bottomPadding: AppSpacing.lg + AppSpacing.xl,
                       textDirection: kReadingPageTurnDirection,
                       canGoNext: navigation.canGoNext,

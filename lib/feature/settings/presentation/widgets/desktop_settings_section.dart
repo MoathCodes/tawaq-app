@@ -1,16 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:forui/forui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/platform.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/settings/presentation/provider/desktop_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// Desktop tray and window behaviour settings.
 class DesktopSettingsSection extends HookConsumerWidget {
@@ -69,62 +67,51 @@ class DesktopSettingsSection extends HookConsumerWidget {
     return SettingsSection(
       title: l10n.desktopSectionTitle,
       subtitle: l10n.desktopSectionSubtitle,
-      child: Column(
-        spacing: AppSpacing.md,
+      child: SettingsRows(
         children: [
           if (!Platform.isMacOS)
-            NonSelectable(
-              child: FSwitch(
-                enabled: ready,
-                value: forceMacStyleWindowControls,
-                onChange: (value) => ref
-                    .read(desktopSettingsProvider.notifier)
-                    .setForceMacStyleWindowControls(value: value),
-                label: Text(l10n.desktopForceMacStyleWindowControls),
-              ),
-            ),
-          NonSelectable(
-            child: FSwitch(
-              enabled: ready && !updatingLogin.value,
-              value: launchAtLogin,
-              onChange: (value) async {
-                if (updatingLogin.value) return;
-                updatingLogin.value = true;
-                await _handleLaunchAtLoginChange(context, ref, value);
-                if (context.mounted) updatingLogin.value = false;
-              },
-              label: Text(l10n.desktopLaunchAtLogin),
-            ),
-          ),
-          NonSelectable(
-            child: FSwitch(
+            SettingsSwitch(
               enabled: ready,
-              value: minimizeToTrayOnClose,
+              value: forceMacStyleWindowControls,
               onChange: (value) => ref
                   .read(desktopSettingsProvider.notifier)
-                  .setMinimizeToTrayOnClose(value: value),
-              label: Text(l10n.desktopMinimizeToTrayOnClose),
+                  .setForceMacStyleWindowControls(value: value),
+              label: l10n.desktopForceMacStyleWindowControls,
             ),
+          SettingsSwitch(
+            enabled: ready && !updatingLogin.value,
+            value: launchAtLogin,
+            onChange: (value) async {
+              if (updatingLogin.value) return;
+              updatingLogin.value = true;
+              await _handleLaunchAtLoginChange(context, ref, value);
+              if (context.mounted) updatingLogin.value = false;
+            },
+            label: l10n.desktopLaunchAtLogin,
           ),
-          NonSelectable(
-            child: FSwitch(
-              enabled: ready,
-              value: minimizeToTray,
-              onChange: (value) => ref
-                  .read(desktopSettingsProvider.notifier)
-                  .setMinimizeToTray(value: value),
-              label: Text(l10n.desktopMinimizeToTray),
-            ),
+          SettingsSwitch(
+            enabled: ready,
+            value: minimizeToTrayOnClose,
+            onChange: (value) => ref
+                .read(desktopSettingsProvider.notifier)
+                .setMinimizeToTrayOnClose(value: value),
+            label: l10n.desktopMinimizeToTrayOnClose,
           ),
-          NonSelectable(
-            child: FSwitch(
-              enabled: ready,
-              value: launchToTray,
-              onChange: (value) => ref
-                  .read(desktopSettingsProvider.notifier)
-                  .setLaunchToTray(value: value),
-              label: Text(l10n.desktopLaunchToTray),
-            ),
+          SettingsSwitch(
+            enabled: ready,
+            value: minimizeToTray,
+            onChange: (value) => ref
+                .read(desktopSettingsProvider.notifier)
+                .setMinimizeToTray(value: value),
+            label: l10n.desktopMinimizeToTray,
+          ),
+          SettingsSwitch(
+            enabled: ready,
+            value: launchToTray,
+            onChange: (value) => ref
+                .read(desktopSettingsProvider.notifier)
+                .setLaunchToTray(value: value),
+            label: l10n.desktopLaunchToTray,
           ),
         ],
       ),

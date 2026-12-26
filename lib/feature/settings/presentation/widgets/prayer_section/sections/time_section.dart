@@ -3,7 +3,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
@@ -18,10 +17,11 @@ import 'package:tawaq/theme/theme.dart';
 /// Calculation method, custom parameters, and time format controls.
 class PrayerCalculationSettings extends ConsumerWidget {
   /// Creates [PrayerCalculationSettings].
-  const new({this.showTimeFormat = true, super.key});
+  const new({this.duringSetup = false, super.key});
 
-  /// Setup shows this earlier with the location controls.
-  final bool showTimeFormat;
+  /// Setup shows the time format earlier, with the location controls, and
+  /// leaves the Hijri date for later.
+  final bool duringSetup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,39 +32,37 @@ class PrayerCalculationSettings extends ConsumerWidget {
     );
     final l10n = context.l10n;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
+    return SettingsRows(
       children: [
-        if (showTimeFormat) const PrayerTimeFormatSettings(),
-        SettingsGroup(
+        if (!duringSetup) const PrayerTimeFormatSettings(),
+        SettingsRow(
           title: l10n.calculationMethod,
-          child: Column(
-            spacing: AppSpacing.md,
-            children: [
-              buildCalculationMethodSelector(context, ref, method),
-              const CustomParametersAccordion(),
-            ],
-          ),
+          control: buildCalculationMethodSelector(context, ref, method),
         ),
+        const CustomParametersAccordion(),
+        if (!duringSetup) const HijriAdjustmentSettings(),
       ],
     );
   }
 }
 
-/// Shared time-format control, also shown early in setup.
+/// Time-format row, also shown with the location controls during setup.
 class PrayerTimeFormatSettings extends ConsumerWidget {
+  /// Creates [PrayerTimeFormatSettings].
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SettingsGroup(
-    title: context.l10n.timeFormat,
-    child: NonSelectable(
-      child: _TimeFormatSwitch(
-        is24Hours: ref.watch(prayerSettingsProvider).value?.is24Hours ?? false,
-      ),
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(prayerSettingsProvider);
+    return SettingsSwitch(
+      label: context.l10n.use24HourFormat,
+      enabled: settings.hasValue,
+      value: settings.value?.is24Hours ?? false,
+      onChange: (value) => ref
+          .read(prayerSettingsProvider.notifier)
+          .set24HourFormat(value: value),
+    );
+  }
 }
 
 /// Iqamah offset editors.
@@ -127,116 +125,43 @@ class PrayerIqamahSettings extends HookConsumerWidget {
           )
         : null;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stackHeader = !isContainerAtLeast(
-          context,
-          constraints,
-          FBreakpoint.sm,
-        );
-
-        if (!stackHeader || saveButton == null) {
-          return SettingsGroup(
-            title: l10n.iqamahAdjustment,
-            subtitle: l10n.iqamahAfterAdhan,
-            trailing: saveButton,
-            child: IqamahPrayerList(
-              children: kIqamahDraftPrayers
-                  .map(
-                    (prayer) => PrayerIqamahTile(
-                      key: ValueKey(prayer),
-                      prayer: prayer,
-                      allowSigned: false,
-                    ),
-                  )
-                  .toList(),
-            ),
-          );
-        }
-
-        return SettingsGroup(
-          title: l10n.iqamahAdjustment,
-          subtitle: l10n.iqamahAfterAdhan,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: saveButton,
-              ),
-              IqamahPrayerList(
-                children: kIqamahDraftPrayers
-                    .map(
-                      (prayer) => PrayerIqamahTile(
-                        key: ValueKey(prayer),
-                        prayer: prayer,
-                        allowSigned: false,
-                      ),
-                    )
-                    .toList(),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Prayer time calculation and iqamah settings with optional section chrome.
-class PrayerTimeSettings extends ConsumerWidget {
-  /// Creates [PrayerTimeSettings].
-  const new({this.chrome = SettingsChrome.section, super.key});
-
-  /// Outer card chrome for the settings screen.
-  final SettingsChrome chrome;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    const content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
-      children: [
-        PrayerCalculationSettings(),
-        FDivider(),
-        HijriAdjustmentSettings(),
-        FDivider(),
-        PrayerIqamahSettings(showSaveButton: true),
-      ],
-    );
-
-    if (chrome == SettingsChrome.none) return content;
-
-    final l10n = context.l10n;
     return SettingsSection(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      title: l10n.timeSectionTitle,
-      subtitle: l10n.timeSectionSubtitle,
-      child: content,
+      title: l10n.iqamahAdjustment,
+      subtitle: l10n.iqamahAfterAdhan,
+      suffix: saveButton,
+      child: SettingsRows(
+        children: [
+          for (final prayer in kIqamahDraftPrayers)
+            PrayerIqamahTile(
+              key: ValueKey(prayer),
+              prayer: prayer,
+              allowSigned: false,
+            ),
+        ],
+      ),
     );
   }
 }
 
-class _TimeFormatSwitch extends ConsumerWidget {
-  const new({required this.is24Hours});
-
-  final bool is24Hours;
+/// Prayer time calculation and iqamah settings.
+class PrayerTimeSettings extends StatelessWidget {
+  /// Creates [PrayerTimeSettings].
+  const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final enabled = ref.watch(
-      prayerSettingsProvider.select((value) => value.hasValue),
-    );
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-
-    return FSwitch(
-      enabled: enabled,
-      value: is24Hours,
-      onChange: (value) {
-        ref.read(prayerSettingsProvider.notifier).set24HourFormat(value: value);
-      },
-      label: Text(l10n.use24HourFormat),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xl,
+      children: [
+        SettingsSection(
+          title: l10n.timeSectionTitle,
+          subtitle: l10n.timeSectionSubtitle,
+          child: const PrayerCalculationSettings(),
+        ),
+        const PrayerIqamahSettings(showSaveButton: true),
+      ],
     );
   }
 }

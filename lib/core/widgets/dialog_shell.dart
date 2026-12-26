@@ -8,22 +8,13 @@ import 'package:tawaq/theme/theme.dart';
 /// Shared title row for player-style modal dialogs.
 class PlayerDialogHeader extends StatelessWidget {
   /// Creates a [PlayerDialogHeader].
-  const new({
-    required this.title,
-    this.subtitle,
-    this.icon,
-    this.headerBottom,
-    super.key,
-  });
+  const new({required this.title, this.subtitle, this.headerBottom, super.key});
 
   /// Dialog title.
   final String title;
 
   /// Optional muted line under the title.
   final String? subtitle;
-
-  /// Optional leading icon next to the title.
-  final IconData? icon;
 
   /// Optional widget pinned under the title row (e.g. a search field).
   final Widget? headerBottom;
@@ -35,72 +26,77 @@ class PlayerDialogHeader extends StatelessWidget {
     final typography = theme.typography;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.lg,
-        AppSpacing.md,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: colors.primary),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: typography.body.lg.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.foreground,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
+          Padding(
+            // The close button's empty margin hangs past the gutter so that
+            // its icon, not its box, lines up with the content below.
+            padding: const EdgeInsetsDirectional.only(
+              start: TawaqDialogShell.gutter,
+              end: TawaqDialogShell.gutter - 9,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: typography.body.sm.copyWith(
-                          color: colors.mutedForeground,
+                        title,
+                        style: typography.body.lg.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.foreground,
                         ),
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: typography.body.sm.copyWith(
+                            color: colors.mutedForeground,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              FButton.icon(
-                variant: .ghost,
-                semanticsLabel: context.l10n.close,
-                semanticsTooltip: context.l10n.close,
-                onPress: () => Navigator.of(context).maybePop(),
-                child: Icon(
-                  FLucideIcons.x,
-                  size: 18,
-                  color: colors.mutedForeground,
+                FButton.icon(
+                  variant: .ghost,
+                  semanticsLabel: context.l10n.close,
+                  semanticsTooltip: context.l10n.close,
+                  onPress: () => Navigator.of(context).maybePop(),
+                  child: Icon(
+                    FLucideIcons.x,
+                    size: 18,
+                    color: colors.mutedForeground,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          if (headerBottom != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            headerBottom!,
-          ],
+          if (headerBottom != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                TawaqDialogShell.gutter,
+                AppSpacing.md,
+                TawaqDialogShell.gutter,
+                0,
+              ),
+              child: headerBottom,
+            ),
         ],
       ),
     );
   }
 }
 
-/// Shared chrome for modal dialogs: a themed card with a title row (optional
-/// leading icon), a close button, and a body.
+/// Shared chrome for modal dialogs: a themed card with a title row, a close
+/// button, and a body whose edges line up with the title.
 ///
 /// Pulls every color from the active [FThemeData] so it adapts to light and
 /// dark themes. [width] is a *preferred* width — the shell clamps to the
@@ -110,15 +106,18 @@ class TawaqDialogShell extends StatelessWidget {
   const new({
     required this.title,
     required this.child,
-    this.icon,
     this.subtitle,
     this.headerBottom,
-    this.footer,
+    this.action,
+    this.padding = const EdgeInsets.fromLTRB(gutter, 0, gutter, gutter),
     this.width = 520,
     this.maxHeight,
     this.scrollableBody = false,
     super.key,
   });
+
+  /// Space between the dialog's edge and its content on both sides.
+  static const double gutter = AppSpacing.xl;
 
   /// Dialog title.
   final String title;
@@ -126,17 +125,17 @@ class TawaqDialogShell extends StatelessWidget {
   /// Optional muted line under the title.
   final String? subtitle;
 
-  /// Optional leading icon next to the title.
-  final IconData? icon;
-
   /// Body content.
   final Widget child;
 
   /// Optional widget pinned under the title row (e.g. a search field).
   final Widget? headerBottom;
 
-  /// Optional pinned footer below the body (e.g. a primary action).
-  final Widget? footer;
+  /// Optional main action, pinned below the body at the reading end.
+  final Widget? action;
+
+  /// Space around [child].
+  final EdgeInsetsGeometry padding;
 
   /// Preferred dialog width; clamped to the viewport.
   final double width;
@@ -162,13 +161,13 @@ class TawaqDialogShell extends StatelessWidget {
     final header = PlayerDialogHeader(
       title: title,
       subtitle: subtitle,
-      icon: icon,
       headerBottom: headerBottom,
     );
 
-    final body = scrollableBody
-        ? Flexible(child: SingleChildScrollView(child: child))
-        : child;
+    final padded = Padding(padding: padding, child: child);
+    final body = Flexible(
+      child: scrollableBody ? SingleChildScrollView(child: padded) : padded,
+    );
 
     return Center(
       child: ConstrainedBox(
@@ -177,7 +176,7 @@ class TawaqDialogShell extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: colors.card,
-            border: Border.all(color: colors.border),
+            border: Border.all(color: theme.surfaces.hairline),
             borderRadius: theme.radii.xl,
           ),
           clipBehavior: Clip.antiAlias,
@@ -186,14 +185,89 @@ class TawaqDialogShell extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 header,
-                Container(height: 1, color: colors.border),
                 body,
-                if (footer != null) ...[
-                  Container(height: 1, color: colors.border),
-                  NonSelectable(child: footer!),
+                if (action != null) ...[
+                  Container(height: 1, color: theme.surfaces.hairline),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: gutter,
+                      vertical: AppSpacing.lg,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      heightFactor: 1,
+                      child: NonSelectable(child: action!),
+                    ),
+                  ),
                 ],
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One pickable line in a dialog, with its text on the dialog's gutter.
+///
+/// The hover surface reaches [inset] past the text, so the list around it uses
+/// that much less padding than [TawaqDialogShell.gutter].
+class DialogOption extends StatelessWidget {
+  /// Creates a [DialogOption].
+  const new({
+    required this.label,
+    required this.selected,
+    required this.onPress,
+    super.key,
+  });
+
+  /// Space between the hover surface's edge and the text.
+  static const double inset = AppSpacing.md;
+
+  /// Visible and announced name.
+  final String label;
+
+  /// Whether this is the current choice.
+  final bool selected;
+
+  /// Called when the option is picked.
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    return FTappable(
+      selected: selected,
+      semanticsLabel: label,
+      excludeSemantics: true,
+      onPress: onPress,
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: inset, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: theme.radii.md,
+            color: selected
+                ? theme.surfaces.selected
+                : states.contains(FTappableVariant.hovered)
+                ? colors.secondary
+                : null,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: selected ? FontWeight.w600 : null,
+                  ),
+                ),
+              ),
+              if (selected)
+                Icon(FLucideIcons.check, size: 16, color: colors.primary),
+            ],
           ),
         ),
       ),
@@ -233,12 +307,19 @@ class ForuiDialogLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final touch = context.platformVariant.touch;
-    final titleBottom = touch ? 9.0 : 5.0;
-    final bodyBottom = touch ? 20.0 : 16.0;
+    final titleBottom = touch ? 10.0 : 8.0;
+    // A small window needs the room for its content.
+    final narrow = MediaQuery.sizeOf(context).width < 480;
+    final bodyBottom = narrow ? 16.0 : 20.0;
     final actionSpacing = touch ? 10.0 : 8.0;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: touch ? 18 : 14),
+      padding: narrow
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
+          : const EdgeInsets.symmetric(
+              horizontal: TawaqDialogShell.gutter,
+              vertical: 20,
+            ),
       child: DesktopSelectionArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

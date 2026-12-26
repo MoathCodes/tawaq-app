@@ -13,6 +13,7 @@ import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/theme/theme_model.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 class _FakePreview extends AdhanPreview {
   new({this.playGate});
@@ -153,29 +154,29 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(FLucideIcons.play), findsNWidgets(2));
-    expect(find.byIcon(FLucideIcons.square), findsNothing);
+    expect(find.byIcon(TawaqIcons.play), findsNWidgets(2));
+    expect(find.byIcon(TawaqIcons.stop), findsNothing);
 
-    await tester.tap(find.byIcon(FLucideIcons.play).first);
+    await tester.tap(find.byIcon(TawaqIcons.play).first);
     await tester.pumpAndSettle();
 
     expect(preview.plays, 1);
-    expect(find.byIcon(FLucideIcons.square), findsOneWidget);
-    expect(find.byIcon(FLucideIcons.play), findsOneWidget);
+    expect(find.byIcon(TawaqIcons.stop), findsOneWidget);
+    expect(find.byIcon(TawaqIcons.play), findsOneWidget);
 
     // Preview iqamah instead: the single slot switches over.
-    await tester.tap(find.byIcon(FLucideIcons.play));
+    await tester.tap(find.byIcon(TawaqIcons.play));
     await tester.pumpAndSettle();
 
     expect(preview.plays, 2);
-    expect(find.byIcon(FLucideIcons.square), findsOneWidget);
-    expect(find.byIcon(FLucideIcons.play), findsOneWidget);
+    expect(find.byIcon(TawaqIcons.stop), findsOneWidget);
+    expect(find.byIcon(TawaqIcons.play), findsOneWidget);
 
-    await tester.tap(find.byIcon(FLucideIcons.square));
+    await tester.tap(find.byIcon(TawaqIcons.stop));
     await tester.pumpAndSettle();
 
     expect(preview.stops, 1);
-    expect(find.byIcon(FLucideIcons.play), findsNWidgets(2));
+    expect(find.byIcon(TawaqIcons.play), findsNWidgets(2));
   });
 
   testWidgets(
@@ -262,7 +263,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.byIcon(FLucideIcons.play));
+      await tester.tap(find.byIcon(TawaqIcons.play));
       await tester.pump();
 
       expect(find.byType(FCircularProgress), findsOneWidget);
@@ -270,16 +271,16 @@ void main() {
 
       preview.playGate!.complete();
       await tester.pump();
-      expect(find.byIcon(FLucideIcons.square), findsOneWidget);
+      expect(find.byIcon(TawaqIcons.stop), findsOneWidget);
 
-      await tester.tap(find.byIcon(FLucideIcons.square));
+      await tester.tap(find.byIcon(TawaqIcons.stop));
       await tester.pumpAndSettle();
       expect(preview.stops, 1);
 
       preview
         ..playGate = null
         ..playError = StateError('preview failed');
-      await tester.tap(find.byIcon(FLucideIcons.play));
+      await tester.tap(find.byIcon(TawaqIcons.play));
       await tester.pumpAndSettle();
       expect(find.byIcon(FLucideIcons.circleAlert), findsOneWidget);
       expect(tester.takeException(), isNull);

@@ -11,6 +11,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/app_composition.dart';
 import 'package:tawaq/app/audio_interruption_composition.dart';
+import 'package:tawaq/app/debug/marionette_setup.dart';
 import 'package:tawaq/app/desktop/alerts/adhan_alert_host.dart';
 import 'package:tawaq/app/desktop/desktop_quit_failure_host.dart';
 import 'package:tawaq/app/desktop/desktop_shell.dart';
@@ -35,6 +36,8 @@ import 'package:timezone/data/latest_all.dart' as tz;
 Future<void> main() async {
   if (const bool.fromEnvironment('ENABLE_FLUTTER_DRIVER')) {
     enableFlutterDriverExtension();
+  } else if (kDebugMode) {
+    debugLogOutput = ensureMarionetteInitialized();
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }

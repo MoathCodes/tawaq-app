@@ -29,7 +29,10 @@ abstract class HadithPersistedSettings with _$HadithPersistedSettings {
       });
 
   /// Returns the default initial settings.
-  factory initial() => const HadithPersistedSettings();
+  ///
+  /// New readers start with results only. Saved settings, and older ones that
+  /// never stored this field, keep the filter column.
+  factory initial() => const HadithPersistedSettings(filtersVisible: false);
 
   const new _();
 }

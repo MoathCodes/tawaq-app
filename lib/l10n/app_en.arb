@@ -68,7 +68,7 @@
       }
     }
   },
-  "adhanHoursAgo": "{hours} hours ago",
+  "adhanHoursAgo": "{hours, plural, =1{1 hour ago} other{{hours} hours ago}}",
   "@adhanHoursAgo": {
     "placeholders": {
       "hours": {
@@ -77,26 +77,8 @@
       }
     }
   },
-  "adhanHoursLeft": "{hours} hours left",
-  "@adhanHoursLeft": {
-    "placeholders": {
-      "hours": {
-        "type": "int",
-        "format": "compact"
-      }
-    }
-  },
-  "adhanMinsAgo": "{mins} minutes ago",
+  "adhanMinsAgo": "{mins, plural, =0{just now} =1{1 minute ago} other{{mins} minutes ago}}",
   "@adhanMinsAgo": {
-    "placeholders": {
-      "mins": {
-        "type": "int",
-        "format": "compact"
-      }
-    }
-  },
-  "adhanMinsLeft": "{mins} minutes left",
-  "@adhanMinsLeft": {
     "placeholders": {
       "mins": {
         "type": "int",
@@ -134,9 +116,8 @@
   "adhanSoundLabel": "Adhan sound",
   "adhanStop": "Stop",
   "adhanVolumeLabel": "Alert volume (adhan and iqamah)",
-  "advancedSettingsTitle": "Advanced Settings",
+  "advancedSettingsTitle": "Advanced settings",
   "appearance": "Appearance",
-  "appearanceSubtitle": "Customize the app's theme and colors.",
   "appName": "Tawaq",
   "appTextSize": "App text size",
   "appTextSizeCompact": "Compact",
@@ -150,7 +131,7 @@
   "autoLocationDisabled": "Tap to enable automatic location",
   "autoLocationEnabled": "Location updates automatically",
   "autoLocationMapOverlay": "Location is updated automatically. Turn off the switch above to pick a location on the map.",
-  "autoSelectOrMap": "Auto Select or Map",
+  "autoSelectOrMap": "Auto select or map",
   "ayahBookmark": "Bookmark",
   "ayahCopied": "Copied {reference}",
   "@ayahCopied": {
@@ -165,32 +146,32 @@
   "ayahLabel": "Ayah",
   "ayahShare": "Share",
   "back": "Back",
-  "basicParametersTitle": "Basic Parameters",
-  "bestStreak": "Best Streak",
+  "basicParametersTitle": "Basic parameters",
+  "bestStreak": "Best streak",
   "blue": "Blue",
-  "bookmarks": "bookmarks",
-  "calculationMethod": "Calculation Method",
+  "bookmarks": "Bookmarks",
+  "calculationMethod": "Calculation method",
   "cancel": "Cancel",
-  "changingTimezone": "Changing Timezone",
+  "changingTimezone": "Changing timezone",
   "chooseCalculationMethod": "Choose your calculation method",
-  "chooseLocation": "Choose Location",
+  "chooseLocation": "Choose location",
   "collapse": "Collapse",
   "collapsePanel": "Collapse panel",
   "colorTheme": "Color palette",
   "colorThemeSubtitle": "Choose a color palette.",
   "completed": "Completed",
-  "completionStatus": "Completion Status",
+  "completionStatus": "Completion status",
   "coordinates": "Coordinates",
-  "currentPrayer": "Current Prayer",
-  "currentEvent": "Current time",
-  "currentStreak": "Current Streak",
+  "currentPrayer": "Current prayer",
+  "currentEvent": "Now",
+  "currentStreak": "Current streak",
   "prayerTimeRemaining": "Time remaining",
   "prayerTimeSinceStart": "Since prayer began",
-  "eventTimeSinceStart": "Since event began",
+  "eventTimeSinceStart": "Since it began",
   "eventTimeRemaining": "Time remaining",
   "customParametersCollapsedHint": "Tap to configure custom calculation parameters",
   "customParametersLabel": "Custom parameters",
-  "customParametersTitle": "Custom Parameters",
+  "customParametersTitle": "Custom parameters",
   "daily": "Daily",
   "dark": "Dark",
   "decimalPlaceholder": "0.0",
@@ -221,7 +202,7 @@
   "errorLoadingTafsir": "Error loading tafsir",
   "errorLoadingTranslation": "Error loading translation",
   "errorNotFoundPage": "we couldn't find this page please make sure you entered the correct url.",
-  "errorOccurredWhile": "Error Occurred While {whileError}",
+  "errorOccurredWhile": "Error occurred while {whileError}",
   "@errorOccurredWhile": {
     "placeholders": {
       "whileError": {
@@ -233,7 +214,7 @@
   "errorUpdatingLocationTitle": "Error occurred while updating location",
   "expandPanel": "Expand panel",
   "fajr": "Fajr",
-  "fajrAngleLabel": "Fajr Angle (°)",
+  "fajrAngleLabel": "Fajr angle (°)",
   "footnote": "Footnote",
   "fortressBenefit": "Benefit",
   "fortressShareDetailsFailed": "Could not load the selected study details. Retry, or deselect them to share the thikr.",
@@ -263,7 +244,7 @@
     }
   },
   "fortressNoAdhkarInChapter": "No adhkar in this chapter",
-  "fortressNoFavoriteChapters": "No favorite chapters yet — bookmark one from the sidebar",
+  "fortressNoFavoriteChapters": "No favorites yet. The bookmark beside a chapter adds it here.",
   "fortressNoRecommendations": "No recommendations available right now",
   "fortressNoSearchResults": "No results found",
   "fortressPrevious": "Previous",
@@ -315,13 +296,13 @@
   "fortressWeakHadithWarning": "Warning: this dhikr is weak or fabricated",
   "fortressWelcomeSubtitle": "Browse chapters from the list, or start from recommendations for your time or favorites.",
   "fortressWelcomeTitle": "Choose a chapter and begin dhikr",
-  "gettingLocation": "Getting Location",
+  "gettingLocation": "Getting location",
   "goToPrayerPage": "Go to Prayer Page",
-  "graphicalAnalysis": "Graphical Analysis",
+  "graphicalAnalysis": "Graphical analysis",
   "green": "Green",
   "hadith": "Hadith",
-  "hadithActiveFilters": "Active Filters",
-  "hadithAlternateHadithSahih": "Alternate Authentic Hadith",
+  "hadithActiveFilters": "Active filters",
+  "hadithAlternateHadithSahih": "Alternate authentic Hadith",
   "hadithBackToSearch": "Back to search",
   "hadithBooks": "Books",
   "hadithClearAllFilters": "Clear all filters",
@@ -353,15 +334,14 @@
     }
   },
   "hadithShareJudgmentRequired": "The source judgment stays visible for weak reports or warnings about their chain.",
-  "hadithGradeExplanation": "Grade Explanation",
+  "hadithGradeExplanation": "Grade explanation",
   "hadithMuhaddith": "Muhaddith",
   "hadithMoreActions": "More hadith actions",
   "hadithNarrator": "Narrator",
   "hadithNarrators": "Narrators",
   "hadithNoDetailsSelected": "Select a hadith from results to view details",
-  "hadithNoRecentSearches": "No recent searches yet",
   "hadithOpenFilters": "Filters",
-  "hadithRecentSearches": "Recent Searches",
+  "hadithRecentSearches": "Recent searches",
   "hadithResetFilters": "Reset filters",
   "hadithResultsCount": "{count, plural, =0 {No results} =1 {1 result} other {{count} results}}",
   "@hadithResultsCount": {
@@ -416,8 +396,8 @@
   "hadithUsulHadith": "Usul al-Hadith",
   "highLatitudeRule_middleOfTheNight": "Middle of the Night",
   "highLatitudeRule_seventhOfTheNight": "Seventh of the Night",
-  "highLatitudeRule_twilightAngle": "Twilight Angle",
-  "highLatitudeRuleLabel": "High Latitude Rule",
+  "highLatitudeRule_twilightAngle": "Twilight angle",
+  "highLatitudeRuleLabel": "High latitude rule",
   "hizbLabel": "Hizb {number}",
   "@hizbLabel": {
     "placeholders": {
@@ -428,11 +408,11 @@
   },
   "integerPlaceholder": "0",
   "invalidCoordinatesDescription": "Please enter valid latitude and longitude values.",
-  "invalidCoordinatesTitle": "Invalid Coordinates",
+  "invalidCoordinatesTitle": "Invalid coordinates",
   "invalidParametersDescription": "Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.",
-  "invalidParametersTitle": "Invalid Parameters",
+  "invalidParametersTitle": "Invalid parameters",
   "iqamah": "Iqamah",
-  "iqamahAdjustment": "Iqamah Adjustment",
+  "iqamahAdjustment": "Iqamah adjustment",
   "iqamahAfterAdhan": "Iqamah (minutes after adhan)",
   "iqamahAlertTitle": "Iqamah — {prayer}",
   "@iqamahAlertTitle": {
@@ -474,11 +454,11 @@
     }
   },
   "isha": "Isha",
-  "ishaAngleLabel": "Isha Angle (°)",
-  "ishaIntervalLabel": "Isha Interval (min)",
+  "ishaAngleLabel": "Isha angle (°)",
+  "ishaIntervalLabel": "Isha interval (min)",
   "islamicTheme": "Manuscript",
   "jamaah": "Jamaah",
-  "jamaahRate": "Jamaah Rate",
+  "jamaahRate": "Jamaah rate",
   "jumuah": "Jumuah",
   "juzLabel": "Juz {number}",
   "@juzLabel": {
@@ -495,29 +475,30 @@
   "keyboardShortcutsTabTitle": "Shortcuts",
   "kuwait": "Kuwait",
   "languageLabel": "Language",
-  "lastThirdOfTheNight": "Last Third Of The Night",
+  "lastThirdOfTheNight": "Last third of the night",
   "late": "Late",
-  "lateRate": "Late Rate",
+  "lateRate": "Late rate",
   "latitude": "Latitude",
   "light": "Light",
   "loading": "Loading...",
-  "loadingAnalytics": "Loading Analytics",
-  "loadingLocationSettings": "Loading Location Settings",
+  "loadingAnalytics": "Loading analytics",
+  "loadingLocationSettings": "Loading location settings",
   "loadingSchedule": "Loading schedule",
   "locationCoordinatesLookupFailed": "Could not determine timezone from coordinates.",
+  "placeSearchFailed": "Could not search for places. Check your connection and try again.",
   "locationPermissionDenied": "Location permission was denied.",
   "locationPermissionDeniedForever": "Location permission is permanently denied. Enable it in system settings.",
   "locationSectionSubtitle": "Set your geographical location and timezone for accurate prayer times.",
   "locationSectionTitle": "Location",
   "locationServicesDisabled": "Location services are disabled.",
   "lockToPreventEdits": "Lock to prevent edits",
-  "logPrayerStatus": "Prayer Status",
+  "logPrayerStatus": "Log this prayer",
   "longitude": "Longitude",
   "madhab_hanafi": "Hanafi",
   "madhab_shafi": "Shafi",
   "madhabLabel": "Madhab",
   "maghrib": "Maghrib",
-  "maghribAngleLabel": "Maghrib Angle (°)",
+  "maghribAngleLabel": "Maghrib angle (°)",
   "mediaSessionAppName": "Tawaq",
   "mediaSessionAudioBy": "Audio by {source}",
   "@mediaSessionAudioBy": {
@@ -534,9 +515,9 @@
   "menuRemoveBookmark": "Remove bookmark",
   "menuRemoveFavorite": "Remove from favorites",
   "midnight": "Midnight",
-  "minute": "minute",
+  "minute": "min",
   "missed": "Missed",
-  "missedRate": "Missed Rate",
+  "missedRate": "Missed rate",
   "monthly": "Monthly",
   "moonsightingCommittee": "Moonsighting Committee",
   "morocco": "Morocco",
@@ -549,8 +530,8 @@
   "neutral": "Neutral",
   "omarchy": "Omarchy",
   "next": "Next",
-  "nextPrayer": "Next Prayer",
-  "nextEvent": "Next time",
+  "nextPrayer": "Next prayer",
+  "nextEvent": "Up next",
   "noDataAvailable": "No data available",
   "prayerAnalyticsPeriodLast7Days": "Last 7 days",
   "prayerAnalyticsPeriodLast30Days": "Last 30 days",
@@ -558,7 +539,7 @@
   "prayerAnalyticsNoRecords": "No prayer records for this period",
   "prayerAnalyticsNoRecordsHint": "Record a prayer status in today’s schedule to see it here.",
   "noReflectionsMatchSearch": "No reflections match your search",
-  "noReflectionsYet": "No reflections yet — write one on an ayah to see it here",
+  "noReflectionsYet": "No reflections yet. Select an ayah and write one to see it here.",
   "noResults": "No results found.",
   "noResultsFound": "No results found",
   "northAmerica": "North America (ISNA)",
@@ -598,18 +579,15 @@
   },
   "noteTimeYesterday": "Yesterday",
   "noTranslationAvailable": "No translation available for this ayah",
-  "nowActive": "Now Active",
+  "nowActive": "Now active",
   "onboardingFinishAction": "Get started",
   "onboardingFinishPreviewUnavailable": "Set your location to preview today's prayer times.",
   "onboardingFinishSubtitle": "Your prayer times are ready. You can adjust any setting later from Settings.",
   "onboardingFinishTitle": "You're all set",
   "onboardingLanguageArabic": "العربية",
-  "onboardingLanguageArabicSubtitle": "Right-to-left layout with Arabic interface",
   "onboardingLanguageEnglish": "English",
-  "onboardingLanguageEnglishSubtitle": "Left-to-right layout with English interface",
   "onboardingLanguageStepHint": "Choose the language you prefer for menus and labels.",
   "onboardingLocationTipSubtitle": "We use your city only to calculate accurate prayer times. Your location is stored on this device.",
-  "onboardingLocationTipTitle": "Why we need your location",
   "onboardingOpenSetupAction": "Open setup",
   "onboardingRerunSubtitle": "Walk through language, location, prayer times, and notifications again.",
   "onboardingRerunTitle": "Run setup again",
@@ -646,7 +624,6 @@
   },
   "onboardingWelcomeSubtitle": "We'll help you set up prayer times, notifications, and appearance in a few guided steps.",
   "onboardingWelcomeTipSubtitle": "You can revisit any of these choices later in Settings.",
-  "onboardingWelcomeTipTitle": "Take your time",
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
@@ -655,12 +632,12 @@
       }
     }
   },
-  "onTime": "On Time",
+  "onTime": "On time",
   "onTimePrayersLast30Days": "On time prayers (last 30 days)",
   "onTimePrayersLast365Days": "On time prayers (last 365 days)",
   "onTimePrayersLast7Days": "On time prayers (last 7 days)",
   "onTimePrayersToday": "On time prayers (today)",
-  "onTimeRate": "On Time Rate",
+  "onTimeRate": "On time rate",
   "openFolder": "Open folder",
   "openFolderFailed": "Could not open folder",
   "optionalHint": "Optional",
@@ -686,10 +663,10 @@
       }
     }
   },
-  "pageNotFound": "Page Not Found",
+  "pageNotFound": "Page not found",
   "pageNotFoundDescription": "This page doesn't exist. Please go back to the home page.",
   "parametersSavedDescription": "Your custom parameters have been saved successfully.",
-  "parametersSavedTitle": "Parameters Saved",
+  "parametersSavedTitle": "Parameters saved",
   "performanceIndicator": "Performance Indicator",
   "placeholdersHint": "Madhab and other options can be configured later. These inputs are placeholders.",
   "playerAnalytics": "Prayer analytics",
@@ -699,14 +676,16 @@
   "prayerLocationRequiredAction": "Open location settings",
   "prayerLocationRequiredSubtitle": "Prayer times need your coordinates. Open location settings to pick a city on the map or enter them manually.",
   "prayerLocationRequiredTitle": "Set your location",
+  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
+  "prayerMethodRequiredTitle": "Choose a calculation method",
   "prayerSettingsSubtitle": "Settings for prayer times, tracking, and related configurations.",
-  "prayerSettingsTitle": "Prayer Settings",
-  "prayerTimeAdjustmentsTitle": "Prayer Time Adjustments (minutes)",
-  "prayerTimes": "Prayer Times",
+  "prayerSettingsTitle": "Prayer settings",
+  "prayerTimeAdjustmentsTitle": "Prayer time adjustments (minutes)",
+  "prayerTimes": "Prayer times",
   "prayerTrackerSubtitle": "Track your prayers and stay consistent, click on a prayer to mark it as completed.",
-  "prayerTrackerTitle": "Prayer Tracker",
+  "prayerTrackerTitle": "Prayer tracker",
   "prepareForPrayer": "Prepare yourself for the prayer.",
-  "previewFailed": "Preview failed — try again.",
+  "previewFailed": "The preview could not play. Try again.",
   "previewListen": "Preview",
   "qatar": "Qatar",
   "quran": "Holy Quran",
@@ -719,8 +698,8 @@
     }
   },
   "quranDoublePageWidthFallback": "Not enough width for a two-page spread — showing one page.",
-  "quranLayoutDoublePage": "Double Page",
-  "quranLayoutStudyMode": "Study Mode",
+  "quranLayoutDoublePage": "Double page",
+  "quranLayoutStudyMode": "Study mode",
   "quranStudyDismissSelection": "Dismiss ayah selection",
   "quranNoMatchingReciters": "No matching reciters",
   "quranPlayAyah": "Play this ayah",
@@ -739,9 +718,9 @@
   "quranRangeJuzNotFound": "Could not find the juz for this ayah",
   "quranRangeLastAyah": "Last ayah",
   "quranRangeModeLabel": "End behavior",
-  "quranRangePlay": "Play selection",
+  "quranRangePlay": "Play range",
   "quranRangePresetAyah": "This ayah",
-  "quranRangePresetContinueFromHere": "Continue from here",
+  "quranRangePresetContinueFromHere": "From here on",
   "quranRangePresetCustom": "Custom",
   "quranRangePresetFailed": "Could not apply this range preset",
   "quranRangePresetHizb": "This hizb",
@@ -768,10 +747,8 @@
   },
   "quranRangeRepeatTwice": "Twice",
   "quranRangeRequiresTimedReciter": "Select a synced reciter to play this ayah range",
-  "quranRangeSave": "Save range",
-  "quranRangeScope": "Range",
-  "quranRangeSuggestedHint": "Suggested from your current reading — Save to keep it.",
-  "quranRangeTitle": "Range & repeat for memorization",
+  "quranRangeSuggestedHint": "Suggested from where you are reading. Playing it keeps it as your range.",
+  "quranRangeTitle": "Range & repeat",
   "quranRangeTo": "To — surah & ayah",
   "quranRangeToAyah": "To — ayah",
   "quranRangeToShort": "To",
@@ -799,10 +776,8 @@
   "quranRecitationOfflineAutoSave": "Save while listening",
   "quranRecitationOfflineAutoSaveOffHint": "Listening still works online. Use Save for offline for the current surah.",
   "quranRecitationOfflineAutoSaveOnHint": "Recitations are saved automatically while you listen.",
-  "quranRecitationOfflineClearSelection": "Clear selection",
-  "quranRecitationOfflineDelete": "Delete downloads",
-  "quranRecitationOfflineDeleteAll": "Delete all downloads",
-  "quranRecitationOfflineDeleteConfirm": "Delete {count} downloads ({size})? This cannot be undone.",
+  "quranRecitationOfflineDelete": "Delete download",
+  "quranRecitationOfflineDeleteConfirm": "{count, plural, =1{1 recitation ({size}) will be deleted.} other{{count} recitations ({size}) will be deleted.}} You can listen again online at any time.",
   "@quranRecitationOfflineDeleteConfirm": {
     "placeholders": {
       "count": {
@@ -813,7 +788,7 @@
       }
     }
   },
-  "quranRecitationOfflineDeleteFailed": "Could not delete {count} downloads. They remain selected for retry.",
+  "quranRecitationOfflineDeleteFailed": "{count, plural, =1{1 recitation could not be deleted. It stays selected so you can try again.} other{{count} recitations could not be deleted. They stay selected so you can try again.}}",
   "@quranRecitationOfflineDeleteFailed": {
     "placeholders": {
       "count": {
@@ -822,9 +797,9 @@
     }
   },
   "quranRecitationOfflineDeleteSelected": "Delete selected",
-  "quranRecitationOfflineDeleteTitle": "Delete downloads?",
-  "quranRecitationOfflineEmpty": "No recitations saved yet.",
-  "quranRecitationOfflineFileCount": "{count} files",
+  "quranRecitationOfflineDeleteTitle": "Delete from this computer?",
+  "quranRecitationOfflineEmpty": "No recitations saved yet. With saving on, each surah you play stays on this computer and plays without internet.",
+  "quranRecitationOfflineFileCount": "{count, plural, =0{No files} =1{1 file} other{{count} files}}",
   "@quranRecitationOfflineFileCount": {
     "placeholders": {
       "count": {
@@ -886,7 +861,7 @@
     }
   },
   "quranRecitationRepeatScopeEachAyah": "Repeat each ayah",
-  "quranRecitationRepeatScopeSelection": "Repeat selection",
+  "quranRecitationRepeatScopeSelection": "Repeat whole range",
   "quranRecitationSeekBarLabel": "Recitation position",
   "quranRecitationSavedOffline": "Saved offline",
   "quranRecitationSaveOffline": "Save for offline",
@@ -993,11 +968,11 @@
   },
   "remembrance": "Remembrance",
   "resetCompleteDescription": "Parameters have been reset to default values.",
-  "resetCompleteTitle": "Reset Complete",
+  "resetCompleteTitle": "Reset complete",
   "resetToDefaults": "Reset to Defaults",
   "rose": "Rose",
   "save": "Save",
-  "saveParameters": "Save Parameters",
+  "saveParameters": "Save parameters",
   "scheduleAlertEventAdhan": "{prayer} adhan",
   "@scheduleAlertEventAdhan": {
     "placeholders": {
@@ -1044,7 +1019,6 @@
   "searchPlaceAction": "Search",
   "searchPlaceLabel": "Search for a place",
   "searchPlaceQueryHint": "City, region, or address",
-  "searchPlaceSubmitHint": "Press Enter or tap search",
   "searchQuran": "Search Quran...",
   "searchYourReflections": "Search your reflections",
   "selectAyahToSeeContent": "Select an ayah to see the content.",
@@ -1194,7 +1168,7 @@
       }
     }
   },
-  "studyMode": "Study Mode",
+  "studyMode": "Study mode",
   "studyTabCurrentAyah": "Current ayah",
   "studyTabMyReflections": "My reflections",
   "sunnahAlertTitle": "{prayer}",
@@ -1206,7 +1180,7 @@
     }
   },
   "sunnahOsNotificationBody": "Sunnah prayer time has arrived.",
-  "sunnahTimes": "Sunnah Times",
+  "sunnahTimes": "Sunnah times",
   "sunrise": "Sunrise",
   "surahAyahInfo": "{surahName} • Ayah {ayahNumber}",
   "@surahAyahInfo": {
@@ -1229,12 +1203,11 @@
   },
   "tafsir": "Tafsir",
   "tehran": "Tehran",
-  "timeFormat": "Time Format",
   "timeSectionSubtitle": "Configure calculation method, time format, and Iqamah settings.",
-  "timeSectionTitle": "Prayer Times",
+  "timeSectionTitle": "Prayer times",
   "timezone": "Timezone",
-  "todayAchievement": "Today's Achievement",
-  "todaysSchedule": "Today's Schedule",
+  "todayAchievement": "Today’s prayers",
+  "todaysSchedule": "Today’s schedule",
   "toggleArabic": "Toggle Arabic",
   "total": "Total",
   "translation": "Translation",
@@ -1266,8 +1239,8 @@
   "unlockToEditCoordinates": "Unlock to edit coordinates",
   "use24HourFormat": "Use 24-hour format",
   "useDeviceLocation": "Use device location",
-  "useMyLocation": "Use My Location",
-  "useSystemTimezone": "Use System Timezone",
+  "useMyLocation": "Use my location",
+  "useSystemTimezone": "Use system timezone",
   "violet": "Violet",
   "weekly": "Weekly",
   "welcomeToApp": "Welcome to the app!",
@@ -1473,7 +1446,6 @@
     }
   },
   "deviceTimezoneUnavailable": "Device timezone could not be detected. Retry or choose a timezone manually.",
-  "onboardingSetupSection": "Setup",
   "alertPositionPreview": "Alert preview",
   "alertPositionPreviewDisabled": "Enable in-app alerts to use this position.",
   "hadithSavedEmptyTitle": "No saved hadith yet",
@@ -1483,337 +1455,72 @@
   "hadithEditSearchAction": "Edit search",
   "notificationsSummaryEnabled": "Enabled",
   "notificationsSummaryDisabled": "Off",
-  "quranBookmarkLibraryTitle": "Bookmarks and khatmah",
-  "quranBookmarkTab": "Bookmarks",
-  "quranBookmarkAdd": "Bookmark",
-  "quranBookmarkRemove": "Remove bookmark",
-  "quranBookmarkPageAdd": "Bookmark this page",
-  "quranBookmarkPageRemove": "Remove this page's bookmark",
-  "quranBookmarkPageHasAyat": "{count, plural, one{1 bookmarked ayah on this page} other{{count} bookmarked ayat on this page}}",
-  "@quranBookmarkPageHasAyat": {
+  "durationHoursMinutes": "{hours}h {minutes}m",
+  "@durationHoursMinutes": {
     "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "quranBookmarkAdded": "Bookmarked: {place}",
-  "@quranBookmarkAdded": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "quranBookmarkRemoved": "Bookmark removed: {place}",
-  "@quranBookmarkRemoved": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "quranBookmarkUndo": "Undo",
-  "quranBookmarkEdit": "Label and color",
-  "quranBookmarkLabelField": "Label (optional)",
-  "quranBookmarkLabelHint": "For example: my memorization",
-  "quranBookmarkColorField": "Color",
-  "quranBookmarkColorAccent": "Theme color",
-  "quranBookmarkColorGreen": "Green",
-  "quranBookmarkColorBlue": "Blue",
-  "quranBookmarkColorRose": "Rose",
-  "quranBookmarkOrderMushaf": "Mushaf order",
-  "quranBookmarkOrderNewest": "Newest first",
-  "quranBookmarkCount": "{count, plural, one{1 bookmark} other{{count} bookmarks}}",
-  "@quranBookmarkCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "quranBookmarkEmptyTitle": "No bookmarks yet",
-  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.",
-  "@quranBookmarkEmptyHint": {
-    "placeholders": {
-      "shortcut": {
-        "type": "String"
-      }
-    }
-  },
-  "quranBookmarkOpen": "Open",
-  "quranBookmarkLoadFailed": "Your bookmarks could not be loaded.",
-  "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
-  "quranBookmarkOpenFailed": "This place could not be opened.",
-  "quranBookmarkShortcutLabel": "Bookmark",
-  "quranBookmarkShortcutDescription": "Bookmark the selected ayah, or the page when no ayah is selected",
-  "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
-  "quranBookmarkLibraryShortcutDescription": "Open your bookmarks and khatmah plan",
-  "khatmahTab": "Khatmah",
-  "khatmahSetupTitle": "Plan a khatmah",
-  "khatmahSetupHint": "Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.",
-  "khatmahStartFrom": "Start from",
-  "khatmahStartBeginning": "Beginning",
-  "khatmahStartJuz": "Juz",
-  "khatmahStartSurah": "Surah",
-  "khatmahStartCurrentPage": "Page {page}",
-  "@khatmahStartCurrentPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahPace": "Pace",
-  "khatmahPaceDays": "{count, plural, one{1 day} other{{count} days}}",
-  "@khatmahPaceDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahPaceJuz": "A juz a day",
-  "khatmahPaceCustomDays": "Other length",
-  "khatmahPaceCustomPages": "Pages a day",
-  "khatmahDaysField": "Days to finish",
-  "khatmahPagesField": "Pages a day",
-  "khatmahFewer": "Fewer",
-  "khatmahMore": "More",
-  "khatmahPageRange": "Pages {from} to {to}",
-  "@khatmahPageRange": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahSinglePage": "Page {page}",
-  "@khatmahSinglePage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahSurahRange": "{first} to {last}",
-  "@khatmahSurahRange": {
-    "placeholders": {
-      "first": {
+      "hours": {
         "type": "String"
       },
-      "last": {
+      "minutes": {
         "type": "String"
       }
     }
   },
-  "khatmahSummaryDaily": "{count, plural, one{1 page a day} other{{count} pages a day}}",
-  "@khatmahSummaryDaily": {
+  "durationMinutesShort": "{minutes}m",
+  "@durationMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationIn": "in {duration}",
+  "@durationIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPrayerInline": "Next: {prayer}",
+  "@nextPrayerInline": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "listenToQuran": "Listen to the Quran",
+  "prayersLogged": "{count} of {total} logged",
+  "@prayersLogged": {
     "placeholders": {
       "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahSummaryDailyRange": "{from} to {to} pages a day",
-  "@khatmahSummaryDailyRange": {
-    "placeholders": {
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahSummaryFinish": "{days}, finishing {date}",
-  "@khatmahSummaryFinish": {
-    "placeholders": {
-      "days": {
         "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmahStart": "Start khatmah",
-  "khatmahToday": "Today's portion",
-  "khatmahTodayDone": "Today's portion is read",
-  "khatmahNothingDue": "Nothing is due today",
-  "khatmahNextPortion": "Next: {pages}",
-  "@khatmahNextPortion": {
-    "placeholders": {
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmahMarkToday": "Mark today's portion read",
-  "khatmahMarkNext": "Mark the next portion read",
-  "khatmahMarkThroughPage": "I read through page {page}",
-  "@khatmahMarkThroughPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahOpenPage": "Open page {page}",
-  "@khatmahOpenPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahUndoMark": "Undo last mark",
-  "khatmahProgress": "{read} of {total} pages read",
-  "@khatmahProgress": {
-    "placeholders": {
-      "read": {
-        "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahDaysLeft": "{count, plural, one{1 day left} other{{count} days left}}",
-  "@khatmahDaysLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahFinishDate": "Finish date",
-  "khatmahStatus": "Status",
-  "khatmahTimeLeft": "Time left",
-  "khatmahOnTrack": "On track",
-  "khatmahBehind": "{count, plural, one{1 page behind} other{{count} pages behind}}",
-  "@khatmahBehind": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahAhead": "{count, plural, one{1 page ahead} other{{count} pages ahead}}",
-  "@khatmahAhead": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahDatePassed": "The first finish date has passed. You now read one planned portion a day until the end.",
-  "khatmahMissedTitle": "If you miss a day",
-  "khatmahKeepDate": "Keep the finish date",
-  "khatmahKeepDateHint": "Unread pages are spread over the days left.",
-  "khatmahKeepPortion": "Keep the daily portion",
-  "khatmahKeepPortionHint": "The finish date moves later.",
-  "khatmahRestart": "Start again",
-  "khatmahRestartTitle": "Start this khatmah again?",
-  "khatmahRestartBody": "The plan starts today from page {page}. Your progress so far is cleared.",
-  "@khatmahRestartBody": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahRestarted": "The khatmah starts again today",
-  "khatmahDelete": "Delete plan",
-  "khatmahDeleteTitle": "Delete this plan?",
-  "khatmahDeleteBody": "The plan and its progress are removed. Finished khatmahs stay.",
-  "khatmahDeleted": "Khatmah plan deleted",
-  "khatmahAllRead": "Every page of this plan is read",
-  "khatmahAllReadHint": "Finish it to keep it in your list and start another.",
-  "khatmahFinish": "Finish khatmah",
-  "khatmahFinished": "Khatmah finished and saved",
-  "khatmahCompletedCount": "{count, plural, one{1 finished khatmah} other{{count} finished khatmahs}}",
-  "@khatmahCompletedCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "khatmahCompletedOn": "Finished {date}",
-  "@khatmahCompletedOn": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
   },
-  "khatmahRemoveCompleted": "Remove from the list",
-  "khatmahRemoved": "Khatmah removed",
-  "khatmahLoadFailed": "Your khatmah could not be loaded.",
-  "khatmahSaveFailed": "This change could not be saved. Nothing changed.",
-  "backupTabTitle": "Backup",
-  "backupSectionTitle": "Backup and restore",
-  "backupSectionSubtitle": "Keep a copy of your own data in one file, or move it to another computer.",
-  "backupPrivacyTitle": "The file holds your location and personal notes",
-  "backupPrivacyBody": "It is not encrypted. Anyone who opens it can read them.",
-  "backupIncludes": "In the file",
-  "backupExcludes": "Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.",
-  "backupCreate": "Save a backup",
-  "backupCreating": "Saving…",
-  "backupRestore": "Restore from a file",
-  "backupFileType": "Tawaq backup",
-  "backupSaved": "Backup saved",
-  "backupSaveFailed": "The backup could not be saved. Choose another place and try again.",
-  "backupPickerFailed": "The file window could not be opened.",
-  "backupSafetyCopies": "Open safety copies",
-  "backupReviewTitle": "Restore this backup?",
-  "backupMadeOn": "Made on {date} by Tawaq {version}",
-  "@backupMadeOn": {
+  "clearPrayerStatus": "Clear",
+  "switchToArabic": "Switch to Arabic",
+  "switchToEnglish": "Switch to English",
+  "playerIdleTitle": "Listen while you read",
+  "playerIdleBody": "Choose a reciter, then play a surah or any range of ayahs. The page follows along.",
+  "hadithFilterAny": "Any",
+  "edit": "Edit",
+  "quranRecitationOfflineAutoSaveHint": "Each surah you play stays on this computer for listening without internet.",
+  "quranRecitationOfflineStorage": "Saved on this computer",
+  "stepDecrease": "Decrease",
+  "stepIncrease": "Increase",
+  "trayNewVersion": "Get Tawaq {version}",
+  "@trayNewVersion": {
     "placeholders": {
-      "date": {
-        "type": "String"
-      },
       "version": {
         "type": "String"
       }
     }
   },
-  "backupSectionSettings": "Settings and location",
-  "backupSectionPrayerHistory": "Prayer history",
-  "backupSectionQuranNotes": "Quran reflections",
-  "backupSectionQuranBookmarks": "Quran bookmarks",
-  "backupSectionKhatmahs": "Khatmah plans",
-  "backupSectionHadithFavorites": "Saved hadiths",
-  "backupSectionFortressFavorites": "Favorite Fortress chapters",
-  "backupMerge": "Merge",
-  "backupMergeHint": "Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.",
-  "backupReplace": "Replace",
-  "backupReplaceHint": "Makes this computer match the file. Anything that is not in the file is removed.",
-  "backupColumnFile": "In the file",
-  "backupColumnHere": "Here now",
-  "backupColumnAfter": "After",
-  "backupSettingsKept": "Kept",
-  "backupSettingsReplaced": "Replaced",
-  "backupSafetyNote": "A safety copy of this computer's data is saved first.",
-  "backupApplyMerge": "Merge backup",
-  "backupApplyReplace": "Replace my data",
-  "backupApplying": "Restoring. Keep Tawaq open.",
-  "backupRestored": "Your data is restored",
-  "backupRestoredHint": "The data from before is in your safety copies.",
-  "backupProblemTitle": "This file was not restored",
-  "backupProblemForeign": "This is not a Tawaq backup.",
-  "backupProblemNewer": "A newer version of Tawaq made this backup. Update Tawaq, then try again.",
-  "backupProblemDamaged": "The backup is damaged or was changed outside Tawaq.",
-  "backupProblemUnreadable": "The file could not be opened. Check that it still exists and that you may read it.",
-  "backupProblemUnchanged": "Nothing on this computer changed.",
-  "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
-  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.",
-  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
-  "prayerMethodRequiredTitle": "Choose a calculation method",
   "editionLibraryTitle": "Tafsirs and translations",
   "editionMoreTafsirs": "More tafsirs",
   "editionMoreTranslations": "More translations",
@@ -2144,6 +1851,406 @@
       }
     }
   },
+  "quranBookmarkLibraryTitle": "Bookmarks and khatmah",
+  "quranBookmarkTab": "Bookmarks",
+  "quranBookmarkAdd": "Bookmark",
+  "quranBookmarkRemove": "Remove bookmark",
+  "quranBookmarkPageAdd": "Bookmark this page",
+  "quranBookmarkPageRemove": "Remove this page's bookmark",
+  "quranBookmarkPageHasAyat": "{count, plural, one{1 bookmarked ayah on this page} other{{count} bookmarked ayat on this page}}",
+  "@quranBookmarkPageHasAyat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkAdded": "Bookmarked: {place}",
+  "@quranBookmarkAdded": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkRemoved": "Bookmark removed: {place}",
+  "@quranBookmarkRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkUndo": "Undo",
+  "quranBookmarkEdit": "Label and color",
+  "quranBookmarkLabelField": "Label (optional)",
+  "quranBookmarkLabelHint": "For example: my memorization",
+  "quranBookmarkColorField": "Color",
+  "quranBookmarkColorAccent": "Theme color",
+  "quranBookmarkColorGreen": "Green",
+  "quranBookmarkColorBlue": "Blue",
+  "quranBookmarkColorRose": "Rose",
+  "quranBookmarkOrderMushaf": "Mushaf order",
+  "quranBookmarkOrderNewest": "Newest first",
+  "quranBookmarkCount": "{count, plural, one{1 bookmark} other{{count} bookmarks}}",
+  "@quranBookmarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkEmptyTitle": "No bookmarks yet",
+  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.",
+  "@quranBookmarkEmptyHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkOpen": "Open",
+  "quranBookmarkLoadFailed": "Your bookmarks could not be loaded.",
+  "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
+  "quranBookmarkOpenFailed": "This place could not be opened.",
+  "quranBookmarkShortcutLabel": "Bookmark",
+  "quranBookmarkShortcutDescription": "Bookmark the selected ayah, or the page when no ayah is selected",
+  "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
+  "quranBookmarkLibraryShortcutDescription": "Open your bookmarks and khatmah plan",
+  "khatmahTab": "Khatmah",
+  "khatmahSetupTitle": "Plan a khatmah",
+  "khatmahSetupHint": "Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.",
+  "khatmahStartFrom": "Start from",
+  "khatmahStartBeginning": "Beginning",
+  "khatmahStartJuz": "Juz",
+  "khatmahStartSurah": "Surah",
+  "khatmahStartCurrentPage": "Page {page}",
+  "@khatmahStartCurrentPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPace": "Pace",
+  "khatmahPaceDays": "{count, plural, one{1 day} other{{count} days}}",
+  "@khatmahPaceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPaceJuz": "A juz a day",
+  "khatmahPaceCustomDays": "Other length",
+  "khatmahPaceCustomPages": "Pages a day",
+  "khatmahDaysField": "Days to finish",
+  "khatmahPagesField": "Pages a day",
+  "khatmahFewer": "Fewer",
+  "khatmahMore": "More",
+  "khatmahPageRange": "Pages {from} to {to}",
+  "@khatmahPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSinglePage": "Page {page}",
+  "@khatmahSinglePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSurahRange": "{first} to {last}",
+  "@khatmahSurahRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahSummaryDaily": "{count, plural, one{1 page a day} other{{count} pages a day}}",
+  "@khatmahSummaryDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryDailyRange": "{from} to {to} pages a day",
+  "@khatmahSummaryDailyRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryFinish": "{days}, finishing {date}",
+  "@khatmahSummaryFinish": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahStart": "Start khatmah",
+  "khatmahToday": "Today's portion",
+  "khatmahTodayDone": "Today's portion is read",
+  "khatmahNothingDue": "Nothing is due today",
+  "khatmahNextPortion": "Next: {pages}",
+  "@khatmahNextPortion": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahMarkToday": "Mark today's portion read",
+  "khatmahMarkNext": "Mark the next portion read",
+  "khatmahMarkThroughPage": "I read through page {page}",
+  "@khatmahMarkThroughPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahOpenPage": "Open page {page}",
+  "@khatmahOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahUndoMark": "Undo last mark",
+  "khatmahProgress": "{read} of {total} pages read",
+  "@khatmahProgress": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDaysLeft": "{count, plural, one{1 day left} other{{count} days left}}",
+  "@khatmahDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahFinishDate": "Finish date",
+  "khatmahStatus": "Status",
+  "khatmahTimeLeft": "Time left",
+  "khatmahOnTrack": "On track",
+  "khatmahBehind": "{count, plural, one{1 page behind} other{{count} pages behind}}",
+  "@khatmahBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahAhead": "{count, plural, one{1 page ahead} other{{count} pages ahead}}",
+  "@khatmahAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDatePassed": "The first finish date has passed. You now read one planned portion a day until the end.",
+  "khatmahMissedTitle": "If you miss a day",
+  "khatmahKeepDate": "Keep the finish date",
+  "khatmahKeepDateHint": "Unread pages are spread over the days left.",
+  "khatmahKeepPortion": "Keep the daily portion",
+  "khatmahKeepPortionHint": "The finish date moves later.",
+  "khatmahRestart": "Start again",
+  "khatmahRestartTitle": "Start this khatmah again?",
+  "khatmahRestartBody": "The plan starts today from page {page}. Your progress so far is cleared.",
+  "@khatmahRestartBody": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahRestarted": "The khatmah starts again today",
+  "khatmahDelete": "Delete plan",
+  "khatmahDeleteTitle": "Delete this plan?",
+  "khatmahDeleteBody": "The plan and its progress are removed. Finished khatmahs stay.",
+  "khatmahDeleted": "Khatmah plan deleted",
+  "khatmahAllRead": "Every page of this plan is read",
+  "khatmahAllReadHint": "Finish it to keep it in your list and start another.",
+  "khatmahFinish": "Finish khatmah",
+  "khatmahFinished": "Khatmah finished and saved",
+  "khatmahCompletedCount": "{count, plural, one{1 finished khatmah} other{{count} finished khatmahs}}",
+  "@khatmahCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahCompletedOn": "Finished {date}",
+  "@khatmahCompletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahRemoveCompleted": "Remove from the list",
+  "khatmahRemoved": "Khatmah removed",
+  "khatmahLoadFailed": "Your khatmah could not be loaded.",
+  "khatmahSaveFailed": "This change could not be saved. Nothing changed.",
+  "backupTabTitle": "Backup",
+  "backupSectionTitle": "Backup and restore",
+  "backupSectionSubtitle": "Keep a copy of your own data in one file, or move it to another computer.",
+  "backupPrivacyTitle": "The file holds your location and personal notes",
+  "backupPrivacyBody": "It is not encrypted. Anyone who opens it can read them.",
+  "backupIncludes": "In the file",
+  "backupExcludes": "Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.",
+  "backupCreate": "Save a backup",
+  "backupCreating": "Saving…",
+  "backupRestore": "Restore from a file",
+  "backupFileType": "Tawaq backup",
+  "backupSaved": "Backup saved",
+  "backupSaveFailed": "The backup could not be saved. Choose another place and try again.",
+  "backupPickerFailed": "The file window could not be opened.",
+  "backupSafetyCopies": "Open safety copies",
+  "backupReviewTitle": "Restore this backup?",
+  "backupMadeOn": "Made on {date} by Tawaq {version}",
+  "@backupMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSectionSettings": "Settings and location",
+  "backupSectionPrayerHistory": "Prayer history",
+  "backupSectionQuranNotes": "Quran reflections",
+  "backupSectionQuranBookmarks": "Quran bookmarks",
+  "backupSectionKhatmahs": "Khatmah plans",
+  "backupSectionHadithFavorites": "Saved hadiths",
+  "backupSectionFortressFavorites": "Favorite Fortress chapters",
+  "backupMerge": "Merge",
+  "backupMergeHint": "Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.",
+  "backupReplace": "Replace",
+  "backupReplaceHint": "Makes this computer match the file. Anything that is not in the file is removed.",
+  "backupColumnFile": "In the file",
+  "backupColumnHere": "Here now",
+  "backupColumnAfter": "After",
+  "backupSettingsKept": "Kept",
+  "backupSettingsReplaced": "Replaced",
+  "backupSafetyNote": "A safety copy of this computer's data is saved first.",
+  "backupApplyMerge": "Merge backup",
+  "backupApplyReplace": "Replace my data",
+  "backupApplying": "Restoring. Keep Tawaq open.",
+  "backupRestored": "Your data is restored",
+  "backupRestoredHint": "The data from before is in your safety copies.",
+  "backupProblemTitle": "This file was not restored",
+  "backupProblemForeign": "This is not a Tawaq backup.",
+  "backupProblemNewer": "A newer version of Tawaq made this backup. Update Tawaq, then try again.",
+  "backupProblemDamaged": "The backup is damaged or was changed outside Tawaq.",
+  "backupProblemUnreadable": "The file could not be opened. Check that it still exists and that you may read it.",
+  "backupProblemUnchanged": "Nothing on this computer changed.",
+  "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
+  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.",
+  "reminderSectionTitle": "Reminders",
+  "reminderSectionSubtitle": "Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.",
+  "reminderBeforeAdhan": "Before the adhan",
+  "reminderOff": "Off",
+  "reminderMinutesBefore": "{count, plural, other {{minutes} minutes before}}",
+  "@reminderMinutesBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBeforeAdhanTitle": "{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}",
+  "@reminderBeforeAdhanTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderMorningAdhkar": "Morning adhkar",
+  "reminderMorningAdhkarHint": "{minutes} minutes after Fajr",
+  "@reminderMorningAdhkarHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderEveningAdhkar": "Evening adhkar",
+  "reminderEveningAdhkarHint": "{minutes} minutes after Asr",
+  "@reminderEveningAdhkarHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderKahf": "Surat al-Kahf on Friday",
+  "reminderKahfHint": "{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami' {number}), and others held it to be the words of the Companion.",
+  "@reminderKahfHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOpen": "Open",
+  "reminderFastingGroup": "Fasting days, the evening before",
+  "reminderFastMondayThursday": "Mondays and Thursdays",
+  "reminderFastWhiteDays": "The white days: 13, 14 and 15 of each Hijri month",
+  "reminderFastAshuraDays": "Tasu'a and Ashura: 9 and 10 Muharram",
+  "reminderFastingTitle": "Tomorrow is a day for voluntary fasting",
+  "reminderFastMonday": "Monday",
+  "reminderFastThursday": "Thursday",
+  "reminderFastWhiteDay": "A white day",
+  "reminderFastTasua": "Tasu'a",
+  "reminderFastAshura": "Ashura",
+  "reminderFastArafah": "The day of Arafah",
   "fortressBookHisn": "Hisn al-Muslim",
   "fortressBookIbnUthaymeen": "Adhkar said in the morning and evening",
   "fortressBookDua": "Dua from the Quran and Sunnah",
@@ -2220,85 +2327,5 @@
         "type": "int"
       }
     }
-  },
-  "placeSearchFailed": "Could not search for places. Check your connection and try again.",
-  "trayNewVersion": "Get Tawaq {version}",
-  "@trayNewVersion": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderSectionTitle": "Reminders",
-  "reminderSectionSubtitle": "Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.",
-  "reminderBeforeAdhan": "Before the adhan",
-  "reminderOff": "Off",
-  "reminderMinutesBefore": "{count, plural, other {{minutes} minutes before}}",
-  "@reminderMinutesBefore": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderBeforeAdhanTitle": "{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}",
-  "@reminderBeforeAdhanTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "prayer": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderMorningAdhkar": "Morning adhkar",
-  "reminderMorningAdhkarHint": "{minutes} minutes after Fajr",
-  "@reminderMorningAdhkarHint": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderEveningAdhkar": "Evening adhkar",
-  "reminderEveningAdhkarHint": "{minutes} minutes after Asr",
-  "@reminderEveningAdhkarHint": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderKahf": "Surat al-Kahf on Friday",
-  "reminderKahfHint": "{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami' {number}), and others held it to be the words of the Companion.",
-  "@reminderKahfHint": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      },
-      "number": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderOpen": "Open",
-  "reminderFastingGroup": "Fasting days, the evening before",
-  "reminderFastMondayThursday": "Mondays and Thursdays",
-  "reminderFastWhiteDays": "The white days: 13, 14 and 15 of each Hijri month",
-  "reminderFastAshuraDays": "Tasu'a and Ashura: 9 and 10 Muharram",
-  "reminderFastingTitle": "Tomorrow is a day for voluntary fasting",
-  "reminderFastMonday": "Monday",
-  "reminderFastThursday": "Thursday",
-  "reminderFastWhiteDay": "A white day",
-  "reminderFastTasua": "Tasu'a",
-  "reminderFastAshura": "Ashura",
-  "reminderFastArafah": "The day of Arafah"
+  }
 }

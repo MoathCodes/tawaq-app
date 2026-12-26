@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -65,7 +66,10 @@ class QuranZoomControl extends HookConsumerWidget {
     }
 
     final percentLabel = Text(
-      l10n.quranZoomPercent(mushafZoomPercent(zoomState.value)),
+      localizedDigits(
+        l10n,
+        l10n.quranZoomPercent(mushafZoomPercent(zoomState.value)),
+      ),
       style: theme.typography.body.sm.copyWith(
         fontWeight: FontWeight.w600,
         color: colors.mutedForeground,
@@ -150,7 +154,11 @@ class QuranZoomControl extends HookConsumerWidget {
         ] else ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            children: [percentLabel, resetButton],
+            children: [
+              if (zoomState.value != kMushafZoomFitPage) resetButton,
+              const SizedBox(height: 36),
+              percentLabel,
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

@@ -1,6 +1,6 @@
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/reminders/reminder_planner.dart';
-import 'package:tawaq/feature/prayer/presentation/localized_digits.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// What the notification for [reminder] says at [now]. Only fasting has a body.

@@ -168,10 +168,13 @@ void showBookmarkSaveFailedToast(BuildContext context) => showFToast(
 /// An icon alone, so the actions still fit one row.
 class AyahBookmarkButton extends ConsumerWidget {
   /// Creates an [AyahBookmarkButton].
-  const new({required this.ayah, super.key});
+  const new({required this.ayah, this.variant = .outline, super.key});
 
   /// The selected ayah.
   final Ayah ayah;
+
+  /// Matches the buttons beside it.
+  final FButtonVariant variant;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -185,6 +188,7 @@ class AyahBookmarkButton extends ConsumerWidget {
     return FTooltip(
       tipBuilder: (_, _) => Text(label),
       child: FButton.icon(
+        variant: variant,
         semanticsLabel: label,
         onPress: () => unawaited(
           toggleBookmark(context, ref, QuranBookmarkKind.ayah, ayah.ayahId),

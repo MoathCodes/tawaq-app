@@ -8,11 +8,11 @@ import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -245,42 +245,43 @@ class NotesBrowser extends HookConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Matches the list's glow gutter so the field lines up with cards.
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: kHoverCardGlowGutter,
-              ),
-              // The panel card is `secondary`; a recessed fill keeps the field
-              // from melting into it.
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colors.background,
-                  borderRadius: theme.radii.md,
+            if (allEntries.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kHoverCardGlowGutter,
                 ),
-                child: FTextField(
-                  control: FTextFieldControl.managed(
-                    controller: searchController,
-                    onChange: (value) {
-                      query.value = value.text;
-                      debouncedCommit();
-                    },
+                // The panel card is `secondary`; a recessed fill keeps the field
+                // from melting into it.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.background,
+                    borderRadius: theme.radii.md,
                   ),
-                  hint: l10n.searchYourReflections,
-                  prefixBuilder: (context, style, states) => Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.sm,
+                  child: FTextField(
+                    control: FTextFieldControl.managed(
+                      controller: searchController,
+                      onChange: (value) {
+                        query.value = value.text;
+                        debouncedCommit();
+                      },
                     ),
-                    child: Icon(
-                      FLucideIcons.search,
-                      size: 16,
-                      color: colors.mutedForeground,
+                    hint: l10n.searchYourReflections,
+                    prefixBuilder: (context, style, states) => Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.sm,
+                      ),
+                      child: Icon(
+                        FLucideIcons.search,
+                        size: 16,
+                        color: colors.mutedForeground,
+                      ),
                     ),
-                  ),
-                  style: const .delta(
-                    contentPadding: .value(EdgeInsets.all(AppSpacing.md)),
+                    style: const .delta(
+                      contentPadding: .value(EdgeInsets.all(AppSpacing.md)),
+                    ),
                   ),
                 ),
               ),
-            ),
             if (allEntries.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               Padding(

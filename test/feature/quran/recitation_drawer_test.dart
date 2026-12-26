@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 // Fixture overrides belong to an independent root test scope.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -24,11 +25,13 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_drawer.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport_controls.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 import '../../core/audio/fake_audio_player.dart';
 
@@ -177,7 +180,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(left.icon, FLucideIcons.skipBack);
+      expect(left.icon, TawaqIcons.skipBack);
       expect(left.label, 'Previous');
     });
 
@@ -189,7 +192,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(right.icon, FLucideIcons.skipForward);
+      expect(right.icon, TawaqIcons.skipForward);
       expect(right.label, 'Next');
     });
 
@@ -201,7 +204,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(left.icon, FLucideIcons.skipBack);
+      expect(left.icon, TawaqIcons.skipBack);
       expect(left.label, 'Next');
     });
 
@@ -213,7 +216,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(right.icon, FLucideIcons.skipForward);
+      expect(right.icon, TawaqIcons.skipForward);
       expect(right.label, 'Previous');
     });
 
@@ -479,6 +482,8 @@ void main() {
 
     Widget scopeWrap(
       Widget child, {
+      Widget? instead,
+      Locale locale = const Locale('en'),
       VoidCallback? onGoToQuran,
       RecitationController Function()? playback,
     }) {
@@ -518,6 +523,7 @@ void main() {
           data: theme,
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
+            locale: locale,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: MediaQuery(
@@ -525,7 +531,9 @@ void main() {
               child: Scaffold(
                 body: SizedBox(
                   width: 400,
-                  child: RecitationDrawerOverlay(onGoToQuran: onGoToQuran),
+                  child:
+                      instead ??
+                      RecitationDrawerOverlay(onGoToQuran: onGoToQuran),
                 ),
               ),
             ),
@@ -583,6 +591,81 @@ void main() {
       },
     );
 
+    testWidgets('a failed start offers a retry in place of the empty list', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final playback = _FailedRecitationController();
+      await tester.pumpWidget(
+        scopeWrap(const SizedBox.shrink(), playback: () => playback),
+      );
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      expect(
+        find.text(l10n.quranRecitationInitializationFailed),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.globalPlaybackChooseReciter), findsNothing);
+      await tester.tap(find.text(l10n.quranRecitationRetryInitialization));
+      await tester.pumpAndSettle();
+      expect(playback.retries, 1);
+    });
+
+    for (final (language, leftIsNext) in [('en', false), ('ar', true)]) {
+      testWidgets('title-bar skips match the open player in $language', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          scopeWrap(
+            const SizedBox.shrink(),
+            // As in the title bar, whose side is fixed for window controls.
+            instead: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: Center(child: RecitationTransport()),
+            ),
+            locale: Locale(language),
+            playback: _PlayingRecitationController.new,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final l10n = lookupAppLocalizations(Locale(language));
+        final controls = tester.widget<RecitationTransportControls>(
+          find.byType(RecitationTransportControls),
+        );
+        expect(controls.showSkip, isTrue);
+        expect(
+          (controls.leftSlot.label, controls.rightSlot.label),
+          (
+            leftIsNext
+                ? l10n.quranRecitationNextSurah
+                : l10n.quranRecitationPreviousSurah,
+            leftIsNext
+                ? l10n.quranRecitationPreviousSurah
+                : l10n.quranRecitationNextSurah,
+          ),
+        );
+      });
+    }
+
+    testWidgets('Escape closes the player', (tester) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(scopeWrap(const SizedBox.shrink()));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(RecitationDrawerOverlay)),
+      );
+      expect(container.read(recitationDrawerProvider), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(container.read(recitationDrawerProvider), isFalse);
+    });
+
     testWidgets('shows cache tile with formatted total bytes', (tester) async {
       tester.view.physicalSize = const Size(400, 2000);
       tester.view.devicePixelRatio = 1;
@@ -627,6 +710,36 @@ class _TestRecitationDrawerNotifier extends RecitationDrawer {
 class _TestRecitationControllerNotifier extends RecitationController {
   @override
   RecitationState build() => const RecitationState();
+}
+
+class _PlayingRecitationController extends RecitationController {
+  @override
+  RecitationState build() => const RecitationState(
+    active: true,
+    surah: 2,
+    moshaf: _moshaf,
+    reciter: Reciter(id: 1, name: 'Test reciter', moshaf: [_moshaf]),
+  );
+
+  static const _moshaf = Moshaf(
+    id: 1,
+    name: 'Hafs',
+    server: '',
+    surahList: [1, 2, 3],
+    surahTotal: 3,
+  );
+}
+
+class _FailedRecitationController extends RecitationController {
+  int retries = 0;
+
+  @override
+  RecitationState build() => const RecitationState(
+    initializationStatus: RecitationInitializationStatus.failed,
+  );
+
+  @override
+  Future<void> retryInitialization() async => retries++;
 }
 
 class _TestRecitationSettingsNotifier extends RecitationSettingsNotifier {
@@ -750,7 +863,10 @@ class _TestLocaleNotifier extends LocaleNotifier {
 class _NavigableRecitationController extends _TestRecitationControllerNotifier {
   int navigationCount = 0;
   @override
-  RecitationState build() => const RecitationState(surah: 2);
+  RecitationState build() => const RecitationState(
+    surah: 2,
+    reciter: Reciter(id: 1, name: 'Test reciter', moshaf: []),
+  );
   @override
   Future<void> goToPlaybackInMushaf() async {
     navigationCount++;

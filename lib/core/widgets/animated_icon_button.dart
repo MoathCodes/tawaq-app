@@ -1,15 +1,10 @@
-
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 
-/// An icon button that animates between a primary and a secondary icon.
-///
-/// This widget displays an icon button that can be tapped to trigger an action.
-/// It can also be used to indicate a selected state by switching to a
-/// secondary icon.
-class AnimatedIconButton extends HookWidget {
+/// An icon button that turns one icon into another when its state changes.
+class AnimatedIconButton extends StatelessWidget {
   /// Creates an animated icon button.
   const new({
     required this.primaryIcon,
@@ -20,8 +15,7 @@ class AnimatedIconButton extends HookWidget {
     this.variant,
     this.size = FButtonSizeVariant.md,
     this.iconSize = 20,
-    this.animationDuration = const Duration(milliseconds: 500),
-    this.opacityDuration = const Duration(milliseconds: 300),
+    this.animationDuration = const Duration(milliseconds: 250),
   });
 
   /// The icon to display when the button is in its primary state.
@@ -42,9 +36,6 @@ class AnimatedIconButton extends HookWidget {
   /// The duration of the animation.
   final Duration animationDuration;
 
-  /// The duration of the opacity animation.
-  final Duration opacityDuration;
-
   /// The variant of the button.
   final FButtonVariant? variant;
 
@@ -52,66 +43,24 @@ class AnimatedIconButton extends HookWidget {
   final FButtonSizeVariant size;
 
   @override
-  Widget build(BuildContext context) {
-    final animationController = useAnimationController(
-      duration: animationDuration,
-      initialValue: isSecondaryActive ? 1.0 : 0.0,
-    );
-
-    // Handle isSecondaryActive changes (equivalent to didUpdateWidget)
-    useEffect(
-      () {
-        if (isSecondaryActive) {
-          animationController.forward();
-        } else {
-          animationController.reverse();
-        }
-        return null;
-      },
-      [isSecondaryActive],
-    );
-
-    return NonSelectable(
-      child: FButton(
+  Widget build(BuildContext context) => NonSelectable(
+    child: FButton(
       variant: variant ?? .ghost,
       size: size,
       onPress: onPressed,
-      child: AnimatedBuilder(
-        animation: animationController,
-        builder: (context, child) {
-          final rotationValue =
-              animationController.value * 3.14159; // 180 degrees
-          final fadeValue = animationController.value;
-
-          return Transform.rotate(
-            angle: rotationValue,
-            child: AnimatedOpacity(
-              opacity: !isSecondaryActive && fadeValue != 1.0
-                  ? (1.0 - fadeValue)
-                  : fadeValue,
-              duration: const Duration(milliseconds: 200),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Primary icon
-                  AnimatedOpacity(
-                    opacity: isSecondaryActive ? 0.0 : 1.0,
-                    duration: opacityDuration,
-                    child: Icon(primaryIcon, size: iconSize),
-                  ),
-                  // Secondary icon
-                  AnimatedOpacity(
-                    opacity: isSecondaryActive ? 1.0 : 0.0,
-                    duration: opacityDuration,
-                    child: Icon(secondaryIcon, size: iconSize),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+      child: AnimatedSwitcher(
+        duration: reduceMotion(context) ? Duration.zero : animationDuration,
+        // Each icon turns into place and always settles upright.
+        transitionBuilder: (child, animation) => RotationTransition(
+          turns: Tween(begin: -0.25, end: 0.0).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: Icon(
+          isSecondaryActive ? secondaryIcon : primaryIcon,
+          key: ValueKey(isSecondaryActive),
+          size: iconSize,
+        ),
       ),
-      ),
-    );
-  }
+    ),
+  );
 }

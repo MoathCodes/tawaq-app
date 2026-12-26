@@ -23,10 +23,10 @@ void main() {
   setUpAll(tzdata.initializeTimeZones);
 
   for (final (time, live, row, label) in [
-    ((9, 0), Prayer.sunrise, (Prayer.dhuhr, 12), '3 hours left'),
-    ((12, 30), Prayer.dhuhr, (Prayer.dhuhr, 12), 'Current Prayer'),
-    ((0, 15), Prayer.isha, (Prayer.isha, 20), 'Current Prayer'),
-    ((2, 0), Prayer.ishaBefore, (Prayer.fajr, 5), '3 hours left'),
+    ((9, 0), Prayer.sunrise, (Prayer.dhuhr, 12), 'in 3h 0m'),
+    ((12, 30), Prayer.dhuhr, (Prayer.dhuhr, 12), 'Current prayer'),
+    ((0, 15), Prayer.isha, (Prayer.isha, 20), 'Current prayer'),
+    ((2, 0), Prayer.ishaBefore, (Prayer.fajr, 5), 'in 3h 0m'),
     ((23, 30), Prayer.fajrAfter, (Prayer.fajr, 5), '18 hours ago'),
   ]) {
     testWidgets('at $time the ${row.$1.name} row says "$label"', (

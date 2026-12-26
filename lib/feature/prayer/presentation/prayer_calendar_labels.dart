@@ -5,7 +5,7 @@ import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/dated_occasion.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
-import 'package:tawaq/feature/prayer/presentation/localized_digits.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// Marks a time that was estimated.

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/locale_choice.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/locale_select_tile_group.dart';
 import 'package:tawaq/feature/onboarding/presentation/widgets/onboarding_rerun_tile.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/desktop_settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
@@ -19,12 +19,17 @@ class SettingsAppearanceTab extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
+      spacing: AppSpacing.xl,
       children: [
-        SettingsSection(
-          title: l10n.appearance,
-          subtitle: l10n.appearanceSubtitle,
-          child: const ColorThemeSelectorContent(),
+        SettingsRows(
+          children: [
+            const ColorThemeSelectorContent(),
+            SettingsRow(
+              title: l10n.languageLabel,
+              subtitle: l10n.onboardingLanguageStepHint,
+              control: const LocaleChoice(),
+            ),
+          ],
         ),
         SettingsSection(
           title: l10n.typographySectionTitle,
@@ -32,15 +37,7 @@ class SettingsAppearanceTab extends StatelessWidget {
           child: const TypographySettingsSection(),
         ),
         const DesktopSettingsSection(),
-        SettingsSection(
-          title: l10n.languageLabel,
-          subtitle: l10n.onboardingLanguageStepHint,
-          child: const LocaleSelectTileGroup(),
-        ),
-        SettingsGroup(
-          title: l10n.onboardingSetupSection,
-          child: const OnboardingRerunTile(),
-        ),
+        const OnboardingRerunTile(),
       ],
     );
   }

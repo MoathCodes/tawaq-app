@@ -1,12 +1,14 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
@@ -49,105 +51,70 @@ class PrayerScheduleList extends ConsumerWidget {
         ? ref.watch(scheduleCurrentPrayerProvider)
         : null;
 
-    // Built in the build phase (not inside LayoutBuilder.builder) so this work
-    // does not run during the layout pass on every relayout.
-    final titleColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            isToday
-                ? l10n.todaysSchedule
-                : HijriFormat.formatDate(
-                    selectedDate,
-                    l10n.localeName,
-                    adjustmentDays: hijriAdjustment,
-                  ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ExcludeSemantics(
-          child: Text(
-            l10n.logPrayerStatus,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ),
-      ],
+    final title = Semantics(
+      header: true,
+      child: Text(
+        isToday
+            ? l10n.todaysSchedule
+            : HijriFormat.formatDate(
+                selectedDate,
+                l10n.localeName,
+                adjustmentDays: hijriAdjustment,
+              ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600),
+      ),
     );
-
-    final calendar = FLineCalendar(
-      control: FLineCalendarControl.lifted(
-        date: selectedDate,
-        onChange: (value) {
-          if (value == null) return;
-          ref.read(scheduleSelectedDateProvider.notifier).select(value);
-        },
-      ),
-      scrollControl: FLineCalendarScrollControl.managed(
-        start: DateTime(todayDate.year, todayDate.month, todayDate.day - 6),
-        end: todayDate,
-      ),
-      builder: (context, data, _) => _HijriLineCalendarItem(
-        data: data,
-        languageCode: l10n.localeName,
-        adjustmentDays: hijriAdjustment,
-      ),
+    final days = _WeekStrip(
+      today: todayDate,
+      selectedKey: selectedKey,
+      hijriAdjustment: hijriAdjustment,
     );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final stackHeader = !isContainerAtLeast(
-                context,
-                constraints,
-                FBreakpoint.sm,
-              );
-
-              if (stackHeader) {
-                return Column(
+        LayoutBuilder(
+          builder: (context, constraints) =>
+              constraints.maxWidth <
+                  520 * ((theme.typography.body.sm.fontSize ?? 14) / 14)
+              ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.md,
-                  children: [titleColumn, calendar],
-                );
-              }
-
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: titleColumn),
-                  Expanded(child: calendar),
-                ],
-              );
-            },
-          ),
+                  spacing: AppSpacing.sm,
+                  children: [title, days],
+                )
+              : Row(
+                  spacing: AppSpacing.lg,
+                  children: [
+                    Expanded(child: title),
+                    days,
+                  ],
+                ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-
-        Column(
+        const SizedBox(height: AppSpacing.md),
+        Material(
           key: ValueKey(selectedDate),
-          spacing: compact ? AppSpacing.xs : AppSpacing.md,
-          children: scheduleRows
-              .map(
-                (row) => SchedulePrayerRow(
+          color: theme.colors.card,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: theme.radii.lg,
+            side: BorderSide(color: theme.surfaces.hairline),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, row) in scheduleRows.indexed) ...[
+                if (i > 0) Container(height: 1, color: theme.surfaces.hairline),
+                SchedulePrayerRow(
                   row: row,
                   compact: compact,
                   isToday: isToday,
                   currentPrayer: currentPrayer,
                 ),
-              )
-              .toList(),
+              ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.lg),
         const SunnahTimesCard(),
@@ -156,78 +123,151 @@ class PrayerScheduleList extends ConsumerWidget {
   }
 }
 
-class _HijriLineCalendarItem extends StatelessWidget {
+/// Today and the six days before it, so a forgotten prayer can still be logged.
+class _WeekStrip extends StatelessWidget {
   const new({
-    required this.data,
-    required this.languageCode,
-    required this.adjustmentDays,
+    required this.today,
+    required this.selectedKey,
+    required this.hijriAdjustment,
   });
 
-  final FLineCalendarItemData data;
-  final String languageCode;
-  final int adjustmentDays;
+  final DateTime today;
+  final int selectedKey;
+  final int hijriAdjustment;
 
   @override
-  Widget build(BuildContext context) {
-    final weekday = HijriFormat.shortWeekday(
-      data.date,
-      languageCode,
-      adjustmentDays: adjustmentDays,
-    );
-    final day = HijriFormat.dayOfMonth(
-      data.date,
-      languageCode,
-      adjustmentDays: adjustmentDays,
-    );
-    final semanticsLabel = HijriFormat.accessibilityLabel(
-      data.date,
-      languageCode,
-      adjustmentDays: adjustmentDays,
-    );
-
-    return Semantics(
-      label: semanticsLabel,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: data.style.decoration.resolve(data.variants),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: data.style.contentEdgeSpacing,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: data.style.contentSpacing,
-                  children: [
-                    DefaultTextStyle.merge(
-                      style: data.style.weekdayTextStyle.resolve(data.variants),
-                      child: Text(weekday),
-                    ),
-                    DefaultTextStyle.merge(
-                      style: data.style.dateTextStyle.resolve(data.variants),
-                      child: Text(day),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: AppSpacing.xs,
+    children: [
+      for (var ago = 6; ago >= 0; ago--)
+        Flexible(
+          child: _WeekDay(
+            date: DateTime(today.year, today.month, today.day - ago),
+            isToday: ago == 0,
+            selectedKey: selectedKey,
+            hijriAdjustment: hijriAdjustment,
           ),
-          if (data.variants.contains(FLineCalendarItemVariant.today))
-            Positioned(
-              top: 6,
-              right: 6,
-              child: Container(
-                height: 4,
-                width: 4,
-                decoration: BoxDecoration(
-                  color: data.style.todayIndicatorColor.resolve(data.variants),
-                  shape: BoxShape.circle,
+        ),
+    ],
+  );
+}
+
+class _WeekDay extends ConsumerWidget {
+  const new({
+    required this.date,
+    required this.isToday,
+    required this.selectedKey,
+    required this.hijriAdjustment,
+  });
+
+  final DateTime date;
+  final bool isToday;
+  final int selectedKey;
+  final int hijriAdjustment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final languageCode = context.l10n.localeName;
+    final key = calendarDayKeyFromDate(date);
+    final selected = key == selectedKey;
+    final logged = ref.watch(
+      prayerCompletionsForDateProvider(key).select(
+        // Older versions could also log sunrise, which is no prayer.
+        (completions) => {
+          for (final completion in completions.value ?? const [])
+            if (kObligatoryPrayers.contains(completion.prayer))
+              completion.prayer,
+        }.length,
+      ),
+    );
+    final total = kObligatoryPrayers.length;
+    final ink = selected ? colors.primaryForeground : colors.foreground;
+
+    return FTappable(
+      selected: selected,
+      semanticsLabel:
+          '${HijriFormat.accessibilityLabel(date, languageCode, adjustmentDays: hijriAdjustment)}, '
+          '${context.l10n.prayersLogged('$logged', '$total')}',
+      excludeSemantics: true,
+      onPress: () =>
+          ref.read(scheduleSelectedDateProvider.notifier).select(date),
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: AnimatedContainer(
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : theme.durations.fast,
+          width: 44,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: theme.radii.md,
+            color: selected
+                ? colors.primary
+                : states.contains(FTappableVariant.hovered)
+                ? colors.foreground.withValues(alpha: 0.06)
+                : Colors.transparent,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                HijriFormat.shortWeekday(
+                  date,
+                  languageCode,
+                  adjustmentDays: hijriAdjustment,
+                ),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+                style: theme.typography.body.xs2.copyWith(
+                  height: 1.3,
+                  color: selected
+                      ? colors.primaryForeground
+                      : colors.mutedForeground,
                 ),
               ),
-            ),
-        ],
+              Text(
+                HijriFormat.dayOfMonth(
+                  date,
+                  languageCode,
+                  adjustmentDays: hijriAdjustment,
+                ),
+                maxLines: 1,
+                style: theme.typography.body.md.copyWith(
+                  height: 1.3,
+                  fontWeight: isToday || selected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                  color: ink,
+                ),
+              ),
+              const SizedBox(height: 3),
+              // How much of the day is logged.
+              SizedBox(
+                width: 22,
+                height: 3,
+                child: ClipRRect(
+                  borderRadius: theme.radii.full,
+                  child: ColoredBox(
+                    color: ink.withValues(alpha: 0.16),
+                    child: FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: (logged / total).clamp(0, 1),
+                      child: ColoredBox(
+                        color: selected
+                            ? colors.primaryForeground
+                            : colors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

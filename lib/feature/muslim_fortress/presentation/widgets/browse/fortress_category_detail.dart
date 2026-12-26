@@ -5,11 +5,11 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/core/layout/centered_viewport_shell.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/context_menu_action.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -22,6 +22,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortr
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_adhkar_actions.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
@@ -98,11 +99,8 @@ class FortressCategoryDetailHeader extends StatelessWidget {
     final theme = context.theme;
     final l10n = context.l10n;
 
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      borderRadius: theme.radii.lg,
-      backgroundColor: theme.colors.secondary.withAlpha(80),
-      borderColor: theme.colors.border.withAlpha(100),
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final titleAndMeta = Column(
@@ -126,7 +124,10 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                     ),
                   _FortressHeaderMeta(
                     icon: FLucideIcons.list,
-                    label: l10n.fortressSupplicationsInSection(duaCount),
+                    label: localizedDigits(
+                      l10n,
+                      l10n.fortressSupplicationsInSection(duaCount),
+                    ),
                   ),
                   _FortressHeaderMeta(
                     icon: category.collection == FortressCollection.own
@@ -284,25 +285,24 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                           padding: const EdgeInsets.all(AppSpacing.xl),
                         )
                       : Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xxl,
-                      ),
-                      child: Text(
-                        context.l10n.noResultsFound,
-                        style: theme.typography.body.md.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                    ),
-                  )
-                : FTileGroup.builder(
-                    divider: FItemDivider.full,
-                    count: isLoading ? 4 : duas.length,
-                    tileBuilder: (context, index) {
-                      if (index >= (isLoading ? 4 : duas.length)) {
-                        return null;
-                      }
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.xxl,
+                            ),
+                            child: Text(
+                              context.l10n.noResultsFound,
+                              style: theme.typography.body.md.copyWith(
+                                color: theme.colors.mutedForeground,
+                              ),
+                            ),
+                          ),
+                        )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: List.generate(isLoading ? 4 : duas.length, (
+                      index,
+                    ) {
                       if (isLoading) {
                         return FortressDuaPreviewPlaceholder(index: index);
                       }
@@ -377,7 +377,7 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                           },
                         ),
                       );
-                    },
+                    }),
                   ),
           ),
         ),
@@ -420,17 +420,11 @@ class FortressDuaPreviewCard extends StatelessWidget {
       ),
       child: FortressReadingTapRegion(
         onTap: onToggleExpanded,
-        child: FCard(
-          style: .delta(
-            decoration: .shapeDelta(
-              shape: RoundedSuperellipseBorder(
-                side: BorderSide(color: theme.colors.border),
-                borderRadius: BorderRadius.only(
-                  topLeft: theme.radii.lg.topLeft,
-                  topRight: theme.radii.lg.topRight,
-                ),
-              ),
-            ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colors.card,
+            borderRadius: theme.radii.lg,
+            border: Border.all(color: theme.colors.primary),
           ),
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -441,7 +435,7 @@ class FortressDuaPreviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${index + 1}',
+                      localizedDigits(context.l10n, '${index + 1}'),
                       style: theme.typography.body.sm.copyWith(
                         color: theme.colors.mutedForeground,
                       ),
@@ -455,7 +449,7 @@ class FortressDuaPreviewCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 20),
                     Text(
-                      '×${dua.targetCount}',
+                      localizedDigits(context.l10n, '×${dua.targetCount}'),
                       style: theme.typography.body.sm.copyWith(
                         color: theme.colors.mutedForeground,
                       ),
@@ -526,125 +520,106 @@ class FortressDuaPreviewCard extends StatelessWidget {
     final colors = theme.colors;
     if (isExpanded) return _expandedCard(context);
 
-    final content = FortressDuaContent(dua: dua, mode: .previewCollapsed);
-    final disclosure = ExcludeSemantics(
-      child: GestureDetector(
-        onTap: onToggleExpanded,
-        child: _FortressDuaPreviewFooter(
-          targetCount: dua.targetCount,
-          isExpanded: false,
-          colors: colors,
-          typography: theme.typography,
-        ),
-      ),
+    final footerStyle = theme.typography.body.sm.copyWith(
+      color: colors.mutedForeground,
+      fontWeight: FontWeight.w500,
+      height: 1.3,
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FTile(
-          prefix: ExcludeSemantics(
-            child: Text(
-              '${index + 1}.',
-              style: theme.typography.body.sm.copyWith(
-                color: colors.mutedForeground,
-                fontWeight: FontWeight.w600,
-              ),
+    return FTappable(
+      semanticsLabel: FortressA11y.previewRowLabel(
+        l10n,
+        oneBasedIndex: index + 1,
+        isExpanded: false,
+        targetCount: dua.targetCount,
+        text: [
+          dua.text,
+          if (dua.hasDistinctVirtue) '${l10n.fortressVirtue}: ${dua.virtue}',
+        ].join('\n'),
+      ),
+      semanticsExpanded: false,
+      onPress: onToggleExpanded,
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: AnimatedContainer(
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : theme.durations.fast,
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 10),
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: theme.radii.lg,
+            border: Border.all(
+              color: states.contains(FTappableVariant.hovered)
+                  ? colors.border
+                  : theme.surfaces.hairline,
             ),
           ),
-          title: ExcludeSemantics(child: content),
-          semanticsLabel: FortressA11y.previewRowLabel(
-            l10n,
-            oneBasedIndex: index + 1,
-            isExpanded: false,
-            targetCount: dua.targetCount,
-            text: [
-              dua.text,
-              if (dua.hasDistinctVirtue)
-                '${l10n.fortressVirtue}: ${dua.virtue}',
-            ].join('\n'),
-          ),
-          semanticsExpanded: false,
-          onPress: onToggleExpanded,
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              FTooltip(
-                tipBuilder: (_, _) => Text(l10n.fortressShare),
-                child: FButton.icon(
-                  size: .sm,
-                  variant: .ghost,
-                  semanticsLabel: l10n.fortressShare,
-                  onPress: () => showFortressShareDialog(context, dua),
-                  child: const Icon(FLucideIcons.share2, size: 16),
-                ),
+              ExcludeSemantics(
+                child: FortressDuaContent(dua: dua, mode: .previewCollapsed),
               ),
-              ?actions,
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: disclosure,
-                ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                spacing: AppSpacing.md,
+                children: [
+                  ExcludeSemantics(
+                    child: Text(
+                      localizedDigits(context.l10n, '${index + 1}'),
+                      style: footerStyle,
+                    ),
+                  ),
+                  // Once is the ordinary case, so only a repeat is called out.
+                  if (dua.targetCount > 1)
+                    ExcludeSemantics(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: theme.radii.full,
+                        ),
+                        child: Text(
+                          localizedDigits(context.l10n, '×${dua.targetCount}'),
+                          style: footerStyle.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  const Spacer(),
+                  ?actions,
+                  FTooltip(
+                    tipBuilder: (_, _) => Text(l10n.fortressShare),
+                    child: FButton.icon(
+                      size: .sm,
+                      variant: .ghost,
+                      semanticsLabel: l10n.fortressShare,
+                      onPress: () => showFortressShareDialog(context, dua),
+                      child: Icon(
+                        FLucideIcons.share2,
+                        size: 16,
+                        color: colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                  ExcludeSemantics(
+                    child: Icon(
+                      FLucideIcons.chevronDown,
+                      size: 16,
+                      color: colors.mutedForeground,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-      ],
-    );
-  }
-}
-
-class _FortressDuaPreviewFooter extends StatelessWidget {
-  const new({
-    required this.targetCount,
-    required this.isExpanded,
-    required this.colors,
-    required this.typography,
-  });
-
-  final int targetCount;
-  final bool isExpanded;
-  final FColors colors;
-  final FTypography typography;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '×$targetCount',
-              style: typography.body.xs.copyWith(
-                color: colors.mutedForeground,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              isExpanded ? l10n.fortressShowLess : l10n.fortressShowMore,
-              style: typography.body.xs.copyWith(
-                color: colors.mutedForeground,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Icon(
-              isExpanded ? FLucideIcons.chevronUp : FLucideIcons.chevronDown,
-              size: 14,
-              color: colors.mutedForeground,
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }
@@ -687,28 +662,31 @@ class FortressDuaPreviewPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
 
-    return FTile(
-      prefix: Text(
-        '${index + 1}.',
-        style: theme.typography.body.sm.copyWith(
-          color: theme.colors.mutedForeground,
-          fontWeight: FontWeight.w600,
-        ),
+    Widget bar({double? width}) => Container(
+      width: width,
+      height: 16,
+      decoration: BoxDecoration(
+        color: theme.colors.muted,
+        borderRadius: theme.radii.sm,
       ),
-      title: Container(
-        height: 14,
-        decoration: BoxDecoration(
-          color: theme.colors.muted,
-          borderRadius: theme.radii.sm,
-        ),
+    );
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colors.card,
+        borderRadius: theme.radii.lg,
+        border: Border.all(color: theme.surfaces.hairline),
       ),
-      suffix: Container(
-        width: 28,
-        height: 14,
-        decoration: BoxDecoration(
-          color: theme.colors.muted,
-          borderRadius: theme.radii.sm,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          bar(),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: bar(width: 220),
+          ),
+        ],
       ),
     );
   }

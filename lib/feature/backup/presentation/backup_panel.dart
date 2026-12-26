@@ -11,6 +11,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
+import 'package:tawaq/core/widgets/settings_rows.dart';
 import 'package:tawaq/feature/backup/data/backup_service.dart';
 import 'package:tawaq/feature/backup/domain/backup_document.dart';
 import 'package:tawaq/feature/backup/domain/backup_section.dart';
@@ -153,71 +154,76 @@ class BackupPanel extends HookConsumerWidget {
           title: AlertText(l10n.backupPrivacyTitle),
           subtitle: AlertText(l10n.backupPrivacyBody),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.xs,
-          children: [
-            Text(
-              l10n.backupIncludes,
-              style: theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            for (final section in BackupSectionId.values)
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  Icon(
-                    FLucideIcons.check,
-                    size: 16,
-                    color: theme.colors.primary,
-                  ),
-                  Expanded(
-                    child: Text(
-                      section.label(l10n),
-                      style: theme.typography.body.sm,
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l10n.backupExcludes, style: muted),
-          ],
-        ),
         if (problem.value case (:final title, :final body))
           FAlert(
             variant: .destructive,
             title: AlertText(title),
             subtitle: body == null ? null : AlertText(body),
           ),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+        SettingsRows(
           children: [
-            FButton(
-              mainAxisSize: MainAxisSize.min,
-              prefix: const Icon(FLucideIcons.download, size: 16),
-              onPress: busy.value ? null : () => unawaited(run(save)),
-              child: Text(
-                saving.value ? l10n.backupCreating : l10n.backupCreate,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: [
+                Text(
+                  l10n.backupIncludes,
+                  style: theme.typography.body.sm.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                for (final section in BackupSectionId.values)
+                  Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Icon(
+                        FLucideIcons.check,
+                        size: 16,
+                        color: theme.colors.primary,
+                      ),
+                      Expanded(
+                        child: Text(
+                          section.label(l10n),
+                          style: theme.typography.body.sm,
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.backupExcludes, style: muted),
+              ],
             ),
-            FButton(
-              variant: .outline,
-              mainAxisSize: MainAxisSize.min,
-              prefix: const Icon(FLucideIcons.upload, size: 16),
-              onPress: busy.value ? null : () => unawaited(run(restore)),
-              child: Text(l10n.backupRestore),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                FButton(
+                  mainAxisSize: MainAxisSize.min,
+                  prefix: const Icon(FLucideIcons.download, size: 16),
+                  onPress: busy.value ? null : () => unawaited(run(save)),
+                  child: Text(
+                    saving.value ? l10n.backupCreating : l10n.backupCreate,
+                  ),
+                ),
+                FButton(
+                  variant: .outline,
+                  mainAxisSize: MainAxisSize.min,
+                  prefix: const Icon(FLucideIcons.upload, size: 16),
+                  onPress: busy.value ? null : () => unawaited(run(restore)),
+                  child: Text(l10n.backupRestore),
+                ),
+                if (hasSafetyCopies)
+                  FButton(
+                    variant: .ghost,
+                    mainAxisSize: MainAxisSize.min,
+                    prefix: const Icon(FLucideIcons.folderOpen, size: 16),
+                    onPress: () => unawaited(
+                      _openFolder(context, service!.directory.path),
+                    ),
+                    child: Text(l10n.backupSafetyCopies),
+                  ),
+              ],
             ),
-            if (hasSafetyCopies)
-              FButton(
-                variant: .ghost,
-                mainAxisSize: MainAxisSize.min,
-                prefix: const Icon(FLucideIcons.folderOpen, size: 16),
-                onPress: () =>
-                    unawaited(_openFolder(context, service!.directory.path)),
-                child: Text(l10n.backupSafetyCopies),
-              ),
           ],
         ),
       ],

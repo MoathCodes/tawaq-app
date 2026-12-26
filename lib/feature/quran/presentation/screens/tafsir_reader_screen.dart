@@ -135,7 +135,6 @@ class TafsirReaderScreen extends HookConsumerWidget {
                             ),
                           ),
                           AyahInSurahSelect(
-                            compact: true,
                             surah: surahNumber,
                             ayah: ayahNumber,
                             label: l10n.ayahLabel,

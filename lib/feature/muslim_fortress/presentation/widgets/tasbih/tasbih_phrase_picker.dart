@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
@@ -57,7 +58,10 @@ class _PhrasePicker extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              l10n.fortressTasbihTotalOf(counts[item.contentId]?.total ?? 0),
+              localizedDigits(
+                l10n,
+                l10n.fortressTasbihTotalOf(counts[item.contentId]?.total ?? 0),
+              ),
             ),
             suffix: item.contentId == selected
                 ? const Icon(FLucideIcons.check)
@@ -72,33 +76,27 @@ class _PhrasePicker extends ConsumerWidget {
       width: 560,
       maxHeight: 720,
       scrollableBody: true,
-      footer: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: FButton(
-            variant: .outline,
-            mainAxisSize: MainAxisSize.min,
-            prefix: const Icon(FLucideIcons.plus),
-            onPress: () => unawaited(write()),
-            child: Text(l10n.fortressTasbihWrite),
-          ),
+      action: Align(
+        alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
+        child: FButton(
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          prefix: const Icon(FLucideIcons.plus),
+          onPress: () => unawaited(write()),
+          child: Text(l10n.fortressTasbihWrite),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xl,
-          children: [
-            if (own.isNotEmpty) group(l10n.fortressOwnAdhkar, own),
-            group(
-              l10n.fortressBookHisn,
-              phrases.where((phrase) => !phrase.isOwn),
-            ),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xl,
+        children: [
+          if (own.isNotEmpty) group(l10n.fortressOwnAdhkar, own),
+          group(
+            l10n.fortressBookHisn,
+            phrases.where((phrase) => !phrase.isOwn),
+          ),
+        ],
       ),
     );
   }

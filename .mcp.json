@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "marionette": {
+      "type": "stdio",
+      "command": "dart",
+      "args": ["pub", "global", "run", "marionette_mcp"]
+    }
+  }
+}

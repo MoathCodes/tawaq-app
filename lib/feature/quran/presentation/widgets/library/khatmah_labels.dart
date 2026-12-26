@@ -40,31 +40,25 @@ Future<bool> confirmKhatmahChange(
         title: title,
         width: 440,
         scrollableBody: true,
-        footer: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: AppSpacing.sm,
-            children: [
-              FButton(
-                variant: .outline,
-                mainAxisSize: MainAxisSize.min,
-                onPress: () => Navigator.of(context).pop(false),
-                child: Text(context.l10n.cancel),
-              ),
-              FButton(
-                variant: .destructive,
-                mainAxisSize: MainAxisSize.min,
-                onPress: () => Navigator.of(context).pop(true),
-                child: Text(action),
-              ),
-            ],
-          ),
+        action: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: AppSpacing.sm,
+          children: [
+            FButton(
+              variant: .outline,
+              mainAxisSize: MainAxisSize.min,
+              onPress: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.cancel),
+            ),
+            FButton(
+              variant: .destructive,
+              mainAxisSize: MainAxisSize.min,
+              onPress: () => Navigator.of(context).pop(true),
+              child: Text(action),
+            ),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Text(body, style: context.theme.typography.body.sm),
-        ),
+        child: Text(body, style: context.theme.typography.body.sm),
       ),
     ) ??
     false;

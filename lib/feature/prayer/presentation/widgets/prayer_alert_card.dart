@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_icon.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Shared presentation for live alerts and inert settings examples.
@@ -37,9 +38,7 @@ class PrayerAlertCard extends StatelessWidget {
     final dismissLabel = showPlayback
         ? l10n.adhanStop
         : l10n.prayerAlertDismiss;
-    final dismissIcon = showPlayback
-        ? FLucideIcons.square
-        : FLucideIcons.bellOff;
+    final dismissIcon = showPlayback ? TawaqIcons.stop : FLucideIcons.bellOff;
     final cardDecoration = BoxDecoration(
       color: colors.card,
       borderRadius: compact ? null : theme.radii.lg,

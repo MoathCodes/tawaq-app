@@ -1,4 +1,5 @@
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -45,7 +46,7 @@ String formatAyahRangeLabel({
       preferArabic: l10n.localeName.startsWith('ar'),
       fallbackName: '',
     );
-    return name.isEmpty ? '' : '$name · ${r.ayah}';
+    return name.isEmpty ? '' : '$name · ${localizedDigits(l10n, '${r.ayah}')}';
   }
 
   if (to == null) {
@@ -65,7 +66,9 @@ String formatAyahRangeLabel({
       preferArabic: l10n.localeName.startsWith('ar'),
       fallbackName: '',
     );
-    return name.isEmpty ? '' : '$name · ${from.ayah}–${to.ayah}';
+    return name.isEmpty
+        ? ''
+        : '$name · ${localizedDigits(l10n, '${from.ayah}–${to.ayah}')}';
   }
   final fromLabel = refLabel(from);
   final toLabel = refLabel(to);

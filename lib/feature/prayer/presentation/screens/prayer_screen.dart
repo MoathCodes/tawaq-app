@@ -166,10 +166,13 @@ class PrayerScreen extends ConsumerWidget {
               return _PrayerMainContent(
                 pageSplit: pageSplit,
                 analysisSideBySide: analysisSideBySide,
-                tools: PrayerToolsRow(
-                  onOpenCalendar: onOpenCalendar,
-                  onOpenQibla: onOpenQibla,
-                ),
+                // Wider windows list both pages in the sidebar.
+                tools: isAtLeast(context, FBreakpoint.sm)
+                    ? null
+                    : PrayerToolsRow(
+                        onOpenCalendar: onOpenCalendar,
+                        onOpenQibla: onOpenQibla,
+                      ),
               );
             },
           ),
@@ -188,7 +191,7 @@ class _PrayerMainContent extends StatelessWidget {
 
   final bool pageSplit;
   final bool analysisSideBySide;
-  final Widget tools;
+  final Widget? tools;
 
   static const _hero = AnimationEntry(
     delay: Duration(milliseconds: 100),
@@ -221,7 +224,7 @@ class _PrayerMainContent extends StatelessWidget {
             flex: 6,
             child: Column(
               spacing: AppSpacing.lg,
-              children: [_hero, tools, _schedule],
+              children: [_hero, ?tools, _schedule],
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -234,7 +237,7 @@ class _PrayerMainContent extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         _hero,
-        tools,
+        ?tools,
         PrayerScheduleList(compact: MediaQuery.sizeOf(context).height <= 700),
         analysis,
       ],

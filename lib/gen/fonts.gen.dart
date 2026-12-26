@@ -24,6 +24,9 @@ abstract final class FontFamily {
   /// Font family: NotoSansSC
   static const String notoSansSC = 'NotoSansSC';
 
+  /// Font family: TawaqIcons
+  static const String tawaqIcons = 'TawaqIcons';
+
   /// Font family: UthmanTN
   static const String uthmanTN = 'UthmanTN';
 

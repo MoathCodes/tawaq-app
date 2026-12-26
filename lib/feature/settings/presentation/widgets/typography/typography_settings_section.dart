@@ -1,7 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/semantics_scale_step_picker.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -12,7 +11,6 @@ import 'package:tawaq/feature/settings/presentation/provider/theme_settings_prov
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// Typography and scaling controls for app UI and Quran mushaf text.
 class TypographySettingsSection extends ConsumerWidget {
@@ -33,50 +31,32 @@ class TypographySettingsSection extends ConsumerWidget {
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
+    return SettingsRows(
       children: [
-        ResponsiveFieldRow(
-          maxColumns: 2,
-          children: [
-            SettingsGroup(
-              title: l10n.appTextSize,
-              child: SemanticsScaleStepPicker(
-                groupLabel: l10n.appTextSize,
-                enabled: themeReady,
-                previewSizes: AppTextScale.values
-                    .map((s) => 14 * s.scalar)
-                    .toList(),
-                labels: [
-                  l10n.appTextSizeCompact,
-                  l10n.appTextSizeNormal,
-                  l10n.appTextSizeLarge,
-                  l10n.appTextSizeShortExtraLarge,
-                ],
-                selectedIndex: appTextScale.index,
-                onChanged: (i) => ref
-                    .read(themeProvider.notifier)
-                    .setAppTextScale(AppTextScale.values[i]),
-              ),
-            ),
-            SettingsGroup(
-              title: l10n.quranTextSize,
-              child: const QuranZoomControl(),
-            ),
-          ],
-        ),
-        Text(
-          l10n.quranTextSizeIndependentNote,
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
+        SettingsRow(
+          title: l10n.appTextSize,
+          control: SemanticsScaleStepPicker(
+            groupLabel: l10n.appTextSize,
+            enabled: themeReady,
+            previewSizes: AppTextScale.values
+                .map((s) => 14 * s.scalar)
+                .toList(),
+            labels: [
+              l10n.appTextSizeCompact,
+              l10n.appTextSizeNormal,
+              l10n.appTextSizeLarge,
+              l10n.appTextSizeShortExtraLarge,
+            ],
+            selectedIndex: appTextScale.index,
+            onChanged: (i) => ref
+                .read(themeProvider.notifier)
+                .setAppTextScale(AppTextScale.values[i]),
           ),
         ),
-        Text(
-          l10n.quranTextSizePreviewLabel,
-          style: theme.typography.body.xs.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
+        SettingsRow(
+          title: l10n.quranTextSize,
+          subtitle: l10n.quranTextSizeIndependentNote,
+          control: const QuranZoomControl(),
         ),
         SettingsSemantics.readOnlyValue(
           name: l10n.quranTextSizePreviewLabel,

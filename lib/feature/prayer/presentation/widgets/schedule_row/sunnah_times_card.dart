@@ -37,150 +37,60 @@ class SunnahTimesCard extends ConsumerWidget {
       (prayer: Prayer.ishaBefore, timeLabel: labels.ishaBefore),
     ];
 
-    final gradientColors = entries
-        .map((entry) => _sunnahAccent(colors, entry.prayer))
-        .toList(growable: false);
-
-    return Semantics(
-      container: true,
-      label: l10n.sunnahTimes,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: theme.radii.md,
-          border: Border.all(color: colors.border.withValues(alpha: 0.75)),
-        ),
-        child: ClipRRect(
-          borderRadius: theme.radii.md,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: gradientColors,
-                  ),
-                ),
-                child: const SizedBox(height: 2),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      FLucideIcons.moonStar,
-                      size: 14,
-                      color: colors.mutedForeground,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      l10n.sunnahTimes,
-                      style: theme.typography.body.xs.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.mutedForeground,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(
-                height: 1,
-                thickness: 1,
-                color: colors.border.withValues(alpha: 0.65),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final useColumns = isContainerAtLeast(
-                      context,
-                      constraints,
-                      FBreakpoint.sm,
-                    );
-
-                    if (useColumns) {
-                      final separatorHeight = MediaQuery.textScalerOf(
-                        context,
-                      ).scale(36);
-                      return Row(
-                        children: [
-                          for (var i = 0; i < entries.length; i++) ...[
-                            if (i > 0)
-                              Container(
-                                width: 1,
-                                height: separatorHeight,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                ),
-                                color: colors.border.withValues(alpha: 0.65),
-                              ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppSpacing.xs,
-                                ),
-                                child: _SunnahStripCell(
-                                  prayer: entries[i].prayer,
-                                  timeLabel: entries[i].timeLabel,
-                                  colors: colors,
-                                  theme: theme,
-                                  layout: _SunnahCellLayout.compact,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      );
-                    }
-
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < entries.length; i++) ...[
-                          if (i > 0) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: colors.border.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                          ],
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.xs,
-                            ),
-                            child: _SunnahStripCell(
-                              prayer: entries[i].prayer,
-                              timeLabel: entries[i].timeLabel,
-                              colors: colors,
-                              theme: theme,
-                              layout: _SunnahCellLayout.row,
-                            ),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.sunnahTimes,
+            style: theme.typography.body.lg.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.md),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: theme.radii.lg,
+            border: Border.all(color: theme.surfaces.hairline),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = isContainerAtLeast(
+                context,
+                constraints,
+                FBreakpoint.sm,
+              );
+              final cells = [
+                for (final entry in entries)
+                  _SunnahStripCell(
+                    prayer: entry.prayer,
+                    timeLabel: entry.timeLabel,
+                    colors: colors,
+                    theme: theme,
+                    layout: columns
+                        ? _SunnahCellLayout.compact
+                        : _SunnahCellLayout.row,
+                  ),
+              ];
+              return columns
+                  ? Row(
+                      spacing: AppSpacing.lg,
+                      children: [
+                        for (final cell in cells) Expanded(child: cell),
+                      ],
+                    )
+                  : Column(spacing: AppSpacing.md, children: cells);
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -202,8 +112,6 @@ class _SunnahStripCell extends ConsumerWidget {
   final FThemeData theme;
   final _SunnahCellLayout layout;
 
-  static const _iconSize = 28.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -221,24 +129,9 @@ class _SunnahStripCell extends ConsumerWidget {
       }),
     );
     final prayerName = prayer.getLocaleName(l10n);
-    final accent = _sunnahAccent(colors, prayer);
 
     final icon = ExcludeSemantics(
-      child: Container(
-        width: _iconSize,
-        height: _iconSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: accent.withValues(alpha: 0.25)),
-        ),
-        child: Icon(
-          prayer.icon,
-          size: 14,
-          color: accent,
-        ),
-      ),
+      child: Icon(prayer.icon, size: 18, color: colors.mutedForeground),
     );
 
     final name = Text(
@@ -246,8 +139,8 @@ class _SunnahStripCell extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: theme.typography.body.xs.copyWith(
-        fontWeight: FontWeight.w600,
-        height: 1.2,
+        color: colors.mutedForeground,
+        height: 1.3,
       ),
     );
 
@@ -255,9 +148,9 @@ class _SunnahStripCell extends ConsumerWidget {
       timeLabel,
       maxLines: 1,
       style: theme.typography.body.sm.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         fontFeatures: const [FontFeature.tabularFigures()],
-        height: 1.1,
+        height: 1.3,
       ),
     );
 
@@ -286,7 +179,6 @@ class _SunnahStripCell extends ConsumerWidget {
         ],
       ),
       _SunnahCellLayout.compact => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           icon,
           const SizedBox(width: AppSpacing.sm),
@@ -294,11 +186,7 @@ class _SunnahStripCell extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: [
-                name,
-                const SizedBox(height: AppSpacing.xs),
-                time,
-              ],
+              children: [name, time],
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -316,25 +204,4 @@ class _SunnahStripCell extends ConsumerWidget {
       child: content,
     );
   }
-}
-
-Color _sunnahAccent(FColors colors, Prayer prayer) {
-  return switch (prayer) {
-    Prayer.sunrise => Color.lerp(
-      colors.primary,
-      colors.mutedForeground,
-      0.2,
-    )!,
-    Prayer.fajrAfter => Color.lerp(
-      colors.primary,
-      colors.mutedForeground,
-      0.45,
-    )!,
-    Prayer.ishaBefore => Color.lerp(
-      colors.primary,
-      colors.mutedForeground,
-      0.65,
-    )!,
-    _ => colors.primary,
-  };
 }
