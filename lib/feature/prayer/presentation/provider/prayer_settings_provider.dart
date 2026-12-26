@@ -11,7 +11,7 @@ import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
+import 'package:tawaq/feature/prayer/data/sources/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:timezone/timezone.dart';
 
@@ -21,12 +21,46 @@ part 'prayer_settings_provider.g.dart';
 final deviceTimezoneLookupProvider = Provider<Future<Location> Function()>((
   ref,
 ) {
-  return () async => getLocation(
+  return () async => verifiedDeviceTimezone(
     (await FlutterTimezone.getLocalTimezone().timeout(
       const Duration(seconds: 5),
     )).identifier,
+    deviceOffset: DateTime.now().timeZoneOffset,
   );
 });
+
+const _utcNames = {'UTC', 'Etc/UTC', 'Etc/GMT', 'GMT', 'Etc/Universal'};
+
+/// The platform reported UTC on a machine whose clock is not at UTC.
+class FalseUtcTimezone implements Exception {
+  /// Creates [FalseUtcTimezone].
+  const new(this.identifier, this.deviceOffset);
+
+  /// The reported zone name.
+  final String identifier;
+
+  /// The clock's real offset.
+  final Duration deviceOffset;
+
+  @override
+  String toString() =>
+      'Platform reported $identifier but the clock is at $deviceOffset';
+}
+
+/// Resolves the timezone name the platform reported.
+///
+/// Linux systems without `timedatectl` or `/etc/timezone` report UTC whatever
+/// the clock says. [deviceOffset] exposes that, so the user is asked instead.
+Location verifiedDeviceTimezone(
+  String identifier, {
+  required Duration deviceOffset,
+}) {
+  final location = getLocation(identifier);
+  if (_utcNames.contains(identifier) && deviceOffset != Duration.zero) {
+    throw FalseUtcTimezone(identifier, deviceOffset);
+  }
+  return location;
+}
 
 const String _prayerLogPrefix = '[PrayerSettingsNotifier]';
 
@@ -69,9 +103,19 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       ref
           .read(loggerProvider)
           .w('Device timezone unavailable', error: error, stackTrace: stack);
-      return state.value ?? settings;
+      return _withoutFalseUtc(state.value ?? settings, error);
     }
   }
+
+  /// [current], asking for a timezone when [error] shows that its device zone
+  /// is a false UTC. An earlier version saved one as if it were detected, and a
+  /// London winter hides one until the clocks change.
+  PrayerSettings _withoutFalseUtc(PrayerSettings current, Object error) =>
+      error is FalseUtcTimezone &&
+          current.useSystemTimezone &&
+          _utcNames.contains(current.location.name)
+      ? current.copyWith(timezoneResolved: false)
+      : current;
 
   int _locationGeneration = 0;
   int _timezoneGeneration = 0;
@@ -179,12 +223,11 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
     int generation,
   ) async {
     try {
-      final details = await service.getPlaceDetails(coordinates);
+      final city = await service.cityAt(coordinates);
       if (!ref.mounted || generation != _locationGeneration) return;
-      final name = details.name;
-      if (name.isEmpty) return;
+      if (city == null) return;
       _commit(
-        (current) => current.copyWith(locationName: name),
+        (current) => current.copyWith(locationName: city.name),
         'Location name',
       );
     } on Object catch (error, stack) {
@@ -202,7 +245,15 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       return;
     }
     final generation = ++_timezoneGeneration;
-    final location = await ref.read(deviceTimezoneLookupProvider)();
+    final Location location;
+    try {
+      location = await ref.read(deviceTimezoneLookupProvider)();
+    } on FalseUtcTimezone catch (error) {
+      if (ref.mounted && generation == _timezoneGeneration) {
+        _commit((s) => _withoutFalseUtc(s, error), 'False device timezone');
+      }
+      rethrow;
+    }
     if (!ref.mounted || generation != _timezoneGeneration) return;
     _commit(
       (s) => s.copyWith(
@@ -212,6 +263,13 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       ),
       'Device timezone',
     );
+  }
+
+  /// Stops following the device and keeps the current timezone. One that was
+  /// never resolved stays unresolved until the user picks a timezone.
+  void useManualTimezone() {
+    ++_timezoneGeneration;
+    _commit((s) => s.copyWith(useSystemTimezone: false), 'Manual timezone');
   }
 
   /// Refreshes only device mode. Failures retain the last verified timezone.

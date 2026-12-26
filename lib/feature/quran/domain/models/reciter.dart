@@ -39,6 +39,14 @@ abstract class Moshaf with _$Moshaf {
 
   /// Whether [surah] is available in this moshaf.
   bool hasSurah(int surah) => surahList.contains(surah);
+
+  /// The first surah this moshaf publishes from [surah] on, or null.
+  int? firstSurahFrom(int surah) {
+    for (var next = surah; next <= 114; next++) {
+      if (hasSurah(next)) return next;
+    }
+    return null;
+  }
 }
 
 /// A Quran reciter with one or more [Moshaf] recitations.

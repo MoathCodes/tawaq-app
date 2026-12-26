@@ -19,6 +19,7 @@ class PrayerDayTimeline {
     required this.middleOfNightYesterday,
     required this.lastThirdToday,
     required this.lastThirdYesterday,
+    required this.fajrTomorrow,
   });
 
   final TZDateTime fajrToday;
@@ -32,17 +33,17 @@ class PrayerDayTimeline {
   final TZDateTime middleOfNightYesterday;
   final TZDateTime lastThirdToday;
   final TZDateTime lastThirdYesterday;
+
+  /// The real next fajr. Adding 24 hours to [fajrToday] is an hour off when
+  /// the clocks change overnight.
+  final TZDateTime fajrTomorrow;
 }
 
 /// Live prayer-day context: clock + today's/yesterday's schedules.
 @immutable
 class PrayerDaySnapshot {
   /// Creates a snapshot.
-  const new({
-    required this.now,
-    required this.location,
-    required this.bundle,
-  });
+  const new({required this.now, required this.location, required this.bundle});
 
   final TZDateTime now;
   final Location location;

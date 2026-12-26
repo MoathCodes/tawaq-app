@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:free_map/free_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
@@ -12,11 +12,12 @@ import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
+import 'package:tawaq/feature/prayer/domain/models/place.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
+import 'package:tawaq/feature/prayer/data/sources/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 class _MockLocationService extends Mock implements LocationService {}
@@ -48,6 +49,73 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(Coordinates(0, 0));
+  });
+
+  test('a false UTC saved by an earlier version asks for a timezone', () async {
+    final storage = Storage<String, String>.inMemory();
+    final earlier = _container(
+      storage: storage,
+      timezoneLookup: () async => tz.getLocation('Etc/UTC'),
+    );
+    await earlier.read(prayerSettingsProvider.future);
+    await earlier
+        .read(prayerSettingsProvider.notifier)
+        .applyLocationBundle(coordinates: Coordinates(24.7, 46.7));
+    await earlier.read(prayerSettingsProvider.notifier).flush();
+    earlier.dispose();
+
+    Future<bool> isReadyWhen(Object lookupError) async {
+      final container = _container(
+        storage: storage,
+        timezoneLookup: () async => throw lookupError,
+      );
+      addTearDown(container.dispose);
+      return (await container.read(
+        prayerSettingsProvider.future,
+      )).isLocationReady;
+    }
+
+    // Any other failure keeps the last verified zone.
+    expect(await isReadyWhen(StateError('no answer')), isTrue);
+    expect(
+      await isReadyWhen(const FalseUtcTimezone('UTC', Duration(hours: 3))),
+      isFalse,
+    );
+  });
+
+  test('manual mode keeps asking until a timezone is chosen', () async {
+    final storage = Storage<String, String>.inMemory();
+    Object? lookupError;
+    final container = _container(
+      storage: storage,
+      timezoneLookup: () async {
+        if (lookupError case final error?) throw error;
+        return tz.getLocation('Etc/UTC');
+      },
+    );
+    addTearDown(container.dispose);
+    await container.read(prayerSettingsProvider.future);
+    final notifier = container.read(prayerSettingsProvider.notifier);
+    await notifier.applyLocationBundle(coordinates: Coordinates(51.5, -0.1));
+    PrayerSettings settings() =>
+        container.read(prayerSettingsProvider).requireValue;
+    expect(settings().isLocationReady, isTrue);
+
+    // The clocks change while the app is open, which exposes the false UTC.
+    lookupError = const FalseUtcTimezone('UTC', Duration(hours: 1));
+    await expectLater(
+      notifier.refreshSystemTimezone(),
+      throwsA(isA<FalseUtcTimezone>()),
+    );
+    expect(settings().timezoneResolved, isFalse);
+
+    notifier.useManualTimezone();
+    expect(settings().useSystemTimezone, isFalse);
+    expect(settings().timezoneResolved, isFalse);
+
+    await notifier.setSystemTimezone(tz.getLocation('Europe/London'));
+    expect(settings().isLocationReady, isTrue);
+    expect(settings().useSystemTimezone, isFalse);
   });
 
   group('applyLocationBundle', () {
@@ -141,12 +209,12 @@ void main() {
       () async {
         final storage = Storage<String, String>.inMemory();
         final service = _MockLocationService();
-        final name = Completer<FmData>();
+        final name = Completer<Place?>();
         when(service.getCurrentPosition)
             .thenAnswer((_) async => const LatLng(24.471153, 39.6111216));
         when(() => service.getLocationFromCoordinatesOffline(any()))
             .thenReturn(tz.getLocation('Asia/Riyadh'));
-        when(() => service.getPlaceDetails(any()))
+        when(() => service.cityAt(any()))
             .thenAnswer((_) => name.future);
         final container = _container(
           storage: storage,
@@ -167,7 +235,11 @@ void main() {
           autoLocation: false,
         );
         name.complete(
-          FmData.fromJSON({'name': 'Old city', 'lat': '24.47', 'lon': '39.61'}),
+          Place(
+            name: 'Old city',
+            address: 'Old city',
+            coordinates: Coordinates(24.47, 39.61),
+          ),
         );
         await pumpEventQueue();
         final manual = container.read(prayerSettingsProvider).requireValue;
@@ -185,7 +257,7 @@ void main() {
             .thenAnswer((_) async => const LatLng(24.471153, 39.6111216));
         when(() => service.getLocationFromCoordinatesOffline(any()))
             .thenReturn(tz.getLocation('Asia/Riyadh'));
-        when(() => service.getPlaceDetails(any()))
+        when(() => service.cityAt(any()))
             .thenThrow(StateError('offline'));
         final container = _container(
           storage: Storage<String, String>.inMemory(),

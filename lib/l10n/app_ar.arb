@@ -396,19 +396,8 @@
   "integerPlaceholder": "٠",
   "invalidCoordinatesDescription": "يرجى إدخال قيم صحيحة لخط العرض وخط الطول.",
   "invalidCoordinatesTitle": "إحداثيات غير صالحة",
-  "invalidParametersDescription": "يرجى التحقق من القيم المدخلة.",
+  "invalidParametersDescription": "راجع القيم المدخلة. يجب أن تكون زاويتا الفجر والعشاء أكبر من 0 ولا تتجاوزا 30 درجة، وألا تكون مدة العشاء سالبة.",
   "invalidParametersTitle": "إعدادات غير صالحة",
-  "invalidParametersWithError": "{message} {error}",
-  "@invalidParametersWithError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "iqamah": "الإقامة",
   "iqamahAdjustment": "ضبط الإقامة",
   "iqamahAfterAdhan": "الإقامة (دقائق بعد الأذان)",
@@ -468,14 +457,7 @@
   "loadingLocationSettings": "جارٍ تحميل إعدادات الموقع",
   "loadingSchedule": "جارٍ تحميل الجدول",
   "locationCoordinatesLookupFailed": "تعذّر تحديد المنطقة الزمنية من الإحداثيات.",
-  "locationNoPlaceFound": "لم يُعثر على مكان عند {coordinates}.",
-  "@locationNoPlaceFound": {
-    "placeholders": {
-      "coordinates": {
-        "type": "String"
-      }
-    }
-  },
+  "placeSearchFailed": "تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.",
   "locationPermissionDenied": "تم رفض إذن الموقع.",
   "locationPermissionDeniedForever": "إذن الموقع مرفوض بشكل دائم. فعّله من إعدادات النظام.",
   "locationSectionSubtitle": "حدد موقعك الجغرافي والمنطقة الزمنية لأوقات صلاة دقيقة.",
@@ -667,6 +649,8 @@
   "prayerLocationRequiredAction": "فتح إعدادات الموقع",
   "prayerLocationRequiredSubtitle": "تحتاج أوقات الصلاة إلى إحداثيات موقعك. افتح إعدادات الموقع لاختيار مدينة على الخريطة أو إدخال الإحداثيات يدويًا.",
   "prayerLocationRequiredTitle": "حدّد موقعك",
+  "prayerMethodRequiredSubtitle": "لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.",
+  "prayerMethodRequiredTitle": "اختر طريقة الحساب",
   "prayerSettingsSubtitle": "إعدادات الصلاة ومواقيتها ومتابعتها.",
   "prayerSettingsTitle": "إعدادات الصلاة",
   "prayerTimeAdjustmentsTitle": "تعديلات مواقيت الصلاة (بالدقائق)",

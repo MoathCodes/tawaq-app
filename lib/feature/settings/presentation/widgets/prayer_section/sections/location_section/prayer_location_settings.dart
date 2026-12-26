@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
-import 'package:free_map/fm_map.dart' show FmMap;
-import 'package:free_map/free_map.dart' show FmMap;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
@@ -36,7 +34,7 @@ class PrayerLocationSettings extends HookConsumerWidget {
   /// Optional setup row placed before advanced location options.
   final Widget? beforeAdvanced;
 
-  /// When true, builds [FmMap] only while the Settings Location tab is active.
+  /// When true, builds the map only while the Settings Location tab is active.
   ///
   /// Avoids keeping the map (and its tile/controller retention) alive after
   /// the settings tab panel has activated once. Onboarding leaves this false

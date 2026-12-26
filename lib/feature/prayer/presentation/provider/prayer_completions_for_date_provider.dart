@@ -4,7 +4,6 @@ import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
-import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_repair_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:timezone/timezone.dart';
@@ -33,14 +32,14 @@ class PrayerCompletionStore extends _$PrayerCompletionStore {
   Future<void> save(PrayerCompletion completion) async {
     final database = ref.read(prayerDatabaseProvider);
     await database.insertOrUpdateCompletion(completion, _location);
-    await _refreshDay(completion.completionTime);
+    await _refreshDay(recordedDayKey(completion, _location));
   }
 
-  /// Deletes [prayer] from [date] before publishing its refreshed day bucket.
-  Future<void> deletePrayer(Prayer prayer, DateTime date) async {
+  /// Deletes [prayer] from [dayKey] before publishing its refreshed day bucket.
+  Future<void> deletePrayer(Prayer prayer, int dayKey) async {
     final database = ref.read(prayerDatabaseProvider);
-    await database.deleteCompletionForPrayerOnDate(prayer, date, _location);
-    await _refreshDay(date);
+    await database.deleteCompletionForPrayerOnDay(prayer, dayKey, _location);
+    await _refreshDay(dayKey);
   }
 
   /// Deletes the row with [id] before atomically publishing the new index.
@@ -49,14 +48,13 @@ class PrayerCompletionStore extends _$PrayerCompletionStore {
     final existing = await database.getCompletionById(id);
     await database.deleteCompletion(id);
     if (existing == null) return;
-    await _refreshDay(existing.completionTime);
+    await _refreshDay(recordedDayKey(existing, _location));
   }
 
-  Future<void> _refreshDay(DateTime date) async {
-    final dayKey = completionDayKey(date, _location);
+  Future<void> _refreshDay(int dayKey) async {
     final fresh = await ref
         .read(prayerDatabaseProvider)
-        .getCompletionsForDate(date, _location);
+        .getCompletionsForDay(dayKey, _location);
     if (!ref.mounted) return;
     final next = {...state.value ?? const <int, List<PrayerCompletion>>{}};
     if (fresh.isEmpty) {
@@ -73,9 +71,7 @@ class PrayerCompletionStore extends _$PrayerCompletionStore {
   ) {
     final grouped = <int, List<PrayerCompletion>>{};
     for (final row in rows) {
-      grouped
-          .putIfAbsent(completionDayKey(row.completionTime, location), () => [])
-          .add(row);
+      grouped.putIfAbsent(recordedDayKey(row, location), () => []).add(row);
     }
     return Map.unmodifiable({
       for (final entry in grouped.entries)
@@ -110,7 +106,7 @@ CompletionStatus? completionStatus(Ref ref, Prayer prayer, int dayKey) {
   return mapPrayerStatuses(
         completionsAsync.requireValue,
         location,
-        calendarDayFromKey(dayKey, location),
+        dayKey,
       )[prayer] ??
       CompletionStatus.none;
 }

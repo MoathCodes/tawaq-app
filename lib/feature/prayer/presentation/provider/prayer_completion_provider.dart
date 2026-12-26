@@ -21,7 +21,7 @@ class PrayerCompletionActions extends _$PrayerCompletionActions {
   /// Sets or clears the completion status for [prayer] on [completionDay].
   ///
   /// [completionDay] should carry the intended calendar wall components (from
-  /// a day key or [completionCalendarDay]); storage uses location midnight.
+  /// a day key or [completionCalendarDay]); the record keeps that day key.
   Future<void> setPrayerStatus({
     required Prayer prayer,
     required DateTime completionDay,
@@ -32,7 +32,6 @@ class PrayerCompletionActions extends _$PrayerCompletionActions {
     if (location == null) return;
 
     final dayKey = calendarDayKeyFromDate(completionDay);
-    final dayInstant = calendarDayFromKey(dayKey, location);
 
     // Callers only read this notifier, so nothing else keeps it alive while the
     // write awaits the database.
@@ -41,14 +40,16 @@ class PrayerCompletionActions extends _$PrayerCompletionActions {
       if (status == CompletionStatus.none) {
         await ref
             .read(prayerCompletionStoreProvider.notifier)
-            .deletePrayer(prayer, dayInstant);
+            .deletePrayer(prayer, dayKey);
       } else {
         final existing = await _loadCanonical(prayer, dayKey);
         final completion = PrayerCompletion(
           id: existing?.id,
           prayer: prayer,
-          completionTime: existing?.completionTime ?? dayInstant,
+          completionTime:
+              existing?.completionTime ?? calendarDayFromKey(dayKey, location),
           status: status,
+          dayKey: dayKey,
         );
         await ref.read(prayerCompletionStoreProvider.notifier).save(completion);
       }
@@ -91,7 +92,7 @@ class PrayerCompletionActions extends _$PrayerCompletionActions {
       completions,
       prayer: prayer,
       location: location,
-      day: calendarDayFromKey(dayKey, location),
+      dayKey: dayKey,
     );
   }
 }

@@ -31,6 +31,13 @@ void main() {
       plain.titles.map((c) => c.chapterId),
     );
     expect(repository.search('مقدمه').titles.first.title, 'المقدمة');
+    // The same dhikr, however it is typed.
+    final typed = [
+      for (final query in ['أستغفر الله', 'استغفر الله', 'أَسْتَغْفِرُ اللَّهَ'])
+        repository.search(query).totalContents,
+    ];
+    expect(typed.first, greaterThan(0));
+    expect(typed.toSet(), hasLength(1));
     final limited = repository.search('اذكار', limit: 1);
     expect(limited.titles, hasLength(1));
     expect(limited.totalTitles, plain.totalTitles);

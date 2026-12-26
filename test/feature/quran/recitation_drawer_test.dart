@@ -9,8 +9,6 @@ import 'package:forui/forui.dart';
 import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/audio/audio_player_provider.dart';
 import 'package:tawaq/core/audio/audio_service.dart';
@@ -33,6 +31,8 @@ import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 import 'package:tawaq/theme/tawaq_icons.dart';
+
+import '../../core/audio/fake_audio_player.dart';
 
 /// Minimal theme wrapper so the drawer surface renders without a full
 /// ProviderScope. The animation tests only need widget geometry, not the
@@ -139,11 +139,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    registerFallbackValue(const Media('asset:///fallback'));
-    registerFallbackValue(Duration.zero);
-    registerFallbackValue(0.0);
-    registerFallbackValue(const MediaSession());
-    registerFallbackValue('');
+    registerAudioServiceFallbacks();
 
     Hive
       ..init('./test/hive_test_db')
@@ -470,51 +466,16 @@ void main() {
   });
 
   group('cache management tile', () {
-    late _FakePlayer player;
-    late _FakePlayerStream stream;
-    late StreamController<DemuxerCacheState> demuxerCacheState;
+    late FakeAudioStreamHandles handles;
     late TawaqAudioService audioService;
 
     setUp(() {
-      stream = _FakePlayerStream();
-      player = _FakePlayer();
-      demuxerCacheState = StreamController<DemuxerCacheState>.broadcast();
-      when(() => stream.demuxerCacheState)
-          .thenAnswer((_) => demuxerCacheState.stream);
-      when(() => stream.playing).thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.playWhenReady)
-          .thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.completed)
-          .thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.eofReached)
-          .thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.error)
-          .thenAnswer((_) => const Stream<MpvPlayerError>.empty());
-      when(() => stream.endFile)
-          .thenAnswer((_) => const Stream<MpvFileEndedEvent>.empty());
-      when(() => stream.buffering)
-          .thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.pausedForCache)
-          .thenAnswer((_) => const Stream<bool>.empty());
-      when(() => stream.seekCompleted)
-          .thenAnswer((_) => const Stream<void>.empty());
-      when(() => stream.position)
-          .thenAnswer((_) => const Stream<Duration>.empty());
-      when(() => stream.duration)
-          .thenAnswer((_) => const Stream<Duration>.empty());
-      when(() => stream.remainingAbLoops)
-          .thenAnswer((_) => const Stream<int?>.empty());
-      when(() => stream.mediaSessionCommands)
-          .thenAnswer((_) => const Stream<MediaSessionCommand>.empty());
-      when(() => player.stream).thenReturn(stream);
-      when(() => player.state).thenReturn(const PlayerState());
-      when(() => player.setAudioClientName(any())).thenAnswer((_) async {});
-      when(player.dispose).thenAnswer((_) async {});
-      audioService = TawaqAudioService(player: player);
+      handles = buildFakeAudioPlayer();
+      audioService = TawaqAudioService(player: handles.player);
     });
 
     tearDown(() async {
-      await demuxerCacheState.close();
+      await handles.dispose();
       await audioService.dispose();
     });
 
@@ -798,10 +759,6 @@ class _FakeRepo implements IQuranRepository {
 
   bool isReady() => true;
 }
-
-class _FakePlayer extends Mock implements PlayerApi {}
-
-class _FakePlayerStream extends Mock implements PlayerStream {}
 
 class _TestLocaleNotifier extends LocaleNotifier {
   @override

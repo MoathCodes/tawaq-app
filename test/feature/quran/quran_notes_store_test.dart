@@ -10,6 +10,17 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.
 class _MockQuranNotes extends Mock implements QuranNotes {}
 
 void main() {
+  test('quitting is not blocked by notes that never loaded', () async {
+    final source = _MockQuranNotes();
+    when(source.getAllNotes).thenThrow(StateError('damaged file'));
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [quranNotesSourceProvider.overrideWithValue(source)],
+    );
+    addTearDown(container.dispose);
+    await container.read(quranNotesStoreProvider.notifier).flush();
+    verifyNever(() => source.addNote(any(), any()));
+  });
   test(
     'quit flush includes edits made while an earlier write is waiting',
     () async {

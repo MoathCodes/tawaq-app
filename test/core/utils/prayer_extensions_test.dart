@@ -6,7 +6,7 @@ import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_
     show schedulePrayerName;
 import 'package:tawaq/l10n/app_localizations_ar.dart';
 import 'package:tawaq/l10n/app_localizations_en.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
 void main() {

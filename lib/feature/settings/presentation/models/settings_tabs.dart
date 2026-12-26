@@ -30,6 +30,9 @@ const kSettingsDefaultTabKey = 'appearance';
 /// Persisted/query key for the location settings tab.
 const kSettingsLocationTabKey = 'location';
 
+/// Persisted/query key for the prayer times settings tab.
+const kSettingsPrayerTimesTabKey = 'prayer-times';
+
 /// Whether a Material tab controller has fully settled after a tap or swipe.
 bool settingsTabIsSettled({
   required bool indexIsChanging,

@@ -1,7 +1,8 @@
 import 'package:adhan_dart/adhan_dart.dart';
 
 /// Default calculation method used for fallback values.
-const OtherCalculationMethod calculationMethodDefaults = CalculationMethod.other;
+const OtherCalculationMethod calculationMethodDefaults =
+    CalculationMethod.other;
 
 /// Field values for building a custom [CalculationMethod].
 class CalculationMethodFieldValues {
@@ -56,7 +57,21 @@ CalculationMethodFieldValues calculationMethodFieldValues(
   );
 }
 
+/// The untouched preset [method] started from, or the app's default when it
+/// has none.
+CalculationMethod calculationMethodPreset(CalculationMethod? method) {
+  if (method == null || method is OtherCalculationMethod) {
+    return CalculationMethod.ummAlQura;
+  }
+  return CalculationMethod.values.firstWhere(
+    (preset) => preset.runtimeType == method.runtimeType,
+    orElse: () => CalculationMethod.ummAlQura,
+  );
+}
+
 /// Builds a [CalculationMethod] from parsed field values.
+///
+/// Throws an [ArgumentError] when prayer times cannot be calculated from them.
 CalculationMethod buildCalculationMethod({
   required CalculationMethod? base,
   required CalculationMethodFieldValues values,
@@ -77,7 +92,7 @@ CalculationMethod buildCalculationMethod({
   );
 
   if (newMethod?.props.toString() == base?.props.toString()) {
-    return base ?? const UmmAlQura();
+    return (base ?? const UmmAlQura())..validate();
   }
-  return newMethod ?? const UmmAlQura();
+  return (newMethod ?? const UmmAlQura())..validate();
 }

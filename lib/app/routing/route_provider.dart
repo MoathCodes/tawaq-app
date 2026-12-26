@@ -130,6 +130,9 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
     return PrayerScreen(
       onSetLocation: () =>
           const SettingsRoute(tab: kSettingsLocationTabKey).push<void>(context),
+      onSetMethod: () =>
+          const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
+              .push<void>(context),
     );
   }
 }

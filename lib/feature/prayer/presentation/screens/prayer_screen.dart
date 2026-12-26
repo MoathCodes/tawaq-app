@@ -7,13 +7,14 @@ import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_location_setup_alert.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_schedule_list.dart';
 import 'package:tawaq/theme/theme.dart';
 
-class _LocationSetupScreen extends StatelessWidget {
-  const new({required this.onSetLocation});
-  final VoidCallback? onSetLocation;
+class _PrayerSetupScreen extends StatelessWidget {
+  const new({required this.step, required this.onOpenSettings});
+  final PrayerSetupStep step;
+  final VoidCallback? onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,10 @@ class _LocationSetupScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: minHeight),
             child: Center(
-              child: PrayerLocationSetupAlert(onSetLocation: onSetLocation),
+              child: PrayerSetupAlert(
+                step: step,
+                onOpenSettings: onOpenSettings,
+              ),
             ),
           ),
         );
@@ -64,15 +68,24 @@ bool prayerAnalysisCardsSideBySide(BuildContext context, double analysisWidth) {
 /// Screen that displays prayer times with hero header, schedule, and stats.
 class PrayerScreen extends ConsumerWidget {
   /// Creates a [PrayerScreen] instance.
-  const new({this.onSetLocation, super.key});
+  const new({this.onSetLocation, this.onSetMethod, super.key});
 
   /// Focused location recovery, supplied by the app router.
   final VoidCallback? onSetLocation;
 
+  /// Opens the calculation method, supplied by the app router.
+  final VoidCallback? onSetMethod;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(prayerLocationSetupNeededProvider)) {
-      return _LocationSetupScreen(onSetLocation: onSetLocation);
+    if (ref.watch(prayerSetupNeededProvider) case final step?) {
+      return _PrayerSetupScreen(
+        step: step,
+        onOpenSettings: switch (step) {
+          PrayerSetupStep.location => onSetLocation,
+          PrayerSetupStep.method => onSetMethod,
+        },
+      );
     }
 
     final maxContentWidth = responsiveValue<double>(

@@ -10,17 +10,30 @@ import 'package:tawaq/core/desktop/single_instance.dart';
 import 'package:tawaq/core/desktop/window_snapshot.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/app_storage_paths.dart';
+import 'package:tawaq/core/storage/legacy_storage_import.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:window_manager/window_manager.dart';
 
 part 'app_init_providers.g.dart';
 
-/// Prepares the reader before app Hive hydration, with retryable ownership.
+/// Imports data from earlier versions, then prepares the reader before app Hive
+/// hydration, with retryable ownership.
 @Riverpod(keepAlive: true)
 Future<void> mushafInit(Ref ref) async {
-  await initFileLogging();
   final storagePaths = await AppStoragePaths.resolve();
+  try {
+    await importLegacyStorage(storagePaths);
+  } on Object catch (error, stack) {
+    await initFileLogging();
+    logger.e(
+      'Could not import data from an earlier version',
+      error: error,
+      stackTrace: stack,
+    );
+    rethrow;
+  }
+  await initFileLogging();
   await MushafReaderLibrary.ensureInitialized(
     storageDirectory: storagePaths.quran,
   );
