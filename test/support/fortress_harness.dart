@@ -211,22 +211,24 @@ class FortressHarness {
         container: container,
         child: RepaintBoundary(
           key: boundary,
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            routerConfig: router,
-            locale: Locale(language),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            builder: (_, child) => FTheme(
-              data: data,
-              child: FToaster(
-                child: ColoredBox(
-                  color: data.colors.background,
-                  child: DefaultTextStyle(
-                    style: data.typography.body.md.copyWith(
-                      color: data.colors.foreground,
+          child: Consumer(
+            builder: (_, ref, _) => MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              routerConfig: router,
+              locale: Locale(ref.watch(localeProvider).value ?? language),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (_, child) => FTheme(
+                data: data,
+                child: FToaster(
+                  child: ColoredBox(
+                    color: data.colors.background,
+                    child: DefaultTextStyle(
+                      style: data.typography.body.md.copyWith(
+                        color: data.colors.foreground,
+                      ),
+                      child: child!,
                     ),
-                    child: child!,
                   ),
                 ),
               ),

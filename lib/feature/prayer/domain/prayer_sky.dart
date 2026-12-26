@@ -86,9 +86,7 @@ class PrayerSky {
     final t = snapshot.timeline;
     final beforeFajr = snapshot.now.isBefore(t.fajrToday);
     final isha = beforeFajr ? t.ishaYesterday : t.ishaToday;
-    final fajr = beforeFajr
-        ? t.fajrToday
-        : t.fajrToday.add(const Duration(days: 1));
+    final fajr = beforeFajr ? t.fajrToday : t.fajrTomorrow;
     final span = fajr.difference(isha).inSeconds;
 
     double height(DateTime time) => span <= 0

@@ -1205,7 +1205,8 @@ RecitationTransition _onAudioPosition(
   required RecitationTimeline timeline,
   int Function(int surah)? surahAyahCount,
 }) {
-  if (state.userStopped || state.isIdle) {
+  // The player pauses a moment past the end, where the next ayah begins.
+  if (state.userStopped || state.isIdle || state.isEnded) {
     return (state: state, effects: const []);
   }
 

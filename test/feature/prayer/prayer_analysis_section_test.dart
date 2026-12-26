@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -257,6 +258,52 @@ void main() {
       matchesGoldenFile('goldens/prayer_data_ar_neutral_dark_large.png'),
     );
   });
+
+  for (final (language, first, last) in [
+    ('en', 'Mon', 'Sun'),
+    ('ar', 'الاثنين', 'الأحد'),
+  ]) {
+    testWidgets('$language chart starts where reading starts', (tester) async {
+      final late = _recordedLateData();
+      await tester.pumpWidget(
+        _analysisHost(
+          analysis: AsyncData(
+            PrayerAnalysisSectionData(
+              period: PrayerAnalyticsPeriod.weekly,
+              isReady: true,
+              hasRecordedData: true,
+              todayStatusCounts: const {},
+              todayPrayerStatuses: const {},
+              todayPerformanceScore: 0,
+              periodAnalytics: late.periodAnalytics,
+              trendBuckets: [
+                for (var day = 14; day <= 20; day++)
+                  PrayerTrendBucket(
+                    start: DateTime(2026, 9, day),
+                    end: DateTime(2026, 9, day, 23, 59, 59),
+                    statusCounts: {CompletionStatus.late: day == 14 ? 5 : 1},
+                  ),
+              ],
+            ),
+          ),
+          period: PrayerAnalyticsPeriod.weekly,
+          locale: Locale(language),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final firstX = tester.getCenter(find.text(first)).dx;
+      final lastX = tester.getCenter(find.text(last)).dx;
+      expect(firstX, language == 'ar' ? greaterThan(lastX) : lessThan(lastX));
+
+      // The bars move with their day names.
+      final chart = tester.widget<BarChart>(find.byType(BarChart));
+      final bars = [
+        for (final group in chart.data.barGroups) group.barRods.single.toY,
+      ];
+      expect(language == 'ar' ? bars.last : bars.first, 5);
+    });
+  }
 
   testWidgets('period scope follows the selected period', (tester) async {
     Future<void> pumpPeriod(PrayerAnalyticsPeriod period) async {
