@@ -30,6 +30,30 @@ HOSTED = ROOT / 'content/editions'
 AYAT = 6236
 
 
+# Tafsir Center's own notices that the author did not explain an ayah. Shown
+# under his name they would read as his words, so they are never stored.
+NOTICE = re.compile(r'لم يفسر(?:ها)?\s+(?:ابن كثير|المفسر|الشيخ)|المفسر لم يفسر')
+VOWELS = re.compile('[\u064b-\u0652]')
+
+# How many notices each book holds, and which of those ayat a neighbouring
+# passage covers: it quotes the ayah, or it holds what the app's earlier edition
+# gave for it. The app says it has no tafsir for the others.
+NOTICES = {
+    'ibnKathir': (43, {
+        (7, 74): 73, (7, 75): 73, (7, 76): 73, (7, 174): 173, (9, 20): 19,
+        (9, 21): 19, (9, 22): 19, (17, 87): 86, (23, 29): 28, (26, 138): 137,
+        (26, 190): 191, (37, 13): 12, (37, 108): 107, (37, 109): 107,
+        (37, 110): 107, (37, 111): 107, (37, 155): 156, (38, 75): 74,
+        (38, 78): 77, (38, 81): 80, (44, 2): 3, (54, 39): 38, (74, 32): 33,
+        (74, 46): 47, (84, 7): 8, (101, 2): 3, (113, 5): 4,
+    }),
+    'asSadi': (121, {
+        (6, 89): 88, (6, 131): 130, (39, 14): 15, (55, 74): 76, (55, 75): 76,
+        (56, 32): 33, (92, 17): 18,
+    }),
+}
+
+
 class Pack:
     """Mirror of EditionPackWriter in edition_pack.dart."""
 
@@ -116,7 +140,7 @@ def grouped(pack, rows):
     """
     rows = sorted(rows)
     for i in range(len(rows) - 2, -1, -1):
-        if not rows[i][2].strip() and rows[i + 1][0] == rows[i][0]:
+        if rows[i][2] == '' and rows[i + 1][0] == rows[i][0]:
             rows[i] = (*rows[i][:2], rows[i + 1][2])
     i = 0
     while i < len(rows):
@@ -125,7 +149,7 @@ def grouped(pack, rows):
         while (j + 1 < len(rows) and rows[j + 1][0] == sura
                and rows[j + 1][1] == rows[j][1] + 1 and rows[j + 1][2] == text):
             j += 1
-        if text.strip():
+        if text:
             passage = pack.add(sura, first, rows[j][1], text)
             for k in range(i, j + 1):
                 pack.link(sura, rows[k][1], 0, passage)
@@ -141,6 +165,12 @@ def tafsir_center(source, out, edition, table, columns, version):
     rows = [(int(s), int(a), tafsir_center_markup(t or ''))
             for s, a, t in db.execute(f'SELECT {columns} FROM {table}')]
     assert len({r[:2] for r in rows}) == AYAT, (edition, len(rows))
+    count, links = NOTICES.get(edition, (0, {}))
+    texts = {r[:2]: r[2] for r in rows}
+    notices = {k for k, t in texts.items() if NOTICE.search(VOWELS.sub('', t))}
+    assert len(notices) == count and links.keys() <= notices, (edition, len(notices))
+    rows = [(s, a, t if (s, a) not in notices else texts.get((s, links.get((s, a)))))
+            for s, a, t in rows]
     return grouped(Pack(out / f'{name}.db', edition, version), rows)
 
 

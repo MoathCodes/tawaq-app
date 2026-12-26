@@ -475,14 +475,7 @@
   "loadingLocationSettings": "جارٍ تحميل إعدادات الموقع",
   "loadingSchedule": "جارٍ تحميل الجدول",
   "locationCoordinatesLookupFailed": "تعذّر تحديد المنطقة الزمنية من الإحداثيات.",
-  "locationNoPlaceFound": "لم يُعثر على مكان عند {coordinates}.",
-  "@locationNoPlaceFound": {
-    "placeholders": {
-      "coordinates": {
-        "type": "String"
-      }
-    }
-  },
+  "placeSearchFailed": "تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.",
   "locationPermissionDenied": "تم رفض إذن الموقع.",
   "locationPermissionDeniedForever": "إذن الموقع مرفوض بشكل دائم. فعّله من إعدادات النظام.",
   "locationSectionSubtitle": "حدد موقعك الجغرافي والمنطقة الزمنية لأوقات صلاة دقيقة.",

@@ -506,14 +506,7 @@
   "loadingLocationSettings": "Loading Location Settings",
   "loadingSchedule": "Loading schedule",
   "locationCoordinatesLookupFailed": "Could not determine timezone from coordinates.",
-  "locationNoPlaceFound": "No place found at {coordinates}.",
-  "@locationNoPlaceFound": {
-    "placeholders": {
-      "coordinates": {
-        "type": "String"
-      }
-    }
-  },
+  "placeSearchFailed": "Could not search for places. Check your connection and try again.",
   "locationPermissionDenied": "Location permission was denied.",
   "locationPermissionDeniedForever": "Location permission is permanently denied. Enable it in system settings.",
   "locationSectionSubtitle": "Set your geographical location and timezone for accurate prayer times.",

@@ -46,6 +46,7 @@ class FortressRepository {
   Set<int>? _featuredTitleIds;
 
   List<FortressCategory>? _chaptersCache;
+  List<(HisnContent, String)>? _searchableContents;
   final Map<int, List<FortressDuaItem>> _duasByChapterId = {};
   final Map<int, HisnCommentary?> _commentaryByContentId = {};
 
@@ -120,17 +121,20 @@ class FortressRepository {
       return FortressSearchResults.empty;
     }
 
-    // Keep the catalog's symmetric title matching when the single field
-    // switches from browsing to content search. The upstream title index only
-    // strips tashkeel, so passing a sourced vowelled title to it loses matches.
+    // Upstream's own search only strips tashkeel from the stored text, so a
+    // vowelled query or another spelling of alef finds nothing there.
     final titles = loadChapters()
         .where((chapter) => arabicSearchContains(chapter.title, trimmed))
         .toList();
-    final contentQuery = HisnSearchQuery(value: trimmed, limit: limit);
-
-    final (totalContents, contents) = _client.search.searchContents(
-      contentQuery,
-    );
+    final folded = normalizeArabicForSearch(trimmed);
+    final matches = [
+      for (final (item, text) in _searchableContents ??= [
+        for (final item in _client.contents.all())
+          (item, normalizeArabicForSearch(item.searchText)),
+      ])
+        if (text.contains(folded)) item,
+    ];
+    final contents = matches.take(limit).toList();
     _ensureChapterCaches();
     final titleNames = _titleNamesById!;
     final flagsById = _client.commentary.flagsForContentIds({
@@ -139,7 +143,7 @@ class FortressRepository {
 
     return FortressSearchResults(
       totalTitles: titles.length,
-      totalContents: totalContents,
+      totalContents: matches.length,
       titles: titles.take(limit).toList(),
       contents: [
         for (final item in contents)

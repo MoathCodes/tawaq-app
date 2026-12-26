@@ -47,7 +47,7 @@ const tafsirCatalogue = <QuranEdition>[
     englishAuthor: "Abd al-Rahman al-Sa'di",
     authorDeathHijri: 1376,
     languageCode: 'ar',
-    bytes: 4481536,
+    bytes: 4445696,
   ),
   QuranEdition(
     id: 'jalalayn',
@@ -204,7 +204,7 @@ const tafsirCatalogue = <QuranEdition>[
     englishAuthor: 'Ismail ibn Umar ibn Kathir',
     authorDeathHijri: 774,
     languageCode: 'ar',
-    bytes: 9106432,
+    bytes: 9096192,
   ),
   QuranEdition(
     id: 'durrManthur',
