@@ -12,7 +12,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.ref }}
+  # A new push replaces the run of a pull request. Every commit on main keeps
+  # its own run, because a beta build waits for the checks of its exact commit.
+  group: quality-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
