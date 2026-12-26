@@ -1531,7 +1531,7 @@ void main() {
     ({List<int> surahs, RecitationState end}) play({
       int repeats = 1,
       RecitationSleep sleep = RecitationSleep.off,
-      AyahReference to = const AyahReference(surah: 11, ayah: 5),
+      AyahReference? to = const AyahReference(surah: 11, ayah: 5),
     }) {
       var state = _run(
         const RecitationState(),
@@ -1542,6 +1542,7 @@ void main() {
           to: const AyahReference(surah: 8, ayah: 75),
           globalFrom: const AyahReference(surah: 8, ayah: 41),
           globalTo: to,
+          openEnded: to == null,
         ),
         rangeRepeatCount: repeats,
       ).state.copyWith(sleep: sleep);
@@ -1554,6 +1555,11 @@ void main() {
         );
         state = result.state;
         if (state.isEnded) break;
+        final joined = result.effects.whereType<LoadGaplessContinuation>();
+        if (joined.isNotEmpty) {
+          surahs.add(joined.single.toSurah);
+          continue;
+        }
         final load = result.effects.whereType<LoadRange>().single;
         expect(load.from.ayah, load.from.surah == 8 ? 41 : 1);
         expect(result.effects.whereType<CancelSleepTimer>(), isEmpty);
@@ -1572,6 +1578,14 @@ void main() {
 
     test('a range repeats as a whole', () {
       expect(play(repeats: 2).surahs, [8, 9, 11, 8, 9, 11]);
+    });
+
+    test('a range without an end repeats and sleeps at its last surah', () {
+      expect(play(to: null).surahs, [8, 9, 11]);
+      expect(play(to: null, repeats: 2).surahs, [8, 9, 11, 8, 9, 11]);
+      final asleep = play(to: null, sleep: RecitationSleep.endOfRange);
+      expect(asleep.surahs, [8, 9, 11]);
+      expect(asleep.end.sleep, RecitationSleep.off);
     });
 
     test('the sleep timer survives moving to the next surah', () {
@@ -1604,6 +1618,21 @@ void main() {
         final resumed = _run(stopped, const AlertResume());
         expect(resumed.effects, isEmpty);
         expect(resumed.state.userStopped, isTrue);
+        expect(resumed.state.suspendedSnapshot, isNull);
+      });
+
+      test('a choice after a stop still waits for the alert', () {
+        final stopped = _run(suspended, const Stop()).state;
+        final chosen = _run(
+          stopped,
+          const PlaySurah(reciter: _reciter, moshaf: _moshaf, surah: 3),
+        ).state;
+        expect(chosen.suspendedSnapshot, isNotNull);
+        final load = _run(
+          chosen,
+          const AlertResume(),
+        ).effects.whereType<LoadSurah>().single;
+        expect(load.surah, 3);
       });
 
       test('a newly chosen surah plays afterwards', () {

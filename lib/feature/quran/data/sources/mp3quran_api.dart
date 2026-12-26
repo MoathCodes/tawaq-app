@@ -35,7 +35,8 @@ class Mp3QuranApi {
     final list = (json['reciters'] as List?) ?? const [];
     return list
         .whereType<Map<String, dynamic>>()
-        .map(_parseReciter)
+        .map((entry) => _entry(entry, _parseReciter))
+        .nonNulls
         .where((r) => r.moshaf.isNotEmpty)
         .toList();
   }
@@ -81,6 +82,19 @@ class Mp3QuranApi {
     return SurahTiming(surah: surah, readId: readId, ayat: ayat);
   }
 
+  /// Parses one catalog entry. A bad one is skipped and the others stay.
+  T? _entry<T extends Object>(
+    Map<String, dynamic> json,
+    T Function(Map<String, dynamic>) parse,
+  ) {
+    try {
+      return parse(json);
+    } on Object catch (error) {
+      _logger.w('Skipping a malformed catalog entry: $error');
+      return null;
+    }
+  }
+
   Reciter _parseReciter(Map<String, dynamic> json) {
     final moshafList = (json['moshaf'] as List?) ?? const [];
     return Reciter(
@@ -88,7 +102,8 @@ class Mp3QuranApi {
       name: (json['name'] as String? ?? '').trim(),
       moshaf: moshafList
           .whereType<Map<String, dynamic>>()
-          .map(_parseMoshaf)
+          .map((entry) => _entry(entry, _parseMoshaf))
+          .nonNulls
           .toList(),
     );
   }

@@ -401,7 +401,8 @@ class RecitationCache {
         throw HttpException('GET $url failed with ${response.statusCode}');
       }
       // A hotel or airport sign-in page answers 200 for any address.
-      final type = response.headers['content-type'] ?? '';
+      final type = (response.headers['content-type'] ?? '')
+          .toLowerCase();
       if (type.startsWith('text/') || type.contains('json')) {
         await response.stream.listen((_) {}).cancel();
         throw HttpException('GET $url returned $type instead of audio');

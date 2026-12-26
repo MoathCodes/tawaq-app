@@ -81,7 +81,7 @@ void main() {
       http.StreamedResponse(
         Stream.value('<html>Sign in</html>'.codeUnits),
         200,
-        headers: {'content-type': 'text/html'},
+        headers: {'content-type': 'Text/HTML; charset=utf-8'},
       ),
       _response(chunks: const []),
     ]) {
@@ -368,8 +368,10 @@ void main() {
           )
           .listen(received.add, onDone: done.complete);
 
-      // Give the consumer a tick to receive the first chunk + initial event.
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Closing a controller that nobody listens to yet would never finish.
+      while (received.lastOrNull?.receivedBytes != 5) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
       token.cancel();
       // Closing the controller unblocks the `await for` so the loop observes
       // cancellation and returns without renaming.

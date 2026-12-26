@@ -125,10 +125,10 @@ Duration? sleepBoundary(
     RecitationSleep.endOfAyah =>
       state.currentAyah == null ? null : timeline.endOfAyah(state.currentAyah!),
     // [timeline] ends with the loaded surah, which is not the end of a range
-    // that goes on to another one.
+    // that goes on to another one. The end of the track decides there.
     RecitationSleep.endOfRange =>
       timeline.rangeEnd > Duration.zero &&
-              (state.rangeTo == null || state.rangeTo!.surah == state.surah)
+              (state.rangeFrom == null || state.rangeTo?.surah == state.surah)
           ? timeline.rangeEnd
           : null,
     RecitationSleep.endOfSurah =>

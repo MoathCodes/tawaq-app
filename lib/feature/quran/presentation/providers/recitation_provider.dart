@@ -659,7 +659,12 @@ class RecitationController extends _$RecitationController {
   }) async {
     if (!moshaf.hasTiming) return false;
     _acceptUserSelection();
-    final segment = firstSegmentForRange(from: from, to: to, mushaf: _mushaf);
+    final segment = firstSegmentForRange(
+      from: from,
+      to: to,
+      moshaf: moshaf,
+      mushaf: _mushaf,
+    );
     _dispatch(
       PlayRange(
         reciter: reciter,
@@ -713,6 +718,7 @@ class RecitationController extends _$RecitationController {
         final segment = firstSegmentForRange(
           from: intent.from,
           to: intent.to,
+          moshaf: moshaf,
           mushaf: _mushaf,
         );
         _dispatch(

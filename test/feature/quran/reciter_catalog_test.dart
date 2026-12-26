@@ -125,6 +125,40 @@ void main() {
     expect(await repository.reciters(), [saved]);
   });
 
+  test('a malformed entry from the service does not hide the others', () async {
+    final good = {
+      'id': 11,
+      'name': 'Hafs',
+      'server': 'https://example.com/',
+      'surah_list': '1,2',
+      'surah_total': 2,
+    };
+    final api = Mp3QuranApi(
+      client: MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'reciters': [
+              {'id': 1, 'name': 5, 'moshaf': <Object>[]},
+              {
+                'id': 2,
+                'name': 'Good',
+                'moshaf': [
+                  {...good, 'id': 12, 'server': 7},
+                  good,
+                ],
+              },
+            ],
+          }),
+          200,
+        ),
+      ),
+      logger: Logger(),
+    );
+    final reciters = await api.fetchReciters();
+    expect(reciters.single.name, 'Good');
+    expect(reciters.single.moshaf.single.id, 11);
+  });
+
   test('an empty timing answer is an error and is asked for again', () async {
     final root = await Directory.systemTemp.createTemp('tawaq-timing-');
     addTearDown(() => root.delete(recursive: true));

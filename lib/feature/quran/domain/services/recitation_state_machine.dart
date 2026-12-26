@@ -647,8 +647,8 @@ List<RecitationEffect> _nativeLoopEffectsForSession(
 // Transition implementations
 // ---------------------------------------------------------------------------
 
-/// While an alert owns the player, a new selection takes the place of the
-/// interrupted one, and [AlertResume] loads it when the alert ends.
+/// While an alert owns the player, a new selection or a stop takes the place of
+/// the interrupted one, and [AlertResume] applies it when the alert ends.
 RecitationState _behindAlert(RecitationState next) =>
     next.suspendedSnapshot == null
     ? next
@@ -997,19 +997,20 @@ RecitationTransition _seek(
 
 RecitationTransition _stop(RecitationState state) {
   return (
-    state: state.copyWith(
-      status: RecitationStatus.idle,
-      position: Duration.zero,
-      currentAyah: null,
-      error: null,
-      active: true,
-      sleep: RecitationSleep.off,
-      userStopped: true,
-      ayahLoopExiting: false,
-      ayahRepeatsRemaining: state.ayahRepeatCount,
-      pendingSeekTarget: null,
-      // Stopped during an alert, so nothing comes back when it ends.
-      suspendedSnapshot: null,
+    // Stopped during an alert, so nothing comes back when it ends.
+    state: _behindAlert(
+      state.copyWith(
+        status: RecitationStatus.idle,
+        position: Duration.zero,
+        currentAyah: null,
+        error: null,
+        active: true,
+        sleep: RecitationSleep.off,
+        userStopped: true,
+        ayahLoopExiting: false,
+        ayahRepeatsRemaining: state.ayahRepeatCount,
+        pendingSeekTarget: null,
+      ),
     ),
     effects: const [
       StopAudio(),
@@ -1465,14 +1466,6 @@ RecitationTransition _advanceAfterAyahLoop(
   );
 }
 
-/// The first surah [moshaf] publishes from [surah] on, or null.
-int? _publishedSurahFrom(Moshaf moshaf, int surah) {
-  for (var next = surah; next <= 114; next++) {
-    if (moshaf.hasSurah(next)) return next;
-  }
-  return null;
-}
-
 RecitationTransition _handleSelectionEnd(
   RecitationState state, {
   required RecitationTimeline timeline,
@@ -1484,11 +1477,12 @@ RecitationTransition _handleSelectionEnd(
   final reciter = state.reciter;
   final moshaf = state.moshaf;
 
-  // The next surah of a bounded range, past any the moshaf does not publish.
+  // The next surah of the range, past any the moshaf does not publish. A range
+  // without an end goes on to the last surah of the Quran.
   int? nextInRange;
-  if (rangeFrom != null && rangeTo != null && surah != null && moshaf != null) {
-    final next = _publishedSurahFrom(moshaf, surah + 1);
-    if (next != null && next <= rangeTo.surah) nextInRange = next;
+  if (rangeFrom != null && surah != null && moshaf != null) {
+    final next = moshaf.firstSurahFrom(surah + 1);
+    if (next != null && next <= (rangeTo?.surah ?? 114)) nextInRange = next;
   }
 
   final endedPosition = state.duration > Duration.zero
@@ -1520,11 +1514,13 @@ RecitationTransition _handleSelectionEnd(
       nextInRange == null &&
       repeats &&
       rangeFrom != null &&
-      rangeTo != null &&
       moshaf != null &&
-      rangeFrom.surah != rangeTo.surah;
+      rangeFrom.surah != surah;
+  // Without an end, the next surah joins gaplessly below.
   final targetSurah = repeatsFromFirstSurah
-      ? _publishedSurahFrom(moshaf, rangeFrom.surah)
+      ? moshaf.firstSurahFrom(rangeFrom.surah)
+      : rangeTo == null
+      ? null
       : nextInRange;
   if (targetSurah != null &&
       rangeFrom != null &&
@@ -1547,7 +1543,9 @@ RecitationTransition _handleSelectionEnd(
     );
   }
 
-  if (repeats) return _repeatSelection(state, timeline: timeline);
+  if (repeats && nextInRange == null) {
+    return _repeatSelection(state, timeline: timeline);
+  }
 
   // Terminal: whole surah playback.
   if (state.isWholeSurah) {
@@ -1591,7 +1589,7 @@ RecitationTransition _handleSelectionEnd(
     );
   }
 
-  final nextSurah = _publishedSurahFrom(moshaf, surah + 1);
+  final nextSurah = nextInRange;
   if (nextSurah == null) {
     return (
       state: state.copyWith(
