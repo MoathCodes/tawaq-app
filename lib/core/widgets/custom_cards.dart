@@ -170,15 +170,12 @@ class StaticCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final colors = theme.colors;
     return Container(
       padding: padding ?? const .all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: backgroundColor ?? colors.secondary,
-        borderRadius: borderRadius ?? theme.radii.xl,
-        border: Border.all(
-          color: borderColor ?? colors.border,
-        ),
+        color: backgroundColor ?? theme.colors.card,
+        borderRadius: borderRadius ?? theme.radii.lg,
+        border: Border.all(color: borderColor ?? theme.surfaces.hairline),
       ),
       child: child,
     );

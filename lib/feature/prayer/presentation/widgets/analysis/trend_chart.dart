@@ -90,7 +90,7 @@ class TrendChart extends ConsumerWidget {
                 drawVerticalLine: false,
                 horizontalInterval: maxY / 4,
                 getDrawingHorizontalLine: (value) => FlLine(
-                  color: theme.colors.border.faded(0.25),
+                  color: theme.colors.border.faded(0.5),
                   strokeWidth: 1,
                 ),
               ),

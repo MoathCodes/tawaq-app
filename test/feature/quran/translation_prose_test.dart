@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/feature/quran/data/models/translation.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
+import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_content_section.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -13,25 +15,24 @@ import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
+import '../../support/edition_library_fake.dart';
+
+final _urdu = QuranEditions.byId('urdu')!;
+
 class _TestQuranScreenSettings extends QuranScreenSettingsNotifier {
   @override
   Future<QuranScreenState> build() async => QuranScreenState.initial();
 }
 
 void main() {
-  Widget harness({required TranslationId source, required String text}) {
+  Widget harness({required QuranEdition source, required String text}) {
     return MaterialApp(
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: TranslationProse(
           source: source,
-          translation: Translation(
-            id: 1,
-            sura: 1,
-            aya: 1,
-            translation: text,
-          ),
+          translation: AyahTranslation(text: text),
           style: const TextStyle(fontSize: 16),
         ),
       ),
@@ -43,7 +44,7 @@ void main() {
   ) async {
     const sourceText = 'In the name of Allah — [2]';
     await tester.pumpWidget(
-      harness(source: TranslationId.saheehInternational, text: sourceText),
+      harness(source: kDefaultTranslation, text: sourceText),
     );
 
     expect(find.text(sourceText), findsOneWidget);
@@ -71,13 +72,8 @@ void main() {
           textDirection: TextDirection.rtl,
           child: Scaffold(
             body: TranslationProse(
-              source: TranslationId.saheehInternational,
-              translation: Translation(
-                id: 1,
-                sura: 1,
-                aya: 1,
-                translation: sourceText,
-              ),
+              source: kDefaultTranslation,
+              translation: const AyahTranslation(text: sourceText),
               style: TextStyle(fontSize: 16),
             ),
           ),
@@ -102,19 +98,14 @@ void main() {
   ) async {
     const sourceText = 'اللہ کے نام سے — [۲]';
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale('en'),
         home: Scaffold(
           body: TranslationProse(
-            source: TranslationId.urdu,
-            translation: Translation(
-              id: 1,
-              sura: 1,
-              aya: 1,
-              translation: sourceText,
-            ),
+            source: _urdu,
+            translation: const AyahTranslation(text: sourceText),
             style: TextStyle(fontSize: 16),
           ),
         ),
@@ -150,6 +141,7 @@ void main() {
             quranScreenSettingsProvider.overrideWith(
               _TestQuranScreenSettings.new,
             ),
+            editionLibraryProvider.overrideWith(FakeEditionLibrary.new),
           ],
           child: FTheme(
             data: theme,
@@ -158,7 +150,7 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
-                body: TranslationSourceSelector(showLabel: false),
+                body: TranslationSourceSelector(),
               ),
             ),
           ),

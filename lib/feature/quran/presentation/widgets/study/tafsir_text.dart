@@ -1,30 +1,25 @@
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/commentary/commentary_inline_spans.dart';
 import 'package:tawaq/core/commentary/commentary_text_styles.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/text/qawl_patterns.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_models.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_source.dart';
-import 'package:tawaq/feature/quran/domain/services/tafsir_text_parser.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
+import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
 import 'package:tawaq/feature/quran/presentation/providers/tafsir_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/editions/edition_download_control.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/tafsir_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_content_section.dart';
 import 'package:tawaq/theme/theme.dart';
 
-const _arabicPrefixParticles = 'لوبفك';
-
-bool _isArabicPrefixParticle(String text) =>
-    text.length == 1 && _arabicPrefixParticles.contains(text);
-
-bool _startsWithQawlLead(String text) =>
-    QawlPatterns.qawlLeadPrefix.hasMatch(text);
+/// Characters of commentary the study panel lays out before it offers the full
+/// view. Al-Tabari on 2:196 runs to 158,000.
+const _panelCharacters = 6000;
 
 /// Tafsir accordion body: source selector, fetch, and parsed commentary.
 class TafsirStudySection extends ConsumerWidget {
@@ -40,7 +35,7 @@ class TafsirStudySection extends ConsumerWidget {
 
   final int sura;
   final int aya;
-  final TafsirId? source;
+  final QuranEdition source;
   final bool enabled;
 
   /// Whether the study panel is narrower than the small breakpoint.
@@ -49,440 +44,391 @@ class TafsirStudySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
-    final colors = theme.colors;
-    final typography = theme.typography;
     final l10n = context.l10n;
-    final resolvedSource = source ?? kDefaultTafsirId;
-    final sectionMinHeight = narrowPanel ? 72.0 : 120.0;
-
-    final parsedAsync = enabled
-        ? ref.watch(tafsirForAyahProvider(resolvedSource, sura, aya))
-        : const AsyncData(null);
+    final documents = enabled
+        ? ref.watch(tafsirForAyahProvider(source, sura, aya))
+        : const AsyncData<List<TafsirDocument>?>([]);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: sectionMinHeight),
+      constraints: BoxConstraints(minHeight: narrowPanel ? 72 : 120),
       child: LayoutBuilder(
-        builder: (context, constraints) {
-          return StudyContentSection(
-            asyncValue: parsedAsync,
-            contentKey: '${resolvedSource.name}-$sura-$aya',
-            errorMessage: l10n.errorLoadingTafsir,
-            emptyMessage: l10n.noTafsirAvailable,
-            sourceSelector: const TafsirSourceSelector(),
-            contentBuilder: (parsed) => Directionality(
-              textDirection: TextDirection.rtl,
-              child: TafsirText(
-                parseResult: parsed,
-                tafsirId: resolvedSource,
-                baseStyle: StudyPanelTextStyles.tafsirBase(
-                  context: context,
-                  typography: typography,
-                  colors: colors,
-                  containerWidth: constraints.maxWidth,
-                ),
-              ),
+        builder: (context, constraints) => StudyContentSection(
+          asyncValue: documents,
+          contentKey: '${source.id}-$sura-$aya',
+          errorMessage: l10n.errorLoadingTafsir,
+          emptyMessage: l10n.noTafsirAvailable,
+          isEmpty: (documents) => documents.isEmpty,
+          sourceSelector: const TafsirSourceSelector(),
+          missingBuilder: () => EditionDownloadPrompt(edition: source),
+          contentBuilder: (documents) => TafsirExcerpt(
+            documents: documents,
+            baseStyle: StudyPanelTextStyles.tafsirBase(
+              context: context,
+              typography: theme.typography,
+              colors: theme.colors,
+              containerWidth: constraints.maxWidth,
             ),
-          );
-        },
+            onOpenReader: () => openQuranStudyRoute(
+              context,
+              tafsirReaderLocation(sura: sura, aya: aya),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Widget that renders tafsir text with proper font styling.
-///
-/// Supports Mouaser `<span class="aya">` markup and compact-database
-/// `t1`–`t4` spans. Quranic snippets use Uthmanic Hafs with a green tone
-/// matching Hisn study-sheet commentary styling.
-class TafsirText extends HookWidget {
-  /// Creates a tafsir text widget.
+/// The start of a commentary, whole when it is short.
+class TafsirExcerpt extends HookWidget {
+  /// Creates an excerpt of [documents].
   const new({
+    required this.documents,
     required this.baseStyle,
-    this.parseResult,
-    this.text,
-    this.tafsirId,
+    required this.onOpenReader,
+    this.characters = _panelCharacters,
     super.key,
-  }) : assert(
-         parseResult != null || text != null,
-         'Provide either parseResult or text',
-       );
+  });
 
-  /// Pre-parsed segments from the tafsir parse cache provider.
-  final TafsirParseResult? parseResult;
-
-  /// Raw tafsir text for direct rendering (widget tests and fallbacks).
-  final String? text;
-
-  /// The base text style for the tafsir commentary.
+  final List<TafsirDocument> documents;
   final TextStyle baseStyle;
-
-  /// Active tafsir source for source-aware span classification.
-  final TafsirId? tafsirId;
+  final VoidCallback onOpenReader;
+  final int characters;
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final isDark = theme.isDark;
-
-    final styles = useCommentaryTextStyles(
-      baseStyle: baseStyle,
-      colors: colors,
-      isDark: isDark,
-      useUthmanTnProse: true,
-    );
-
-    final parsed = useMemoized(
-      () => parseResult ?? TafsirTextParser.parse(text!, tafsirId: tafsirId),
-      [parseResult, text, tafsirId],
-    );
-
-    final body = TafsirCommentaryBody(
-      segments: parsed.segments,
-      styles: styles,
-    );
-
-    if (!parsed.truncationReport.isLikelyTruncated) return body;
+    final parts = useMemoized(() => tafsirParts(documents), [documents]);
+    var budget = characters;
+    final shown = parts.takeWhile((part) {
+      final fits = budget > 0;
+      budget -= part.length;
+      return fits;
+    }).toList();
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        body,
-        _TruncationFootnote(colors: colors, typography: theme.typography),
-      ],
-    );
-  }
-}
-
-class _TruncationFootnote extends StatelessWidget {
-  const new({required this.colors, required this.typography});
-
-  final FColors colors;
-  final FTypography typography;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            FLucideIcons.triangleAlert,
-            size: 14,
-            color: colors.mutedForeground,
+        TafsirTheme(
+          baseStyle: baseStyle,
+          child: DesktopSelectionDocument(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final part in shown) TafsirPartView(part)],
+            ),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              context.l10n.tafsirTextMayBeIncomplete,
-              style: typography.body.xs.copyWith(
-                color: colors.mutedForeground,
-                fontStyle: FontStyle.italic,
-                height: 1.45,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        NonSelectable(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FButton(
+              size: .sm,
+              variant: shown.length < parts.length ? .secondary : .outline,
+              mainAxisSize: .min,
+              prefix: const Icon(FLucideIcons.maximize2),
+              onPress: onOpenReader,
+              child: Text(
+                shown.length < parts.length
+                    ? l10n.tafsirContinueReading
+                    : l10n.tafsirOpenReader,
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// Renders parsed tafsir segments as inline rich-text runs and poetry blocks.
-class TafsirCommentaryBody extends HookWidget {
-  /// Creates inline tafsir commentary from [segments].
-  const new({required this.segments, required this.styles, super.key});
+/// One separately laid out piece of a commentary.
+///
+/// Long books reach hundreds of paragraphs on one ayah, so a list builds only
+/// the parts on screen.
+sealed class TafsirPart {
+  const new();
 
-  /// Parsed tafsir segments.
-  final List<TafsirTextSegment> segments;
+  /// Characters of text, for deciding how much fits the study panel.
+  int get length;
+}
 
-  /// Shared commentary styles (tafsir variant with UthmanTN prose).
-  final CommentaryTextStyles styles;
+/// Which ayat a passage covers and where it is printed.
+class TafsirPlacePart extends TafsirPart {
+  /// Creates a place line.
+  const new(this.document);
+
+  final TafsirDocument document;
+
+  @override
+  int get length => 0;
+}
+
+/// A paragraph, heading or poem.
+class TafsirBlockPart extends TafsirPart {
+  /// Creates a block.
+  const new(this.block);
+
+  final TafsirBlock block;
+
+  @override
+  int get length => switch (block) {
+    TafsirParagraph(:final runs) => runs.fold(0, (n, r) => n + r.text.length),
+    TafsirPoem(:final lines) =>
+      lines.expand((line) => line).fold(0, (n, text) => n + text.length),
+  };
+}
+
+/// The editor's footnotes under a passage.
+class TafsirFootnotesPart extends TafsirPart {
+  /// Creates footnotes.
+  const new(this.notes);
+
+  final List<TafsirParagraph> notes;
+
+  @override
+  int get length => 0;
+}
+
+/// Lists what is to be laid out for [documents], in reading order.
+List<TafsirPart> tafsirParts(List<TafsirDocument> documents) => [
+  for (final document in documents) ...[
+    if (document.coversSeveralAyat || document.page != null)
+      TafsirPlacePart(document),
+    for (final block in document.blocks) TafsirBlockPart(block),
+    if (document.footnotes.isNotEmpty) TafsirFootnotesPart(document.footnotes),
+  ],
+];
+
+/// Gives the parts below their text styles and reading direction.
+class TafsirTheme extends HookWidget {
+  /// Creates the theme from [baseStyle].
+  const new({required this.baseStyle, required this.child, super.key});
+
+  final TextStyle baseStyle;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CommentaryStyleScope(
+    styles: useCommentaryTextStyles(
+      baseStyle: baseStyle,
+      colors: context.theme.colors,
+      isDark: context.theme.isDark,
+      useUthmanTnProse: true,
+    ),
+    child: Directionality(textDirection: TextDirection.rtl, child: child),
+  );
+}
+
+/// Shows one [TafsirPart]. Must be below a [TafsirTheme].
+class TafsirPartView extends StatelessWidget {
+  /// Creates a part.
+  const new(this.part, {super.key});
+
+  final TafsirPart part;
+
+  @override
+  Widget build(BuildContext context) => switch (part) {
+    TafsirPlacePart(:final document) => _PlaceLine(document),
+    TafsirBlockPart(block: final TafsirParagraph paragraph) => Padding(
+      padding: EdgeInsets.only(
+        top: paragraph.isHeading ? AppSpacing.md : 0,
+        bottom: AppSpacing.sm,
+      ),
+      child: _ParagraphText(paragraph),
+    ),
+    TafsirBlockPart(block: final TafsirPoem poem) => _PoemBlock(poem.lines),
+    TafsirFootnotesPart(:final notes) => _Footnotes(notes),
+  };
+}
+
+class _ParagraphText extends StatelessWidget {
+  const new(this.paragraph, {this.small = false});
+
+  final TafsirParagraph paragraph;
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
-    return CommentaryStyleScope(
-      styles: styles,
-      child: _TafsirCommentaryBodyContent(segments: segments),
+    final styles = CommentaryStyleScope.of(context);
+    final base = paragraph.isHeading
+        ? styles.sectionLead
+        : small
+        ? styles.citation
+        : styles.prose;
+    return ScopedSelectableRichText(
+      TextSpan(
+        style: base,
+        children: [
+          for (final run in paragraph.runs)
+            if (run.kind == .prose && !paragraph.isHeading && !small)
+              ..._prose(context, run.text)
+            else
+              TextSpan(
+                text: run.text,
+                style: switch (run.kind) {
+                  .prose => base,
+                  .ayah => styles.ayah,
+                  .reference => styles.verseRef,
+                  .emphasis => small ? base : styles.quote,
+                  .footnoteMark => styles.verseRef,
+                },
+              ),
+        ],
+      ),
+      textAlign: TextAlign.start,
+      strutStyle: small ? null : styles.selectionStrut,
     );
   }
 
-  /// Builds the commentary widget tree from [segments].
-  ///
-  /// [context] must be under a [CommentaryStyleScope].
-  static Widget? buildBody(
-    BuildContext context, {
-    required List<TafsirTextSegment> segments,
-  }) {
-    if (segments.isEmpty) return null;
+  /// The shared tokenizer trims its input, so the spaces that separate a run
+  /// from its neighbours are put back.
+  static List<InlineSpan> _prose(BuildContext context, String text) => [
+    if (text.startsWith(' ')) const TextSpan(text: ' '),
+    ...CommentaryInlineSpans.build(context, text),
+    if (text.endsWith(' ') && text.trim().isNotEmpty) const TextSpan(text: ' '),
+  ];
+}
 
-    final styles = CommentaryStyleScope.of(context);
-    final children = <Widget>[];
-    var inlineStart = 0;
+class _PlaceLine extends StatelessWidget {
+  const new(this.document);
 
-    void flushInlineRun(int end) {
-      if (inlineStart >= end) return;
+  final TafsirDocument document;
 
-      final spans = _buildInlineSpans(
-        context: context,
-        segments: segments,
-        start: inlineStart,
-        end: end,
-      );
-      if (spans.isEmpty) return;
-
-      children.add(
-        CommentaryInlineRunBuilder.richTextRun(spans: spans, styles: styles),
-      );
-    }
-
-    for (var i = 0; i < segments.length; i++) {
-      if (!_isRenderablePoetry(segments[i])) continue;
-
-      flushInlineRun(i);
-
-      final poetryRun = <List<String>>[];
-      var j = i;
-      while (j < segments.length && _isRenderablePoetry(segments[j])) {
-        poetryRun.add(segments[j].poetryHemistichs!);
-        j++;
-      }
-
-      children.add(
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: _TafsirPoetryBlock(
-            hemistichRuns: poetryRun,
-            style: styles.prose,
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = context.theme;
+    final (volume, page) = (document.volume, document.page);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Directionality(
+        textDirection: context.isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: Text(
+          [
+            if (document.coversSeveralAyat)
+              l10n.tafsirCoversAyat(document.firstAya!, document.lastAya!),
+            if (page != null)
+              volume == null
+                  ? l10n.tafsirPrintedPage(page)
+                  : l10n.tafsirPrintedPlace(volume, page),
+          ].join(' · '),
+          style: theme.typography.body.xs.copyWith(
+            color: theme.colors.mutedForeground,
           ),
         ),
-      );
-
-      inlineStart = j;
-      i = j - 1;
-    }
-
-    flushInlineRun(segments.length);
-
-    if (children.isEmpty) return null;
-    if (children.length == 1) return children.first;
-
-    return DesktopSelectionDocument(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
       ),
     );
-  }
-
-  static List<InlineSpan> _buildInlineSpans({
-    required BuildContext context,
-    required List<TafsirTextSegment> segments,
-    required int start,
-    required int end,
-  }) {
-    final styles = CommentaryStyleScope.of(context);
-    final spans = <InlineSpan>[];
-    TafsirTextSegment? previous;
-
-    for (var i = start; i < end; i++) {
-      final segment = segments[i];
-      if (segment.kind == TafsirSegmentKind.poetry) continue;
-
-      if (previous != null) {
-        final gap = _gapBeforeSegment(previous, segment);
-        if (gap != null) {
-          spans.add(TextSpan(text: gap, style: styles.prose));
-        }
-      }
-
-      final next = i + 1 < segments.length ? segments[i + 1] : null;
-      spans.addAll(_spansForSegment(context, segment, next: next));
-      previous = segment;
-    }
-
-    return spans;
-  }
-
-  static String? _gapBeforeSegment(
-    TafsirTextSegment previous,
-    TafsirTextSegment current,
-  ) {
-    final currentText = current.text;
-    if (currentText.isEmpty) return null;
-
-    if (_isArabicPrefixParticle(previous.text) &&
-        _startsWithQawlLead(currentText)) {
-      return null;
-    }
-
-    final currentFirst = currentText.characters.first;
-    if (currentFirst == ' ' || currentFirst == '\n') return null;
-
-    final previousText = previous.text;
-    if (previousText.isNotEmpty) {
-      final previousLast = previousText.characters.last;
-      if (previousLast == ' ' || previousLast == '\n') return null;
-
-      if (_isArabicPrefixParticle(previousLast) &&
-          _startsWithQawlLead(currentText)) {
-        return null;
-      }
-    }
-
-    final needsGap = switch ((previous.kind, current.kind)) {
-      (TafsirSegmentKind.commentary, TafsirSegmentKind.ayah) => true,
-      (TafsirSegmentKind.commentary, TafsirSegmentKind.reference) => true,
-      (TafsirSegmentKind.ayah, TafsirSegmentKind.reference) => true,
-      (TafsirSegmentKind.reference, TafsirSegmentKind.commentary) => true,
-      (TafsirSegmentKind.reference, TafsirSegmentKind.ayah) => true,
-      (TafsirSegmentKind.ayah, TafsirSegmentKind.commentary) => false,
-      _ => false,
-    };
-
-    return needsGap ? ' ' : null;
-  }
-
-  static bool _isRenderablePoetry(TafsirTextSegment segment) {
-    if (segment.kind != TafsirSegmentKind.poetry) return false;
-
-    final hemistichs = segment.poetryHemistichs;
-    if (hemistichs == null || hemistichs.length < 2) return false;
-
-    return hemistichs.every((hemistich) => hemistich.trim().isNotEmpty);
-  }
-
-  static List<InlineSpan> _spansForSegment(
-    BuildContext context,
-    TafsirTextSegment segment, {
-    TafsirTextSegment? next,
-  }) {
-    final styles = CommentaryStyleScope.of(context);
-    return switch (segment.kind) {
-      TafsirSegmentKind.commentary => CommentaryInlineSpans.build(
-        context,
-        segment.text,
-      ),
-      TafsirSegmentKind.ayah => [
-        TextSpan(
-          text: _ayahDisplayText(segment.text, next: next),
-          style: styles.ayah,
-        ),
-      ],
-      TafsirSegmentKind.qiraatQuote => [
-        TextSpan(text: segment.text, style: styles.quote),
-      ],
-      TafsirSegmentKind.reference => [
-        TextSpan(text: segment.text, style: styles.reference),
-      ],
-      TafsirSegmentKind.gloss => [
-        TextSpan(text: segment.text, style: styles.gloss),
-      ],
-      TafsirSegmentKind.crossReference => [
-        TextSpan(text: segment.text, style: styles.crossReference),
-      ],
-      TafsirSegmentKind.poetry => const [],
-    };
-  }
-
-  static String _ayahDisplayText(String text, {TafsirTextSegment? next}) {
-    if (next?.kind != TafsirSegmentKind.commentary) return text;
-
-    final following = next!.text;
-    if (following.isEmpty) return text;
-
-    final first = following.characters.first;
-    if (first == ' ' || first == '\n') {
-      return text;
-    }
-
-    return '$text ';
   }
 }
 
-class _TafsirPoetryBlock extends StatelessWidget {
-  const new({required this.hemistichRuns, required this.style});
+class _PoemBlock extends StatelessWidget {
+  const new(this.lines);
 
-  final List<List<String>> hemistichRuns;
-  final TextStyle style;
+  final List<List<String>> lines;
 
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final colors = theme.colors;
-    final poetryStyle = style.copyWith(fontStyle: FontStyle.italic);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final stackVertically = !isContainerAtLeast(
-          context,
-          constraints,
-          FBreakpoint.sm,
-        );
-        final spans = <InlineSpan>[];
-
-        for (var runIndex = 0; runIndex < hemistichRuns.length; runIndex++) {
-          if (runIndex > 0) {
-            spans.add(const TextSpan(text: '\n\n'));
-          }
-
-          final hemistichs = hemistichRuns[runIndex];
-          spans.add(TextSpan(text: hemistichs[0], style: poetryStyle));
-
-          if (stackVertically) {
-            spans.add(const TextSpan(text: '\n'));
-          } else {
-            spans.add(const TextSpan(text: '    '));
-          }
-
-          spans.add(TextSpan(text: hemistichs[1], style: poetryStyle));
-        }
-
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.secondary.withAlpha(theme.isDark ? 40 : 55),
-            borderRadius: theme.radii.sm,
-            border: Border.all(color: colors.border.faded(0.35)),
+    final style = CommentaryStyleScope.of(context).prose;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.secondary.withAlpha(theme.isDark ? 40 : 55),
+          borderRadius: theme.radii.sm,
+          border: Border.all(color: colors.border.faded(0.35)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: ScopedSelectableRichText(
-              TextSpan(style: poetryStyle, children: spans),
-              textAlign: stackVertically ? TextAlign.start : TextAlign.justify,
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Two hemistichs side by side need about 420 pixels to not wrap.
+              final sideBySide = constraints.maxWidth >= 420;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final line in lines)
+                    if (sideBySide && line.length == 2)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: AppSpacing.lg,
+                        children: [
+                          for (final hemistich in line)
+                            Expanded(
+                              child: Text(
+                                hemistich,
+                                style: style,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                        ],
+                      )
+                    else
+                      for (final hemistich in line)
+                        Text(
+                          hemistich,
+                          style: style,
+                          textAlign: TextAlign.center,
+                        ),
+                ],
+              );
+            },
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
-class _TafsirCommentaryBodyContent extends HookWidget {
-  const new({required this.segments});
+/// Footnotes start closed: a page of commentary can carry a hundred.
+class _Footnotes extends HookWidget {
+  const new(this.notes);
 
-  final List<TafsirTextSegment> segments;
+  final List<TafsirParagraph> notes;
 
   @override
   Widget build(BuildContext context) {
-    final styles = CommentaryStyleScope.of(context);
-    final body = useMemoized(
-      () => TafsirCommentaryBody.buildBody(context, segments: segments),
-      [
-        segments,
-        styles.prose,
-        styles.ayah,
-        styles.quote,
-        styles.reference,
-        styles.gloss,
-        styles.crossReference,
-        styles.selectionStrut,
+    final open = useState(false);
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NonSelectable(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Directionality(
+              textDirection: context.isArabic
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              child: Semantics(
+                expanded: open.value,
+                child: FButton(
+                  size: .sm,
+                  variant: .ghost,
+                  mainAxisSize: .min,
+                  suffix: Icon(
+                    open.value
+                        ? FLucideIcons.chevronUp
+                        : FLucideIcons.chevronDown,
+                  ),
+                  onPress: () => open.value = !open.value,
+                  child: Text(l10n.tafsirFootnotes),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (open.value)
+          for (final note in notes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: _ParagraphText(note, small: true),
+            ),
       ],
     );
-
-    return body ?? const SizedBox.shrink();
   }
 }

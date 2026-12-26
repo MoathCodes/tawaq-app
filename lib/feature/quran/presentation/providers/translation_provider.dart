@@ -1,42 +1,41 @@
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tawaq/core/database/asset_database_service.dart';
-import 'package:tawaq/core/utils/lru_ayah_cache.dart';
-import 'package:tawaq/feature/quran/data/models/translation.dart';
-import 'package:tawaq/feature/quran/data/repository/translation_repository.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/domain/services/translation_display.dart';
+import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 
 part 'translation_provider.g.dart';
 
-/// Bounded session cache for recently fetched translation rows.
-final _ayahTranslationLru = LruAyahCache<Translation>();
+/// One ayah in another language.
+@immutable
+class AyahTranslation {
+  /// Creates a translated ayah.
+  const new({required this.text, this.notes});
 
-/// Provides the [TranslationRepository] instance.
-///
-/// Intentionally keepAlive: SQLite-backed infrastructure singleton.
-@Riverpod(keepAlive: true)
-TranslationRepository translationRepository(Ref ref) {
-  final dbService = ref.read(assetDatabaseServiceProvider);
-  return TranslationRepository(dbService);
+  final String text;
+
+  /// The translator's footnotes, which the text refers to by number.
+  final String? notes;
 }
 
-/// Translation row for a specific ayah and source, with LRU row caching.
+/// The translation of one ayah.
 ///
-/// Auto-dispose family: disposes when no widget listens to this ayah/source.
-/// Call sites should watch the selected [TranslationId] from settings and
-/// pass it here — there is no settings-wrapping alias.
+/// Null when the edition has not been downloaded.
 @riverpod
-Future<Translation?> ayahTranslationRow(
+Future<AyahTranslation?> ayahTranslation(
   Ref ref,
-  TranslationId source,
+  QuranEdition edition,
   int sura,
   int aya,
 ) async {
-  final cached = _ayahTranslationLru.lookup(source.name, sura, aya);
-  if (cached.hit) return cached.value;
-
-  final result = await ref
-      .read(translationRepositoryProvider)
-      .getTranslation(source, sura, aya);
-  _ayahTranslationLru.store(source.name, sura, aya, result);
-  return result;
+  final passages = await ref.watch(
+    editionPassagesProvider(edition, sura, aya).future,
+  );
+  final passage = passages?.firstOrNull;
+  if (passage == null) return null;
+  final notes = passage.notes;
+  return AyahTranslation(
+    text: TranslationDisplay.text(passage.text, aya),
+    notes: notes == null ? null : TranslationDisplay.notes(notes),
+  );
 }

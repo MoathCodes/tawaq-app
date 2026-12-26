@@ -139,6 +139,12 @@ class ShellSidebar extends HookConsumerWidget {
                           home: routeItem(route),
                           expansion: animation,
                         )
+                      else if (route is PrayerRoute)
+                        _PrayerItems(
+                          location: location,
+                          home: routeItem(route),
+                          expansion: animation,
+                        )
                       else
                         routeItem(route),
                   ],
@@ -352,6 +358,59 @@ class _SidebarItem extends StatelessWidget {
                 child: row,
               ),
       ),
+    );
+  }
+}
+
+/// The prayer calendar and the Qibla sit beneath Prayer times while it is open.
+class _PrayerItems extends StatelessWidget {
+  const new({
+    required this.location,
+    required this.home,
+    required this.expansion,
+  });
+
+  final String location;
+  final Widget home;
+  final Animation<double> expansion;
+
+  @override
+  Widget build(BuildContext context) {
+    const route = PrayerRoute();
+    if (!route.containsLocation(location)) return home;
+    final l10n = context.l10n;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        _SidebarItem(
+          key: ValueKey(route.path),
+          icon: route.icon,
+          label: route.localizedLabel(l10n),
+          selected: location == route.location,
+          onPress: () => route.activate(context),
+          expansion: expansion,
+        ),
+        _SidebarItem(
+          key: const ValueKey('prayer-sidebar-calendar'),
+          icon: FLucideIcons.calendarDays,
+          label: l10n.prayerCalendarOpen,
+          selected: location == const PrayerCalendarRoute().location,
+          onPress: () => const PrayerCalendarRoute().go(context),
+          expansion: expansion,
+          child: true,
+        ),
+        _SidebarItem(
+          key: const ValueKey('prayer-sidebar-qibla'),
+          icon: FLucideIcons.compass,
+          label: l10n.qiblaOpen,
+          selected: location == const QiblaRoute().location,
+          onPress: () => const QiblaRoute().go(context),
+          expansion: expansion,
+          child: true,
+        ),
+      ],
     );
   }
 }

@@ -91,6 +91,7 @@ dependencies:
   marionette_flutter: ^1.1.0
   marionette_logger: ^1.1.0
   marionette_material: ^1.1.0
+  pub_semver: ^2.2.1
 
 
 dev_dependencies:
@@ -204,8 +205,7 @@ flutter:
     - assets/images/
     - assets/audio/adhan/
     - assets/audio/iqamah/
-    - assets/database/
-    - assets/database/tafseer_ar/
+    - assets/database/quran/
 
 flutter_gen:
   output: lib/gen/

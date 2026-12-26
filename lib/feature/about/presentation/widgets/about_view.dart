@@ -8,6 +8,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/feature/about/domain/models/about_content.dart';
 import 'package:tawaq/feature/about/presentation/about_strings.dart';
 import 'package:tawaq/gen/assets.gen.dart';
@@ -51,6 +52,19 @@ class AboutView extends ConsumerWidget {
           height: 1.6,
         ),
       ),
+      if (ref.watch(newVersionProvider).value case final update?)
+        FTileGroup(
+          children: [
+            _linkTile(
+              context,
+              AboutLink(
+                icon: FLucideIcons.download,
+                label: AboutStrings.newVersion(update.name),
+                url: '${update.page}',
+              ),
+            ),
+          ],
+        ),
       if (content.facts.isNotEmpty) _AboutFacts(facts: content.facts),
       if (content.links.isNotEmpty)
         _AboutSection(

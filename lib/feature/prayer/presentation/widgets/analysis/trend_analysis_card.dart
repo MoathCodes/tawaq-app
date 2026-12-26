@@ -41,9 +41,6 @@ class TrendAnalysisCard extends ConsumerWidget {
     );
 
     return StaticCard(
-      backgroundColor: theme.colors.card,
-      borderColor: theme.surfaces.hairline,
-      borderRadius: theme.radii.lg,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

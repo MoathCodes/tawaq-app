@@ -41,35 +41,51 @@ Future<void> exportShareCardImage({
       return;
     }
 
-    final directory =
-        await getDownloadsDirectory() ??
-        await getApplicationDocumentsDirectory();
+    final directory = await exportDirectory();
     final file = File(p.join(directory.path, fileName));
     await file.writeAsBytes(bytes);
     if (!context.mounted) return;
 
-    showFToast(
+    showSavedFileToast(
       context: context,
-      icon: Icon(FLucideIcons.circleCheck, color: primaryColor),
-      title: Text(l10n.shareImageSavedTitle),
-      description: Text(p.basename(file.path)),
-      suffixBuilder: (toastContext, _) => FButton(
-        variant: .secondary,
-        onPress: () async {
-          final opened = await revealFolderInFileManager(directory.path);
-          if (!opened && toastContext.mounted) {
-            showFToast(
-              context: toastContext,
-              title: Text(l10n.openFolderFailed),
-            );
-          }
-        },
-        child: Text(l10n.openFolder),
-      ),
+      file: file,
+      title: l10n.shareImageSavedTitle,
+      primaryColor: primaryColor,
+      l10n: l10n,
     );
   } on Object {
     if (context.mounted) {
       showFToast(context: context, title: Text(l10n.shareImageExportFailed));
     }
   }
+}
+
+/// Where exported files go: Downloads, or Documents when there is none.
+Future<Directory> exportDirectory() async =>
+    await getDownloadsDirectory() ?? await getApplicationDocumentsDirectory();
+
+/// Tells the user [file] was saved and offers to open its folder.
+void showSavedFileToast({
+  required BuildContext context,
+  required File file,
+  required String title,
+  required Color primaryColor,
+  required AppLocalizations l10n,
+}) {
+  showFToast(
+    context: context,
+    icon: Icon(FLucideIcons.circleCheck, color: primaryColor),
+    title: Text(title),
+    description: Text(p.basename(file.path)),
+    suffixBuilder: (toastContext, _) => FButton(
+      variant: .secondary,
+      onPress: () async {
+        final opened = await revealFolderInFileManager(file.parent.path);
+        if (!opened && toastContext.mounted) {
+          showFToast(context: toastContext, title: Text(l10n.openFolderFailed));
+        }
+      },
+      child: Text(l10n.openFolder),
+    ),
+  );
 }

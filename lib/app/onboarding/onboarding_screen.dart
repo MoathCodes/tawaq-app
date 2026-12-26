@@ -201,7 +201,7 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
         spacing: AppSpacing.lg,
         children: [
           OnboardingLocationStep(),
-          PrayerCalculationSettings(showTimeFormat: false),
+          PrayerCalculationSettings(duringSetup: true),
         ],
       ),
     ),

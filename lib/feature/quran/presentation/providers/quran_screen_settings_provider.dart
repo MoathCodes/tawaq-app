@@ -6,8 +6,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_source.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -77,13 +76,13 @@ class QuranScreenSettingsNotifier extends _$QuranScreenSettingsNotifier {
   );
 
   /// Sets the selected translation source.
-  void setSelectedTranslation(TranslationId source) => _commit(
+  void setSelectedTranslation(QuranEdition source) => _commit(
     (s) => s.copyWith(selectedTranslation: source),
     'Translation source',
   );
 
   /// Sets the selected tafsir source.
-  void setSelectedTafsir(TafsirId source) =>
+  void setSelectedTafsir(QuranEdition source) =>
       _commit((s) => s.copyWith(selectedTafsir: source), 'Tafsir source');
 
   /// Sets the active study panel tab.

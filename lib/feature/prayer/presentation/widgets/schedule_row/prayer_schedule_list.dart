@@ -7,6 +7,7 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
@@ -29,6 +30,7 @@ class PrayerScheduleList extends ConsumerWidget {
     final l10n = context.l10n;
     final selectedDate = ref.watch(scheduleSelectedDateProvider);
     final todayKey = ref.watch(prayerCalendarDayKeyProvider);
+    final hijriAdjustment = ref.watch(hijriAdjustmentDaysProvider);
     // Wait for a stable calendar day — do not subscribe to the 1 Hz clock.
     if (todayKey == 0) {
       return Semantics(
@@ -54,13 +56,21 @@ class PrayerScheduleList extends ConsumerWidget {
       child: Text(
         isToday
             ? l10n.todaysSchedule
-            : HijriFormat.formatDate(selectedDate, l10n.localeName),
+            : HijriFormat.formatDate(
+                selectedDate,
+                l10n.localeName,
+                adjustmentDays: hijriAdjustment,
+              ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600),
       ),
     );
-    final days = _WeekStrip(today: todayDate, selectedKey: selectedKey);
+    final days = _WeekStrip(
+      today: todayDate,
+      selectedKey: selectedKey,
+      hijriAdjustment: hijriAdjustment,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,10 +125,15 @@ class PrayerScheduleList extends ConsumerWidget {
 
 /// Today and the six days before it, so a forgotten prayer can still be logged.
 class _WeekStrip extends StatelessWidget {
-  const new({required this.today, required this.selectedKey});
+  const new({
+    required this.today,
+    required this.selectedKey,
+    required this.hijriAdjustment,
+  });
 
   final DateTime today;
   final int selectedKey;
+  final int hijriAdjustment;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -131,6 +146,7 @@ class _WeekStrip extends StatelessWidget {
             date: DateTime(today.year, today.month, today.day - ago),
             isToday: ago == 0,
             selectedKey: selectedKey,
+            hijriAdjustment: hijriAdjustment,
           ),
         ),
     ],
@@ -142,11 +158,13 @@ class _WeekDay extends ConsumerWidget {
     required this.date,
     required this.isToday,
     required this.selectedKey,
+    required this.hijriAdjustment,
   });
 
   final DateTime date;
   final bool isToday;
   final int selectedKey;
+  final int hijriAdjustment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,7 +183,7 @@ class _WeekDay extends ConsumerWidget {
     return FTappable(
       selected: selected,
       semanticsLabel:
-          '${HijriFormat.accessibilityLabel(date, languageCode)}, '
+          '${HijriFormat.accessibilityLabel(date, languageCode, adjustmentDays: hijriAdjustment)}, '
           '${context.l10n.prayersLogged('$logged', '$total')}',
       excludeSemantics: true,
       onPress: () =>
@@ -190,7 +208,11 @@ class _WeekDay extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                HijriFormat.shortWeekday(date, languageCode),
+                HijriFormat.shortWeekday(
+                  date,
+                  languageCode,
+                  adjustmentDays: hijriAdjustment,
+                ),
                 maxLines: 1,
                 softWrap: false,
                 overflow: TextOverflow.fade,
@@ -202,7 +224,11 @@ class _WeekDay extends ConsumerWidget {
                 ),
               ),
               Text(
-                HijriFormat.dayOfMonth(date, languageCode),
+                HijriFormat.dayOfMonth(
+                  date,
+                  languageCode,
+                  adjustmentDays: hijriAdjustment,
+                ),
                 maxLines: 1,
                 style: theme.typography.body.md.copyWith(
                   height: 1.3,

@@ -9,6 +9,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provi
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/calculation_method_selector.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/custom_parameters_content.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/hijri_adjustment_settings.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/prayer_iqamah_tile.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -16,10 +17,11 @@ import 'package:tawaq/theme/theme.dart';
 /// Calculation method, custom parameters, and time format controls.
 class PrayerCalculationSettings extends ConsumerWidget {
   /// Creates [PrayerCalculationSettings].
-  const new({this.showTimeFormat = true, super.key});
+  const new({this.duringSetup = false, super.key});
 
-  /// Setup shows this earlier with the location controls.
-  final bool showTimeFormat;
+  /// Setup shows the time format earlier, with the location controls, and
+  /// leaves the Hijri date for later.
+  final bool duringSetup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,12 +34,13 @@ class PrayerCalculationSettings extends ConsumerWidget {
 
     return SettingsRows(
       children: [
-        if (showTimeFormat) const PrayerTimeFormatSettings(),
+        if (!duringSetup) const PrayerTimeFormatSettings(),
         SettingsRow(
           title: l10n.calculationMethod,
           control: buildCalculationMethodSelector(context, ref, method),
         ),
         const CustomParametersAccordion(),
+        if (!duringSetup) const HijriAdjustmentSettings(),
       ],
     );
   }
