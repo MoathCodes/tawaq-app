@@ -6,8 +6,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_source.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -77,13 +76,13 @@ class QuranScreenSettingsNotifier extends _$QuranScreenSettingsNotifier {
   );
 
   /// Sets the selected translation source.
-  void setSelectedTranslation(TranslationId source) => _commit(
+  void setSelectedTranslation(QuranEdition source) => _commit(
     (s) => s.copyWith(selectedTranslation: source),
     'Translation source',
   );
 
   /// Sets the selected tafsir source.
-  void setSelectedTafsir(TafsirId source) =>
+  void setSelectedTafsir(QuranEdition source) =>
       _commit((s) => s.copyWith(selectedTafsir: source), 'Tafsir source');
 
   /// Sets the active study panel tab.
@@ -124,6 +123,15 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
       options: const StorageOptions(cacheTime: StorageCacheTime.unsafe_forever),
     ).future;
     return state.value ?? RecitationSettings.initial();
+  }
+
+  /// Awaits a durable disk write of the current settings (kill-boundary safe).
+  Future<void> flush() async {
+    final value = state.value;
+    if (value == null) return;
+    final storage = await ref.read(settingsStorageProvider.future);
+    if (!ref.mounted) return;
+    await flushPersistedValue(storage, key, value);
   }
 
   void _commit(
@@ -198,6 +206,8 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
   );
 
   /// Persists the current playback state (surah/range) for session restore.
+  ///
+  /// The saved position belonged to the previous selection, so it is cleared.
   void setPlaybackState({
     int? surah,
     int? rangeFromSurah,
@@ -211,6 +221,7 @@ class RecitationSettingsNotifier extends _$RecitationSettingsNotifier {
       lastRangeFromAyah: rangeFromAyah,
       lastRangeToSurah: rangeToSurah,
       lastRangeToAyah: rangeToAyah,
+      lastPlaybackPositionMs: null,
     ),
     'Playback state',
   );

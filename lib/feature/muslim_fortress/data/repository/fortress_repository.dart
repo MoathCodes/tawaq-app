@@ -1,10 +1,6 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
-import 'package:flutter/services.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tawaq/core/database/bundled_database_set_installer.dart';
+import 'package:tawaq/core/database/bundled_database.dart';
 import 'package:tawaq/core/storage/app_storage_paths.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
@@ -13,8 +9,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_resu
 
 part 'fortress_repository.g.dart';
 
-const _assetPrefix = 'packages/hisn_elmoslem/assets/database/';
-const _lockAssetPath = 'packages/hisn_elmoslem/assets/upstream.lock.json';
+const _assetDirectory = 'packages/hisn_elmoslem/assets/database';
 
 const List<String> _databaseFiles = [
   HisnDatabaseNames.hisn,
@@ -26,55 +21,17 @@ const List<String> _databaseFiles = [
 /// Minimum trimmed query length before global search runs.
 const fortressSearchMinQueryLength = 2;
 
-/// Copies bundled Hisn databases to app storage and exposes
-/// [FortressRepository].
+/// Opens the bundled Hisn databases and exposes [FortressRepository].
 @Riverpod(keepAlive: true)
 Future<FortressRepository> fortressRepository(Ref ref) async {
-  final directory = await _ensureDatabasesDirectory();
+  final directory = await resolveBundledDatabases(
+    assetDirectory: _assetDirectory,
+    fileNames: _databaseFiles,
+    fallbackRoot: () async => (await AppStoragePaths.resolve()).fortress,
+  );
   final client = await HisnClient.openFromDirectory(directory);
   ref.onDispose(client.close);
   return FortressRepository(client);
-}
-
-Future<String> _ensureDatabasesDirectory() async {
-  final storagePaths = await AppStoragePaths.resolve();
-  final dbDirectory = storagePaths.fortress;
-  await dbDirectory.create(recursive: true);
-
-  final bundledVersion = await _resolveBundledVersionKey();
-  return installBundledDatabaseSet(
-    root: dbDirectory,
-    versionKey: bundledVersion,
-    fileNames: _databaseFiles,
-    load: (name) async {
-      final data = await rootBundle.load('$_assetPrefix$name');
-      return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    },
-  );
-}
-
-/// Keep the upstream commit identity; malformed metadata uses content digests.
-Future<String> _resolveBundledVersionKey() async {
-  try {
-    final lock = jsonDecode(
-      await rootBundle.loadString(_lockAssetPath),
-    ) as Map<String, dynamic>;
-    final commit = lock['source_commit'];
-    if (commit is String && RegExp(r'^[a-fA-F0-9]{40}$').hasMatch(commit))
-      return commit;
-  } on Object {
-    /* Preserve usable installed data until staging succeeds. */
-  }
-  final parts = <String>[];
-  for (final name in _databaseFiles) {
-    final data = await rootBundle.load('$_assetPrefix$name');
-    final bytes = data.buffer.asUint8List(
-      data.offsetInBytes,
-      data.lengthInBytes,
-    );
-    parts.add('$name:${sha256.convert(bytes)}');
-  }
-  return 'sha256:${parts.join('|')}';
 }
 
 /// Maps Hisn al-Muslim package data to Muslim Fortress domain models.

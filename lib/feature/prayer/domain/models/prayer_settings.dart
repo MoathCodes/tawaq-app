@@ -2,6 +2,7 @@
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:tawaq/core/utils/hijri_format.dart' show kMaxHijriAdjustmentDays;
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/timezone.dart';
@@ -64,6 +65,14 @@ Location locationFromJson(String location) {
 String locationToJson(Location location) {
   return location.name;
 }
+
+/// Reads the Hijri adjustment, keeping it inside the supported range.
+///
+/// A value that is not a number means no adjustment, so one bad field does not
+/// wipe the entire [PrayerSettings] hydrate.
+int hijriAdjustmentFromJson(Object? json) => json is num
+    ? json.toInt().clamp(-kMaxHijriAdjustmentDays, kMaxHijriAdjustmentDays)
+    : 0;
 
 /// Converts a [CalculationMethod] to a JSON map.
 Map<String, dynamic>? methodToJson(CalculationMethod method) {
@@ -133,6 +142,12 @@ abstract class PrayerSettings with _$PrayerSettings {
 
     /// When true, GPS auto-updates coordinates and related fields.
     @JsonKey(name: 'auto_location') @Default(false) bool autoLocation,
+
+    /// Days added to the Umm al-Qura calendar to match local moon sighting.
+    /// Profiles saved before this setting existed decode to 0.
+    @JsonKey(name: 'hijri_adjustment', fromJson: hijriAdjustmentFromJson)
+    @Default(0)
+    int hijriAdjustmentDays,
   }) = _PrayerSettings;
 
   const new _();
@@ -159,4 +174,15 @@ abstract class PrayerSettings with _$PrayerSettings {
   bool get isLocationReady =>
       timezoneResolved &&
       !(coordinates.latitude == 0 && coordinates.longitude == 0);
+
+  /// Whether [method] can produce prayer times. A profile saved with the empty
+  /// "Other" preset cannot, and no other method is assumed in its place.
+  bool get isMethodReady {
+    try {
+      method.validate();
+      return true;
+    } on ArgumentError {
+      return false;
+    }
+  }
 }

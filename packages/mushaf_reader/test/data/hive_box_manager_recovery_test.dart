@@ -55,6 +55,21 @@ void main() {
       await repair.init();
       expect(repair.surahsBox.length, 114);
       repair.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      // Hive drops every record after a damaged byte and opens the rest.
+      for (final name in ['ayahs', 'search_index', 'pagelayouts']) {
+        final file = File('${directory.path}/mushaf_reader/$name.hive');
+        final bytes = await file.readAsBytes();
+        bytes[bytes.length ~/ 2] ^= 0xFF;
+        await file.writeAsBytes(bytes, flush: true);
+      }
+      final healed = HiveBoxManager.acquire();
+      await healed.init();
+      expect(healed.ayahsBox.length, 6236);
+      expect(healed.pageLayoutsBox.length, 6236);
+      expect((await healed.ensureSearchIndexBoxOpen()).length, 6236);
+      healed.dispose();
     },
   );
 }

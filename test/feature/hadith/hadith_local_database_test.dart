@@ -76,56 +76,39 @@ void main() {
       expect(recents.first.query, 'legacy-19');
     });
 
-    test('prunes stored favorites to 500 on write', () async {
-      for (var i = 0; i < 520; i++) {
-        await db.addFavorite(
-          'key-$i',
-          DetailedHadith(
-            hadith: 'hadith-$i',
-            rawi: 'rawi',
-            mohdith: 'mohdith',
-            book: 'book',
-            numberOrPage: '$i',
-            grade: 'صحيح',
-            explainGrade: 'صحيح',
-          ),
-        );
-      }
-
-      expect(await favoritesBox.length, lessThanOrEqualTo(500));
-      expect(await favoritesBox.containsKey('key-0'), isFalse);
-      expect(await favoritesBox.containsKey('key-519'), isTrue);
-    });
-
-    test('prunes favorites by savedAt, not string key order', () async {
-      // Lexicographically first key is "z-old"; newest keys are "a-new-*".
-      // Key-order prune would keep "z-old"; time-order prune must drop it.
-      await favoritesBox.put(
-        'z-old',
-        '{"savedAt":"2020-01-01T00:00:00.000","hadith":{"hadith":"old","rawi":"r","mohdith":"m","book":"b","numberOrPage":"1","grade":"g","explainGrade":"g"}}',
+    test('saving more favorites never removes an older one', () async {
+      const count = 520;
+      await favoritesBox.putAll({
+        for (var i = 1; i < count; i++)
+          'key-$i': jsonEncode({
+            'savedAt': '2020-01-01T00:00:00.000',
+            'hadith': const DetailedHadith(
+              hadith: 'hadith',
+              rawi: 'rawi',
+              mohdith: 'mohdith',
+              book: 'book',
+              numberOrPage: '1',
+              grade: 'صحيح',
+            ).toJson(),
+          }),
+      });
+      await db.addFavorite(
+        'newest',
+        const DetailedHadith(
+          hadith: 'hadith',
+          rawi: 'rawi',
+          mohdith: 'mohdith',
+          book: 'book',
+          numberOrPage: '1',
+          grade: 'صحيح',
+        ),
       );
 
-      for (var i = 0; i < HadithLocalDatabase.maxFavorites; i++) {
-        await db.addFavorite(
-          'a-new-$i',
-          DetailedHadith(
-            hadith: 'new-$i',
-            rawi: 'rawi',
-            mohdith: 'mohdith',
-            book: 'book',
-            numberOrPage: '$i',
-            grade: 'صحيح',
-            explainGrade: 'صحيح',
-          ),
-        );
-      }
-
-      expect(await favoritesBox.length, HadithLocalDatabase.maxFavorites);
-      expect(await favoritesBox.containsKey('z-old'), isFalse);
-      expect(await favoritesBox.containsKey('a-new-0'), isTrue);
+      expect(await db.getFavoriteEntries(), hasLength(count));
+      expect(await db.isFavorite('key-1'), isTrue);
     });
 
-    test('invalid enrichments recover exact scalars without writing or pruning originals', () async {
+    test('invalid enrichments recover exact scalars without writing originals', () async {
       const source = 'saved — 😀 religious wording';
       final hash = sha256.convert(utf8.encode('1\n$source')).toString();
       for (final defect in ['hash', 'schema', 'range']) {
@@ -168,7 +151,7 @@ void main() {
           expect(await favoritesBox.get('legacy-$defect'), original);
         }
       }
-      for (var i = 0; i <= HadithLocalDatabase.maxFavorites; i++) {
+      for (var i = 0; i <= 500; i++) {
         await db.addFavorite(
           'neighbor-$i',
           const DetailedHadith(

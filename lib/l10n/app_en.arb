@@ -232,7 +232,7 @@
   "errorUpdatingLocationDescription": "Your coordinates were updated successfully, but we couldn't get your location name. This won't affect the app's functionality.",
   "errorUpdatingLocationTitle": "Error occurred while updating location",
   "expandPanel": "Expand panel",
-  "fajr": "Fajir",
+  "fajr": "Fajr",
   "fajrAngleLabel": "Fajr Angle (°)",
   "footnote": "Footnote",
   "fortressAllChapters": "All adhkar",
@@ -430,19 +430,8 @@
   "integerPlaceholder": "0",
   "invalidCoordinatesDescription": "Please enter valid latitude and longitude values.",
   "invalidCoordinatesTitle": "Invalid Coordinates",
-  "invalidParametersDescription": "Please check your input values.",
+  "invalidParametersDescription": "Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.",
   "invalidParametersTitle": "Invalid Parameters",
-  "invalidParametersWithError": "{message} {error}",
-  "@invalidParametersWithError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "iqamah": "Iqamah",
   "iqamahAdjustment": "Iqamah Adjustment",
   "iqamahAfterAdhan": "Iqamah (minutes after adhan)",
@@ -1248,8 +1237,6 @@
     }
   },
   "tafsir": "Tafsir",
-  "tafsirAlMuyassar": "Tafsir Al-Muyassar",
-  "tafsirTextMayBeIncomplete": "This commentary may be cut off in the source text.",
   "tehran": "Tehran",
   "timeFormat": "Time Format",
   "timeSectionSubtitle": "Configure calculation method, time format, and Iqamah settings.",
@@ -1833,5 +1820,313 @@
   "backupProblemUnreadable": "The file could not be opened. Check that it still exists and that you may read it.",
   "backupProblemUnchanged": "Nothing on this computer changed.",
   "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
-  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back."
+  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.",
+  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
+  "prayerMethodRequiredTitle": "Choose a calculation method",
+  "editionLibraryTitle": "Tafsirs and translations",
+  "editionMoreTafsirs": "More tafsirs",
+  "editionMoreTranslations": "More translations",
+  "editionTafsirsTab": "Tafsirs",
+  "editionTranslationsTab": "Translations",
+  "editionSearchTafsirs": "Search by book or author",
+  "editionSearchTranslations": "Search by language or translator",
+  "editionNoMatches": "No book matches your search",
+  "tafsirCategoryBrief": "Brief",
+  "tafsirCategoryNarrated": "By narration",
+  "tafsirCategoryComprehensive": "Comprehensive",
+  "tafsirCategorySciences": "Words, grammar and occasions of revelation",
+  "editionPublisherKingFahd": "King Fahd Quran Complex",
+  "editionPublisherTafsirCenter": "Tafsir Center",
+  "editionPublisherQuranpedia": "Quranpedia",
+  "editionAuthorDied": "{author} (d. {year} AH)",
+  "@editionAuthorDied": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDownload": "Download",
+  "editionDownloadSize": "Download ({size})",
+  "@editionDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "editionDownloading": "Downloading {percent}%",
+  "@editionDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "editionPreparing": "Preparing",
+  "editionUse": "Use",
+  "editionInUse": "In use",
+  "editionUpdate": "Update",
+  "editionCheckUpdates": "Check for updates",
+  "editionUpdatesFound": "{count, plural, =0{Everything is up to date} =1{1 update available} other{{count} updates available}}",
+  "@editionUpdatesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editionDelete": "Delete download",
+  "editionDeleteFailed": "The file could not be deleted",
+  "editionDeleteConfirm": "Delete {name} from this computer? You can download it again.",
+  "@editionDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionDeleteUpdateConfirm": "Delete the downloaded update of {name}? The version that came with the app will be used.",
+  "@editionDeleteUpdateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionNotDownloaded": "{name} is not on this computer yet. Download it once and read it without internet.",
+  "@editionNotDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editionFailedOffline": "Could not reach the publisher. Check your internet connection and try again.",
+  "editionFailedUnavailable": "The publisher's site did not provide the file. Try again later.",
+  "editionFailedWithdrawn": "The publisher no longer offers this book.",
+  "editionFailedDamaged": "The file arrived damaged, so it was not installed. Try again.",
+  "editionFailedStorage": "The file could not be saved. Check that the disk has free space.",
+  "editionWithdrawnNote": "The publisher has taken this book down. Please delete your copy.",
+  "tafsirCoversAyat": "Ayat {first} to {last}",
+  "@tafsirCoversAyat": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirPrintedPlace": "Vol. {volume}, p. {page}",
+  "@tafsirPrintedPlace": {
+    "placeholders": {
+      "volume": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirPrintedPage": "p. {page}",
+  "@tafsirPrintedPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "tafsirFootnotes": "Footnotes",
+  "tafsirContinueReading": "Continue reading",
+  "tafsirOpenReader": "Open in full view",
+  "tafsirCompare": "Compare with another tafsir",
+  "tafsirCompareClose": "Close comparison",
+  "prayerCalendarOpen": "Calendar",
+  "prayerCalendarTitle": "Prayer times calendar",
+  "prayerCalendarByGregorian": "Gregorian months",
+  "prayerCalendarByHijri": "Hijri months",
+  "prayerCalendarPagingLabel": "Turn pages by",
+  "prayerCalendarPreviousMonth": "Previous month",
+  "prayerCalendarNextMonth": "Next month",
+  "prayerCalendarToday": "Today",
+  "prayerCalendarChooseMonth": "Choose month and year",
+  "prayerCalendarYear": "Year",
+  "prayerCalendarPreviousYear": "Previous year",
+  "prayerCalendarNextYear": "Next year",
+  "prayerCalendarYearRange": "Enter a year from {first} to {last}.",
+  "@prayerCalendarYearRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarGregorianDate": "Date",
+  "prayerCalendarHijriDate": "Hijri",
+  "prayerCalendarHijriYear": "{year} AH",
+  "@prayerCalendarHijriYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarWeekday": "Weekday",
+  "prayerCalendarNotes": "Notes",
+  "prayerCalendarFastLength": "Length of the fast",
+  "prayerCalendarFastLengthHint": "From Fajr to Maghrib",
+  "prayerCalendarHours": "{hours} h",
+  "@prayerCalendarHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarHoursMinutes": "{hours} h {minutes} min",
+  "@prayerCalendarHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarHoursMinutesSpoken": "{hours, plural, =1{1 hour} other{{hours} hours}} {minutes, plural, =0{} =1{1 minute} other{{minutes} minutes}}",
+  "@prayerCalendarHoursMinutesSpoken": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerCalendarNightSection": "The night that follows",
+  "prayerCalendarMiddleOfNight": "Middle of the night",
+  "prayerCalendarLastThird": "Last third begins",
+  "prayerCalendarIqamahAt": "Iqamah {time}",
+  "@prayerCalendarIqamahAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarEstimated": "Estimated",
+  "prayerCalendarEstimatedHint": "≈ marks an estimated time. At this latitude the sun does not reach the angle the calculation method needs on that day.",
+  "prayerCalendarNoTimes": "No times for this day",
+  "prayerCalendarNoTimesHint": "At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.",
+  "prayerCalendarHijriSource": "Hijri dates follow the Umm al-Qura calendar.",
+  "prayerCalendarHijriSourceAdjusted": "Hijri dates follow the Umm al-Qura calendar, set {days}.",
+  "@prayerCalendarHijriSourceAdjusted": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerCalendarLoading": "Loading the prayer times calendar",
+  "prayerCalendarLoadFailed": "Could not work out the prayer times for this month.",
+  "prayerCalendarExport": "Export",
+  "prayerCalendarCopyText": "Copy as text",
+  "prayerCalendarExportCsv": "Spreadsheet (CSV)",
+  "prayerCalendarExportIcs": "Calendar file (ICS)",
+  "prayerCalendarExportPdf": "Printable page (PDF)",
+  "prayerCalendarCopied": "Month copied",
+  "prayerCalendarCopyFailed": "Could not copy the month. Try again.",
+  "prayerCalendarSaved": "Calendar saved",
+  "prayerCalendarExportFailed": "Could not save the file. Try again.",
+  "prayerCalendarOccasionRamadan": "Ramadan",
+  "prayerCalendarOccasionEidAlFitr": "Eid al-Fitr",
+  "prayerCalendarOccasionTasua": "9 Muharram (Tasua)",
+  "prayerCalendarOccasionAshura": "Ashura",
+  "prayerCalendarOccasionArafah": "Day of Arafah",
+  "prayerCalendarOccasionEidAlAdha": "Eid al-Adha",
+  "prayerCalendarOccasionTashriq": "Day of Tashriq",
+  "prayerCalendarOccasionWhiteDays": "White day",
+  "hijriAdjustmentTitle": "Hijri date adjustment",
+  "hijriAdjustmentSubtitle": "The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.",
+  "hijriAdjustmentValue": "{value, select, minus2{2 days behind} minus1{1 day behind} plus1{1 day ahead} plus2{2 days ahead} other{No change}}",
+  "@hijriAdjustmentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriAdjustmentToday": "Today: {date}",
+  "@hijriAdjustmentToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriAdjustmentDecrease": "Move the Hijri date back one day",
+  "hijriAdjustmentIncrease": "Move the Hijri date forward one day",
+  "hijriAdjustmentIshaNote": "With the Umm al-Qura method, the later Ramadan Isha follows this date too.",
+  "qiblaOpen": "Qibla",
+  "qiblaTitle": "Qibla direction",
+  "qiblaDegrees": "{degrees}°",
+  "@qiblaDegrees": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaFromTrueNorth": "clockwise from true north",
+  "qiblaDistance": "{distance} km to the Kaaba",
+  "@qiblaDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaTrueNorthTitle": "This is not a magnetic compass",
+  "qiblaTrueNorthNote": "The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.",
+  "qiblaSunTitle": "Find it with the sun today",
+  "qiblaSunTowards": "The sun is in the direction of the Qibla. Face the sun.",
+  "qiblaSunOpposite": "The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.",
+  "qiblaSunNone": "The sun does not line up with the Qibla in daylight today.",
+  "qiblaSunSafety": "Never look straight at the sun. Use the shadow of an upright object.",
+  "qiblaAtKaaba": "You are at the Kaaba",
+  "qiblaAtKaabaHint": "Your saved location is too close to the Kaaba for a bearing to help.",
+  "qiblaDialLabel": "Qibla dial. North is at the top. The Qibla is {degrees} degrees, {direction}.",
+  "@qiblaDialLabel": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaNorth": "north",
+  "qiblaNorthEast": "north-east",
+  "qiblaEast": "east",
+  "qiblaSouthEast": "south-east",
+  "qiblaSouth": "south",
+  "qiblaSouthWest": "south-west",
+  "qiblaWest": "west",
+  "qiblaNorthWest": "north-west",
+  "qiblaNorthShort": "N",
+  "qiblaEastShort": "E",
+  "qiblaSouthShort": "S",
+  "qiblaWestShort": "W",
+  "editionOnThisComputer": "On this computer"
 }

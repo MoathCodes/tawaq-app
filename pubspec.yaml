@@ -198,8 +198,7 @@ flutter:
     - assets/images/
     - assets/audio/adhan/
     - assets/audio/iqamah/
-    - assets/database/
-    - assets/database/tafseer_ar/
+    - assets/database/quran/
 
 flutter_gen:
   output: lib/gen/

@@ -62,9 +62,7 @@ class PrayerAnalysisSectionNotifier extends _$PrayerAnalysisSectionNotifier {
     }
     final now = TZDateTime.from(instant, location);
     final todayStart = DateTime(now.year, now.month, now.day);
-    final todayEnd = todayStart
-        .add(const Duration(days: 1))
-        .subtract(const Duration(milliseconds: 1));
+    final todayEnd = PrayerAnalyticsCalculator.endOfDay(todayStart);
     final todayDayKey = calendarDayKey != 0
         ? calendarDayKey
         : calendarDayKeyFromDate(todayStart);
@@ -74,7 +72,7 @@ class PrayerAnalysisSectionNotifier extends _$PrayerAnalysisSectionNotifier {
     final todayPrayerStatuses = mapPrayerStatuses(
       todayCompletions,
       location,
-      todayStart,
+      todayDayKey,
     );
     final performanceScore =
         PrayerAnalyticsCalculator.calculatePerformanceScore(todayCounts);
@@ -135,11 +133,7 @@ class PrayerAnalysisSectionNotifier extends _$PrayerAnalysisSectionNotifier {
     List<PrayerCompletion> completions,
     Location location,
   ) {
-    final statuses = mapPrayerStatuses(
-      completions,
-      location,
-      calendarDayFromKey(dayKey, location),
-    );
+    final statuses = mapPrayerStatuses(completions, location, dayKey);
     return kObligatoryPrayers.every((prayer) {
       final status = statuses[prayer] ?? CompletionStatus.none;
       return status != CompletionStatus.none &&

@@ -31,6 +31,9 @@ const kSettingsDefaultTabKey = 'appearance';
 /// Persisted/query key for the location settings tab.
 const kSettingsLocationTabKey = 'location';
 
+/// Persisted/query key for the prayer times settings tab.
+const kSettingsPrayerTimesTabKey = 'prayer-times';
+
 /// Whether a Material tab controller has fully settled after a tap or swipe.
 bool settingsTabIsSettled({
   required bool indexIsChanging,
@@ -144,9 +147,8 @@ Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
   ],
 );
 
-Widget _locationBody(AppLocalizations l10n) => const PrayerLocationSettings(
-  gateMapToSettingsTab: true,
-);
+Widget _locationBody(AppLocalizations l10n) =>
+    const PrayerLocationSettings(gateMapToSettingsTab: true);
 
 Widget _keyboardShortcutsBody(AppLocalizations l10n) =>
     const KeyboardShortcutsSection();
@@ -176,10 +178,7 @@ List<SettingsTab> visibleTabs({bool? showKeyboardShortcuts}) {
 }
 
 /// Index of a tab key in the visible list, or `-1` if not visible.
-int indexForTabKey(
-  String tabKey, {
-  bool? showKeyboardShortcuts,
-}) {
+int indexForTabKey(String tabKey, {bool? showKeyboardShortcuts}) {
   final id = settingsTabIdFromWire(tabKey);
   if (id == null) return -1;
   final tabs = visibleTabs(showKeyboardShortcuts: showKeyboardShortcuts);
@@ -192,14 +191,8 @@ int indexForTabKey(
 }
 
 /// Resolves [tabKey] to a visible tab key, falling back to appearance.
-String resolveVisibleTabKey(
-  String tabKey, {
-  bool? showKeyboardShortcuts,
-}) {
-  if (indexForTabKey(
-        tabKey,
-        showKeyboardShortcuts: showKeyboardShortcuts,
-      ) >=
+String resolveVisibleTabKey(String tabKey, {bool? showKeyboardShortcuts}) {
+  if (indexForTabKey(tabKey, showKeyboardShortcuts: showKeyboardShortcuts) >=
       0) {
     return settingsTabIdFromWire(tabKey)!.wireValue;
   }

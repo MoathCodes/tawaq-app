@@ -2,7 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
 void main() {
@@ -186,6 +186,41 @@ void main() {
         expect(restored.coordinates.latitude, closeTo(21.4225, 0.0001));
         expect(restored.iqamahSettings[Prayer.fajr], 15);
         expect(restored.adhanAdjustments[Prayer.fajr], -3);
+      });
+    });
+
+    group('Hijri adjustment', () {
+      test('is zero for settings saved before it existed', () {
+        final json = PrayerSettings.defaultSettings().toJson()
+          ..remove('hijri_adjustment');
+        expect(PrayerSettings.fromJson(json).hijriAdjustmentDays, 0);
+      });
+
+      test('survives a restart', () {
+        for (var days = -2; days <= 2; days++) {
+          final saved = PrayerSettings.defaultSettings()
+              .copyWith(hijriAdjustmentDays: days)
+              .toJson();
+          expect(PrayerSettings.fromJson(saved).hijriAdjustmentDays, days);
+        }
+      });
+
+      test('never leaves two days either way, whatever is on disk', () {
+        for (final (saved, expected) in [
+          (9, 2),
+          (-9, -2),
+          ('1', 0),
+          (null, 0),
+          (true, 0),
+        ]) {
+          final json = PrayerSettings.defaultSettings().toJson()
+            ..['hijri_adjustment'] = saved;
+          expect(
+            PrayerSettings.fromJson(json).hijriAdjustmentDays,
+            expected,
+            reason: '$saved',
+          );
+        }
       });
     });
   });

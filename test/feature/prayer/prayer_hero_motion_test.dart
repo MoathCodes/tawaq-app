@@ -7,6 +7,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
+import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
+import 'package:tawaq/feature/prayer/domain/services/prayer_day_computer.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_card/prayer_card_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
@@ -16,13 +18,89 @@ import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart';
 
 class _PendingDay extends PrayerDay {
   @override
   Stream<PrayerDaySnapshot> build() => const Stream.empty();
 }
 
+class _FixedDay extends PrayerDay {
+  new(this.snapshot);
+  final PrayerDaySnapshot snapshot;
+
+  @override
+  Stream<PrayerDaySnapshot> build() => Stream.value(snapshot);
+}
+
 void main() {
+  setUpAll(tz.initializeTimeZones);
+
+  testWidgets('isha that starts after midnight belongs to the day before', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 860);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final london = getLocation('Europe/London');
+    final now = TZDateTime(london, 2026, 5, 26, 0, 30);
+    final snapshot = PrayerDaySnapshot(
+      now: now,
+      location: london,
+      bundle: computePrayerDayBundle(
+        inputs: PrayerTimeInputs(
+          method: CalculationMethod.muslimWorldLeague,
+          coordinates: Coordinates(51.5074, -0.1278),
+          location: london,
+          adhanAdjustments: const {},
+        ),
+        anchorNow: now,
+      ),
+    );
+    expect(snapshot.timeline.ishaYesterday.day, 26);
+    final requestedDays = <int>{};
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          prayerDayIsLoadingProvider.overrideWithValue(false),
+          prayerCalendarDayKeyProvider.overrideWithValue(20260526),
+          prayerDayProvider.overrideWith(() => _FixedDay(snapshot)),
+          hijriClockProvider.overrideWithValue(''),
+          prayerCardCountdownProvider.overrideWithValue('00:08:00'),
+          prayerCardStaticProvider.overrideWithValue((
+            prayer: Prayer.isha,
+            adhanTime: '12:22 AM',
+            iqamahTime: '12:22 AM',
+            canSetStatus: true,
+            showIqamah: false,
+            isCountdown: false,
+            referenceTime: snapshot.timeline.ishaYesterday,
+          )),
+          completionStatusProvider.overrideWith((ref, arguments) {
+            requestedDays.add(arguments.$2);
+            return null;
+          }),
+        ],
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: FTheme(
+            data: buildAppTheme(
+              palette: AppPalette.manuscript,
+              themeMode: ThemeMode.light,
+              touch: false,
+              textScale: 1,
+            ),
+            child: const Scaffold(body: PrayerHeroHeader()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(requestedDays.last, 20260525);
+  });
+
   for (final language in ['en', 'ar']) {
     testWidgets(
       'hero status remains usable with reduced motion in $language',

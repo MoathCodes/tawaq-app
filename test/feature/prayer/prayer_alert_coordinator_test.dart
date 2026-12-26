@@ -155,13 +155,40 @@ void main() {
       expect(channel.cancelled, 1);
     });
 
-    test('cancels when playback errors', () async {
-      await coordinator.dispatch(_event(playSound: true));
+    test('a failed sound leaves the card up like a silent alert', () async {
+      final failing = PrayerAlertCoordinator(
+        channels: [channel],
+        playbackStream: playback.stream,
+        notifyOnlyTimeout: const Duration(milliseconds: 500),
+        soundSafetyCap: const Duration(minutes: 5),
+      );
+      addTearDown(failing.dispose);
+      await failing.dispatch(_event(playSound: true));
       playback
         ..add(_playing)
-        ..add(const PlaybackError(track: null, message: 'boom'));
+        ..add(const PlaybackError(track: null, message: 'boom'))
+        ..add(const PlaybackIdle());
       await pumpEventQueue();
+      expect(channel.cancelled, 0);
 
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      expect(channel.cancelled, 1);
+    });
+
+    test('a sound that failed at once does not hold the card', () async {
+      final failed = PrayerAlertCoordinator(
+        channels: [channel],
+        playbackStream: playback.stream,
+        currentPlayback: () =>
+            const PlaybackError(track: null, message: 'boom'),
+        notifyOnlyTimeout: const Duration(milliseconds: 500),
+        soundSafetyCap: const Duration(minutes: 5),
+      );
+      addTearDown(failed.dispose);
+      await failed.dispatch(_event(playSound: true));
+      expect(channel.cancelled, 0);
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
       expect(channel.cancelled, 1);
     });
 

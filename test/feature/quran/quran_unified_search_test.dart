@@ -16,8 +16,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_search.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_source.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
+import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/tafsir_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -30,6 +31,8 @@ import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
+
+import '../../support/edition_library_fake.dart';
 
 class _Repository extends Mock implements IQuranRepository {}
 
@@ -199,14 +202,15 @@ void main() {
       overrides: [
         quranMushafControllerProvider.overrideWithValue(controller),
         quranScreenSettingsProvider.overrideWith(_Settings.new),
+        editionLibraryProvider.overrideWith(FakeEditionLibrary.new),
         quranNotesStoreProvider.overrideWith(_Notes.new),
         tafsirForAyahProvider(
-          kDefaultTafsirId,
+          kDefaultTafsir,
           2,
           255,
         ).overrideWith((_) async => null),
-        ayahTranslationRowProvider(
-          kDefaultTranslationId,
+        ayahTranslationProvider(
+          kDefaultTranslation,
           2,
           255,
         ).overrideWith((_) async => null),
@@ -468,7 +472,7 @@ void main() {
                 children: [
                   Text('Study companion'),
                   TafsirSourceSelector(),
-                  TranslationSourceSelector(showLabel: false),
+                  TranslationSourceSelector(),
                 ],
               ),
             ),
@@ -481,14 +485,18 @@ void main() {
       );
       await tester.tap(find.text('Study trigger'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byWidgetPredicate((w) => w is FSelect<TafsirId>));
+      final selects = find.byWidgetPredicate(
+        (w) => w is FSelect<QuranEdition>,
+      );
+      await tester.tap(selects.first);
       await tester.pumpAndSettle();
-      final tafsir = TafsirId.values.firstWhere(
+      final tafsir = QuranEditions.tafsirs.firstWhere(
         (id) =>
+            id.isBundled &&
             id !=
             container.read(quranScreenSettingsProvider).value!.selectedTafsir,
       );
-      await tester.tap(find.text(tafsir.displayLabel(isArabic: false)));
+      await tester.tap(find.text(tafsir.englishName));
       await tester.pumpAndSettle();
       expect(opened, isTrue);
       expect(
@@ -496,21 +504,20 @@ void main() {
         tafsir,
       );
       expect(find.text('Study companion'), findsOneWidget);
-      await tester.tap(
-        find.byWidgetPredicate((w) => w is FSelect<TranslationId>),
-      );
+      await tester.tap(selects.last);
       await tester.pumpAndSettle();
-      final translation = TranslationId.values.firstWhere(
+      final translation = QuranEditions.translations.firstWhere(
         (id) =>
+            id.isBundled &&
             id !=
             container
                 .read(quranScreenSettingsProvider)
                 .value!
                 .selectedTranslation,
       );
-      await tester.ensureVisible(find.text(translation.displayName));
+      await tester.ensureVisible(find.text(translation.englishName));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(translation.displayName));
+      await tester.tap(find.text(translation.englishName));
       await tester.pumpAndSettle();
       expect(opened, isTrue);
       expect(
