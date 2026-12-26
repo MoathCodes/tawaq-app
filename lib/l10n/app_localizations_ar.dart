@@ -1123,9 +1123,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحديد المنطقة الزمنية من الإحداثيات.';
 
   @override
-  String locationNoPlaceFound(String coordinates) {
-    return 'لم يُعثر على مكان عند $coordinates.';
-  }
+  String get placeSearchFailed =>
+      'تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.';
 
   @override
   String get locationPermissionDenied => 'تم رفض إذن الموقع.';

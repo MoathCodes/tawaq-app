@@ -63,6 +63,14 @@ const aboutContent = AboutContent(
       url: 'https://www.mp3quran.net',
     ),
     AboutAcknowledgement(
+      name: 'OpenStreetMap',
+      description: AboutText(
+        en: 'Place search and map',
+        ar: 'البحث عن الأماكن والخريطة',
+      ),
+      url: 'https://www.openstreetmap.org/copyright',
+    ),
+    AboutAcknowledgement(
       name: 'HisnElmoslem_App',
       description: AboutText(
         en: 'Bundled Hisn al-Muslim content',
