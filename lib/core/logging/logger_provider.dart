@@ -35,14 +35,21 @@ String? logFilePath;
 /// Wires the global [logger] to also write to a file and to emit in release.
 ///
 /// Call once early in `main` (after the Flutter binding is initialised). The
-/// file is truncated on each launch so it stays bounded and reflects the
-/// current session — copy it elsewhere if you need history. Any failure is
-/// swallowed so logging never blocks startup; the console logger stays put.
+/// file starts empty on each launch so it stays bounded; the session before it
+/// is kept beside it as `tawaq.previous.log`, so a crash can still be read after
+/// a restart. Any failure is swallowed so logging never blocks startup; the
+/// console logger stays put.
 Future<void> initFileLogging() async {
   try {
     final storagePaths = await AppStoragePaths.resolve();
     final file = File('${storagePaths.logs.path}/tawaq.log');
     await file.parent.create(recursive: true);
+    // A retried startup calls this again; the open session is not a previous one.
+    if (logFilePath == null && file.existsSync()) {
+      final previous = File('${storagePaths.logs.path}/tawaq.previous.log');
+      if (previous.existsSync()) await previous.delete();
+      await file.rename(previous.path);
+    }
 
     logger = Logger(
       // ProductionFilter emits regardless of build mode (gated by [level]),
@@ -66,6 +73,24 @@ Future<void> initFileLogging() async {
       stackTrace: stack,
     );
   }
+}
+
+/// Writes errors nothing else caught to the shared [logger], which reaches the
+/// log file in release builds.
+void logUncaughtErrors() {
+  final presentError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    presentError?.call(details);
+    logger.e(
+      'Uncaught Flutter error ${details.context ?? ''}',
+      error: details.exception,
+      stackTrace: details.stack,
+    );
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    logger.e('Uncaught error', error: error, stackTrace: stack);
+    return true;
+  };
 }
 
 /// Exposes the shared [Logger] instance to Riverpod widgets and services.

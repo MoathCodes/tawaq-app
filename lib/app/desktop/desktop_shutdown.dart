@@ -54,16 +54,27 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
     await windowManager.show();
     return;
   }
-  await ref.read(prayerAlertDispatcherProvider.notifier).forceShutdown();
-  final audio = ref.read(tawaqAudioServiceProvider);
+  final log = ref.read(loggerProvider);
+  // A step that fails or hangs must not leave the app running without a window.
+  Future<void> step(String name, Future<void> Function() run) async {
+    try {
+      await run().timeout(const Duration(seconds: 3));
+    } on Object catch (error, stack) {
+      log.w('Quit: $name failed', error: error, stackTrace: stack);
+    }
+  }
+
+  await step(
+    'alerts',
+    () => ref.read(prayerAlertDispatcherProvider.notifier).forceShutdown(),
+  );
   // Stop via the service (no lease owner) so recitation or adhan both halt,
   // then dispose so mpv / lease timers cannot linger past window destroy.
-  await audio.stop(force: true);
-  await audio.dispose();
-  if (tray != null) {
-    await tray.dispose();
-  } else {
-    await ref.read(desktopTrayServiceProvider).dispose();
-  }
+  final audio = ref.read(tawaqAudioServiceProvider);
+  await step('audio stop', () => audio.stop(force: true));
+  await step('audio dispose', audio.dispose);
+  final DesktopTrayService trayService =
+      tray ?? ref.read(desktopTrayServiceProvider);
+  await step('tray', trayService.dispose);
   await windowManager.destroy();
 }

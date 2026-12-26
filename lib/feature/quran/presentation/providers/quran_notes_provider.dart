@@ -121,7 +121,13 @@ class QuranNotesStore extends _$QuranNotesStore {
 
   /// A quit boundary waits for all pending drafts and acknowledged writes.
   Future<void> flush() async {
-    await future;
+    try {
+      await future;
+    } on Object {
+      // Notes that never loaded cannot have been edited, so nothing is lost.
+      if (!state.hasValue) return;
+      rethrow;
+    }
     // Edits arriving during an acknowledged write also belong to this quit
     // boundary. Do not close over a single, potentially stale draft snapshot.
     while (true) {

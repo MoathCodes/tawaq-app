@@ -37,6 +37,7 @@ Future<void> main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
+  logUncaughtErrors();
   LicenseRegistry.addLicense(() async* {
     for (final family in [
       'IBM_Plex_Sans_Arabic',
