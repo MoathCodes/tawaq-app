@@ -106,11 +106,14 @@ class Mp3QuranApi {
     );
   }
 
+  /// Playback waits for this request, so a silent server must not hold it.
+  static const _timeout = Duration(seconds: 20);
+
   /// GETs [url] and decodes JSON. A top-level array is wrapped as
   /// `{data: [...]}`.
   Future<Map<String, dynamic>> _getJson(String url) async {
     try {
-      final response = await _client.get(Uri.parse(url));
+      final response = await _client.get(Uri.parse(url)).timeout(_timeout);
       if (response.statusCode != 200) {
         throw Mp3QuranApiException(
           'GET $url failed with ${response.statusCode}',

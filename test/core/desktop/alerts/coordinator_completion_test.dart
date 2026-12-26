@@ -168,7 +168,7 @@ void main() {
       expect(finished, [1]);
     });
 
-    test('PlaybackError finishes alert', () async {
+    test('PlaybackError keeps the card for the silent-alert time', () async {
       final states = StreamController<PlaybackState>.broadcast();
       final channel = _MockChannel('sound');
       final finished = <int>[];
@@ -176,6 +176,7 @@ void main() {
       final coordinator = PrayerAlertCoordinator(
         channels: [channel],
         playbackStream: states.stream,
+        notifyOnlyTimeout: const Duration(milliseconds: 500),
         soundSafetyCap: const Duration(minutes: 5),
         onFinished: () => finished.add(1),
       );
@@ -191,6 +192,9 @@ void main() {
 
       states.add(PlaybackError(track: _track, message: 'boom'));
       await Future<void>.delayed(Duration.zero);
+      expect(finished, isEmpty);
+
+      await Future<void>.delayed(const Duration(milliseconds: 700));
       expect(finished, [1]);
     });
 

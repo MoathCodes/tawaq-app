@@ -1747,7 +1747,14 @@ RecitationTransition _alertResume(RecitationState state) {
     }
   }
 
-  return (state: snapshot.copyWith(suspendedSnapshot: null), effects: effects);
+  return (
+    state: snapshot.copyWith(
+      suspendedSnapshot: null,
+      // A load started before the alert must stay superseded.
+      loadGeneration: state.loadGeneration,
+    ),
+    effects: effects,
+  );
 }
 
 RecitationTransition _setRepeatCounts(

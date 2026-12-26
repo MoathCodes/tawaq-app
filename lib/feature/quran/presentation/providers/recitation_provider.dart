@@ -397,6 +397,10 @@ class RecitationController extends _$RecitationController {
   CancellationToken? _offlineSaveToken;
   Future<void> _effectsTail = Future<void>.value();
 
+  /// Counts the times an alert took or returned the player. Work queued before
+  /// one of them belongs to a session that was stopped or loaded again.
+  int _alertEpoch = 0;
+
   RecitationSession get _session =>
       _sessionInstance ??= _createSession(initialState: state);
 
@@ -441,7 +445,6 @@ class RecitationController extends _$RecitationController {
     );
     ref
       ..onDispose(() {
-        _persistPlaybackCheckpoint();
         _downloadToken?.cancel();
         _offlineSaveToken?.cancel();
         _sleepTimer?.cancel();
@@ -954,9 +957,10 @@ class RecitationController extends _$RecitationController {
   /// [AudioLeaseRegistry.acquire]. Bumps [RecitationState.loadGeneration] so
   /// an in-flight [_load] cannot re-steal the lease after release.
   ///
-  /// Pause/release run on the I/O mutex after prior seeks drain; pipeline
-  /// clear inside that section invalidates deferred/in-flight seeks so they
-  /// cannot reposition the engine after [ReleaseAudioLease].
+  /// Stops the engine directly instead of queueing behind the I/O mutex: a slow
+  /// or silent server can hold that queue, and the adhan must not wait for it.
+  /// The stop makes a load or seek in flight return, and [_startAlertEpoch]
+  /// drops whatever is still queued.
   Future<void> suspendForAlert() async {
     if (state.suspendedSnapshot != null) return;
 
@@ -974,11 +978,8 @@ class RecitationController extends _$RecitationController {
     if (state.surah == null || state.reciter == null) {
       // Lease without a resumable session — free the engine for adhan.
       if (holdsLease) {
-        await _enqueueIo(() async {
-          _seekPipeline.clear();
-          await _service.pause(owner: kRecitationLeaseOwner);
-          await _service.release(owner: kRecitationLeaseOwner);
-        });
+        _seekPipeline.clear();
+        await _service.stop(owner: kRecitationLeaseOwner);
       }
       return;
     }
@@ -990,15 +991,11 @@ class RecitationController extends _$RecitationController {
       ayahRepeatCount: ayahRepeatCount,
       rangeRepeatCount: rangeRepeatCount,
     );
+    _startAlertEpoch();
     final decision = _session.dispatch(const AlertSuspend());
     _applySessionDecision(decision, runIo: false);
-    // Drain in-flight seeks, then clear+pause+release in one critical section.
-    await _enqueueIo(() async {
-      _seekPipeline.clear();
-      if (state.suspendedSnapshot == null) return;
-      await _service.pause(owner: kRecitationLeaseOwner);
-      await _service.release(owner: kRecitationLeaseOwner);
-    });
+    _seekPipeline.clear();
+    await _service.stop(owner: kRecitationLeaseOwner);
   }
 
   /// Resumes recitation from the saved position once the alert ends.
@@ -1008,6 +1005,7 @@ class RecitationController extends _$RecitationController {
   /// stale engine state if we only `openAndSeekTo` the last URI.
   Future<void> resumeAfterAlert() async {
     if (state.suspendedSnapshot == null) return;
+    _startAlertEpoch();
     _dispatch(const AlertResume());
   }
 
@@ -1177,6 +1175,13 @@ class RecitationController extends _$RecitationController {
     }
   }
 
+  /// Starts a new queue, so the reload after an alert never waits for a request
+  /// the interrupted session was stuck on.
+  void _startAlertEpoch() {
+    _alertEpoch++;
+    _effectsTail = Future<void>.value();
+  }
+
   /// Shared I/O mutex for machine effects and UI session seeks/skips.
   Future<void> _enqueueIo(Future<void> Function() work) {
     return _effectsTail = chainEffectsTail(_effectsTail, work);
@@ -1185,10 +1190,11 @@ class RecitationController extends _$RecitationController {
   Future<void> _applyEffects(List<RecitationEffect> effects) {
     // Serialize effect batches so concurrent dispatches cannot interleave
     // load/seek/pause side effects (same mutex as [_seekSession]).
-    return _enqueueIo(() => _runEffects(effects));
+    final epoch = _alertEpoch;
+    return _enqueueIo(() => _runEffects(effects, epoch));
   }
 
-  Future<void> _runEffects(List<RecitationEffect> effects) async {
+  Future<void> _runEffects(List<RecitationEffect> effects, int epoch) async {
     final deferred = <RecitationEffect>[];
     final hasLoad = effects.any(
       (effect) =>
@@ -1199,6 +1205,10 @@ class RecitationController extends _$RecitationController {
     );
 
     Future<void> applyOne(RecitationEffect effect) async {
+      // An alert owns the engine, or has since given it back to a reload.
+      final superseded =
+          state.suspendedSnapshot != null || epoch != _alertEpoch;
+      if (superseded && effect is! ClearPlaybackPosition) return;
       switch (effect) {
         case LoadSurah():
           await _load(
@@ -1239,9 +1249,6 @@ class RecitationController extends _$RecitationController {
             owner: kRecitationLeaseOwner,
           );
         case SeekAudio():
-          // AlertSuspend clears pending and sets suspendedSnapshot; skip so we
-          // never seek after ReleaseAudioLease / lease reacquire races.
-          if (state.suspendedSnapshot != null) break;
           await _seekPipeline.request(
             effect.position,
             mode: state.isLoading
@@ -1249,7 +1256,6 @@ class RecitationController extends _$RecitationController {
                 : SeekRequestMode.inTrack,
           );
         case LoadAyahLoop():
-          if (state.suspendedSnapshot != null) break;
           await _setAyahLoop(effect.ayah, state.ayahRepeatCount);
         case LoadGaplessContinuation():
           await _openGaplessContinuation(
@@ -1279,7 +1285,6 @@ class RecitationController extends _$RecitationController {
         case PauseAtEof():
           await _service.pauseAtEof();
         case RefreshAbLoop(:final ayah, :final repeatCount):
-          if (state.suspendedSnapshot != null) break;
           await _setAyahLoop(ayah, repeatCount);
         // Runs on the I/O path after SeekAudio / LoadAyahLoop in the same batch.
         case HighlightAyah():
@@ -1308,6 +1313,15 @@ class RecitationController extends _$RecitationController {
     for (final effect in deferred) {
       await applyOne(effect);
     }
+  }
+
+  /// Writes the current position to disk, for a quit during playback.
+  ///
+  /// Providers cannot be written while they are disposed, so the quit sequence
+  /// calls this first.
+  Future<void> flushPlaybackCheckpoint() {
+    _persistPlaybackCheckpoint();
+    return ref.read(recitationSettingsProvider.notifier).flush();
   }
 
   void _persistPlaybackCheckpoint() {

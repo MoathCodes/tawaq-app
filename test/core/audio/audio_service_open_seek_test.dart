@@ -100,6 +100,28 @@ void main() {
     });
   });
 
+  test('a track started during a fade-out is not stopped by it', () async {
+    final handles = buildFakeAudioPlayer(
+      initialState: const PlayerState(playWhenReady: true),
+    );
+    final service = TawaqAudioService(player: handles.player);
+    addTearDown(() async {
+      await handles.dispose();
+      await service.dispose();
+    });
+    await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+
+    final stopping = service.stop(
+      fadeOut: const Duration(milliseconds: 200),
+      owner: 'test',
+    );
+    await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+    await stopping;
+
+    verifyNever(handles.player.stop);
+    expect(service.state, isA<PlaybackPlaying>());
+  });
+
   group('seek', () {
     test('returns false when no track is loaded', () async {
       final handles = buildFakeAudioPlayer();

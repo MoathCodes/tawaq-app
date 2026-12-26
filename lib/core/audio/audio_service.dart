@@ -67,6 +67,18 @@ class MediaSessionPublishMetadata {
   final String album;
 }
 
+/// Memory for the undecoded stream. mpv's 150 MiB default holds a whole surah.
+const _demuxerSettings = DemuxerSettings(
+  maxBytes: 32 * 1024 * 1024,
+  maxBackBytes: 8 * 1024 * 1024,
+);
+
+/// How long a silent server may stall a stream before mpv gives up.
+const _networkTimeout = Duration(seconds: 30);
+
+/// How long mpv may take to open a file or land a seek.
+const _seekLandingTimeout = Duration(seconds: 15);
+
 /// Throttle for refreshing the audio lease during continuous playback.
 const _leaseKeepAliveThrottle = Duration(seconds: 10);
 
@@ -102,6 +114,8 @@ class TawaqAudioService {
     // Identify the audio client once; it never changes for the lifetime of
     // the process.
     unawaited(_player.setAudioClientName('Tawaq'));
+    unawaited(_player.setDemuxer(_demuxerSettings));
+    unawaited(_player.setNetworkTimeout(_networkTimeout));
     _subscriptions.addAll([
       // State is emitted only on real lifecycle transitions. Position/duration
       // ticks are intentionally NOT bridged here — UI that needs them watches
@@ -125,54 +139,24 @@ class TawaqAudioService {
       _player.stream.duration.listen(
         (_) => unawaited(_refreshPublishedSession()),
       ),
-      _player.stream.error.listen((error) {
-        final track = _activeTrack;
-        _activeTrack = null;
-        _trackCompleted = false;
-        _cancelFade();
-        _emit(PlaybackError(track: track, message: error.toString()));
+      // Carries every error-level log line, most of which mpv recovers from.
+      // [PlayerStream.endFile] below decides when playback has really failed.
+      _player.stream.error.listen(
+        (error) => developer.log(error.message, name: 'tawaq.audio'),
+      ),
+      // mpv plays on in silence when it cannot open a speaker.
+      _player.stream.audioOutputState.listen((output) {
+        if (output != AudioOutputState.failed || _activeTrack == null) return;
+        _failActiveTrack('audio output failed');
+        unawaited(_player.stop());
       }),
+      _player.stream.seekCompleted.listen((_) => _settleSeekLanding(true)),
       _player.stream.endFile.listen((endFile) {
         switch (endFile.reason) {
           case MpvEndFileReason.eof:
-            // Distinguish a genuine natural eof from a network drop that mpv
-            // misreports as eof. Skip the heuristic for local file:// URIs
-            // (cached recitations). For network streams, only flag a drop when
-            // playback ended more than 10% before the reported duration on
-            // tracks longer than 30s (VBR mp3s often overestimate duration).
-            final duration = _player.state.duration;
-            final position = _player.state.position;
-            final uri = _activeTrack?.uri;
-            final isNetworkDrop = _isLikelyNetworkDrop(
-              duration: duration,
-              position: position,
-              uri: uri,
-            );
-            if (isNetworkDrop) {
-              final track = _activeTrack;
-              _activeTrack = null;
-              _trackCompleted = false;
-              _cancelFade();
-              _emit(
-                PlaybackError(
-                  track: track,
-                  message: 'network drop: ended at $position of $duration',
-                ),
-              );
-            } else {
-              _onNaturalCompletion();
-            }
+            _onNaturalCompletion();
           case MpvEndFileReason.error:
-            final track = _activeTrack;
-            _activeTrack = null;
-            _trackCompleted = false;
-            _cancelFade();
-            _emit(
-              PlaybackError(
-                track: track,
-                message: 'endFile error: ${endFile.error}',
-              ),
-            );
+            _failActiveTrack('endFile error: ${endFile.error}');
           case MpvEndFileReason.stop:
           case MpvEndFileReason.quit:
           case MpvEndFileReason.redirect:
@@ -380,21 +364,44 @@ class TawaqAudioService {
   }
 
   /// Returns true when an eof event likely reflects a network stall rather
-  /// than natural completion.
+  /// than natural completion, which mpv reports the same way.
+  ///
+  /// Only a stream that ended more than 10% before the reported duration of a
+  /// track longer than 30s counts: VBR mp3s often overestimate duration.
   bool _isLikelyNetworkDrop({
     required Duration duration,
     required Duration position,
-    required String? uri,
+    required String uri,
   }) {
-    if (uri != null && uri.startsWith('file://')) return false;
+    if (!uri.startsWith('http')) return false;
     if (duration <= const Duration(seconds: 30)) return false;
     if (duration <= Duration.zero) return false;
     final thresholdMs = (duration.inMilliseconds * 0.90).round();
     return position.inMilliseconds < thresholdMs;
   }
 
+  void _failActiveTrack(String message) {
+    final track = _activeTrack;
+    _beginSession();
+    _activeTrack = null;
+    _trackCompleted = false;
+    _cancelFade();
+    _emit(PlaybackError(track: track, message: message));
+  }
+
   void _onNaturalCompletion() {
-    if (_activeTrack == null || _trackCompleted) return;
+    final track = _activeTrack;
+    if (track == null || _trackCompleted) return;
+    final position = _player.state.position;
+    final duration = _player.state.duration;
+    if (_isLikelyNetworkDrop(
+      duration: duration,
+      position: position,
+      uri: track.uri,
+    )) {
+      _failActiveTrack('network drop: ended at $position of $duration');
+      return;
+    }
     _trackCompleted = true;
     _completionController.add(null);
     unawaited(_player.pause());
@@ -514,11 +521,13 @@ class TawaqAudioService {
     if (!_leases.hasValidLease(effectiveOwner)) {
       await acquire(owner: effectiveOwner);
     }
+    final session = _beginSession();
     _cancelFade();
     _trackCompleted = false;
     await _clearWatchLater();
     await clearAbLoop();
     await resetPlaybackModes();
+    if (session != _session) return;
     final activeTrack = tracks.elementAtOrNull(index);
     _activeTrack = activeTrack;
     _emit(PlaybackLoading(activeTrack ?? _fallbackTrack(tracks)));
@@ -529,13 +538,16 @@ class TawaqAudioService {
         play: true,
         index: index,
       );
+      if (session != _session) return;
       if (tracks.isNotEmpty) {
         await _applyMediaSessionForTrack(
           tracks[index.clamp(0, tracks.length - 1)],
         );
       }
+      if (session != _session) return;
       _emitState();
     } on Object catch (error) {
+      if (session != _session) return;
       _activeTrack = null;
       _trackCompleted = false;
       _cancelFade();
@@ -553,23 +565,29 @@ class TawaqAudioService {
     if (!_leases.hasValidLease(effectiveOwner)) {
       await acquire(owner: effectiveOwner, force: force);
     }
+    final session = _beginSession();
     _cancelFade();
     _trackCompleted = false;
     await _clearWatchLater();
     await clearAbLoop();
     await resetPlaybackModes();
+    if (session != _session) return;
     _activeTrack = track;
     _emit(PlaybackLoading(track));
     try {
       await _player.setVolume(fadeIn > Duration.zero ? 0 : _targetVolume);
       await _player.open(Media(track.uri), play: false);
+      if (session != _session) return;
       await _applyMediaSessionForTrack(track);
+      if (session != _session) return;
       if (fadeIn > Duration.zero) {
         unawaited(_fadeVolume(from: 0, to: _targetVolume, duration: fadeIn));
       }
       await _player.play();
+      if (session != _session) return;
       _emitState();
     } on Object catch (error) {
+      if (session != _session) return;
       _activeTrack = null;
       _trackCompleted = false;
       _cancelFade();
@@ -577,7 +595,45 @@ class TawaqAudioService {
     }
   }
 
-  int _seekGeneration = 0;
+  /// Identifies the open that owns the engine. Every new open, stop, release
+  /// or failure starts a new one.
+  int _session = 0;
+  Completer<bool>? _seekLanding;
+  Timer? _seekLandingTimer;
+
+  /// Makes an open or seek still in flight give up at once. After each wait it
+  /// compares its session, so it cannot play over whatever replaced it.
+  int _beginSession() {
+    _settleSeekLanding(false);
+    return ++_session;
+  }
+
+  /// Arms a wait for mpv's next seek landing, which also marks a loaded file.
+  ///
+  /// Completes with false as soon as a newer seek or session replaces it.
+  Future<bool> _armSeekLanding() {
+    _settleSeekLanding(false);
+    final landing = _seekLanding = Completer<bool>();
+    // The caller awaits it only after its own mpv command returns.
+    landing.future.ignore();
+    _seekLandingTimer = Timer(_seekLandingTimeout, () {
+      if (!landing.isCompleted) {
+        landing.completeError(
+          TimeoutException('No seek landing', _seekLandingTimeout),
+        );
+      }
+    });
+    return landing.future;
+  }
+
+  // ignore: avoid_positional_boolean_parameters
+  void _settleSeekLanding(bool landed) {
+    _seekLandingTimer?.cancel();
+    _seekLandingTimer = null;
+    final landing = _seekLanding;
+    _seekLanding = null;
+    if (landing != null && !landing.isCompleted) landing.complete(landed);
+  }
 
   Future<void> _clearWatchLater() async {
     try {
@@ -595,7 +651,7 @@ class TawaqAudioService {
   ///
   /// Waits for mpv's post-load [PlayerStream.seekCompleted] before issuing
   /// [Player.seek], then waits for the seek landing before calling [play].
-  /// Generation tags ignore stale signals from superseded loads.
+  /// Returns without playing when another open, [stop] or [release] replaces it.
   Future<void> openAndSeekTo(
     AudioTrack track, {
     Duration? start,
@@ -606,46 +662,46 @@ class TawaqAudioService {
     if (!_leases.hasValidLease(effectiveOwner)) {
       await acquire(owner: effectiveOwner);
     }
+    final session = _beginSession();
     _cancelFade();
     _trackCompleted = false;
     await _clearWatchLater();
     await clearAbLoop();
     await resetPlaybackModes();
+    if (session != _session) return;
     _activeTrack = track;
     _emit(PlaybackLoading(track));
-    final loadGen = ++_seekGeneration;
     try {
       developer.log(
         'openAndSeekTo start uri=${track.uri} '
-        'startMs=${start?.inMilliseconds ?? 0} loadGen=$loadGen',
+        'startMs=${start?.inMilliseconds ?? 0} session=$session',
         name: kRecitationSeekLogName,
       );
       await _player.setVolume(fadeIn > Duration.zero ? 0 : _targetVolume);
-      final loadReady = _player.stream.seekCompleted
-          .firstWhere((_) => _seekGeneration == loadGen)
-          .timeout(const Duration(seconds: 15));
+      if (session != _session) return;
+      final loadReady = _armSeekLanding();
       await _player.open(Media(track.uri), play: false);
+      if (session != _session) return;
       await _applyMediaSessionForTrack(track);
       await loadReady;
+      if (session != _session) return;
       developer.log(
-        'openAndSeekTo loadReady loadGen=$loadGen',
+        'openAndSeekTo loadReady session=$session',
         name: kRecitationSeekLogName,
       );
 
       if (start != null && start > Duration.zero) {
-        final seekGen = ++_seekGeneration;
         developer.log(
           'openAndSeekTo start seek targetMs=${start.inMilliseconds} '
-          'seekGen=$seekGen',
+          'session=$session',
           name: kRecitationSeekLogName,
         );
-        final seekLanding = _player.stream.seekCompleted
-            .firstWhere((_) => _seekGeneration == seekGen)
-            .timeout(const Duration(seconds: 15));
+        final seekLanding = _armSeekLanding();
         await _player.seek(start);
         await seekLanding;
+        if (session != _session) return;
         developer.log(
-          'openAndSeekTo seekCompleted seekGen=$seekGen',
+          'openAndSeekTo seekCompleted session=$session',
           name: kRecitationSeekLogName,
         );
       }
@@ -653,11 +709,13 @@ class TawaqAudioService {
         unawaited(_fadeVolume(from: 0, to: _targetVolume, duration: fadeIn));
       }
       await _player.play();
+      if (session != _session) return;
       developer.log('openAndSeekTo play', name: kRecitationSeekLogName);
       _emitState();
     } on Object catch (error) {
+      if (session != _session) return;
       developer.log(
-        'openAndSeekTo failed loadGen=$loadGen: $error',
+        'openAndSeekTo failed session=$session: $error',
         name: kRecitationSeekLogName,
       );
       _activeTrack = null;
@@ -669,7 +727,8 @@ class TawaqAudioService {
 
   /// Seeks to [position] in the currently loaded track.
   ///
-  /// Returns `false` when nothing is loaded or another owner holds the lease.
+  /// Returns `false` when nothing is loaded, another owner holds the lease, or a
+  /// newer seek, open or stop replaces this one.
   /// Re-acquires an idle lease when a track is still loaded (e.g. after the
   /// unattended watchdog released ownership during continuous play).
   /// Prefer this over [PlayerApi.seek] so callers avoid mpv errors during file
@@ -708,28 +767,23 @@ class TawaqAudioService {
       await acquire(owner: effectiveOwner);
     }
 
-    final seekGen = ++_seekGeneration;
     developer.log(
-      'seek begin targetMs=${position.inMilliseconds} seekGen=$seekGen',
+      'seek begin targetMs=${position.inMilliseconds} session=$_session',
       name: kRecitationSeekLogName,
     );
     try {
-      final seekLanding = _player.stream.seekCompleted
-          .firstWhere((_) => _seekGeneration == seekGen)
-          .timeout(const Duration(seconds: 15));
+      final seekLanding = _armSeekLanding();
       await _player.seek(position, exact: true);
-      await seekLanding;
+      if (!await seekLanding) return false;
       developer.log(
-        'seekCompleted landed targetMs=${position.inMilliseconds} '
-        'seekGen=$seekGen',
+        'seekCompleted landed targetMs=${position.inMilliseconds}',
         name: kRecitationSeekLogName,
       );
       _emitState();
       return true;
     } on Object catch (error) {
       developer.log(
-        'seek failed/timeout targetMs=${position.inMilliseconds} '
-        'seekGen=$seekGen: $error',
+        'seek failed/timeout targetMs=${position.inMilliseconds}: $error',
         name: kRecitationSeekLogName,
       );
       return false;
@@ -775,9 +829,12 @@ class TawaqAudioService {
     if (!_mayControlTransport(owner: owner, force: force)) {
       return; // ignore stop from non-owner
     }
+    final session = _beginSession();
     _cancelFade();
     if (fadeOut > Duration.zero && _activeTrack != null) {
       await _fadeVolume(from: _actualVolume, to: 0, duration: fadeOut);
+      // Whatever started during the fade owns the engine now.
+      if (session != _session) return;
     }
     await _unloadEngine(releaseLease: true);
   }
@@ -903,6 +960,7 @@ class TawaqAudioService {
   /// owner.
   Future<void> release({required String owner}) async {
     if (!_leases.hasValidLease(owner)) return;
+    _beginSession();
     _publishedMetadata = null;
     _stopLeaseKeepAliveTimer();
     await _player.setMediaSession(null);
@@ -914,6 +972,7 @@ class TawaqAudioService {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _beginSession();
     _cancelFade();
     _stopLeaseKeepAliveTimer();
     await _leases.dispose();
@@ -953,6 +1012,7 @@ class TawaqAudioService {
 
   /// Unloads the loaded track and optionally releases the lease.
   Future<void> _unloadEngine({required bool releaseLease}) async {
+    _beginSession();
     _cancelFade();
     _activeTrack = null;
     _trackCompleted = false;
@@ -974,6 +1034,7 @@ class TawaqAudioService {
 
   /// Watchdog path: clear engine state after the registry already released.
   Future<void> _clearEngineAfterWatchdog() async {
+    _beginSession();
     _cancelFade();
     _activeTrack = null;
     _trackCompleted = false;
