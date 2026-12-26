@@ -46,8 +46,16 @@ final class HisnClient {
   }
 
   /// Opens a client from a directory of `.db` files (Flutter asset copy).
-  static Future<HisnClient> openFromDirectory(String directory) async {
-    final database = await HisnDatabase.openFromDirectory(directory);
+  ///
+  /// [searchKey] folds spellings that a search should treat as equal.
+  static Future<HisnClient> openFromDirectory(
+    String directory, {
+    String Function(String)? searchKey,
+  }) async {
+    final database = await HisnDatabase.openFromDirectory(
+      directory,
+      searchKey: searchKey,
+    );
     return HisnClient._(database);
   }
 

@@ -11,6 +11,23 @@ abstract final class QuranTextParser {
 
   static final _rangeExp = RegExp(r'\((\d+):(\d+):(\d+)\)');
 
+  static final _wordsExp = RegExp(
+    r'QuranWords\[(\d+):(\d+):(\d+)-(\d+):(\d+)\]',
+  );
+
+  static HisnQuranExcerptLine? _parseWords(String line) {
+    final match = _wordsExp.firstMatch(line);
+    if (match == null) return null;
+    int part(int group) => int.parse(match.group(group)!);
+    return HisnQuranExcerptLine(
+      surah: part(1),
+      startAyah: part(2),
+      startWord: part(3),
+      endAyah: part(4),
+      endWord: part(5),
+    );
+  }
+
   /// Parses verse ranges from a single `QuranText[...]` line.
   static List<HisnVerseRange> parseLine(String line) {
     final match = _markerExp.firstMatch(line);
@@ -59,6 +76,8 @@ abstract final class QuranTextParser {
             HisnQuranLine(QuranPresentationClassifier.classify(ranges)),
           );
         }
+      } else if (_parseWords(line) case final excerpt?) {
+        result.add(excerpt);
       } else if (line.trim().isNotEmpty) {
         result.add(HisnPlainLine(line));
       }

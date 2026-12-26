@@ -40,7 +40,7 @@ ${where.clause}
     final rows = _database.hisn.select('''
 SELECT * FROM contents
 ${where.clause}
-ORDER BY `order` ASC
+ORDER BY titleId, "order" ASC
 LIMIT ? OFFSET ?
 ''', [...where.args, query.limit, query.offset]);
 
@@ -68,23 +68,20 @@ ${where.clause}
   }
 
   _WhereClause _buildWhere(String column, HisnSearchQuery query) {
-    final words = query.value.trim().split(RegExp(r'\s+'));
-
-    return switch (query.mode) {
-      HisnSearchMode.typical => _WhereClause(
-        clause: 'WHERE $column LIKE ?',
-        args: ['%${query.value.trim()}%'],
-      ),
-      HisnSearchMode.allWords => _WhereClause(
-        clause:
-            'WHERE (${words.map((_) => '$column LIKE ?').join(' AND ')})',
-        args: [for (final word in words) '%$word%'],
-      ),
-      HisnSearchMode.anyWords => _WhereClause(
-        clause: 'WHERE (${words.map((_) => '$column LIKE ?').join(' OR ')})',
-        args: [for (final word in words) '%$word%'],
-      ),
+    final value = query.value.trim();
+    final (terms, joiner) = switch (query.mode) {
+      HisnSearchMode.typical => ([value], ''),
+      HisnSearchMode.allWords => (value.split(RegExp(r'\s+')), ' AND '),
+      HisnSearchMode.anyWords => (value.split(RegExp(r'\s+')), ' OR '),
     };
+    // A typed % or _ is text to find, not a wildcard.
+    const match = r"LIKE '%' || replace(replace(replace(search_key(?), "
+        r"'\', '\\'), '%', '\%'), '_', '\_') || '%' ESCAPE '\'";
+    return _WhereClause(
+      clause: 'WHERE (${terms.map((_) => 'search_key($column) $match')
+          .join(joiner)})',
+      args: terms,
+    );
   }
 }
 
