@@ -8,6 +8,7 @@ import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_history_migration.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:timezone/timezone.dart';
 
 part 'prayer_database.g.dart';
@@ -83,15 +84,31 @@ class PrayerDatabase {
     await _box.delete(id);
   }
 
-  /// Deletes all completions for [prayer] on [dayKey].
+  /// Clears [prayer] on [dayKey].
+  ///
+  /// A row whose day is only inferred is kept, because it can be another day's
+  /// record. An explicit cleared row then stops it from showing on this day.
   Future<void> deleteCompletionForPrayerOnDay(
     Prayer prayer,
     int dayKey,
     Location location,
   ) async {
     await ready;
-    final keys = await _findAllMatchingKeys(prayer, dayKey, location);
-    for (final key in keys) {
+    final rows = await _findMatchingKeys(prayer, dayKey, location);
+    if (rows.hasInferred) {
+      await insertOrUpdateCompletion(
+        PrayerCompletion(
+          id: null,
+          prayer: prayer,
+          completionTime: calendarDayFromKey(dayKey, location),
+          status: CompletionStatus.none,
+          dayKey: dayKey,
+        ),
+        location,
+      );
+      return;
+    }
+    for (final key in rows.certain) {
       await _box.delete(key);
     }
   }
@@ -124,18 +141,19 @@ class PrayerDatabase {
 
   /// Inserts or updates a prayer completion.
   ///
-  /// Collapses duplicate rows for the same prayer on the same calendar day.
+  /// Collapses duplicate rows for the same prayer on the same calendar day. A
+  /// row whose day is only inferred is left as it is, behind the saved one.
   Future<void> insertOrUpdateCompletion(
     PrayerCompletion completion,
     Location location,
   ) async {
     await ready;
     final dayKey = recordedDayKey(completion, location);
-    final matchingKeys = await _findAllMatchingKeys(
+    final matchingKeys = (await _findMatchingKeys(
       completion.prayer,
       dayKey,
       location,
-    );
+    )).certain;
 
     if (matchingKeys.isNotEmpty) {
       final existingRows = <PrayerCompletion>[];
@@ -158,6 +176,7 @@ class PrayerDatabase {
           id: canonicalId,
           completionTime:
               canonical?.completionTime ?? completion.completionTime,
+          dayKey: dayKey,
         ),
       );
       for (final key in matchingKeys) {
@@ -168,13 +187,18 @@ class PrayerDatabase {
       return;
     }
 
-    if (completion.id != null && await _box.containsKey(completion.id!)) {
+    final replaced = completion.id == null
+        ? null
+        : await _box.get(completion.id!);
+    if (replaced != null && isRecordedDayCertain(replaced)) {
       await _box.put(completion.id!, completion);
       return;
     }
 
-    final id = await _box.add(completion);
-    await _box.put(id, completion.copyWith(id: id));
+    // The day is stored so the new row wins over an inferred one.
+    final added = completion.copyWith(dayKey: dayKey);
+    final id = await _box.add(added);
+    await _box.put(id, added.copyWith(id: id));
   }
 
   /// Removes duplicate rows, keeping the canonical row per prayer+day.
@@ -185,7 +209,7 @@ class PrayerDatabase {
 
     for (final key in keys) {
       final value = await _box.get(key);
-      if (value == null || !isRecordedDayCertain(value, location)) continue;
+      if (value == null || !isRecordedDayCertain(value)) continue;
       final groupKey = completionGroupKey(value, location);
       groups.putIfAbsent(groupKey, () => []).add((key: key, value: value));
     }
@@ -216,24 +240,28 @@ class PrayerDatabase {
     return removed;
   }
 
-  /// Rows whose day is only inferred are left out while a certain one exists,
-  /// so a change to one day cannot remove another day's record.
-  Future<List<int>> _findAllMatchingKeys(
+  /// Rows for [prayer] on [dayKey] that may be changed, and whether a row whose
+  /// day is only inferred shows there too.
+  Future<({List<int> certain, bool hasInferred})> _findMatchingKeys(
     Prayer prayer,
     int dayKey,
     Location location,
   ) async {
     final keys = await _box.getAllKeys();
-    final matches = <int>[];
-    final uncertain = <int>[];
+    final certain = <int>[];
+    var hasInferred = false;
     for (final key in keys) {
       final value = await _box.get(key);
       if (value != null &&
           value.prayer == prayer &&
           recordedDayKey(value, location) == dayKey) {
-        (isRecordedDayCertain(value, location) ? matches : uncertain).add(key);
+        if (isRecordedDayCertain(value)) {
+          certain.add(key);
+        } else {
+          hasInferred = true;
+        }
       }
     }
-    return matches.isEmpty ? uncertain : matches;
+    return (certain: certain, hasInferred: hasInferred);
   }
 }

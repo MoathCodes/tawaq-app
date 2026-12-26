@@ -83,6 +83,15 @@ List<PrayerAlertTarget> scheduledPrayerAlertTargets({
     required DateTime scheduled,
     DateTime? nextAdhan,
   }) {
+    // Under the middle-of-the-night rule isha or its iqamah can meet fajr.
+    // Neither is announced once fajr has begun.
+    bool meetsFajr(DateTime alertTime) =>
+        prayer == Prayer.isha &&
+        nextAdhan != null &&
+        !alertTime.isBefore(nextAdhan);
+
+    if (meetsFajr(scheduled)) return;
+
     // Cap the catch-up at the next obligatory prayer's onset, unless the alert
     // itself falls at or after it, as a long iqamah offset can. That one keeps
     // the flat catch-up window.
@@ -99,13 +108,9 @@ List<PrayerAlertTarget> scheduledPrayerAlertTargets({
 
     targets.add(target(PrayerAlertKind.adhan, scheduled));
     final iqamahMinutes = prayerSettings.iqamahSettings[prayer] ?? 0;
-    if (iqamahMinutes > 0) {
-      targets.add(
-        target(
-          PrayerAlertKind.iqamah,
-          scheduled.add(Duration(minutes: iqamahMinutes)),
-        ),
-      );
+    final iqamah = scheduled.add(Duration(minutes: iqamahMinutes));
+    if (iqamahMinutes > 0 && !meetsFajr(iqamah)) {
+      targets.add(target(PrayerAlertKind.iqamah, iqamah));
     }
   }
 
@@ -131,9 +136,6 @@ List<PrayerAlertTarget> scheduledPrayerAlertTargets({
     for (var i = 0; i < obligatoryAlertPrayers.length; i++) {
       final prayer = obligatoryAlertPrayers[i];
       final scheduled = times.getTimesForPrayer(prayer, location);
-      // Under the middle-of-the-night rule isha can meet fajr. It is never
-      // announced once fajr has begun.
-      if (prayer == Prayer.isha && !scheduled.isBefore(nextFajr)) continue;
       addAdhanAndIqamah(
         prayer: prayer,
         prayerDayKey: prayerDayKey,

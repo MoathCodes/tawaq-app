@@ -48,18 +48,16 @@ int recordedDayKey(PrayerCompletion completion, Location location) {
 /// Whether [recordedDayKey] is certain for [completion].
 ///
 /// Older rows at 10:00 or 11:00 UTC are midnight in two inhabited zones a day
-/// apart. Such a row must not be merged into, or deleted with, another row.
-bool isRecordedDayCertain(PrayerCompletion completion, Location location) {
+/// apart, and the current timezone does not say which one recorded them. Such a
+/// row is shown on its likely day but never overwritten or deleted.
+bool isRecordedDayCertain(PrayerCompletion completion) {
   if (completion.dayKey != null) return true;
   final utc = completion.completionTime.toUtc();
-  final isShared =
-      (utc.hour == 10 || utc.hour == 11) &&
+  return !((utc.hour == 10 || utc.hour == 11) &&
       utc.minute == 0 &&
       utc.second == 0 &&
       utc.millisecond == 0 &&
-      utc.microsecond == 0;
-  if (!isShared) return true;
-  return TZDateTime.from(utc, location).hour == 0;
+      utc.microsecond == 0);
 }
 
 String completionGroupKey(PrayerCompletion completion, Location location) {
@@ -69,7 +67,7 @@ String completionGroupKey(PrayerCompletion completion, Location location) {
 
 /// Picks the canonical row for [prayer] on [dayKey] from [rows].
 ///
-/// Highest [PrayerCompletion.id] wins; tie-break by latest [completionTime].
+/// See [preferCanonicalCompletion] for which row wins.
 PrayerCompletion? pickCanonical(
   List<PrayerCompletion> rows, {
   required Prayer prayer,
@@ -84,6 +82,8 @@ PrayerCompletion? pickCanonical(
 }
 
 /// Returns one canonical row per `(calendar_day, prayer)` in [location].
+///
+/// A cleared prayer has no row in the result.
 List<PrayerCompletion> dedupeCompletions(
   List<PrayerCompletion> rows,
   Location location,
@@ -93,9 +93,10 @@ List<PrayerCompletion> dedupeCompletions(
     if (row.status == CompletionStatus.missed) continue;
     groups.putIfAbsent(completionGroupKey(row, location), () => []).add(row);
   }
-  return [
-    for (final group in groups.values) group.reduce(preferCanonicalCompletion),
-  ];
+  return groups.values
+      .map((group) => group.reduce(preferCanonicalCompletion))
+      .where((row) => row.status != CompletionStatus.none)
+      .toList();
 }
 
 /// Maps obligatory prayers to their canonical status on [dayKey].
@@ -134,11 +135,14 @@ Map<CompletionStatus, int> countDedupedStatuses(
   return counts;
 }
 
-/// Highest [PrayerCompletion.id] wins; tie-break by latest [completionTime].
+/// A row whose day is certain wins over one whose day is inferred. Then the
+/// highest [PrayerCompletion.id] wins; tie-break by latest [completionTime].
 PrayerCompletion preferCanonicalCompletion(
   PrayerCompletion a,
   PrayerCompletion b,
 ) {
+  final aCertain = isRecordedDayCertain(a);
+  if (aCertain != isRecordedDayCertain(b)) return aCertain ? a : b;
   final aId = a.id ?? -1;
   final bId = b.id ?? -1;
   if (aId != bId) {

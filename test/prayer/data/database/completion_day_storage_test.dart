@@ -79,21 +79,68 @@ void main() {
     await box.put(1, old(1, 20261010, samoa));
     await box.put(2, old(2, 20261011, losAngeles));
 
-    await database.repairDuplicates(losAngeles);
-    await database.insertOrUpdateCompletion(
-      fajrOn(20261011, losAngeles, CompletionStatus.late),
-      losAngeles,
-    );
-    expect((await box.get(1))!.status, CompletionStatus.jamaah);
-    expect((await box.get(2))!.status, CompletionStatus.late);
+    for (final zone in [losAngeles, getLocation('Pacific/Auckland')]) {
+      await database.repairDuplicates(zone);
+      await database.insertOrUpdateCompletion(
+        fajrOn(20261011, zone, CompletionStatus.late).copyWith(id: 1),
+        zone,
+      );
+      expect((await box.get(1))!.status, CompletionStatus.jamaah);
+      expect(
+        (await database.getCompletionsForDay(20261011, zone)).single.status,
+        CompletionStatus.late,
+      );
 
+      // Clearing twice, as the compact schedule does when a status is shown.
+      for (var i = 0; i < 2; i++) {
+        await database.deleteCompletionForPrayerOnDay(
+          Prayer.fajr,
+          20261011,
+          zone,
+        );
+        expect(await database.getCompletionsForDay(20261011, zone), isEmpty);
+      }
+      expect(
+        (await database.getCompletionsForDay(20261010, samoa)).single.id,
+        1,
+      );
+    }
+  });
+
+  test('an older shared row can be edited and cleared on its day', () async {
+    final hawaii = getLocation('Pacific/Honolulu');
+    await box.put(
+      1,
+      fajrOn(
+        20261010,
+        hawaii,
+        CompletionStatus.late,
+      ).copyWith(id: 1, dayKey: null),
+    );
+
+    await database.insertOrUpdateCompletion(
+      fajrOn(20261010, hawaii, CompletionStatus.jamaah).copyWith(id: 1),
+      hawaii,
+    );
+    expect(
+      (await database.getCompletionsForDay(20261010, hawaii)).single.status,
+      CompletionStatus.jamaah,
+    );
     await database.deleteCompletionForPrayerOnDay(
       Prayer.fajr,
-      20261011,
-      losAngeles,
+      20261010,
+      hawaii,
     );
-    expect(await box.getAllKeys(), [1]);
-    expect((await database.getCompletionsForDay(20261010, samoa)).single.id, 1);
+    expect(await database.getCompletionsForDay(20261010, hawaii), isEmpty);
+    await database.insertOrUpdateCompletion(
+      fajrOn(20261010, hawaii, CompletionStatus.onTime),
+      hawaii,
+    );
+    expect(
+      (await database.getCompletionsForDay(20261010, hawaii)).single.status,
+      CompletionStatus.onTime,
+    );
+    expect(await box.getAllKeys(), hasLength(2));
   });
 
   test('the day survives reopening, and older rows gain it on edit', () async {

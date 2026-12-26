@@ -82,6 +82,41 @@ void main() {
     );
   });
 
+  test('manual mode keeps asking until a timezone is chosen', () async {
+    final storage = Storage<String, String>.inMemory();
+    Object? lookupError;
+    final container = _container(
+      storage: storage,
+      timezoneLookup: () async {
+        if (lookupError case final error?) throw error;
+        return tz.getLocation('Etc/UTC');
+      },
+    );
+    addTearDown(container.dispose);
+    await container.read(prayerSettingsProvider.future);
+    final notifier = container.read(prayerSettingsProvider.notifier);
+    await notifier.applyLocationBundle(coordinates: Coordinates(51.5, -0.1));
+    PrayerSettings settings() =>
+        container.read(prayerSettingsProvider).requireValue;
+    expect(settings().isLocationReady, isTrue);
+
+    // The clocks change while the app is open, which exposes the false UTC.
+    lookupError = const FalseUtcTimezone('UTC', Duration(hours: 1));
+    await expectLater(
+      notifier.refreshSystemTimezone(),
+      throwsA(isA<FalseUtcTimezone>()),
+    );
+    expect(settings().timezoneResolved, isFalse);
+
+    notifier.useManualTimezone();
+    expect(settings().useSystemTimezone, isFalse);
+    expect(settings().timezoneResolved, isFalse);
+
+    await notifier.setSystemTimezone(tz.getLocation('Europe/London'));
+    expect(settings().isLocationReady, isTrue);
+    expect(settings().useSystemTimezone, isFalse);
+  });
+
   group('applyLocationBundle', () {
     test('commits coords + name + tz + auto in one state update', () async {
       final storage = Storage<String, String>.inMemory();
