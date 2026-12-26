@@ -52,12 +52,25 @@ Future<void> importLegacyStorage(
   final hasRunBefore = File(p.join(paths.logs.path, 'tawaq.log')).existsSync();
   if ((isMacOS ?? Platform.isMacOS) && !hasRunBefore) return;
 
-  final documents = await documentsDirectory();
+  final Directory documents;
+  try {
+    documents = await documentsDirectory();
+  } on MissingPlatformDirectoryException {
+    // Linux without `xdg-user-dir`. Beta.8 could not start there either.
+    return;
+  }
   if (_holdsProfile(documents)) await _copyBoxes(documents, paths.hive);
 }
 
-bool _holdsProfile(Directory directory) =>
-    File(p.join(directory.path, '${_userBoxes.first}.hive')).existsSync();
+/// Throws when the system denies access, which `existsSync` reports as missing.
+bool _holdsProfile(Directory directory) {
+  try {
+    File(p.join(directory.path, '${_userBoxes.first}.hive')).lengthSync();
+    return true;
+  } on PathNotFoundException {
+    return false;
+  }
+}
 
 /// Copies into a staging folder and renames it, so an interrupted import is
 /// repeated in full on the next launch.
