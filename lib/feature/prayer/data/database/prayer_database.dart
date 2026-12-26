@@ -185,7 +185,7 @@ class PrayerDatabase {
 
     for (final key in keys) {
       final value = await _box.get(key);
-      if (value == null) continue;
+      if (value == null || !isRecordedDayCertain(value, location)) continue;
       final groupKey = completionGroupKey(value, location);
       groups.putIfAbsent(groupKey, () => []).add((key: key, value: value));
     }
@@ -216,6 +216,8 @@ class PrayerDatabase {
     return removed;
   }
 
+  /// Rows whose day is only inferred are left out while a certain one exists,
+  /// so a change to one day cannot remove another day's record.
   Future<List<int>> _findAllMatchingKeys(
     Prayer prayer,
     int dayKey,
@@ -223,14 +225,15 @@ class PrayerDatabase {
   ) async {
     final keys = await _box.getAllKeys();
     final matches = <int>[];
+    final uncertain = <int>[];
     for (final key in keys) {
       final value = await _box.get(key);
       if (value != null &&
           value.prayer == prayer &&
           recordedDayKey(value, location) == dayKey) {
-        matches.add(key);
+        (isRecordedDayCertain(value, location) ? matches : uncertain).add(key);
       }
     }
-    return matches;
+    return matches.isEmpty ? uncertain : matches;
   }
 }

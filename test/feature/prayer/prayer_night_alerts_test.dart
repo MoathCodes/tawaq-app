@@ -135,17 +135,53 @@ void main() {
     final location = settings.location;
     final fired = await _runScheduler(
       settings: settings,
-      from: TZDateTime(location, 2026, 6, 21, 20),
-      to: TZDateTime(location, 2026, 6, 22, 2, 15),
+      from: TZDateTime(location, 2026, 5, 25, 20),
+      to: TZDateTime(location, 2026, 5, 26, 2, 15),
     );
 
     final adhan = of(fired, PrayerAlertKind.adhan, Prayer.isha).single;
-    expect(adhan.scheduledTime.day, 22);
-    expect(adhan.scheduledTime.hour, lessThan(2));
+    expect(adhan.scheduledTime.day, 26);
+    expect(adhan.scheduledTime.hour, 0);
+    expect(of(fired, PrayerAlertKind.adhan, Prayer.fajr), hasLength(1));
     expect(
       of(fired, PrayerAlertKind.iqamah, Prayer.isha).single.scheduledTime,
       adhan.scheduledTime.add(const Duration(minutes: 20)),
     );
+  });
+
+  test('isha that meets fajr never interrupts it', () async {
+    final settings = settingsFor(
+      'Europe/London',
+      london,
+      const MuslimWorldLeague(),
+    );
+    final location = settings.location;
+    final fired = await _runScheduler(
+      settings: settings,
+      from: TZDateTime(location, 2026, 6, 21, 23),
+      to: TZDateTime(location, 2026, 6, 22, 2, 15),
+    );
+
+    expect(of(fired, PrayerAlertKind.adhan, Prayer.fajr), hasLength(1));
+    expect(fired.where((e) => e.prayer == Prayer.isha), isEmpty);
+  });
+
+  test('fajr that falls before midnight fires once', () async {
+    final settings = settingsFor(
+      'Europe/Moscow',
+      Coordinates(67.4988, 64.0525),
+      const UmmAlQura(),
+    ).copyWith(iqamahSettings: {Prayer.fajr: 90});
+    final location = settings.location;
+    final fired = await _runScheduler(
+      settings: settings,
+      from: TZDateTime(location, 2026, 4, 10, 21),
+      to: TZDateTime(location, 2026, 4, 11, 3),
+    );
+
+    final adhan = of(fired, PrayerAlertKind.adhan, Prayer.fajr).single;
+    expect((adhan.scheduledTime.day, adhan.scheduledTime.hour), (10, 22));
+    expect(of(fired, PrayerAlertKind.iqamah, Prayer.fajr), hasLength(1));
   });
 
   test('middle of the night before 00:00 fires on every night', () async {
@@ -212,6 +248,19 @@ void main() {
         expect(timeline.fajrTomorrow.day, day + 1);
       });
     }
+
+    test('the next adhan after midnight is the isha still ahead', () {
+      final location = getLocation('Europe/London');
+      final glance = resolveNextAdhanGlance(
+        PrayerDaySnapshot(
+          now: TZDateTime(location, 2026, 5, 26, 0, 5),
+          location: location,
+          bundle: bundleAtMidnight(5, 26),
+        ),
+      )!;
+      expect(glance.prayer, Prayer.isha);
+      expect((glance.adhanTime.day, glance.adhanTime.hour), (26, 0));
+    });
 
     test('the fajr countdown accounts for the clock change', () {
       final location = getLocation('Europe/London');
