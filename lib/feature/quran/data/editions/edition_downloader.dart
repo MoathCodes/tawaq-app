@@ -232,6 +232,8 @@ class EditionDownloader {
       yield* _fetch(release, source);
       yield null;
       await _convert(edition, release, source, pack);
+      // A download cancelled meanwhile ends here instead of being installed.
+      yield null;
       await _store.install(edition.id, pack);
     } on FileSystemException catch (error) {
       throw EditionDownloadException(.storage, error);
@@ -290,8 +292,8 @@ class EditionDownloader {
     final (id, publisher) = (edition.id, edition.publisher);
     final (version, digest) = (release.version, release.sha256);
     final (sourcePath, packPath) = (source.path, pack.path);
-    // Classical books do not comment on every ayah; the others must be whole.
-    final minimumAyat = publisher == .quranpedia ? 1 : quranAyahCount;
+    // Books do not comment on every ayah; a translation must be whole.
+    final minimumAyat = edition.kind == .tafsir ? 1 : quranAyahCount;
     try {
       await Isolate.run(() async {
         if (digest != null) {

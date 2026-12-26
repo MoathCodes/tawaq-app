@@ -106,6 +106,7 @@ class EditionLibraryState {
 @Riverpod(keepAlive: true)
 class EditionLibrary extends _$EditionLibrary {
   final _running = <String, StreamSubscription<double?>>{};
+  final _removing = <String>{};
 
   @override
   Future<EditionLibraryState> build() async {
@@ -135,7 +136,8 @@ class EditionLibrary extends _$EditionLibrary {
   /// Downloads [edition], or its newest version when it is already here.
   void download(QuranEdition edition) {
     final id = edition.id;
-    if (_running.containsKey(id) || !state.hasValue) return;
+    if (_running.containsKey(id) || _removing.contains(id)) return;
+    if (!state.hasValue) return;
     _setTransfer(id, const EditionTransferRunning(0));
     _running[id] = ref
         .read(editionDownloaderProvider)
@@ -174,23 +176,42 @@ class EditionLibrary extends _$EditionLibrary {
 
   /// Stops a running download, or dismisses a failed one.
   void cancel(QuranEdition edition) {
-    final subscription = _running.remove(edition.id);
-    if (subscription != null) unawaited(subscription.cancel());
+    if (_removing.contains(edition.id)) return;
+    unawaited(_stop(edition.id));
     _setTransfer(edition.id, null);
   }
 
-  /// Deletes the downloaded copy of [edition].
+  /// Completes once the download of [id] can no longer install anything.
+  Future<void> _stop(String id) async {
+    try {
+      await _running.remove(id)?.cancel();
+    } on EditionDownloadException {
+      // It failed while it was being stopped.
+    }
+  }
+
+  /// Deletes the downloaded copy of [edition], and stops its running update.
+  ///
+  /// The update shows as running until the copy is gone, and no other starts.
   Future<void> remove(QuranEdition edition) async {
-    final store = ref.read(editionStoreProvider);
-    await store.remove(edition.id);
-    final installed = await store.installed();
-    _update(
-      (s) => s.copyWith(
-        installed: installed,
-        updates: {...s.updates}..remove(edition.id),
-        withdrawn: {...s.withdrawn}..remove(edition.id),
-      ),
-    );
+    final id = edition.id;
+    if (!_removing.add(id)) return;
+    try {
+      await _stop(id);
+      final store = ref.read(editionStoreProvider);
+      await store.remove(id);
+      final installed = await store.installed();
+      _update(
+        (s) => s.copyWith(
+          installed: installed,
+          updates: {...s.updates}..remove(id),
+          withdrawn: {...s.withdrawn}..remove(id),
+        ),
+      );
+    } finally {
+      _removing.remove(id);
+      _setTransfer(id, null);
+    }
   }
 
   /// Asks the publishers whether anything readable here has a newer version.
@@ -223,6 +244,18 @@ class EditionLibrary extends _$EditionLibrary {
     }
     _update((s) => s.copyWith(updates: updates, withdrawn: withdrawn));
   }
+}
+
+/// The version of [edition] the reader sees now.
+///
+/// Null when the edition has not been downloaded.
+@riverpod
+Future<String?> editionVersion(Ref ref, QuranEdition edition) async {
+  final downloaded = await ref.watch(
+    editionLibraryProvider.selectAsync((s) => s.installed[edition.id]?.version),
+  );
+  if (downloaded != null || !edition.isBundled) return downloaded;
+  return ref.read(editionStoreProvider).version(edition);
 }
 
 /// The passages of [edition] for one ayah, re-read when the edition changes.

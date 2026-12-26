@@ -5370,6 +5370,12 @@ abstract class AppLocalizations {
   /// **'Quranpedia'**
   String get editionPublisherQuranpedia;
 
+  /// No description provided for @editionVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String editionVersion(String version);
+
   /// No description provided for @editionAuthorDied.
   ///
   /// In en, this message translates to:

@@ -3099,6 +3099,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editionPublisherQuranpedia => 'Quranpedia';
 
   @override
+  String editionVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String editionAuthorDied(String author, int year) {
     return '$author (d. $year AH)';
   }

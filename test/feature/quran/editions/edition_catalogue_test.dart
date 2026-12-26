@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_pack.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
@@ -66,6 +67,43 @@ void main() {
       }
     });
   }
+
+  test('hosted books are the files the app expects', () async {
+    for (final edition in all.where((e) => e.hostedVersion != null)) {
+      final path = 'content/editions/${edition.id}-${edition.hostedVersion}.db';
+      final bytes = File(path).readAsBytesSync();
+      expect('${sha256.convert(bytes)}', edition.sha256, reason: path);
+      expect(bytes, hasLength(edition.bytes));
+      final pack = EditionPack.open(path);
+      addTearDown(pack.close);
+      expect(pack.version, edition.hostedVersion);
+    }
+  });
+
+  test('the grammar of one ayah never shows on another', () {
+    final edition = QuranEditions.byId('irab')!;
+    final pack = EditionPack.open(
+      'content/editions/irab-${edition.hostedVersion}.db',
+    );
+    addTearDown(pack.close);
+    // The publisher's file repeats the text of 36:70 at 36:69.
+    expect(pack.read(36, 69), isEmpty);
+    final next = pack.read(36, 70).single;
+    expect((next.firstAya, next.lastAya), (70, 70));
+    expect(next.text, contains('(70)'));
+  });
+
+  test('a QuranEnc translation names who issued it, as its terms ask', () {
+    for (final edition in all.where((e) => e.publisher == .quranEnc)) {
+      for (final isArabic in [true, false]) {
+        expect(
+          edition.credit(isArabic: isArabic)?.trim(),
+          isNotEmpty,
+          reason: edition.id,
+        );
+      }
+    }
+  });
 
   test('a publisher note never shows as the words of the author', () {
     List<EditionPassage> read(String id, int sura, int aya) {

@@ -1536,6 +1536,14 @@
   "editionPublisherKingFahd": "King Fahd Quran Complex",
   "editionPublisherTafsirCenter": "Tafsir Center",
   "editionPublisherQuranpedia": "Quranpedia",
+  "editionVersion": "Version {version}",
+  "@editionVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "editionAuthorDied": "{author} (d. {year} AH)",
   "@editionAuthorDied": {
     "placeholders": {

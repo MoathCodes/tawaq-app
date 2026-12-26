@@ -34,6 +34,11 @@ def quote(text):
     return "'" + text.replace('\\', '\\\\').replace("'", "\\'").replace('$', '\\$') + "'"
 
 
+def credit(row):
+    """The publisher's own words. Republishing requires naming it."""
+    return quote(re.sub(r'\s+', ' ', row['description']).strip())
+
+
 def main():
     english, arabic = load(sys.argv[1]), {r['key']: r for r in load(sys.argv[2])}
     out = ["import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';", '',
@@ -51,6 +56,8 @@ def main():
                 f'    englishName: {quote(name or language)},',
                 f'    arabicLanguage: {quote(ar_language)},',
                 f'    englishLanguage: {quote(language)},',
+                f"    arabicCredit: {credit(arabic[key])},",
+                f"    englishCredit: {credit(row)},",
                 f"    languageCode: {quote(row['language_iso_code'])},",
                 f"    isRtl: {'true' if row['direction'] == 'rtl' else 'false'},",
                 f"    bytes: {row['csv_size']},", '  ),']

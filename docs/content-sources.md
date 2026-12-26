@@ -75,6 +75,13 @@ reads them as the author's words. Where a neighbouring passage covers the ayah
 (27 in Ibn Kathir, 7 in As-Sa'di), the app opens that passage; `NOTICES` in the
 build script lists each one. For the others the app says it has no tafsir.
 
+The grammar book has nothing for 36:69. The publisher's file repeats the text of
+36:70 there, so the build leaves it out (`MISPLACED` in the build script).
+
+QuranEnc allows republishing only with the publisher, QuranEnc.com and the
+version named. The library and the study panel show all three, in QuranEnc's own
+words.
+
 Quranpedia does not state which printed edition its text of Muqatil follows.
 
 Two labels were wrong before December 2026. The Urdu text was labelled
@@ -89,7 +96,7 @@ label; it is now the Ministry of Religious Affairs translation from QuranEnc.
 
 ### Chinese font
 
-`NotoSansSC.ttf` holds only the characters the bundled Chinese text uses plus
+`NotoSansSC.ttf` holds only the characters both Chinese translations use plus
 GB 2312, which takes it from 17.7 MB to 4.1 MB.
-`tool/content/subset_chinese_font.py` makes it. Run it again after changing the
-Chinese text.
+`tool/content/subset_chinese_font.py` makes it. Run it again after
+changing a Chinese text or offering another one.

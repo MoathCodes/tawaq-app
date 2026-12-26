@@ -147,13 +147,13 @@
       "sha256": "7d6ae73b40b670006123ffe3259ddc9492e7ceabfc5ade129867f17bba6206b3"
     },
     {
-      "path": "content/editions/irab-2026-12-26.db",
+      "path": "content/editions/irab-2026-12-26.2.db",
       "edition": "Grammar of the Quran (I‘rab)",
       "publisher": "tafsirCenter",
       "source": "https://tafsir.net",
-      "source_version": "2026-12-26",
+      "source_version": "2026-12-26.2",
       "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
-      "sha256": "207d5dfcb75f37231024ca91bc9015de31d2e4e10e7e9b735202956107d1a0c9"
+      "sha256": "9de067591564c44ee0ad787f39c4926895bcd2b9dfd2967fb5751e8249cb6482"
     },
     {
       "path": "content/editions/jamiAlBayan-2026-12-26.db",
