@@ -315,6 +315,10 @@ void main() {
 
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(service.state, isA<PlaybackBuffering>());
+
+      handles.buffering.add(false);
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackPlaying>());
     });
   });
 }

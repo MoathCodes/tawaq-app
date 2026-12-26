@@ -20,7 +20,7 @@ const kAudioDefaultFadeIn = Duration(milliseconds: 800);
 const kAudioDefaultFadeOut = Duration(milliseconds: 500);
 
 /// Linux MPRIS `.desktop` basename for Tawaq (see install script).
-const kMediaSessionDesktopEntry = 'flutter-tawaq';
+const kMediaSessionDesktopEntry = 'tawaq';
 
 /// Stable MPRIS / SMTC app identity. Must be set on the first
 /// [Player.setMediaSession] call — mpv_audio_kit locks the bus name at enable.
@@ -165,8 +165,8 @@ class TawaqAudioService {
             break;
         }
       }),
-      _player.stream.buffering.listen((_) => _emitBuffering()),
-      _player.stream.pausedForCache.listen((_) => _emitBuffering()),
+      _player.stream.buffering.listen(_onBuffering),
+      _player.stream.pausedForCache.listen(_onBuffering),
       _player.stream.position.listen(_refreshLeaseKeepAliveFromPlayback),
     ]);
     _stateController.add(_state);
@@ -310,11 +310,15 @@ class TawaqAudioService {
     );
   }
 
-  void _emitBuffering() {
+  // ignore: avoid_positional_boolean_parameters
+  void _onBuffering(bool stalled) {
     final track = _activeTrack;
-    if (track != null && !_trackCompleted) {
+    if (track == null || _trackCompleted) return;
+    if (stalled) {
       _refreshLeaseKeepAlive();
       _emit(PlaybackBuffering(track));
+    } else if (_state is PlaybackBuffering) {
+      _emitState();
     }
   }
 
@@ -581,7 +585,7 @@ class TawaqAudioService {
       await _applyMediaSessionForTrack(track);
       if (session != _session) return;
       if (fadeIn > Duration.zero) {
-        unawaited(_fadeVolume(from: 0, to: _targetVolume, duration: fadeIn));
+        unawaited(_fadeVolume(from: 0, duration: fadeIn));
       }
       await _player.play();
       if (session != _session) return;
@@ -652,10 +656,13 @@ class TawaqAudioService {
   /// Waits for mpv's post-load [PlayerStream.seekCompleted] before issuing
   /// [Player.seek], then waits for the seek landing before calling [play].
   /// Returns without playing when another open, [stop] or [release] replaces it.
+  ///
+  /// With [startPaused] the track is ready at [start] but makes no sound.
   Future<void> openAndSeekTo(
     AudioTrack track, {
     Duration? start,
     Duration fadeIn = kAudioDefaultFadeIn,
+    bool startPaused = false,
     String? owner,
   }) async {
     final effectiveOwner = owner ?? _leases.currentOwner ?? 'unknown';
@@ -705,12 +712,19 @@ class TawaqAudioService {
           name: kRecitationSeekLogName,
         );
       }
-      if (fadeIn > Duration.zero) {
-        unawaited(_fadeVolume(from: 0, to: _targetVolume, duration: fadeIn));
+      if (startPaused) {
+        await _player.setVolume(_targetVolume);
+      } else {
+        if (fadeIn > Duration.zero) {
+          unawaited(_fadeVolume(from: 0, duration: fadeIn));
+        }
+        await _player.play();
       }
-      await _player.play();
       if (session != _session) return;
-      developer.log('openAndSeekTo play', name: kRecitationSeekLogName);
+      developer.log(
+        'openAndSeekTo done paused=$startPaused',
+        name: kRecitationSeekLogName,
+      );
       _emitState();
     } on Object catch (error) {
       if (session != _session) return;
@@ -858,30 +872,32 @@ class TawaqAudioService {
 
   /// Ramps the player volume from [from] to [to] over [duration].
   ///
+  /// Without [to] it lands on the volume the user has set by then, which can
+  /// change during the ramp.
+  ///
   /// Cancel always settles the returned Future (via [_cancelFade]) so callers
   /// that `await` a fade never hang when a superseding play/stop/error cancels.
   Future<void> _fadeVolume({
     required double from,
-    required double to,
     required Duration duration,
+    double? to,
   }) async {
     _cancelFade();
     final start = from.clamp(0, 100).toDouble();
-    final end = to.clamp(0, 100).toDouble();
+    double end() => (to ?? _targetVolume).clamp(0, 100).toDouble();
     _actualVolume = start;
     await _player.setVolume(start);
-    if (duration <= Duration.zero || start == end) {
-      _actualVolume = end;
-      await _player.setVolume(end);
+    if (duration <= Duration.zero || start == end()) {
+      _actualVolume = end();
+      await _player.setVolume(_actualVolume);
       return;
     }
     final steps = (duration.inMilliseconds / _fadeStep.inMilliseconds).ceil();
-    final delta = (end - start) / steps;
     final done = Completer<void>();
     var i = 0;
     final timer = Timer.periodic(_fadeStep, (timer) {
       i++;
-      final value = i >= steps ? end : start + delta * i;
+      final value = i >= steps ? end() : start + (end() - start) * i / steps;
       _actualVolume = value.clamp(0, 100).toDouble();
       unawaited(_player.setVolume(_actualVolume));
       if (i >= steps) {
@@ -929,9 +945,6 @@ class TawaqAudioService {
 
   /// Remaining A-B loop iterations (null when no loop or infinite).
   Stream<int?> get remainingAbLoopsStream => _player.stream.remainingAbLoops;
-
-  /// Sets the native repeat mode ([Loop.off], [Loop.file], [Loop.playlist]).
-  Future<void> setLoop(Loop loop) => _player.setLoop(loop);
 
   /// Enables or disables prefetching the next playlist entry during
   /// playback.
