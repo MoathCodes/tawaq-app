@@ -51,19 +51,19 @@ Beta releases are available for macOS, Windows, and Linux. Download the right pa
 | Windows | EXE installer |
 | Linux | DEB, RPM, Arch, and portable x64 ZIP packages |
 
-Beta releases are unsigned, so your operating system may show a warning on first launch. On macOS, move the app to Applications and use the context menu to open it if warned. On Windows, review the SmartScreen warning before continuing with the installer.
+Beta releases are unsigned, so your operating system may show a warning on first launch. On macOS, move the app to Applications and open it once. If macOS blocks it, go to System Settings → Privacy & Security and choose Open Anyway. On Windows, review the SmartScreen warning before continuing with the installer.
 
-For other Linux distributions, extract the ZIP and run `./install.sh`. The installer adds required runtime dependencies only when needed.
+For other Linux distributions, extract the ZIP and run `./install.sh`. The installer adds required runtime dependencies only when needed. All Linux packages need glibc 2.38 or newer: Ubuntu 24.04, Debian 13, Fedora 39, or later.
 
 ### Quick install
 
-On macOS and Linux, install the latest beta with:
+On macOS and Linux, install the latest stable release, or the newest beta while there is no stable release yet, with:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MoathCodes/tawaq-app/acbaf6ec7836a5248d90fb3ba86f1031fbdfab65/website/public/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/MoathCodes/tawaq-app/1284a735eba297bc233280cd891ec5d0a872bca4/website/public/install.sh | bash
 ```
 
-The bootstrap is pinned to [a published repository commit](https://github.com/MoathCodes/tawaq-app/blob/acbaf6ec7836a5248d90fb3ba86f1031fbdfab65/website/public/install.sh), then verifies the release archive against its published SHA-256 checksum before running it. On macOS, it installs Tawaq in `~/Applications` and removes quarantine from that Tawaq copy only, so you do not need the extra Finder steps. On Linux, it installs in `~/.local/opt/tawaq` and asks for a password only when the bundle's library check proves a required system library is missing.
+The bootstrap is pinned to [a published repository commit](https://github.com/MoathCodes/tawaq-app/blob/1284a735eba297bc233280cd891ec5d0a872bca4/website/public/install.sh), then verifies the release archive against its published SHA-256 checksum before running it. On macOS, it installs Tawaq in `~/Applications` and removes quarantine from that Tawaq copy only, so you do not need the extra Finder steps. On Linux, it installs in `~/.local/opt/tawaq` and asks for a password only when the bundle's library check proves a required system library is missing.
 
 Prefer an inspectable install? Download the matching ZIP from the releases page, extract it, and run `./install.sh`. The installer supports `--uninstall` and replaces a previous app installation without deleting your data.
 
