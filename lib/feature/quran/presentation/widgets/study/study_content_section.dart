@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/feature/quran/data/models/translation.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
 import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/editions/edition_download_control.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -98,6 +98,8 @@ class StudyContentSection<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.sourceSelector,
     required this.contentBuilder,
+    required this.missingBuilder,
+    this.isEmpty,
     super.key,
   });
 
@@ -110,8 +112,14 @@ class StudyContentSection<T> extends StatelessWidget {
   /// Message shown on load error.
   final String errorMessage;
 
-  /// Message shown when content is null.
+  /// Message shown when the edition has nothing on this ayah.
   final String emptyMessage;
+
+  /// Whether loaded content holds nothing to show.
+  final bool Function(T data)? isEmpty;
+
+  /// Shown when the content is null because it is not downloaded.
+  final Widget Function() missingBuilder;
 
   /// Source picker shown above content (tafsir/translation selector).
   final Widget sourceSelector;
@@ -134,18 +142,23 @@ class StudyContentSection<T> extends StatelessWidget {
         ],
       ),
       error: (_, _) => _statusColumn(
-        context: context,
-        typography: typography,
-        colors: colors,
-        message: errorMessage,
+        context,
+        _messagePlaceholder(typography, colors, errorMessage),
       ),
       data: (data) {
         if (data == null) {
           return _statusColumn(
-            context: context,
-            typography: typography,
-            colors: colors,
-            message: emptyMessage,
+            context,
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: missingBuilder(),
+            ),
+          );
+        }
+        if (isEmpty?.call(data) ?? false) {
+          return _statusColumn(
+            context,
+            _messagePlaceholder(typography, colors, emptyMessage),
           );
         }
 
@@ -191,20 +204,10 @@ class StudyContentSection<T> extends StatelessWidget {
     );
   }
 
-  Widget _statusColumn({
-    required BuildContext context,
-    required FTypography typography,
-    required FColors colors,
-    required String message,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _selectorHeader(context, sourceSelector),
-        _messagePlaceholder(typography, colors, message),
-      ],
-    );
-  }
+  Widget _statusColumn(BuildContext context, Widget status) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [_selectorHeader(context, sourceSelector), status],
+  );
 
   Widget _selectorHeader(BuildContext context, Widget selector) {
     final colors = context.theme.colors;
@@ -245,7 +248,7 @@ class TranslationAccordionSection extends ConsumerWidget {
   final int aya;
 
   /// Active translation source from persisted settings.
-  final TranslationId source;
+  final QuranEdition source;
 
   /// Whether the translation accordion is expanded and should fetch content.
   final bool enabled;
@@ -262,22 +265,22 @@ class TranslationAccordionSection extends ConsumerWidget {
     final sectionMinHeight = narrowPanel ? 72.0 : 120.0;
 
     final translationAsync = enabled
-        ? ref.watch(ayahTranslationRowProvider(source, sura, aya))
-        : const AsyncData<Translation?>(null);
+        ? ref.watch(ayahTranslationProvider(source, sura, aya))
+        : const AsyncData<AyahTranslation?>(AyahTranslation(text: ''));
 
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: sectionMinHeight),
       child: LayoutBuilder(
-        builder: (context, constraints) => StudyContentSection<Translation?>(
+        builder: (context, constraints) => StudyContentSection<AyahTranslation>(
           asyncValue: translationAsync,
-          contentKey: '${source.name}-$sura-$aya',
+          contentKey: '${source.id}-$sura-$aya',
           errorMessage: l10n.errorLoadingTranslation,
           emptyMessage: l10n.noTranslationAvailable,
-          // The accordion title already names this section. Keep the select
-          // compact while QuranSemantics retains its explicit field name.
-          sourceSelector: const TranslationSourceSelector(showLabel: false),
+          isEmpty: (translation) => translation.text.isEmpty,
+          missingBuilder: () => EditionDownloadPrompt(edition: source),
+          sourceSelector: const TranslationSourceSelector(),
           contentBuilder: (translation) => TranslationProse(
-            translation: translation!,
+            translation: translation,
             source: source,
             style: StudyPanelTextStyles.translation(
               context: context,
@@ -293,7 +296,7 @@ class TranslationAccordionSection extends ConsumerWidget {
   }
 }
 
-/// Renders a translation without changing its source punctuation or content.
+/// Renders a translation and the translator's footnotes.
 ///
 /// Direction comes from the selected edition's metadata rather than the
 /// interface locale or the first character of the translation.
@@ -306,28 +309,46 @@ class TranslationProse extends StatelessWidget {
     super.key,
   });
 
-  /// Translation row returned by the bundled source database.
-  final Translation translation;
+  /// The translated ayah.
+  final AyahTranslation translation;
 
   /// Selected source metadata.
-  final TranslationId source;
+  final QuranEdition source;
 
   /// Source-aware prose style.
   final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final textDirection = source.direction == TranslationDirection.rtl
-        ? TextDirection.rtl
-        : TextDirection.ltr;
+    final textDirection = source.isRtl ? TextDirection.rtl : TextDirection.ltr;
+    final notes = translation.notes;
     return Directionality(
       key: const ValueKey('translation-prose-direction'),
       textDirection: textDirection,
-      child: ScopedSelectableText(
-        translation.translation,
-        style: style,
-        textAlign: TextAlign.start,
-        textDirection: textDirection,
+      child: DesktopSelectionDocument(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ScopedSelectableText(
+              translation.text,
+              style: style,
+              textAlign: TextAlign.start,
+              textDirection: textDirection,
+            ),
+            if (notes != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              ScopedSelectableText(
+                notes,
+                style: style.copyWith(
+                  fontSize: (style.fontSize ?? 16) * 0.85,
+                  color: context.theme.colors.mutedForeground,
+                ),
+                textAlign: TextAlign.start,
+                textDirection: textDirection,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

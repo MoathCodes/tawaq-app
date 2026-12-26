@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 
 /// Typography helpers for Quran study-panel prose (tafsir and translations).
@@ -47,7 +47,7 @@ abstract final class StudyPanelTextStyles {
     required BuildContext context,
     required FTypography typography,
     required FColors colors,
-    required TranslationId source,
+    required QuranEdition source,
     double? containerWidth,
   }) {
     final base = containerWidth != null
@@ -61,10 +61,22 @@ abstract final class StudyPanelTextStyles {
         : typography.body.md;
     final style = base.copyWith(
       color: colors.foreground,
-      height: source == TranslationId.urdu ? 2.0 : 1.6,
+      height: source.languageCode == 'ur' ? 2.0 : 1.6,
       fontStyle: FontStyle.normal,
     );
-    final fontFamily = source.fontFamily;
+    final fontFamily = fontFor(source.languageCode);
     return fontFamily == null ? style : style.copyWith(fontFamily: fontFamily);
   }
+
+  /// Bundled font for a language whose letters the app's own font lacks.
+  ///
+  /// Null keeps the app's font, which falls back to the system's.
+  static String? fontFor(String languageCode) => switch (languageCode) {
+    'bn' || 'as' => FontFamily.notoSansBengali,
+    'zh' || 'ja' => FontFamily.notoSansSC,
+    'ru' || 'ky' || 'tg' || 'uz' || 'mk' || 'sr' || 'vi' || 'yo' =>
+      FontFamily.notoSans,
+    'ur' => FontFamily.notoNastaliqUrdu,
+    _ => null,
+  };
 }

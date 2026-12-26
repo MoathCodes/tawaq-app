@@ -5273,6 +5273,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get notificationsSummaryDisabled;
+
+  /// No description provided for @editionLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsirs and translations'**
+  String get editionLibraryTitle;
+
+  /// No description provided for @editionMoreTafsirs.
+  ///
+  /// In en, this message translates to:
+  /// **'More tafsirs'**
+  String get editionMoreTafsirs;
+
+  /// No description provided for @editionMoreTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'More translations'**
+  String get editionMoreTranslations;
+
+  /// No description provided for @editionTafsirsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsirs'**
+  String get editionTafsirsTab;
+
+  /// No description provided for @editionTranslationsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get editionTranslationsTab;
+
+  /// No description provided for @editionSearchTafsirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by book or author'**
+  String get editionSearchTafsirs;
+
+  /// No description provided for @editionSearchTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by language or translator'**
+  String get editionSearchTranslations;
+
+  /// No description provided for @editionNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No book matches your search'**
+  String get editionNoMatches;
+
+  /// No description provided for @tafsirCategoryBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Brief'**
+  String get tafsirCategoryBrief;
+
+  /// No description provided for @tafsirCategoryNarrated.
+  ///
+  /// In en, this message translates to:
+  /// **'By narration'**
+  String get tafsirCategoryNarrated;
+
+  /// No description provided for @tafsirCategoryComprehensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Comprehensive'**
+  String get tafsirCategoryComprehensive;
+
+  /// No description provided for @tafsirCategorySciences.
+  ///
+  /// In en, this message translates to:
+  /// **'Words, grammar and occasions of revelation'**
+  String get tafsirCategorySciences;
+
+  /// No description provided for @editionPublisherKingFahd.
+  ///
+  /// In en, this message translates to:
+  /// **'King Fahd Quran Complex'**
+  String get editionPublisherKingFahd;
+
+  /// No description provided for @editionPublisherTafsirCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tafsir Center'**
+  String get editionPublisherTafsirCenter;
+
+  /// No description provided for @editionPublisherQuranpedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Quranpedia'**
+  String get editionPublisherQuranpedia;
+
+  /// No description provided for @editionAuthorDied.
+  ///
+  /// In en, this message translates to:
+  /// **'{author} (d. {year} AH)'**
+  String editionAuthorDied(String author, int year);
+
+  /// No description provided for @editionDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get editionDownload;
+
+  /// No description provided for @editionDownloadSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ({size})'**
+  String editionDownloadSize(String size);
+
+  /// No description provided for @editionDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String editionDownloading(int percent);
+
+  /// No description provided for @editionPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing'**
+  String get editionPreparing;
+
+  /// No description provided for @editionUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get editionUse;
+
+  /// No description provided for @editionInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get editionInUse;
+
+  /// No description provided for @editionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get editionUpdate;
+
+  /// No description provided for @editionCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get editionCheckUpdates;
+
+  /// No description provided for @editionUpdatesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Everything is up to date} =1{1 update available} other{{count} updates available}}'**
+  String editionUpdatesFound(int count);
+
+  /// No description provided for @editionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get editionDelete;
+
+  /// No description provided for @editionDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be deleted'**
+  String get editionDeleteFailed;
+
+  /// No description provided for @editionDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name} from this computer? You can download it again.'**
+  String editionDeleteConfirm(String name);
+
+  /// No description provided for @editionDeleteUpdateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the downloaded update of {name}? The version that came with the app will be used.'**
+  String editionDeleteUpdateConfirm(String name);
+
+  /// No description provided for @editionNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not on this computer yet. Download it once and read it without internet.'**
+  String editionNotDownloaded(String name);
+
+  /// No description provided for @editionFailedOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the publisher. Check your internet connection and try again.'**
+  String get editionFailedOffline;
+
+  /// No description provided for @editionFailedUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher\'s site did not provide the file. Try again later.'**
+  String get editionFailedUnavailable;
+
+  /// No description provided for @editionFailedWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher no longer offers this book.'**
+  String get editionFailedWithdrawn;
+
+  /// No description provided for @editionFailedDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file arrived damaged, so it was not installed. Try again.'**
+  String get editionFailedDamaged;
+
+  /// No description provided for @editionFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved. Check that the disk has free space.'**
+  String get editionFailedStorage;
+
+  /// No description provided for @editionWithdrawnNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The publisher has taken this book down. Please delete your copy.'**
+  String get editionWithdrawnNote;
+
+  /// No description provided for @tafsirCoversAyat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ayat {first} to {last}'**
+  String tafsirCoversAyat(int first, int last);
+
+  /// No description provided for @tafsirPrintedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Vol. {volume}, p. {page}'**
+  String tafsirPrintedPlace(int volume, int page);
+
+  /// No description provided for @tafsirPrintedPage.
+  ///
+  /// In en, this message translates to:
+  /// **'p. {page}'**
+  String tafsirPrintedPage(int page);
+
+  /// No description provided for @tafsirFootnotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Footnotes'**
+  String get tafsirFootnotes;
+
+  /// No description provided for @tafsirContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get tafsirContinueReading;
+
+  /// No description provided for @tafsirOpenReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in full view'**
+  String get tafsirOpenReader;
+
+  /// No description provided for @tafsirCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with another tafsir'**
+  String get tafsirCompare;
+
+  /// No description provided for @tafsirCompareClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close comparison'**
+  String get tafsirCompareClose;
 }
 
 class _AppLocalizationsDelegate

@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:tawaq/core/layout/side_panel_ui_state.dart';
-import 'package:tawaq/feature/quran/domain/models/quran_content_source_converter.dart';
-import 'package:tawaq/feature/quran/domain/models/tafsir_source.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 part 'quran_ui_models.freezed.dart';
@@ -135,12 +134,12 @@ abstract class QuranScreenState with _$QuranScreenState {
     @Default(QuranReadingLayout.studyMode) QuranReadingLayout layout,
     @Default(true) bool tafsirEnabled,
     @Default(true) bool translationEnabled,
-    @TranslationIdConverter()
-    @Default(TranslationId.saheehInternational)
-    TranslationId selectedTranslation,
-    @TafsirIdConverter()
-    @Default(TafsirId.tafseerMouaser)
-    TafsirId selectedTafsir,
+    @TranslationEditionConverter()
+    @Default(kDefaultTranslation)
+    QuranEdition selectedTranslation,
+    @TafsirEditionConverter()
+    @Default(kDefaultTafsir)
+    QuranEdition selectedTafsir,
     @Default(SidePanelDefaults.quranRatio) double sidePanelRatio,
     @Default(SidePanelDefaults.collapsed) bool sidePanelCollapsed,
     @JsonKey(fromJson: studyPanelTabFromJson)

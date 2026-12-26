@@ -3018,4 +3018,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'Off';
+
+  @override
+  String get editionLibraryTitle => 'Tafsirs and translations';
+
+  @override
+  String get editionMoreTafsirs => 'More tafsirs';
+
+  @override
+  String get editionMoreTranslations => 'More translations';
+
+  @override
+  String get editionTafsirsTab => 'Tafsirs';
+
+  @override
+  String get editionTranslationsTab => 'Translations';
+
+  @override
+  String get editionSearchTafsirs => 'Search by book or author';
+
+  @override
+  String get editionSearchTranslations => 'Search by language or translator';
+
+  @override
+  String get editionNoMatches => 'No book matches your search';
+
+  @override
+  String get tafsirCategoryBrief => 'Brief';
+
+  @override
+  String get tafsirCategoryNarrated => 'By narration';
+
+  @override
+  String get tafsirCategoryComprehensive => 'Comprehensive';
+
+  @override
+  String get tafsirCategorySciences =>
+      'Words, grammar and occasions of revelation';
+
+  @override
+  String get editionPublisherKingFahd => 'King Fahd Quran Complex';
+
+  @override
+  String get editionPublisherTafsirCenter => 'Tafsir Center';
+
+  @override
+  String get editionPublisherQuranpedia => 'Quranpedia';
+
+  @override
+  String editionAuthorDied(String author, int year) {
+    return '$author (d. $year AH)';
+  }
+
+  @override
+  String get editionDownload => 'Download';
+
+  @override
+  String editionDownloadSize(String size) {
+    return 'Download ($size)';
+  }
+
+  @override
+  String editionDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get editionPreparing => 'Preparing';
+
+  @override
+  String get editionUse => 'Use';
+
+  @override
+  String get editionInUse => 'In use';
+
+  @override
+  String get editionUpdate => 'Update';
+
+  @override
+  String get editionCheckUpdates => 'Check for updates';
+
+  @override
+  String editionUpdatesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates available',
+      one: '1 update available',
+      zero: 'Everything is up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionDelete => 'Delete download';
+
+  @override
+  String get editionDeleteFailed => 'The file could not be deleted';
+
+  @override
+  String editionDeleteConfirm(String name) {
+    return 'Delete $name from this computer? You can download it again.';
+  }
+
+  @override
+  String editionDeleteUpdateConfirm(String name) {
+    return 'Delete the downloaded update of $name? The version that came with the app will be used.';
+  }
+
+  @override
+  String editionNotDownloaded(String name) {
+    return '$name is not on this computer yet. Download it once and read it without internet.';
+  }
+
+  @override
+  String get editionFailedOffline =>
+      'Could not reach the publisher. Check your internet connection and try again.';
+
+  @override
+  String get editionFailedUnavailable =>
+      'The publisher\'s site did not provide the file. Try again later.';
+
+  @override
+  String get editionFailedWithdrawn =>
+      'The publisher no longer offers this book.';
+
+  @override
+  String get editionFailedDamaged =>
+      'The file arrived damaged, so it was not installed. Try again.';
+
+  @override
+  String get editionFailedStorage =>
+      'The file could not be saved. Check that the disk has free space.';
+
+  @override
+  String get editionWithdrawnNote =>
+      'The publisher has taken this book down. Please delete your copy.';
+
+  @override
+  String tafsirCoversAyat(int first, int last) {
+    return 'Ayat $first to $last';
+  }
+
+  @override
+  String tafsirPrintedPlace(int volume, int page) {
+    return 'Vol. $volume, p. $page';
+  }
+
+  @override
+  String tafsirPrintedPage(int page) {
+    return 'p. $page';
+  }
+
+  @override
+  String get tafsirFootnotes => 'Footnotes';
+
+  @override
+  String get tafsirContinueReading => 'Continue reading';
+
+  @override
+  String get tafsirOpenReader => 'Open in full view';
+
+  @override
+  String get tafsirCompare => 'Compare with another tafsir';
+
+  @override
+  String get tafsirCompareClose => 'Close comparison';
 }

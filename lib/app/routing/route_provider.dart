@@ -22,7 +22,11 @@ import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortre
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
+import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
+import 'package:tawaq/feature/quran/presentation/screens/edition_library_screen.dart';
 import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
+import 'package:tawaq/feature/quran/presentation/screens/tafsir_reader_screen.dart';
 import 'package:tawaq/feature/settings/presentation/screens/settings_screen.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -48,6 +52,8 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
   routes: [
     TypedGoRoute<PrayerRoute>(path: '/prayer'),
     TypedGoRoute<QuranRoute>(path: '/quran'),
+    TypedGoRoute<TafsirReaderRoute>(path: kTafsirReaderPath),
+    TypedGoRoute<EditionLibraryRoute>(path: kEditionLibraryPath),
     TypedGoRoute<HadithRoute>(path: '/hadith'),
     TypedGoRoute<MuslimFortressRoute>(path: '/muslim_fortress'),
     TypedGoRoute<SettingsRoute>(path: '/settings'),
@@ -160,6 +166,54 @@ class QuranRoute extends AppNavigationRoute with $QuranRoute {
     );
   }
 }
+
+/// Route for reading one ayah's tafsir at full size, above the Quran page.
+@immutable
+class TafsirReaderRoute extends GoRouteData with $TafsirReaderRoute {
+  /// Creates the route for [sura]:[aya].
+  const new({this.sura = 1, this.aya = 1});
+
+  /// Surah number.
+  final int sura;
+
+  /// Ayah number within the surah.
+  final int aya;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage<void>(
+        key: state.pageKey,
+        child: TafsirReaderScreen(
+          sura: sura,
+          aya: aya,
+          onBack: () => _backToQuran(context),
+        ),
+      );
+}
+
+/// Route for choosing and downloading tafsirs and translations.
+@immutable
+class EditionLibraryRoute extends GoRouteData with $EditionLibraryRoute {
+  /// Creates the route, open on [kind].
+  const new({this.kind = QuranEditionKind.tafsir});
+
+  /// Which list is shown first.
+  final QuranEditionKind kind;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage<void>(
+        key: state.pageKey,
+        child: EditionLibraryScreen(
+          kind: kind,
+          onBack: () => _backToQuran(context),
+        ),
+      );
+}
+
+/// Returns to the page below, or to the Quran when opened by address.
+void _backToQuran(BuildContext context) =>
+    context.canPop() ? context.pop() : const QuranRoute().go(context);
 
 /// Route for the hadith screen.
 @immutable

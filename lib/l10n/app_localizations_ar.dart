@@ -3090,4 +3090,170 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'متوقف';
+
+  @override
+  String get editionLibraryTitle => 'التفاسير والترجمات';
+
+  @override
+  String get editionMoreTafsirs => 'المزيد من التفاسير';
+
+  @override
+  String get editionMoreTranslations => 'المزيد من الترجمات';
+
+  @override
+  String get editionTafsirsTab => 'التفاسير';
+
+  @override
+  String get editionTranslationsTab => 'الترجمات';
+
+  @override
+  String get editionSearchTafsirs => 'ابحث باسم الكتاب أو المؤلف';
+
+  @override
+  String get editionSearchTranslations => 'ابحث باللغة أو المترجم';
+
+  @override
+  String get editionNoMatches => 'لا يوجد كتاب يطابق بحثك';
+
+  @override
+  String get tafsirCategoryBrief => 'تفاسير مختصرة';
+
+  @override
+  String get tafsirCategoryNarrated => 'التفسير بالمأثور';
+
+  @override
+  String get tafsirCategoryComprehensive => 'تفاسير موسعة';
+
+  @override
+  String get tafsirCategorySciences => 'الغريب والإعراب وأسباب النزول';
+
+  @override
+  String get editionPublisherKingFahd => 'مجمع الملك فهد';
+
+  @override
+  String get editionPublisherTafsirCenter => 'مركز تفسير';
+
+  @override
+  String get editionPublisherQuranpedia => 'الموسوعة القرآنية';
+
+  @override
+  String editionAuthorDied(String author, int year) {
+    return '$author (ت $year هـ)';
+  }
+
+  @override
+  String get editionDownload => 'تنزيل';
+
+  @override
+  String editionDownloadSize(String size) {
+    return 'تنزيل ($size)';
+  }
+
+  @override
+  String editionDownloading(int percent) {
+    return 'جارٍ التنزيل $percent٪';
+  }
+
+  @override
+  String get editionPreparing => 'جارٍ التجهيز';
+
+  @override
+  String get editionUse => 'استخدام';
+
+  @override
+  String get editionInUse => 'مستخدم';
+
+  @override
+  String get editionUpdate => 'تحديث';
+
+  @override
+  String get editionCheckUpdates => 'البحث عن تحديثات';
+
+  @override
+  String editionUpdatesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يتوفر $count تحديث',
+      many: 'يتوفر $count تحديثًا',
+      few: 'تتوفر $count تحديثات',
+      two: 'يتوفر تحديثان',
+      one: 'يتوفر تحديث واحد',
+      zero: 'كل الكتب محدّثة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionDelete => 'حذف التنزيل';
+
+  @override
+  String get editionDeleteFailed => 'تعذر حذف الملف';
+
+  @override
+  String editionDeleteConfirm(String name) {
+    return 'هل تريد حذف $name من هذا الجهاز؟ يمكنك تنزيله مرة أخرى.';
+  }
+
+  @override
+  String editionDeleteUpdateConfirm(String name) {
+    return 'هل تريد حذف التحديث المنزّل من $name؟ ستُستخدم النسخة المرفقة مع التطبيق.';
+  }
+
+  @override
+  String editionNotDownloaded(String name) {
+    return '$name غير موجود على هذا الجهاز. نزّله مرة واحدة واقرأه دون إنترنت.';
+  }
+
+  @override
+  String get editionFailedOffline =>
+      'تعذر الوصول إلى الناشر. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get editionFailedUnavailable =>
+      'لم يوفّر موقع الناشر الملف. حاول لاحقًا.';
+
+  @override
+  String get editionFailedWithdrawn => 'لم يعد الناشر يوفّر هذا الكتاب.';
+
+  @override
+  String get editionFailedDamaged =>
+      'وصل الملف تالفًا فلم يُثبَّت. حاول مرة أخرى.';
+
+  @override
+  String get editionFailedStorage =>
+      'تعذر حفظ الملف. تأكد من وجود مساحة فارغة على القرص.';
+
+  @override
+  String get editionWithdrawnNote => 'سحب الناشر هذا الكتاب. نرجو حذف نسختك.';
+
+  @override
+  String tafsirCoversAyat(int first, int last) {
+    return 'الآيات $first إلى $last';
+  }
+
+  @override
+  String tafsirPrintedPlace(int volume, int page) {
+    return 'ج $volume، ص $page';
+  }
+
+  @override
+  String tafsirPrintedPage(int page) {
+    return 'ص $page';
+  }
+
+  @override
+  String get tafsirFootnotes => 'الحواشي';
+
+  @override
+  String get tafsirContinueReading => 'متابعة القراءة';
+
+  @override
+  String get tafsirOpenReader => 'فتح في صفحة كاملة';
+
+  @override
+  String get tafsirCompare => 'مقارنة بتفسير آخر';
+
+  @override
+  String get tafsirCompareClose => 'إغلاق المقارنة';
 }
