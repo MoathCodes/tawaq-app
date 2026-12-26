@@ -6911,6 +6911,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On this computer'**
   String get editionOnThisComputer;
+
+  /// No description provided for @hadithBukhari.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih al-Bukhari {number}'**
+  String hadithBukhari(String number);
+
+  /// No description provided for @hadithMuslim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sahih Muslim {number}'**
+  String hadithMuslim(String number);
+
+  /// No description provided for @hadithAbuDawud.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunan Abi Dawud {number}, graded sahih by al-Albani'**
+  String hadithAbuDawud(String number);
 }
 
 class _AppLocalizationsDelegate

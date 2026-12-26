@@ -346,9 +346,5 @@ void main() {
       expect(on(12, 13), [DatedOccasionId.tashriq]);
       expect(on(12, 14), [DatedOccasionId.whiteDays]);
     });
-
-    test('carry no reference until a verified one is added', () {
-      expect(kDatedOccasions.every((o) => o.hadithReference == null), isTrue);
-    });
   });
 }

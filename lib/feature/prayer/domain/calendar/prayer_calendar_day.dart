@@ -124,10 +124,7 @@ PrayerCalendarDay computePrayerCalendarDay({
     hijriDay: hijri.hDay,
     location: inputs.location,
     schedule: _scheduleOrNull(inputs, day),
-    occasions: occasionsOn(
-      hijriMonth: hijri.hMonth,
-      hijriDay: hijri.hDay,
-    ),
+    occasions: occasionsOn(hijriMonth: hijri.hMonth, hijriDay: hijri.hDay),
   );
 }
 

@@ -73,7 +73,7 @@ class PrayerCalendarDayDetail extends StatelessWidget {
         _Occasion(
           name: labels.occasion(occasion),
           kind: occasion.kind,
-          reference: occasion.hadithReference,
+          reference: labels.hadith(occasion.hadith),
         ),
     ];
 
@@ -313,7 +313,7 @@ class _Occasion extends StatelessWidget {
 
   final String name;
   final DatedOccasionKind kind;
-  final String? reference;
+  final String reference;
 
   @override
   Widget build(BuildContext context) {
@@ -354,11 +354,7 @@ class _Occasion extends StatelessWidget {
             ),
           ),
         ),
-        if (reference case final reference?)
-          Text(
-            reference,
-            style: body.xs.copyWith(color: colors.mutedForeground),
-          ),
+        Text(reference, style: body.xs.copyWith(color: colors.mutedForeground)),
       ],
     );
   }

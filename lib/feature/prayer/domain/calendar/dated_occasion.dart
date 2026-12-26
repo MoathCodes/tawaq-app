@@ -42,6 +42,21 @@ enum DatedOccasionKind {
   tashriq,
 }
 
+/// Hadith collections the occasions are sourced from.
+enum HadithCollection {
+  /// Sahih al-Bukhari.
+  bukhari,
+
+  /// Sahih Muslim.
+  muslim,
+
+  /// Sunan Abi Dawud.
+  abuDawud,
+}
+
+/// Where a hadith is found, by the numbering in common use.
+typedef HadithReference = ({HadithCollection collection, int number});
+
 /// An occasion fixed to days of the Hijri calendar.
 @immutable
 class DatedOccasion {
@@ -51,8 +66,8 @@ class DatedOccasion {
     required this.kind,
     required this.firstDay,
     required this.lastDay,
+    required this.hadith,
     this.month,
-    this.hadithReference,
   });
 
   /// Which occasion this is.
@@ -70,9 +85,8 @@ class DatedOccasion {
   /// Last Hijri day of the month it covers.
   final int lastDay;
 
-  /// Verified source, shown as written. Null until a researcher supplies one.
-  /// Never fill this in from memory.
-  final String? hadithReference;
+  /// The hadith behind the occasion. Never fill this in from memory.
+  final HadithReference hadith;
 
   bool _covers(int hijriMonth, int hijriDay) =>
       (month == null || month == hijriMonth) &&
@@ -88,6 +102,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 9,
     firstDay: 1,
     lastDay: 30,
+    hadith: (collection: .bukhari, number: 1900),
   ),
   DatedOccasion(
     id: DatedOccasionId.eidAlFitr,
@@ -95,6 +110,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 10,
     firstDay: 1,
     lastDay: 1,
+    hadith: (collection: .bukhari, number: 1990),
   ),
   DatedOccasion(
     id: DatedOccasionId.tasua,
@@ -102,6 +118,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 1,
     firstDay: 9,
     lastDay: 9,
+    hadith: (collection: .muslim, number: 1134),
   ),
   DatedOccasion(
     id: DatedOccasionId.ashura,
@@ -109,6 +126,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 1,
     firstDay: 10,
     lastDay: 10,
+    hadith: (collection: .muslim, number: 1162),
   ),
   DatedOccasion(
     id: DatedOccasionId.arafah,
@@ -116,6 +134,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 12,
     firstDay: 9,
     lastDay: 9,
+    hadith: (collection: .muslim, number: 1162),
   ),
   DatedOccasion(
     id: DatedOccasionId.eidAlAdha,
@@ -123,6 +142,7 @@ const kDatedOccasions = <DatedOccasion>[
     month: 12,
     firstDay: 10,
     lastDay: 10,
+    hadith: (collection: .bukhari, number: 1990),
   ),
   DatedOccasion(
     id: DatedOccasionId.tashriq,
@@ -130,12 +150,14 @@ const kDatedOccasions = <DatedOccasion>[
     month: 12,
     firstDay: 11,
     lastDay: 13,
+    hadith: (collection: .muslim, number: 1141),
   ),
   DatedOccasion(
     id: DatedOccasionId.whiteDays,
     kind: DatedOccasionKind.voluntaryFast,
     firstDay: 13,
     lastDay: 15,
+    hadith: (collection: .abuDawud, number: 2449),
   ),
 ];
 

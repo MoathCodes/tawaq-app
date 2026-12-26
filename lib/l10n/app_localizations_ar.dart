@@ -4142,4 +4142,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editionOnThisComputer => 'على هذا الجهاز';
+
+  @override
+  String hadithBukhari(String number) {
+    return 'صحيح البخاري $number';
+  }
+
+  @override
+  String hadithMuslim(String number) {
+    return 'صحيح مسلم $number';
+  }
+
+  @override
+  String hadithAbuDawud(String number) {
+    return 'سنن أبي داود $number، صححه الألباني';
+  }
 }
