@@ -316,13 +316,16 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
 
 /// Next upcoming obligatory adhan after [snapshot.now].
 ///
-/// After Isha, wraps to tomorrow's Fajr.
+/// Starts from last night's Isha and wraps to tomorrow's Fajr.
 ({Prayer prayer, DateTime adhanTime})? resolveNextAdhanGlance(
   PrayerDaySnapshot snapshot,
 ) {
   final now = snapshot.now;
   final timeline = snapshot.timeline;
   final candidates = <({Prayer prayer, DateTime adhanTime})>[
+    // At high latitudes last night's isha can still be ahead after midnight.
+    if (timeline.ishaYesterday.isBefore(timeline.fajrToday))
+      (prayer: Prayer.isha, adhanTime: timeline.ishaYesterday),
     (prayer: Prayer.fajr, adhanTime: timeline.fajrToday),
     (prayer: Prayer.dhuhr, adhanTime: timeline.dhuhrToday),
     (prayer: Prayer.asr, adhanTime: timeline.asrToday),

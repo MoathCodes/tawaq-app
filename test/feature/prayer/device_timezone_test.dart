@@ -38,7 +38,7 @@ void main() {
     expect(
       () =>
           verifiedDeviceTimezone('UTC', deviceOffset: const Duration(hours: 3)),
-      throwsStateError,
+      throwsA(isA<FalseUtcTimezone>()),
     );
     // Another zone is trusted even if this machine's rules are older.
     expect(

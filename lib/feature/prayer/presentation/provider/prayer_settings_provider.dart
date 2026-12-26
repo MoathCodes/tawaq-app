@@ -29,6 +29,24 @@ final deviceTimezoneLookupProvider = Provider<Future<Location> Function()>((
   );
 });
 
+const _utcNames = {'UTC', 'Etc/UTC', 'Etc/GMT', 'GMT', 'Etc/Universal'};
+
+/// The platform reported UTC on a machine whose clock is not at UTC.
+class FalseUtcTimezone implements Exception {
+  /// Creates [FalseUtcTimezone].
+  const new(this.identifier, this.deviceOffset);
+
+  /// The reported zone name.
+  final String identifier;
+
+  /// The clock's real offset.
+  final Duration deviceOffset;
+
+  @override
+  String toString() =>
+      'Platform reported $identifier but the clock is at $deviceOffset';
+}
+
 /// Resolves the timezone name the platform reported.
 ///
 /// Linux systems without `timedatectl` or `/etc/timezone` report UTC whatever
@@ -38,11 +56,8 @@ Location verifiedDeviceTimezone(
   required Duration deviceOffset,
 }) {
   final location = getLocation(identifier);
-  const utcNames = {'UTC', 'Etc/UTC', 'Etc/GMT', 'GMT', 'Etc/Universal'};
-  if (utcNames.contains(identifier) && deviceOffset != Duration.zero) {
-    throw StateError(
-      'Platform reported $identifier but the clock is at $deviceOffset',
-    );
+  if (_utcNames.contains(identifier) && deviceOffset != Duration.zero) {
+    throw FalseUtcTimezone(identifier, deviceOffset);
   }
   return location;
 }
@@ -88,7 +103,13 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       ref
           .read(loggerProvider)
           .w('Device timezone unavailable', error: error, stackTrace: stack);
-      return state.value ?? settings;
+      final current = state.value ?? settings;
+      // An earlier version saved the false UTC as if it were detected.
+      return error is FalseUtcTimezone &&
+              current.useSystemTimezone &&
+              _utcNames.contains(current.location.name)
+          ? current.copyWith(timezoneResolved: false)
+          : current;
     }
   }
 

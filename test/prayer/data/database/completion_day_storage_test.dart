@@ -67,6 +67,35 @@ void main() {
     );
   });
 
+  test('an older row two zones share is never removed with another', () async {
+    final samoa = getLocation('Pacific/Pago_Pago');
+    final losAngeles = getLocation('America/Los_Angeles');
+    PrayerCompletion old(int id, int dayKey, Location zone) => fajrOn(
+      dayKey,
+      zone,
+      CompletionStatus.jamaah,
+    ).copyWith(id: id, dayKey: null);
+    // 10 October in Samoa is the same instant as 11 October in New Zealand.
+    await box.put(1, old(1, 20261010, samoa));
+    await box.put(2, old(2, 20261011, losAngeles));
+
+    await database.repairDuplicates(losAngeles);
+    await database.insertOrUpdateCompletion(
+      fajrOn(20261011, losAngeles, CompletionStatus.late),
+      losAngeles,
+    );
+    expect((await box.get(1))!.status, CompletionStatus.jamaah);
+    expect((await box.get(2))!.status, CompletionStatus.late);
+
+    await database.deleteCompletionForPrayerOnDay(
+      Prayer.fajr,
+      20261011,
+      losAngeles,
+    );
+    expect(await box.getAllKeys(), [1]);
+    expect((await database.getCompletionsForDay(20261010, samoa)).single.id, 1);
+  });
+
   test('the day survives reopening, and older rows gain it on edit', () async {
     final riyadh = getLocation('Asia/Riyadh');
     final london = getLocation('Europe/London');

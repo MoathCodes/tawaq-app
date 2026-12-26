@@ -45,6 +45,23 @@ int recordedDayKey(PrayerCompletion completion, Location location) {
   );
 }
 
+/// Whether [recordedDayKey] is certain for [completion].
+///
+/// Older rows at 10:00 or 11:00 UTC are midnight in two inhabited zones a day
+/// apart. Such a row must not be merged into, or deleted with, another row.
+bool isRecordedDayCertain(PrayerCompletion completion, Location location) {
+  if (completion.dayKey != null) return true;
+  final utc = completion.completionTime.toUtc();
+  final isShared =
+      (utc.hour == 10 || utc.hour == 11) &&
+      utc.minute == 0 &&
+      utc.second == 0 &&
+      utc.millisecond == 0 &&
+      utc.microsecond == 0;
+  if (!isShared) return true;
+  return TZDateTime.from(utc, location).hour == 0;
+}
+
 String completionGroupKey(PrayerCompletion completion, Location location) {
   return '${recordedDayKey(completion, location)}_'
       '${completion.prayer.name}';

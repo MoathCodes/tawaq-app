@@ -50,6 +50,38 @@ void main() {
     registerFallbackValue(Coordinates(0, 0));
   });
 
+  test('a false UTC saved by an earlier version asks for a timezone', () async {
+    final storage = Storage<String, String>.inMemory();
+    final earlier = _container(
+      storage: storage,
+      timezoneLookup: () async => tz.getLocation('Etc/UTC'),
+    );
+    await earlier.read(prayerSettingsProvider.future);
+    await earlier
+        .read(prayerSettingsProvider.notifier)
+        .applyLocationBundle(coordinates: Coordinates(24.7, 46.7));
+    await earlier.read(prayerSettingsProvider.notifier).flush();
+    earlier.dispose();
+
+    Future<bool> isReadyWhen(Object lookupError) async {
+      final container = _container(
+        storage: storage,
+        timezoneLookup: () async => throw lookupError,
+      );
+      addTearDown(container.dispose);
+      return (await container.read(
+        prayerSettingsProvider.future,
+      )).isLocationReady;
+    }
+
+    // Any other failure keeps the last verified zone.
+    expect(await isReadyWhen(StateError('no answer')), isTrue);
+    expect(
+      await isReadyWhen(const FalseUtcTimezone('UTC', Duration(hours: 3))),
+      isFalse,
+    );
+  });
+
   group('applyLocationBundle', () {
     test('commits coords + name + tz + auto in one state update', () async {
       final storage = Storage<String, String>.inMemory();
