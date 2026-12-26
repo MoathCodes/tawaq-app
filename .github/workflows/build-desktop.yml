@@ -703,7 +703,7 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" \
-            --draft --title "$TAG" --notes "Coordinated desktop release. See release-manifest.json for reviewed build identity and evidence."
+            --draft --title "$TAG" --notes-file docs/releases/WHATS_NEW.md
           python3 tool/release/publish_assets.py --directory . --repo "$REPO" --tag "$TAG"
           gh release edit "$TAG" --repo "$REPO" --prerelease="$PRERELEASE" --draft=false
         env:

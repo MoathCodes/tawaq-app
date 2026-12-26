@@ -30,6 +30,7 @@ OWN_CHECK_JOBS = {'Beta checks: App analyze and test', 'Beta checks: Local packa
 # first release that has a file named exactly that, and a Windows-only beta has
 # no macOS or Linux archive for it to match.
 CHECKSUMS_PREFIX = 'SHA256SUMS-'
+WHATS_NEW = Path(__file__).resolve().parents[2] / 'docs/releases/WHATS_NEW.md'
 
 
 def require_run_id(value):
@@ -110,7 +111,8 @@ def checksums_text(manifest):
 
 def release_notes(manifest, run_url):
     version, entry = manifest['version']['name'], manifest['files'][0]
-    return (f"Windows beta {version} from commit {manifest['commit'][:12]}.\n\n"
+    return (f'{WHATS_NEW.read_text()}\n---\n\n'
+            f"Windows beta {version} from commit {manifest['commit'][:12]}.\n\n"
             'Unsigned test build: Windows SmartScreen may warn on first launch. '
             'It is not a stable release and cannot receive Shorebird patches.\n\n'
             f"- File: `{entry['name']}`\n- SHA-256: `{entry['sha256']}`\n"

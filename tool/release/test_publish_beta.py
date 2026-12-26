@@ -203,6 +203,7 @@ class PublishTests(unittest.TestCase):
         gh = FakeGh()
         publish(self.manifest, self.directory, REPO, URL, gh=gh)
         notes = (self.directory.parent / 'release-notes.md').read_text()
+        self.assertIn('## New since', notes)
         self.assertIn('cannot receive Shorebird patches', notes)
         self.assertIn(self.manifest['files'][0]['sha256'], notes)
 
