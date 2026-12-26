@@ -427,6 +427,14 @@ void main() {
       );
       expect(late.state, ended.state);
       expect(late.effects, isEmpty);
+
+      final back = _run(
+        late.state,
+        const SkipAyahPrevious(),
+        timeline: timeline,
+      );
+      expect(back.state.currentAyah, 1);
+      expect(back.effects.whereType<SeekAudio>(), hasLength(1));
     });
 
     test('Seek while ended transitions to paused when position > 0', () {

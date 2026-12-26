@@ -842,7 +842,7 @@ class RecitationController extends _$RecitationController {
     if (surah == null) return;
 
     if (s.moshaf?.hasTiming == true) {
-      final ayahNumber = s.currentAyah ?? _session.timeline.ayahAt(s.position);
+      final ayahNumber = currentAyahOrGuess(s, _session.timeline);
       if (ayahNumber != null) {
         try {
           final ayah = await mushafAyahOrNull(_mushaf, surah, ayahNumber);
@@ -903,11 +903,8 @@ class RecitationController extends _$RecitationController {
 
   /// Goes to the previous ayah within the current surah/range.
   Future<void> skipAyahPrevious() async {
-    final current = currentAyahOrGuess(state, _session.timeline);
-    if (current == null) return;
-    final first = firstPlayableAyah(state);
-    if (current <= first) return;
-    await _navigateToAyahSession(current - 1);
+    final target = previousAyahTarget(state, _session.timeline);
+    if (target != null) await _navigateToAyahSession(target);
   }
 
   /// Loads the next available surah in the moshaf.

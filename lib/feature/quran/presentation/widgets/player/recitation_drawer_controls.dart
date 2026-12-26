@@ -450,7 +450,11 @@ class _DrawerSeekAndTime extends ConsumerWidget {
       children: [
         _RecitationSegmentedSeekBar(
           playback: playback,
-          position: playback.pendingSeekTarget ?? view.position,
+          position:
+              playback.pendingSeekTarget ??
+              (playback.isEnded && timeline != null
+                  ? timeline.beforeRangeEnd(view.position)
+                  : view.position),
           duration: view.duration,
           timeline: timeline,
           bufferedRanges: bufferedRanges,

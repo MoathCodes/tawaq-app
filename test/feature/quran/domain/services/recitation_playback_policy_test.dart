@@ -54,6 +54,30 @@ void main() {
       expect(clampRepeatCount(200), 99);
     });
 
+    test('a finished range stays at its last ayah, and goes back into it', () {
+      final timeline = _timeline(ayat: _ayat);
+      const ended = RecitationState(
+        status: RecitationStatus.ended,
+        // The end of the surah, past the range.
+        position: Duration(milliseconds: 3000),
+        rangeFrom: AyahReference(surah: 1, ayah: 1),
+        rangeTo: AyahReference(surah: 1, ayah: 2),
+        surah: 1,
+      );
+      expect(currentAyahOrGuess(ended, timeline), 2);
+      expect(previousAyahTarget(ended, timeline), 2);
+
+      final inside = ended.copyWith(
+        status: RecitationStatus.paused,
+        currentAyah: 2,
+      );
+      expect(previousAyahTarget(inside, timeline), 1);
+      expect(
+        previousAyahTarget(inside.copyWith(currentAyah: 1), timeline),
+        isNull,
+      );
+    });
+
     test('playable ayah bounds respect segment', () {
       final timeline = _timeline(ayat: _ayat);
       const state = RecitationState(

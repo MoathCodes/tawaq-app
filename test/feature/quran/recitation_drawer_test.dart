@@ -16,6 +16,7 @@ import 'package:tawaq/core/audio/playback_state.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
@@ -26,6 +27,7 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_drawer.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport_controls.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/player/segmented_seek_bar.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -650,6 +652,24 @@ void main() {
       });
     }
 
+    testWidgets('the seek bar stays on the ayah that finished', (tester) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        scopeWrap(
+          const SizedBox.shrink(),
+          playback: _FinishedAyahController.new,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bar = tester.widget<SegmentedSeekBar>(
+        find.byType(SegmentedSeekBar),
+      );
+      expect(segmentIndexForPosition(bar.segments, bar.position), 1);
+    });
+
     testWidgets('Escape closes the player', (tester) async {
       tester.view.physicalSize = const Size(400, 2000);
       tester.view.devicePixelRatio = 1;
@@ -727,6 +747,36 @@ class _PlayingRecitationController extends RecitationController {
     server: '',
     surahList: [1, 2, 3],
     surahTotal: 3,
+  );
+}
+
+/// Ayah 1 has finished, and the player stopped a little inside ayah 2.
+class _FinishedAyahController extends RecitationController {
+  @override
+  RecitationState build() => const RecitationState(
+    status: RecitationStatus.ended,
+    active: true,
+    surah: 2,
+    moshaf: _PlayingRecitationController._moshaf,
+    reciter: Reciter(
+      id: 1,
+      name: 'Test reciter',
+      moshaf: [_PlayingRecitationController._moshaf],
+    ),
+    rangeFrom: AyahReference(surah: 2, ayah: 1),
+    rangeTo: AyahReference(surah: 2, ayah: 1),
+    position: Duration(milliseconds: 5080),
+    duration: Duration(seconds: 10),
+  );
+
+  @override
+  SurahTiming get currentTiming => const SurahTiming(
+    surah: 2,
+    readId: 1,
+    ayat: [
+      AyahTiming(ayah: 1, startMs: 0, endMs: 5000),
+      AyahTiming(ayah: 2, startMs: 5000, endMs: 10000),
+    ],
   );
 }
 

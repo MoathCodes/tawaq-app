@@ -31,11 +31,29 @@ bool isNearTrackEnd(Duration position, Duration duration) {
 }
 
 /// Current ayah from state, or guess from [timeline] at [state.position].
+///
+/// A finished selection is still at its last ayah.
 int? currentAyahOrGuess(
   RecitationState state,
   RecitationTimeline timeline,
 ) {
-  return state.currentAyah ?? timeline.ayahAt(state.position);
+  return state.currentAyah ??
+      (state.isEnded
+          ? lastPlayableAyah(state, timeline)
+          : timeline.ayahAt(state.position));
+}
+
+/// Where "previous ayah" goes, or null at the start of the selection.
+///
+/// Once the selection has finished, it goes back into its last ayah.
+int? previousAyahTarget(
+  RecitationState state,
+  RecitationTimeline timeline,
+) {
+  final current = currentAyahOrGuess(state, timeline);
+  if (state.isEnded && state.currentAyah == null) return current;
+  if (current == null || current <= firstPlayableAyah(state)) return null;
+  return current - 1;
 }
 
 /// First ayah of the current selection (or 1 for whole surah).

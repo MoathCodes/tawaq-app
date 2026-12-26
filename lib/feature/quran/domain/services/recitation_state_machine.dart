@@ -1040,13 +1040,10 @@ RecitationTransition _skipAyahPrevious(
   RecitationState state, {
   required RecitationTimeline timeline,
 }) {
-  final current = currentAyahOrGuess(state, timeline);
-  if (current == null) return (state: state, effects: const []);
+  final target = previousAyahTarget(state, timeline);
+  if (target == null) return (state: state, effects: const []);
 
-  final first = firstPlayableAyah(state);
-  if (current <= first) return (state: state, effects: const []);
-
-  return _navigateToAyah(state, targetAyah: current - 1, timeline: timeline);
+  return _navigateToAyah(state, targetAyah: target, timeline: timeline);
 }
 
 RecitationTransition _skipSurahNext(
