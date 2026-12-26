@@ -64,6 +64,40 @@ PrayerTimeInputs? prayerTimeInputs(Ref ref) {
   );
 }
 
+/// Whether the sun gives no usable times today, or gave none yesterday.
+///
+/// Beyond the polar circles this happens for a few days when the polar day or
+/// night starts and ends. The live day needs both, because the hours before
+/// Fajr belong to yesterday's night.
+@Riverpod(keepAlive: true)
+bool prayerTimesUnavailable(Ref ref) {
+  final inputs = ref.watch(prayerTimeInputsProvider);
+  if (inputs == null) return false;
+  final today = ref.watch(
+    appClockProvider.select(
+      (clock) => switch (clock.value) {
+        null => null,
+        final now => completionDayKey(now, inputs.location),
+      },
+    ),
+  );
+  if (today == null) return false;
+  try {
+    computePrayerDayBundle(
+      inputs: inputs,
+      anchorNow: TZDateTime.from(
+        calendarDayFromKey(today, inputs.location),
+        inputs.location,
+      ),
+    );
+    return false;
+    // adhan_dart rounds a NaN hour, which Dart reports as UnsupportedError.
+    // ignore: avoid_catching_errors
+  } on UnsupportedError {
+    return true;
+  }
+}
+
 /// Single live source for “now”, timezone, and today/yesterday prayer times.
 ///
 /// Ticks once per second app-wide. Features that need live updates (hero card,
@@ -87,7 +121,9 @@ class PrayerDay extends _$PrayerDay {
 
     PrayerDaySnapshot? snapshot(DateTime instant) {
       final inputs = ref.read(prayerTimeInputsProvider);
-      if (inputs == null) return null;
+      if (inputs == null || ref.read(prayerTimesUnavailableProvider)) {
+        return null;
+      }
 
       final now = TZDateTime.from(instant, inputs.location);
       final bundle = _ensureCache(inputs, now, log);
@@ -102,6 +138,10 @@ class PrayerDay extends _$PrayerDay {
     PrayerDaySnapshot? safeSnapshot(DateTime instant) {
       try {
         return snapshot(instant);
+        // The first tick of such a day, before the provider above has changed.
+        // ignore: avoid_catching_errors
+      } on UnsupportedError {
+        return null;
       } on Object catch (error, stack) {
         log.e('PrayerDay tick failed', error: error, stackTrace: stack);
         return null;
@@ -216,6 +256,7 @@ PrayerDaySnapshot? prayerMinuteSnapshot(Ref ref) {
 /// Whether the live prayer-day stream has yet to produce its first snapshot.
 @riverpod
 bool prayerDayIsLoading(Ref ref) {
+  if (ref.watch(prayerTimesUnavailableProvider)) return false;
   final inputs = ref.watch(prayerTimeInputsProvider);
   if (inputs != null) {
     return ref.watch(

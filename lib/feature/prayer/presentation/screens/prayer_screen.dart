@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
+import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
@@ -37,6 +38,39 @@ class _PrayerSetupScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shown on the few polar days without usable sunrise or sunset.
+class _NoTimesScreen extends StatelessWidget {
+  const new({required this.onOpenCalendar});
+  final VoidCallback? onOpenCalendar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
+          children: [
+            FAlert(
+              icon: const Icon(FLucideIcons.sunDim),
+              title: Text(l10n.prayerCalendarNoTimes),
+              subtitle: Text(l10n.prayerCalendarNoTimesHint),
+            ),
+            FButton(
+              mainAxisSize: MainAxisSize.min,
+              onPress: onOpenCalendar,
+              prefix: const Icon(FLucideIcons.calendarDays),
+              child: Text(l10n.prayerCalendarOpen),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -99,6 +133,10 @@ class PrayerScreen extends ConsumerWidget {
           PrayerSetupStep.method => onSetMethod,
         },
       );
+    }
+
+    if (ref.watch(prayerTimesUnavailableProvider)) {
+      return _NoTimesScreen(onOpenCalendar: onOpenCalendar);
     }
 
     final maxContentWidth = responsiveValue<double>(
