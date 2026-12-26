@@ -255,7 +255,8 @@ void main() {
           PrayerCompletion(
             id: null,
             prayer: Prayer.dhuhr,
-            completionTime: DateTime(2024, 5, 15, 12, 30),
+            // Early builds stored the moment of logging, seconds included.
+            completionTime: DateTime(2024, 5, 15, 12, 30, 7),
             status: CompletionStatus.jamaah,
           ),
           location,
