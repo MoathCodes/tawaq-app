@@ -38,10 +38,10 @@ String _relativeTime({
   required bool isCurrentPrayer,
   required AppLocalizations l10n,
 }) {
+  if (isCurrentPrayer) return l10n.currentPrayer;
   if (prayerTime.isAfter(now)) {
     return l10n.durationIn(compactDuration(l10n, prayerTime.difference(now)));
   }
-  if (isCurrentPrayer) return l10n.currentPrayer;
   final elapsed = now.difference(prayerTime);
   return elapsed.inHours > 0
       ? l10n.adhanHoursAgo(elapsed.inHours)
@@ -84,6 +84,8 @@ class SchedulePrayerRow extends ConsumerWidget {
           rowPrayer: row.prayer,
           currentPrayer: currentPrayer!,
         );
+    // Between two prayers, the highlighted row is the prayer to come.
+    final isCurrentPrayer = row.prayer == currentPrayer;
 
     Widget status({required bool showLabels}) => ScheduleStatusChips(
       prayer: row.prayer,
@@ -113,7 +115,7 @@ class SchedulePrayerRow extends ConsumerWidget {
               if (isToday && !compact)
                 _RelativeTimeSubtitle(
                   prayerTime: row.prayerTime,
-                  isCurrentPrayer: isActive,
+                  isCurrentPrayer: isCurrentPrayer,
                 ),
             ],
           ),

@@ -9,7 +9,7 @@ part 'logger_provider.g.dart';
 
 PrettyPrinter _printer() => PrettyPrinter(
   methodCount: 0,
-  errorMethodCount: 5,
+  errorMethodCount: 20,
   lineLength: 80,
   // Absolute date+time so log lines can be correlated with prayer times.
   dateTimeFormat: DateTimeFormat.dateAndTime,
@@ -86,7 +86,7 @@ void logUncaughtErrors() {
   FlutterError.onError = (details) {
     presentError?.call(details);
     logger.e(
-      'Uncaught Flutter error ${details.context ?? ''}',
+      'Uncaught Flutter error ${details.context?.toDescription() ?? ''}',
       error: details.exception,
       stackTrace: details.stack,
     );

@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/app/desktop/desktop_shutdown.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
@@ -29,6 +31,9 @@ class DesktopWindowController {
       await windowManager.close();
       return;
     }
+    // Destroying the window reports one more close. Acting on it would touch a
+    // window that no longer exists, which crashes on Linux.
+    if (isDesktopShuttingDown) return;
 
     final settings = _ref.read(desktopSettingsProvider).value;
     if (settings?.minimizeToTrayOnClose ?? true) {
@@ -89,4 +94,8 @@ class DesktopWindowController {
   Future<void> quit() async {
     await shutdownDesktop(_ref);
   }
+
+  /// Answers Cmd+Q and other quit requests of macOS.
+  Future<AppExitResponse> answerExitRequest() async =>
+      answerMacExitRequest(_ref);
 }

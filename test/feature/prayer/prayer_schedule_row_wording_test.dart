@@ -72,7 +72,7 @@ void main() {
   testWidgets('a highlighted prayer that has not started counts down', (
     tester,
   ) async {
-    await pump(tester, hour: 12, isToday: true, current: Prayer.dhuhr);
+    await pump(tester, hour: 12, isToday: true, current: Prayer.sunrise);
     expect(find.text('in 2h 0m'), findsOneWidget);
     expect(find.text('Current prayer'), findsNothing);
   });

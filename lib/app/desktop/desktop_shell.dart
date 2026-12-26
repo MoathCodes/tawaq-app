@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,11 +31,21 @@ class DesktopShell extends ConsumerStatefulWidget {
 
 class _DesktopShellState extends ConsumerState<DesktopShell>
     with WindowListener {
+  AppLifecycleListener? _exitRequests;
+
   @override
   void initState() {
     super.initState();
     if (!isDesktopPlatform) return;
     windowManager.addListener(this);
+    // Elsewhere a quit request is a window close, which may only hide.
+    if (Platform.isMacOS) {
+      _exitRequests = AppLifecycleListener(
+        onExitRequested: ref
+            .read(desktopWindowControllerProvider)
+            .answerExitRequest,
+      );
+    }
     unawaited(_bootstrapDesktop());
   }
 
@@ -80,6 +91,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
   void dispose() {
     if (isDesktopPlatform) {
       windowManager.removeListener(this);
+      _exitRequests?.dispose();
     }
     super.dispose();
   }
