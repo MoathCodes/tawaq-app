@@ -274,6 +274,8 @@ PrayerDaySnapshot? prayerMinuteSnapshot(Ref ref) {
                 location: day.location,
                 timeline: day.timeline,
               ),
+              // After midnight the slot can stay isha while isha starts.
+              resolveNextAdhanGlance(day),
             );
     }),
   );
