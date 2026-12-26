@@ -104,6 +104,23 @@ void main() {
       expect(service.state, isA<PlaybackError>());
     });
 
+    test('a speaker that cannot be opened is an error', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(playWhenReady: true),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+
+      handles.audioOutputState.add(AudioOutputState.failed);
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackError>());
+      verify(handles.player.stop).called(1);
+    });
+
     test('an error line in the mpv log does not end playback', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(playWhenReady: true),

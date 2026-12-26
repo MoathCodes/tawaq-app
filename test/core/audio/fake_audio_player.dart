@@ -29,6 +29,8 @@ class FakeAudioStreamHandles {
   final StreamController<bool> buffering = StreamController<bool>.broadcast();
   final StreamController<bool> pausedForCache =
       StreamController<bool>.broadcast();
+  final StreamController<AudioOutputState> audioOutputState =
+      StreamController<AudioOutputState>.broadcast();
   final StreamController<void> seekCompleted = StreamController.broadcast();
   final StreamController<Duration> position =
       StreamController<Duration>.broadcast();
@@ -52,6 +54,7 @@ class FakeAudioStreamHandles {
     await endFile.close();
     await buffering.close();
     await pausedForCache.close();
+    await audioOutputState.close();
     await seekCompleted.close();
     await position.close();
     await duration.close();
@@ -81,6 +84,9 @@ FakeAudioStreamHandles buildFakeAudioPlayer({
   when(
     () => stream.pausedForCache,
   ).thenAnswer((_) => handles.pausedForCache.stream);
+  when(
+    () => stream.audioOutputState,
+  ).thenAnswer((_) => handles.audioOutputState.stream);
   when(
     () => stream.seekCompleted,
   ).thenAnswer((_) => handles.seekCompleted.stream);

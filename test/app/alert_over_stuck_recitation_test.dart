@@ -175,6 +175,34 @@ void main() {
     await expectAdhanPlaysAndCloses();
   });
 
+  test('the resumed surah does not wait for older requests', () async {
+    // Every surah's timing request hangs on its own.
+    final requests = <int>[];
+    when(() => repository.timing(any(), any())).thenAnswer((call) {
+      requests.add(call.positionalArguments.first as int);
+      return requests.length == 1 ? timing.future : Future.value();
+    });
+    const wide = Moshaf(
+      id: 1,
+      name: 'Hafs',
+      server: 'https://example.com/',
+      surahList: [1, 2, 3],
+      surahTotal: 3,
+      timingReadId: 1,
+    );
+    await recitation.playSurah(reciter: _reciter, moshaf: wide, surah: 1);
+    await pumpEventQueue();
+    await recitation.skipSurahNext();
+    await recitation.skipSurahNext();
+
+    await alerts.dispatch(_adhan).timeout(const Duration(seconds: 2));
+    await alerts.dismiss().timeout(const Duration(seconds: 2));
+    await pumpEventQueue();
+    expect(requests, [1, 3]);
+    expect(opened.last, _surahUrl);
+    expect(recitation.state.surah, 3);
+  });
+
   test('while the recitation audio never finishes loading', () async {
     timing.complete(null);
     await recitation.playSurah(reciter: _reciter, moshaf: _moshaf, surah: 1);

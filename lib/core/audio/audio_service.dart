@@ -144,6 +144,12 @@ class TawaqAudioService {
       _player.stream.error.listen(
         (error) => developer.log(error.message, name: 'tawaq.audio'),
       ),
+      // mpv plays on in silence when it cannot open a speaker.
+      _player.stream.audioOutputState.listen((output) {
+        if (output != AudioOutputState.failed || _activeTrack == null) return;
+        _failActiveTrack('audio output failed');
+        unawaited(_player.stop());
+      }),
       _player.stream.seekCompleted.listen((_) => _settleSeekLanding(true)),
       _player.stream.endFile.listen((endFile) {
         switch (endFile.reason) {

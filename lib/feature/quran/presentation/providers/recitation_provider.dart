@@ -397,6 +397,10 @@ class RecitationController extends _$RecitationController {
   CancellationToken? _offlineSaveToken;
   Future<void> _effectsTail = Future<void>.value();
 
+  /// Counts the times an alert took or returned the player. Work queued before
+  /// one of them belongs to a session that was stopped or loaded again.
+  int _alertEpoch = 0;
+
   RecitationSession get _session =>
       _sessionInstance ??= _createSession(initialState: state);
 
@@ -955,8 +959,8 @@ class RecitationController extends _$RecitationController {
   ///
   /// Stops the engine directly instead of queueing behind the I/O mutex: a slow
   /// or silent server can hold that queue, and the adhan must not wait for it.
-  /// The stop makes a load or seek in flight return, and [_runEffects] skips
-  /// whatever is still queued while the session is suspended.
+  /// The stop makes a load or seek in flight return, and [_startAlertEpoch]
+  /// drops whatever is still queued.
   Future<void> suspendForAlert() async {
     if (state.suspendedSnapshot != null) return;
 
@@ -987,6 +991,7 @@ class RecitationController extends _$RecitationController {
       ayahRepeatCount: ayahRepeatCount,
       rangeRepeatCount: rangeRepeatCount,
     );
+    _startAlertEpoch();
     final decision = _session.dispatch(const AlertSuspend());
     _applySessionDecision(decision, runIo: false);
     _seekPipeline.clear();
@@ -1000,6 +1005,7 @@ class RecitationController extends _$RecitationController {
   /// stale engine state if we only `openAndSeekTo` the last URI.
   Future<void> resumeAfterAlert() async {
     if (state.suspendedSnapshot == null) return;
+    _startAlertEpoch();
     _dispatch(const AlertResume());
   }
 
@@ -1169,6 +1175,13 @@ class RecitationController extends _$RecitationController {
     }
   }
 
+  /// Starts a new queue, so the reload after an alert never waits for a request
+  /// the interrupted session was stuck on.
+  void _startAlertEpoch() {
+    _alertEpoch++;
+    _effectsTail = Future<void>.value();
+  }
+
   /// Shared I/O mutex for machine effects and UI session seeks/skips.
   Future<void> _enqueueIo(Future<void> Function() work) {
     return _effectsTail = chainEffectsTail(_effectsTail, work);
@@ -1177,10 +1190,11 @@ class RecitationController extends _$RecitationController {
   Future<void> _applyEffects(List<RecitationEffect> effects) {
     // Serialize effect batches so concurrent dispatches cannot interleave
     // load/seek/pause side effects (same mutex as [_seekSession]).
-    return _enqueueIo(() => _runEffects(effects));
+    final epoch = _alertEpoch;
+    return _enqueueIo(() => _runEffects(effects, epoch));
   }
 
-  Future<void> _runEffects(List<RecitationEffect> effects) async {
+  Future<void> _runEffects(List<RecitationEffect> effects, int epoch) async {
     final deferred = <RecitationEffect>[];
     final hasLoad = effects.any(
       (effect) =>
@@ -1191,10 +1205,10 @@ class RecitationController extends _$RecitationController {
     );
 
     Future<void> applyOne(RecitationEffect effect) async {
-      // An alert owns the engine. AlertResume reloads the session afterwards.
-      if (state.suspendedSnapshot != null && effect is! ClearPlaybackPosition) {
-        return;
-      }
+      // An alert owns the engine, or has since given it back to a reload.
+      final superseded =
+          state.suspendedSnapshot != null || epoch != _alertEpoch;
+      if (superseded && effect is! ClearPlaybackPosition) return;
       switch (effect) {
         case LoadSurah():
           await _load(
