@@ -41,12 +41,11 @@ String? _computePrayerRelativeTime({
   required CompletionStatus? status,
   required AppLocalizations l10n,
 }) {
-  final isFuture = prayerTime.isAfter(now);
-  // From sunrise to Dhuhr, and from midnight to Fajr, the highlighted row is
-  // the prayer to come.
-  if (isCurrentPrayer && !isFuture) {
+  if (isCurrentPrayer) {
     return l10n.currentPrayer;
   }
+
+  final isFuture = prayerTime.isAfter(now);
 
   final difference = now.difference(prayerTime).abs();
   final hours = difference.inHours;
@@ -115,6 +114,8 @@ class SchedulePrayerRow extends ConsumerWidget {
           rowPrayer: row.prayer,
           currentPrayer: currentPrayer!,
         );
+    // Between two prayers, the highlighted row is the prayer to come.
+    final isCurrentPrayer = row.prayer == currentPrayer;
 
     final icon = PrayerIcon(
       prayer: row.prayer,
@@ -178,7 +179,7 @@ class SchedulePrayerRow extends ConsumerWidget {
             return _WideScheduleRow(
               icon: icon,
               row: row,
-              isActive: isActive,
+              isCurrentPrayer: isCurrentPrayer,
               completionStatus: completionStatus,
               isToday: isToday,
               statusChips: statusChips,
@@ -189,7 +190,7 @@ class SchedulePrayerRow extends ConsumerWidget {
           return _NarrowScheduleRow(
             icon: icon,
             row: row,
-            isActive: isActive,
+            isCurrentPrayer: isCurrentPrayer,
             completionStatus: completionStatus,
             isToday: isToday,
             statusChips: statusChips,
@@ -212,7 +213,7 @@ class _WideScheduleRow extends StatelessWidget {
   const new({
     required this.icon,
     required this.row,
-    required this.isActive,
+    required this.isCurrentPrayer,
     required this.completionStatus,
     required this.isToday,
     required this.statusChips,
@@ -221,7 +222,7 @@ class _WideScheduleRow extends StatelessWidget {
 
   final Widget icon;
   final PrayerScheduleRow row;
-  final bool isActive;
+  final bool isCurrentPrayer;
   final CompletionStatus? completionStatus;
   final bool isToday;
   final Widget statusChips;
@@ -236,7 +237,7 @@ class _WideScheduleRow extends StatelessWidget {
         Expanded(
           child: _IdentityColumn(
             row: row,
-            isActive: isActive,
+            isCurrentPrayer: isCurrentPrayer,
             showStatus: true,
             completionStatus: completionStatus,
             isToday: isToday,
@@ -254,7 +255,7 @@ class _NarrowScheduleRow extends StatelessWidget {
   const new({
     required this.icon,
     required this.row,
-    required this.isActive,
+    required this.isCurrentPrayer,
     required this.completionStatus,
     required this.isToday,
     required this.statusChips,
@@ -264,7 +265,7 @@ class _NarrowScheduleRow extends StatelessWidget {
 
   final Widget icon;
   final PrayerScheduleRow row;
-  final bool isActive;
+  final bool isCurrentPrayer;
   final CompletionStatus? completionStatus;
   final bool isToday;
   final Widget statusChips;
@@ -285,7 +286,7 @@ class _NarrowScheduleRow extends StatelessWidget {
               Expanded(
                 child: _IdentityColumn(
                   row: row,
-                  isActive: isActive,
+                  isCurrentPrayer: isCurrentPrayer,
                   showStatus: false,
                   completionStatus: completionStatus,
                   isToday: isToday,
@@ -318,7 +319,7 @@ class _NarrowScheduleRow extends StatelessWidget {
             Expanded(
               child: _IdentityColumn(
                 row: row,
-                isActive: isActive,
+                isCurrentPrayer: isCurrentPrayer,
                 showStatus: false,
                 completionStatus: completionStatus,
                 isToday: isToday,
@@ -339,7 +340,7 @@ class _NarrowScheduleRow extends StatelessWidget {
 class _IdentityColumn extends StatelessWidget {
   const new({
     required this.row,
-    required this.isActive,
+    required this.isCurrentPrayer,
     required this.showStatus,
     required this.completionStatus,
     required this.isToday,
@@ -347,7 +348,7 @@ class _IdentityColumn extends StatelessWidget {
   });
 
   final PrayerScheduleRow row;
-  final bool isActive;
+  final bool isCurrentPrayer;
   final bool showStatus;
   final CompletionStatus? completionStatus;
   final bool isToday;
@@ -372,7 +373,7 @@ class _IdentityColumn extends StatelessWidget {
         _RelativeTimeSubtitle(
           prayerTime: row.prayerTime,
           status: completionStatus,
-          isCurrentPrayer: isActive,
+          isCurrentPrayer: isCurrentPrayer,
           isToday: isToday,
         ),
         if (showStatus) ...[const SizedBox(height: AppSpacing.sm), statusChips],
