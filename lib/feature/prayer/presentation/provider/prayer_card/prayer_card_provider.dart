@@ -34,8 +34,7 @@ _emptyPrayerCardStatic = (
 /// Minute-resolution hero card fields (prayer, adhan/iqamah labels, status gate).
 @riverpod
 PrayerCardStaticInfo prayerCardStatic(Ref ref) {
-  ref.watch(currentMinuteBucketProvider);
-  final day = ref.read(prayerDayProvider).value;
+  final day = ref.watch(prayerMinuteSnapshotProvider);
   if (day == null) return _emptyPrayerCardStatic;
 
   final iqamahSettings =
