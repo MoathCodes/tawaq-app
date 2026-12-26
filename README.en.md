@@ -41,6 +41,17 @@ Tawaq is a desktop Islamic app for prayer times, Quran reading and study, Hadith
 
 Tawaq is designed to remain useful without a connection. Prayer times, Quran reading, Muslim Fortress, and saved data work on your device. Hadith search and online recitations connect to their providers only when you use those features.
 
+Tawaq has no server of its own, no accounts and no tracking. This is everything it contacts, and when:
+
+| Service | When | What it receives |
+| --- | --- | --- |
+| [OpenStreetMap](https://wiki.osmfoundation.org/wiki/Privacy_Policy) | You search for a place, turn on device location, or open the map | The search text, your position rounded to about 1 km to name your city, or the part of the map you look at |
+| [Dorar](https://dorar.net/) | You search for a hadith or open its explanation | The search text and filters |
+| [MP3Quran](https://www.mp3quran.net/) | You open the reciter list, play or download a recitation | The reciter and surah |
+| Shorebird | Tawaq starts, in stable releases | The app version, the computer type and a random installation ID, to look for small updates |
+
+You can type your coordinates to set prayer times without contacting any service.
+
 ## Download and install
 
 Beta releases are available for macOS, Windows, and Linux. Download the right package from the [releases page](https://github.com/MoathCodes/tawaq-app/releases). Some betas are Windows-only test builds; each release page lists exactly the files it includes.

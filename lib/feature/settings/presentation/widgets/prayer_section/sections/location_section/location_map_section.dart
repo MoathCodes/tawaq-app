@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:forui/forui.dart';
-import 'package:free_map/free_map.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/responsive.dart';
@@ -28,7 +29,7 @@ class LocationMapSection extends HookConsumerWidget {
   /// When true, uses a shorter map height (onboarding).
   final bool compact;
 
-  /// When false, unmounts [FmMap] to release tiles/controllers (settings tab).
+  /// When false, unmounts [FlutterMap] to release tiles/controllers (settings tab).
   final bool mapActive;
 
   @override
@@ -104,7 +105,7 @@ class LocationMapContainer extends HookConsumerWidget {
   /// When true, uses a shorter map height (onboarding).
   final bool compact;
 
-  /// When false, keeps the map shell but does not build [FmMap].
+  /// When false, keeps the map shell but does not build [FlutterMap].
   final bool mapActive;
 
   /// Whether manual map interaction is enabled.
@@ -249,9 +250,9 @@ class LocationMapContainer extends HookConsumerWidget {
                     children: [
                       if (mapActive)
                         SettingsSemantics.decorative(
-                          FmMap(
+                          FlutterMap(
                             mapController: mapController,
-                            mapOptions: MapOptions(
+                            options: MapOptions(
                               initialCenter: displayCenter,
                               initialZoom: 16,
                               minZoom: 2,
@@ -267,15 +268,38 @@ class LocationMapContainer extends HookConsumerWidget {
                                     CursorKeyboardRotationOptions.disabled(),
                               ),
                             ),
-                            markers: [
-                              Marker(
-                                point: displayCenter,
-                                width: 40,
-                                height: 40,
-                                child: Icon(
-                                  Icons.location_on,
-                                  size: 40,
-                                  color: colors.destructive,
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'me.moathdev.tawaq',
+                              ),
+                              MarkerLayer(
+                                markers: [
+                                  Marker(
+                                    point: displayCenter,
+                                    width: 40,
+                                    height: 40,
+                                    child: Icon(
+                                      Icons.location_on,
+                                      size: 40,
+                                      color: colors.destructive,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              // The map's licence requires this credit.
+                              Align(
+                                alignment: Alignment.bottomLeft,
+                                child: ColoredBox(
+                                  color: colors.background,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(2),
+                                    child: Text(
+                                      '© OpenStreetMap',
+                                      style: context.theme.typography.body.xs,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],

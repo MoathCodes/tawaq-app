@@ -61,7 +61,7 @@ void main() {
       );
     }
 
-    // Inactive map avoids FmMap/tiles; still exercises flush-on-deactivate + dispose.
+    // Inactive map avoids the map and its tiles; still exercises flush-on-deactivate + dispose.
     await pumpMap(mapActive: false);
     await tester.pump();
 
