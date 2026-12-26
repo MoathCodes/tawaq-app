@@ -10,6 +10,7 @@ import 'package:tawaq/core/desktop/window_state_provider.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
+import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
@@ -71,6 +72,7 @@ void desktopTraySync(Ref ref) {
         windowVisible: windowVisible,
         alertActive: alertActive,
         headerLabel: header,
+        newVersion: ref.read(newVersionProvider).value?.name,
       ),
     );
   }
@@ -83,6 +85,7 @@ void desktopTraySync(Ref ref) {
   ref
     ..listen(localeProvider, (_, _) => unawaited(syncMenu()))
     ..listen(nativeWindowStateProvider, (_, _) => unawaited(syncMenu()))
+    ..listen(newVersionProvider, (_, _) => unawaited(syncMenu()))
     ..listen(prayerAlertSessionStateProvider, (_, _) {
       unawaited(syncMenu());
       unawaited(syncTooltip());

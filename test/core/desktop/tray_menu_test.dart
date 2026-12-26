@@ -17,8 +17,11 @@ void main() {
 
   group('trayMenuEntryByKey', () {
     test('maps clickable entries by key', () {
-      expect(trayMenuEntryByKey.keys, containsAll(['show', 'stop', 'quit']));
-      expect(trayMenuEntryByKey, hasLength(3));
+      expect(
+        trayMenuEntryByKey.keys,
+        containsAll(['show', 'stop', 'new_version', 'quit']),
+      );
+      expect(trayMenuEntryByKey, hasLength(4));
       expect(trayMenuEntryByKey['show'], isA<TrayMenuShow>());
       expect(trayMenuEntryByKey['stop'], isA<TrayMenuStop>());
       expect(trayMenuEntryByKey['quit'], isA<TrayMenuQuit>());
@@ -36,6 +39,20 @@ void main() {
       expect(menu.items[0].label, l10n.trayShowApp);
       expect(menu.items[2].key, 'quit');
       expect(menu.items[2].label, l10n.trayQuit);
+    });
+
+    test('offers a newer version above quit', () {
+      final menu = buildTrayMenu(
+        l10n: l10n,
+        windowVisible: false,
+        alertActive: false,
+        newVersion: '1.2.0',
+      );
+      expect(menu.items.map((item) => item.key).skip(2), [
+        'new_version',
+        'quit',
+      ]);
+      expect(menu.items[2].label, 'Get Tawaq 1.2.0');
     });
 
     test('shows hide label when window is visible', () {
