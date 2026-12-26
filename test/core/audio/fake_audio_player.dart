@@ -121,6 +121,8 @@ FakeAudioStreamHandles buildFakeAudioPlayer({
   when(() => player.setVolume(any())).thenAnswer(noopAsync);
   when(() => player.setMediaSession(any())).thenAnswer(noopAsync);
   when(() => player.setAudioClientName(any())).thenAnswer(noopAsync);
+  when(() => player.setDemuxer(any())).thenAnswer(noopAsync);
+  when(() => player.setNetworkTimeout(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopA(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopB(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopCount(any())).thenAnswer(noopAsync);
@@ -146,5 +148,6 @@ void registerAudioServiceFallbacks() {
   registerFallbackValue(const MediaSession());
   registerFallbackValue('');
   registerFallbackValue(Loop.off);
+  registerFallbackValue(const DemuxerSettings());
   registerFallbackValue(Gapless.weak);
 }
