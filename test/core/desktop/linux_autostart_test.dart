@@ -31,7 +31,12 @@ void main() {
       expect(await legacy.exists(), isFalse);
       expect(
         await service.registration.readAsString(),
-        contains('Exec="${binary.path}"'),
+        allOf(
+          contains('\nExec="${binary.path}"'),
+          // Hides the entry once the app is uninstalled.
+          contains('\nTryExec=${binary.path}\n'),
+          contains('\nIcon=tawaq\n'),
+        ),
       );
       await service.setEnabled(value: true);
       await service.setEnabled(value: false);

@@ -21,13 +21,17 @@ SPEC_FILE="$RPM_TOPDIR/SPECS/tawaq.spec"
 
 cat > "$SPEC_FILE" <<EOF
 Name:           $PKG_NAME
+# Puts every version after beta.8, which was published as 1.0.0.beta.8.
+Epoch:          1
 Version:        $RPM_VERSION
 Release:        $BUILD_NUMBER
 Summary:        Tawaq — Prayer times, Quran, Hadith, and Athkar
 License:        MIT
 URL:            https://github.com/MoathCodes/tawaq-app
 AutoReqProv:    no
-Requires:       gtk3, libdbusmenu-gtk3, libnotify, mpv
+Requires:       libc.so.6(GLIBC_2.38)(64bit)
+Requires:       libgtk-3.so.0()(64bit), libdbusmenu-gtk3.so.4()(64bit), libnotify.so.4()(64bit)
+Requires:       libasound.so.2()(64bit), libpulse.so.0()(64bit), libpipewire-0.3.so.0()(64bit)
 
 %description
 An all-in-one Islamic desktop companion with prayer times,
@@ -71,7 +75,9 @@ EOF
 
 rpmbuild --define "_topdir $RPM_TOPDIR" -bb "$SPEC_FILE"
 
-# Copy generated RPM to dist/
+# Copy generated RPM to dist/. GitHub replaces the tilde in a file name, which
+# would break the check of the uploaded files.
+OUTPUT_NAME="${RPM_NAME/\~/-}"
 mkdir -p "$ROOT/dist"
-cp "$RPM_TOPDIR/RPMS/$ARCH/$RPM_NAME" "$ROOT/dist/$RPM_NAME"
-echo "Built: dist/$RPM_NAME"
+cp "$RPM_TOPDIR/RPMS/$ARCH/$RPM_NAME" "$ROOT/dist/$OUTPUT_NAME"
+echo "Built: dist/$OUTPUT_NAME"

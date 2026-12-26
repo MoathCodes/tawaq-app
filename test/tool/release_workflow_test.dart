@@ -38,14 +38,33 @@ void main() {
     },
   );
 
-  test('Windows candidate builds do not require a Shorebird login', () {
-    final steps = (jobs['windows'] as YamlMap)['steps'] as YamlList;
-    final candidate = steps.cast<YamlMap>().singleWhere(
-      (step) => step['name'] == 'Candidate build (no upload)',
+  test('Windows jobs check out files as they were committed', () {
+    final windows = jobs.values.cast<YamlMap>().where(
+      (job) => job['runs-on'] == 'windows-latest',
     );
-    expect(candidate['if'] as String, contains("action == 'build'"));
-    expect(candidate['run'] as String, contains('flutter build windows'));
-    expect(candidate['run'] as String, isNot(contains('shorebird')));
+    expect(windows, isNotEmpty);
+    for (final job in windows) {
+      expect(
+        ((job['steps'] as YamlList).first as YamlMap)['run'],
+        'git config --global core.autocrlf false',
+      );
+    }
+  });
+
+  test('candidate builds do not require a Shorebird login', () {
+    for (final platform in ['linux', 'windows', 'macos']) {
+      final steps = (jobs[platform] as YamlMap)['steps'] as YamlList;
+      final candidate = steps.cast<YamlMap>().singleWhere(
+        (step) => step['name'] == 'Candidate build (no upload)',
+      );
+      expect(candidate['if'] as String, contains("action == 'build'"));
+      expect(
+        candidate['run'] as String,
+        startsWith('flutter build $platform --release'),
+      );
+      // PowerShell reported success without building anything.
+      if (platform == 'windows') expect(candidate['shell'], 'bash');
+    }
   });
 
   test(
@@ -58,6 +77,7 @@ void main() {
       final gate = jobs['native_gate'] as YamlMap;
       expect(gate['if'] as String, contains("action != 'build'"));
       expect(gate['environment'], 'coordinated-desktop-release');
+      expect(gate.toString(), contains('download_candidate.py'));
       final steps = (jobs['release'] as YamlMap)['steps'] as YamlList;
       final download = steps.cast<YamlMap>().singleWhere(
         (step) => (step['uses'] as String? ?? '').startsWith(
@@ -110,18 +130,9 @@ void main() {
       },
     );
 
-    test('desktop builds start only by hand; a beta tag never starts a stable release', () {
+    test('desktop builds start only by hand; no tag starts a release', () {
       final triggers = workflow['on'] as YamlMap;
-      expect(triggers.keys.toSet(), {'push', 'workflow_dispatch'});
-      final push = triggers['push'] as YamlMap;
-      expect(push.keys.toSet(), {'tags'});
-      final tags = (push['tags'] as YamlList).cast<String>();
-      expect(tags, [r'v[0-9]+.[0-9]+.[0-9]+']);
-      expect(
-        tags.single.contains('*'),
-        isFalse,
-        reason: 'a v* filter would also match v1.0.0-beta.N',
-      );
+      expect(triggers.keys.toSet(), {'workflow_dispatch'});
       final action =
           (triggers['workflow_dispatch']['inputs'] as YamlMap)['action']
               as YamlMap;
@@ -131,7 +142,7 @@ void main() {
       );
       expect(workflow['permissions'], {'contents': 'read'});
       final release = jobs['release'] as YamlMap;
-      expect(release['if'] as String, contains("action != 'beta'"));
+      expect(release['if'], "github.event.inputs.action == 'release'");
       expect(
         (jobs['native_gate'] as YamlMap)['if'] as String,
         contains("action != 'beta'"),
