@@ -35,14 +35,18 @@ The native acceptance JSON must contain:
 - `distribution_policy_approved: true`: after real signing/install review.
 - `platforms`: `linux-x64`, `windows-x64`, `macos-arm64`, `macos-x64`, each with
   `os`, `evidence`, `passed: true` and all 16 `scenarios` set to `passed`.
-- `artifacts`: unique filenames, HTTPS staging URLs and SHA-256 hashes for the
-  nine installer/archive outputs and four toolchain records.
+- `artifacts`: the `name` and `sha256` of the nine installer/archive outputs and
+  four toolchain records.
 
-See `test_validate_acceptance.py` for the structural fixture. Its placeholder
-URLs and pass values are test data, never native acceptance evidence. The
-validator downloads and hashes the actual files and checks their toolchain
-identity. Supply the reviewed record to the manual release or patch workflow.
-A tag push without a reviewed record fails closed.
+See `test_validate_acceptance.py` for the structural fixture. Its pass values are
+test data, never native acceptance evidence.
+
+To release, run Build desktop on the same branch and commit with
+`action=release`, the reviewed record, and `candidate_run_id`: the number in the
+URL of the `action=build` run whose files were tested. The workflow downloads
+that run's saved files (kept for 30 days), compares every hash with the record
+and checks the toolchain identity. Pushing a tag builds and releases nothing; the
+release creates its own tag.
 
 GitHub publishing creates a private draft, uploads the exact reviewed files,
 downloads them again, and verifies both artifact and metadata bytes before
@@ -70,7 +74,7 @@ been checked. Keep the reviewed manifest and workflow logs. On failure:
    review. Record that decision, then independently verify all download bytes
    and installed version displays before announcing.
 
-The current macOS packaging remains ad-hoc signed. Its beta quarantine-removal
+The current macOS packaging remains ad-hoc signed and is not sandboxed. Its beta quarantine-removal
 instructions are not proof of public signing/notarization readiness. Windows
 signing and clean-machine installer behavior also remain native release gates.
 

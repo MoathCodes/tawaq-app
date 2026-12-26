@@ -11,6 +11,8 @@
 AppId={{D92953B8-0BD0-483B-8EEC-7B2444FD0BE8}
 AppName=Tawaq
 AppVersion={#AppVersion}
+; Tawaq keeps running in the tray, so setup asks the user to quit it first.
+AppMutex=Local\me.moathdev.tawaq.instance
 AppVerName=Tawaq {#AppVersion}
 AppPublisher=Moath
 DefaultDirName={autopf}\Tawaq
@@ -39,6 +41,10 @@ Source: "..\..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ign
 Name: "{group}\Tawaq"; Filename: "{app}\tawaq.exe"
 Name: "{group}\{cm:UninstallProgram,Tawaq}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Tawaq"; Filename: "{app}\tawaq.exe"; Tasks: desktopicon
+
+[Registry]
+; The app adds this value for "start at login". Setup only removes it.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "Tawaq"; Flags: dontcreatekey uninsdeletevalue
 
 [Run]
 Filename: "{app}\tawaq.exe"; Description: "Launch Tawaq"; Flags: nowait postinstall skipifsilent
