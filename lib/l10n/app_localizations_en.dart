@@ -3018,4 +3018,560 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'Off';
+
+  @override
+  String get quranBookmarkLibraryTitle => 'Bookmarks and khatmah';
+
+  @override
+  String get quranBookmarkTab => 'Bookmarks';
+
+  @override
+  String get quranBookmarkAdd => 'Bookmark';
+
+  @override
+  String get quranBookmarkRemove => 'Remove bookmark';
+
+  @override
+  String get quranBookmarkPageAdd => 'Bookmark this page';
+
+  @override
+  String get quranBookmarkPageRemove => 'Remove this page\'s bookmark';
+
+  @override
+  String quranBookmarkPageHasAyat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarked ayat on this page',
+      one: '1 bookmarked ayah on this page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String quranBookmarkAdded(String place) {
+    return 'Bookmarked: $place';
+  }
+
+  @override
+  String quranBookmarkRemoved(String place) {
+    return 'Bookmark removed: $place';
+  }
+
+  @override
+  String get quranBookmarkUndo => 'Undo';
+
+  @override
+  String get quranBookmarkEdit => 'Label and color';
+
+  @override
+  String get quranBookmarkLabelField => 'Label (optional)';
+
+  @override
+  String get quranBookmarkLabelHint => 'For example: my memorization';
+
+  @override
+  String get quranBookmarkColorField => 'Color';
+
+  @override
+  String get quranBookmarkColorAccent => 'Theme color';
+
+  @override
+  String get quranBookmarkColorGreen => 'Green';
+
+  @override
+  String get quranBookmarkColorBlue => 'Blue';
+
+  @override
+  String get quranBookmarkColorRose => 'Rose';
+
+  @override
+  String get quranBookmarkOrderMushaf => 'Mushaf order';
+
+  @override
+  String get quranBookmarkOrderNewest => 'Newest first';
+
+  @override
+  String quranBookmarkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks',
+      one: '1 bookmark',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get quranBookmarkEmptyTitle => 'No bookmarks yet';
+
+  @override
+  String quranBookmarkEmptyHint(String shortcut) {
+    return 'Select an ayah and press $shortcut to bookmark it. With no ayah selected, $shortcut bookmarks the page.';
+  }
+
+  @override
+  String get quranBookmarkOpen => 'Open';
+
+  @override
+  String get quranBookmarkLoadFailed => 'Your bookmarks could not be loaded.';
+
+  @override
+  String get quranBookmarkSaveFailed =>
+      'The bookmark could not be saved. Nothing changed.';
+
+  @override
+  String get quranBookmarkOpenFailed => 'This place could not be opened.';
+
+  @override
+  String get quranBookmarkShortcutLabel => 'Bookmark';
+
+  @override
+  String get quranBookmarkShortcutDescription =>
+      'Bookmark the selected ayah, or the page when no ayah is selected';
+
+  @override
+  String get quranBookmarkLibraryShortcutLabel => 'Bookmarks and khatmah';
+
+  @override
+  String get quranBookmarkLibraryShortcutDescription =>
+      'Open your bookmarks and khatmah plan';
+
+  @override
+  String get khatmahTab => 'Khatmah';
+
+  @override
+  String get khatmahSetupTitle => 'Plan a khatmah';
+
+  @override
+  String get khatmahSetupHint =>
+      'Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.';
+
+  @override
+  String get khatmahStartFrom => 'Start from';
+
+  @override
+  String get khatmahStartBeginning => 'Beginning';
+
+  @override
+  String get khatmahStartJuz => 'Juz';
+
+  @override
+  String get khatmahStartSurah => 'Surah';
+
+  @override
+  String khatmahStartCurrentPage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get khatmahPace => 'Pace';
+
+  @override
+  String khatmahPaceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahPaceJuz => 'A juz a day';
+
+  @override
+  String get khatmahPaceCustomDays => 'Other length';
+
+  @override
+  String get khatmahPaceCustomPages => 'Pages a day';
+
+  @override
+  String get khatmahDaysField => 'Days to finish';
+
+  @override
+  String get khatmahPagesField => 'Pages a day';
+
+  @override
+  String get khatmahFewer => 'Fewer';
+
+  @override
+  String get khatmahMore => 'More';
+
+  @override
+  String khatmahPageRange(int from, int to) {
+    return 'Pages $from to $to';
+  }
+
+  @override
+  String khatmahSinglePage(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String khatmahSurahRange(String first, String last) {
+    return '$first to $last';
+  }
+
+  @override
+  String khatmahSummaryDaily(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages a day',
+      one: '1 page a day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahSummaryDailyRange(int from, int to) {
+    return '$from to $to pages a day';
+  }
+
+  @override
+  String khatmahSummaryFinish(String days, String date) {
+    return '$days, finishing $date';
+  }
+
+  @override
+  String get khatmahStart => 'Start khatmah';
+
+  @override
+  String get khatmahToday => 'Today\'s portion';
+
+  @override
+  String get khatmahTodayDone => 'Today\'s portion is read';
+
+  @override
+  String get khatmahNothingDue => 'Nothing is due today';
+
+  @override
+  String khatmahNextPortion(String pages) {
+    return 'Next: $pages';
+  }
+
+  @override
+  String get khatmahMarkToday => 'Mark today\'s portion read';
+
+  @override
+  String get khatmahMarkNext => 'Mark the next portion read';
+
+  @override
+  String khatmahMarkThroughPage(int page) {
+    return 'I read through page $page';
+  }
+
+  @override
+  String khatmahOpenPage(int page) {
+    return 'Open page $page';
+  }
+
+  @override
+  String get khatmahUndoMark => 'Undo last mark';
+
+  @override
+  String khatmahMarked(int page) {
+    return 'Read through page $page';
+  }
+
+  @override
+  String khatmahProgress(int read, int total) {
+    return '$read of $total pages read';
+  }
+
+  @override
+  String khatmahDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahFinishDate => 'Finish date';
+
+  @override
+  String get khatmahStatus => 'Status';
+
+  @override
+  String get khatmahTimeLeft => 'Time left';
+
+  @override
+  String get khatmahOnTrack => 'On track';
+
+  @override
+  String khatmahBehind(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages behind',
+      one: '1 page behind',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages ahead',
+      one: '1 page ahead',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get khatmahDatePassed =>
+      'The first finish date has passed. You now read one planned portion a day until the end.';
+
+  @override
+  String get khatmahMissedTitle => 'If you miss a day';
+
+  @override
+  String get khatmahKeepDate => 'Keep the finish date';
+
+  @override
+  String get khatmahKeepDateHint =>
+      'Unread pages are spread over the days left.';
+
+  @override
+  String get khatmahKeepPortion => 'Keep the daily portion';
+
+  @override
+  String get khatmahKeepPortionHint => 'The finish date moves later.';
+
+  @override
+  String get khatmahMoreActions => 'Plan options';
+
+  @override
+  String get khatmahRestart => 'Start again';
+
+  @override
+  String get khatmahRestartTitle => 'Start this khatmah again?';
+
+  @override
+  String khatmahRestartBody(int page) {
+    return 'The plan starts today from page $page. Your progress so far is cleared.';
+  }
+
+  @override
+  String get khatmahRestarted => 'The khatmah starts again today';
+
+  @override
+  String get khatmahDelete => 'Delete plan';
+
+  @override
+  String get khatmahDeleteTitle => 'Delete this plan?';
+
+  @override
+  String get khatmahDeleteBody =>
+      'The plan and its progress are removed. Finished khatmahs stay.';
+
+  @override
+  String get khatmahDeleted => 'Khatmah plan deleted';
+
+  @override
+  String get khatmahAllRead => 'Every page of this plan is read';
+
+  @override
+  String get khatmahAllReadHint =>
+      'Finish it to keep it in your list and start another.';
+
+  @override
+  String get khatmahFinish => 'Finish khatmah';
+
+  @override
+  String get khatmahFinished => 'Khatmah finished and saved';
+
+  @override
+  String khatmahCompletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count finished khatmahs',
+      one: '1 finished khatmah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String khatmahCompletedOn(String date) {
+    return 'Finished $date';
+  }
+
+  @override
+  String get khatmahRemoveCompleted => 'Remove from the list';
+
+  @override
+  String get khatmahRemoved => 'Khatmah removed';
+
+  @override
+  String get khatmahLoadFailed => 'Your khatmah could not be loaded.';
+
+  @override
+  String get khatmahSaveFailed =>
+      'This change could not be saved. Nothing changed.';
+
+  @override
+  String get backupTabTitle => 'Backup';
+
+  @override
+  String get backupSectionTitle => 'Backup and restore';
+
+  @override
+  String get backupSectionSubtitle =>
+      'Keep a copy of your own data in one file, or move it to another computer.';
+
+  @override
+  String get backupPrivacyTitle =>
+      'The file holds your location and personal notes';
+
+  @override
+  String get backupPrivacyBody =>
+      'It is not encrypted. Anyone who opens it can read them.';
+
+  @override
+  String get backupIncludes => 'In the file';
+
+  @override
+  String get backupExcludes =>
+      'Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.';
+
+  @override
+  String get backupCreate => 'Save a backup';
+
+  @override
+  String get backupCreating => 'Saving…';
+
+  @override
+  String get backupRestore => 'Restore from a file';
+
+  @override
+  String get backupFileType => 'Tawaq backup';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String get backupSaveFailed =>
+      'The backup could not be saved. Choose another place and try again.';
+
+  @override
+  String get backupPickerFailed => 'The file window could not be opened.';
+
+  @override
+  String get backupSafetyCopies => 'Open safety copies';
+
+  @override
+  String get backupReviewTitle => 'Restore this backup?';
+
+  @override
+  String backupMadeOn(String date, String version) {
+    return 'Made on $date by Tawaq $version';
+  }
+
+  @override
+  String get backupSectionSettings => 'Settings and location';
+
+  @override
+  String get backupSectionPrayerHistory => 'Prayer history';
+
+  @override
+  String get backupSectionQuranNotes => 'Quran reflections';
+
+  @override
+  String get backupSectionQuranBookmarks => 'Quran bookmarks';
+
+  @override
+  String get backupSectionKhatmahs => 'Khatmah plans';
+
+  @override
+  String get backupSectionHadithFavorites => 'Saved hadiths';
+
+  @override
+  String get backupSectionFortressFavorites => 'Favorite Fortress chapters';
+
+  @override
+  String get backupMerge => 'Merge';
+
+  @override
+  String get backupMergeHint =>
+      'Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.';
+
+  @override
+  String get backupReplace => 'Replace';
+
+  @override
+  String get backupReplaceHint =>
+      'Makes this computer match the file. Anything that is not in the file is removed.';
+
+  @override
+  String get backupColumnFile => 'In the file';
+
+  @override
+  String get backupColumnHere => 'Here now';
+
+  @override
+  String get backupColumnAfter => 'After';
+
+  @override
+  String get backupSettingsKept => 'Kept';
+
+  @override
+  String get backupSettingsReplaced => 'Replaced';
+
+  @override
+  String get backupSafetyNote =>
+      'A safety copy of this computer\'s data is saved first.';
+
+  @override
+  String get backupApplyMerge => 'Merge backup';
+
+  @override
+  String get backupApplyReplace => 'Replace my data';
+
+  @override
+  String get backupApplying => 'Restoring. Keep Tawaq open.';
+
+  @override
+  String get backupRestored => 'Your data is restored';
+
+  @override
+  String get backupRestoredHint =>
+      'The data from before is in your safety copies.';
+
+  @override
+  String get backupProblemTitle => 'This file was not restored';
+
+  @override
+  String get backupProblemForeign => 'This is not a Tawaq backup.';
+
+  @override
+  String get backupProblemNewer =>
+      'A newer version of Tawaq made this backup. Update Tawaq, then try again.';
+
+  @override
+  String get backupProblemDamaged =>
+      'The backup is damaged or was changed outside Tawaq.';
+
+  @override
+  String get backupProblemUnreadable =>
+      'The file could not be opened. Check that it still exists and that you may read it.';
+
+  @override
+  String get backupProblemUnchanged => 'Nothing on this computer changed.';
+
+  @override
+  String get backupRestoreRolledBack =>
+      'The restore failed partway. Your data was put back as it was.';
+
+  @override
+  String get backupRestoreInterrupted =>
+      'The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.';
 }

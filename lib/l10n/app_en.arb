@@ -1504,5 +1504,343 @@
   "hadithSearchEmptyHint": "Try another phrase or adjust your search filters.",
   "hadithEditSearchAction": "Edit search",
   "notificationsSummaryEnabled": "Enabled",
-  "notificationsSummaryDisabled": "Off"
+  "notificationsSummaryDisabled": "Off",
+  "quranBookmarkLibraryTitle": "Bookmarks and khatmah",
+  "quranBookmarkTab": "Bookmarks",
+  "quranBookmarkAdd": "Bookmark",
+  "quranBookmarkRemove": "Remove bookmark",
+  "quranBookmarkPageAdd": "Bookmark this page",
+  "quranBookmarkPageRemove": "Remove this page's bookmark",
+  "quranBookmarkPageHasAyat": "{count, plural, one{1 bookmarked ayah on this page} other{{count} bookmarked ayat on this page}}",
+  "@quranBookmarkPageHasAyat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkAdded": "Bookmarked: {place}",
+  "@quranBookmarkAdded": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkRemoved": "Bookmark removed: {place}",
+  "@quranBookmarkRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkUndo": "Undo",
+  "quranBookmarkEdit": "Label and color",
+  "quranBookmarkLabelField": "Label (optional)",
+  "quranBookmarkLabelHint": "For example: my memorization",
+  "quranBookmarkColorField": "Color",
+  "quranBookmarkColorAccent": "Theme color",
+  "quranBookmarkColorGreen": "Green",
+  "quranBookmarkColorBlue": "Blue",
+  "quranBookmarkColorRose": "Rose",
+  "quranBookmarkOrderMushaf": "Mushaf order",
+  "quranBookmarkOrderNewest": "Newest first",
+  "quranBookmarkCount": "{count, plural, one{1 bookmark} other{{count} bookmarks}}",
+  "@quranBookmarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkEmptyTitle": "No bookmarks yet",
+  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.",
+  "@quranBookmarkEmptyHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkOpen": "Open",
+  "quranBookmarkLoadFailed": "Your bookmarks could not be loaded.",
+  "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
+  "quranBookmarkOpenFailed": "This place could not be opened.",
+  "quranBookmarkShortcutLabel": "Bookmark",
+  "quranBookmarkShortcutDescription": "Bookmark the selected ayah, or the page when no ayah is selected",
+  "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
+  "quranBookmarkLibraryShortcutDescription": "Open your bookmarks and khatmah plan",
+  "khatmahTab": "Khatmah",
+  "khatmahSetupTitle": "Plan a khatmah",
+  "khatmahSetupHint": "Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.",
+  "khatmahStartFrom": "Start from",
+  "khatmahStartBeginning": "Beginning",
+  "khatmahStartJuz": "Juz",
+  "khatmahStartSurah": "Surah",
+  "khatmahStartCurrentPage": "Page {page}",
+  "@khatmahStartCurrentPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPace": "Pace",
+  "khatmahPaceDays": "{count, plural, one{1 day} other{{count} days}}",
+  "@khatmahPaceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPaceJuz": "A juz a day",
+  "khatmahPaceCustomDays": "Other length",
+  "khatmahPaceCustomPages": "Pages a day",
+  "khatmahDaysField": "Days to finish",
+  "khatmahPagesField": "Pages a day",
+  "khatmahFewer": "Fewer",
+  "khatmahMore": "More",
+  "khatmahPageRange": "Pages {from} to {to}",
+  "@khatmahPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSinglePage": "Page {page}",
+  "@khatmahSinglePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSurahRange": "{first} to {last}",
+  "@khatmahSurahRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahSummaryDaily": "{count, plural, one{1 page a day} other{{count} pages a day}}",
+  "@khatmahSummaryDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryDailyRange": "{from} to {to} pages a day",
+  "@khatmahSummaryDailyRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryFinish": "{days}, finishing {date}",
+  "@khatmahSummaryFinish": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahStart": "Start khatmah",
+  "khatmahToday": "Today's portion",
+  "khatmahTodayDone": "Today's portion is read",
+  "khatmahNothingDue": "Nothing is due today",
+  "khatmahNextPortion": "Next: {pages}",
+  "@khatmahNextPortion": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahMarkToday": "Mark today's portion read",
+  "khatmahMarkNext": "Mark the next portion read",
+  "khatmahMarkThroughPage": "I read through page {page}",
+  "@khatmahMarkThroughPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahOpenPage": "Open page {page}",
+  "@khatmahOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahUndoMark": "Undo last mark",
+  "khatmahMarked": "Read through page {page}",
+  "@khatmahMarked": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahProgress": "{read} of {total} pages read",
+  "@khatmahProgress": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDaysLeft": "{count, plural, one{1 day left} other{{count} days left}}",
+  "@khatmahDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahFinishDate": "Finish date",
+  "khatmahStatus": "Status",
+  "khatmahTimeLeft": "Time left",
+  "khatmahOnTrack": "On track",
+  "khatmahBehind": "{count, plural, one{1 page behind} other{{count} pages behind}}",
+  "@khatmahBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahAhead": "{count, plural, one{1 page ahead} other{{count} pages ahead}}",
+  "@khatmahAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDatePassed": "The first finish date has passed. You now read one planned portion a day until the end.",
+  "khatmahMissedTitle": "If you miss a day",
+  "khatmahKeepDate": "Keep the finish date",
+  "khatmahKeepDateHint": "Unread pages are spread over the days left.",
+  "khatmahKeepPortion": "Keep the daily portion",
+  "khatmahKeepPortionHint": "The finish date moves later.",
+  "khatmahMoreActions": "Plan options",
+  "khatmahRestart": "Start again",
+  "khatmahRestartTitle": "Start this khatmah again?",
+  "khatmahRestartBody": "The plan starts today from page {page}. Your progress so far is cleared.",
+  "@khatmahRestartBody": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahRestarted": "The khatmah starts again today",
+  "khatmahDelete": "Delete plan",
+  "khatmahDeleteTitle": "Delete this plan?",
+  "khatmahDeleteBody": "The plan and its progress are removed. Finished khatmahs stay.",
+  "khatmahDeleted": "Khatmah plan deleted",
+  "khatmahAllRead": "Every page of this plan is read",
+  "khatmahAllReadHint": "Finish it to keep it in your list and start another.",
+  "khatmahFinish": "Finish khatmah",
+  "khatmahFinished": "Khatmah finished and saved",
+  "khatmahCompletedCount": "{count, plural, one{1 finished khatmah} other{{count} finished khatmahs}}",
+  "@khatmahCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahCompletedOn": "Finished {date}",
+  "@khatmahCompletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahRemoveCompleted": "Remove from the list",
+  "khatmahRemoved": "Khatmah removed",
+  "khatmahLoadFailed": "Your khatmah could not be loaded.",
+  "khatmahSaveFailed": "This change could not be saved. Nothing changed.",
+  "backupTabTitle": "Backup",
+  "backupSectionTitle": "Backup and restore",
+  "backupSectionSubtitle": "Keep a copy of your own data in one file, or move it to another computer.",
+  "backupPrivacyTitle": "The file holds your location and personal notes",
+  "backupPrivacyBody": "It is not encrypted. Anyone who opens it can read them.",
+  "backupIncludes": "In the file",
+  "backupExcludes": "Not in the file: downloaded recitations, recent hadith searches, and the setting to open at login.",
+  "backupCreate": "Save a backup",
+  "backupCreating": "Saving…",
+  "backupRestore": "Restore from a file",
+  "backupFileType": "Tawaq backup",
+  "backupSaved": "Backup saved",
+  "backupSaveFailed": "The backup could not be saved. Choose another place and try again.",
+  "backupPickerFailed": "The file window could not be opened.",
+  "backupSafetyCopies": "Open safety copies",
+  "backupReviewTitle": "Restore this backup?",
+  "backupMadeOn": "Made on {date} by Tawaq {version}",
+  "@backupMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSectionSettings": "Settings and location",
+  "backupSectionPrayerHistory": "Prayer history",
+  "backupSectionQuranNotes": "Quran reflections",
+  "backupSectionQuranBookmarks": "Quran bookmarks",
+  "backupSectionKhatmahs": "Khatmah plans",
+  "backupSectionHadithFavorites": "Saved hadiths",
+  "backupSectionFortressFavorites": "Favorite Fortress chapters",
+  "backupMerge": "Merge",
+  "backupMergeHint": "Adds what this computer is missing. Nothing here is removed. Settings and an active khatmah here stay as they are.",
+  "backupReplace": "Replace",
+  "backupReplaceHint": "Makes this computer match the file. Anything that is not in the file is removed.",
+  "backupColumnFile": "In the file",
+  "backupColumnHere": "Here now",
+  "backupColumnAfter": "After",
+  "backupSettingsKept": "Kept",
+  "backupSettingsReplaced": "Replaced",
+  "backupSafetyNote": "A safety copy of this computer's data is saved first.",
+  "backupApplyMerge": "Merge backup",
+  "backupApplyReplace": "Replace my data",
+  "backupApplying": "Restoring. Keep Tawaq open.",
+  "backupRestored": "Your data is restored",
+  "backupRestoredHint": "The data from before is in your safety copies.",
+  "backupProblemTitle": "This file was not restored",
+  "backupProblemForeign": "This is not a Tawaq backup.",
+  "backupProblemNewer": "A newer version of Tawaq made this backup. Update Tawaq, then try again.",
+  "backupProblemDamaged": "The backup is damaged or was changed outside Tawaq.",
+  "backupProblemUnreadable": "The file could not be opened. Check that it still exists and that you may read it.",
+  "backupProblemUnchanged": "Nothing on this computer changed.",
+  "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
+  "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back."
 }

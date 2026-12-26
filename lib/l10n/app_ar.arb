@@ -1455,5 +1455,343 @@
   "hadithSearchEmptyHint": "جرّب عبارة أخرى أو عدّل خيارات البحث.",
   "hadithEditSearchAction": "تعديل البحث",
   "notificationsSummaryEnabled": "مفعّل",
-  "notificationsSummaryDisabled": "متوقف"
+  "notificationsSummaryDisabled": "متوقف",
+  "quranBookmarkLibraryTitle": "العلامات والختمة",
+  "quranBookmarkTab": "العلامات",
+  "quranBookmarkAdd": "إضافة علامة",
+  "quranBookmarkRemove": "إزالة العلامة",
+  "quranBookmarkPageAdd": "إضافة علامة لهذه الصفحة",
+  "quranBookmarkPageRemove": "إزالة علامة هذه الصفحة",
+  "quranBookmarkPageHasAyat": "{count, plural, zero{0 آية معلَّمة في هذه الصفحة} one{آية معلَّمة في هذه الصفحة} two{آيتان معلَّمتان في هذه الصفحة} few{{count} آيات معلَّمة في هذه الصفحة} many{{count} آية معلَّمة في هذه الصفحة} other{{count} آية معلَّمة في هذه الصفحة}}",
+  "@quranBookmarkPageHasAyat": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkAdded": "أُضيفت علامة: {place}",
+  "@quranBookmarkAdded": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkRemoved": "أُزيلت العلامة: {place}",
+  "@quranBookmarkRemoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkUndo": "تراجع",
+  "quranBookmarkEdit": "الوصف واللون",
+  "quranBookmarkLabelField": "الوصف (اختياري)",
+  "quranBookmarkLabelHint": "مثال: موضع حفظي",
+  "quranBookmarkColorField": "اللون",
+  "quranBookmarkColorAccent": "لون المظهر",
+  "quranBookmarkColorGreen": "أخضر",
+  "quranBookmarkColorBlue": "أزرق",
+  "quranBookmarkColorRose": "وردي",
+  "quranBookmarkOrderMushaf": "ترتيب المصحف",
+  "quranBookmarkOrderNewest": "الأحدث أولًا",
+  "quranBookmarkCount": "{count, plural, zero{0 علامة} one{علامة واحدة} two{علامتان} few{{count} علامات} many{{count} علامة} other{{count} علامة}}",
+  "@quranBookmarkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quranBookmarkEmptyTitle": "لا توجد علامات بعد",
+  "quranBookmarkEmptyHint": "حدِّد آية واضغط {shortcut} لإضافة علامة عليها. وإذا لم تحدِّد آية فالعلامة للصفحة.",
+  "@quranBookmarkEmptyHint": {
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "quranBookmarkOpen": "فتح",
+  "quranBookmarkLoadFailed": "تعذّر تحميل علاماتك.",
+  "quranBookmarkSaveFailed": "تعذّر حفظ العلامة. لم يتغيّر شيء.",
+  "quranBookmarkOpenFailed": "تعذّر فتح هذا الموضع.",
+  "quranBookmarkShortcutLabel": "إضافة علامة أو إزالتها",
+  "quranBookmarkShortcutDescription": "علامة على الآية المحدَّدة، أو على الصفحة إن لم تُحدَّد آية",
+  "quranBookmarkLibraryShortcutLabel": "العلامات والختمة",
+  "quranBookmarkLibraryShortcutDescription": "فتح علاماتك وخطة ختمتك",
+  "khatmahTab": "الختمة",
+  "khatmahSetupTitle": "خطة ختمة جديدة",
+  "khatmahSetupHint": "اختر موضع البداية ومقدار القراءة. فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.",
+  "khatmahStartFrom": "البداية",
+  "khatmahStartBeginning": "أول المصحف",
+  "khatmahStartJuz": "جزء",
+  "khatmahStartSurah": "سورة",
+  "khatmahStartCurrentPage": "صفحة {page}",
+  "@khatmahStartCurrentPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPace": "المقدار",
+  "khatmahPaceDays": "{count, plural, zero{0 يومًا} one{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يومًا}}",
+  "@khatmahPaceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahPaceJuz": "جزء كل يوم",
+  "khatmahPaceCustomDays": "مدة أخرى",
+  "khatmahPaceCustomPages": "صفحات كل يوم",
+  "khatmahDaysField": "أيام الختمة",
+  "khatmahPagesField": "صفحات اليوم",
+  "khatmahFewer": "أقل",
+  "khatmahMore": "أكثر",
+  "khatmahPageRange": "الصفحات {from} إلى {to}",
+  "@khatmahPageRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSinglePage": "الصفحة {page}",
+  "@khatmahSinglePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSurahRange": "{first} إلى {last}",
+  "@khatmahSurahRange": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahSummaryDaily": "{count, plural, zero{0 صفحة كل يوم} one{صفحة كل يوم} two{صفحتان كل يوم} few{{count} صفحات كل يوم} many{{count} صفحة كل يوم} other{{count} صفحة كل يوم}}",
+  "@khatmahSummaryDaily": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryDailyRange": "من {from} إلى {to} صفحة كل يوم",
+  "@khatmahSummaryDailyRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahSummaryFinish": "{days}، وتنتهي في {date}",
+  "@khatmahSummaryFinish": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahStart": "ابدأ الختمة",
+  "khatmahToday": "ورد اليوم",
+  "khatmahTodayDone": "أتممتَ ورد اليوم",
+  "khatmahNothingDue": "لا ورد عليك اليوم",
+  "khatmahNextPortion": "التالي: {pages}",
+  "@khatmahNextPortion": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahMarkToday": "قرأتُ ورد اليوم",
+  "khatmahMarkNext": "قرأتُ الورد التالي",
+  "khatmahMarkThroughPage": "قرأتُ حتى الصفحة {page}",
+  "@khatmahMarkThroughPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahOpenPage": "فتح الصفحة {page}",
+  "@khatmahOpenPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahUndoMark": "التراجع عن آخر تأكيد",
+  "khatmahMarked": "قراءتك الآن حتى الصفحة {page}",
+  "@khatmahMarked": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahProgress": "قرأتَ {read} من {total} صفحة",
+  "@khatmahProgress": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDaysLeft": "{count, plural, zero{0 يومًا} one{بقي يوم واحد} two{بقي يومان} few{بقيت {count} أيام} many{بقي {count} يومًا} other{بقي {count} يومًا}}",
+  "@khatmahDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahFinishDate": "تاريخ الختم",
+  "khatmahStatus": "الحالة",
+  "khatmahTimeLeft": "المدة الباقية",
+  "khatmahOnTrack": "على الموعد",
+  "khatmahBehind": "{count, plural, zero{0 صفحة} one{متأخّر صفحة واحدة} two{متأخّر صفحتين} few{متأخّر {count} صفحات} many{متأخّر {count} صفحة} other{متأخّر {count} صفحة}}",
+  "@khatmahBehind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahAhead": "{count, plural, zero{0 صفحة} one{متقدّم صفحة واحدة} two{متقدّم صفحتين} few{متقدّم {count} صفحات} many{متقدّم {count} صفحة} other{متقدّم {count} صفحة}}",
+  "@khatmahAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahDatePassed": "مضى تاريخ الختم الأول. تقرأ الآن وردًا واحدًا من الخطة كل يوم حتى النهاية.",
+  "khatmahMissedTitle": "إذا فاتك يوم",
+  "khatmahKeepDate": "تثبيت تاريخ الختم",
+  "khatmahKeepDateHint": "توزَّع الصفحات الباقية على الأيام الباقية.",
+  "khatmahKeepPortion": "تثبيت ورد اليوم",
+  "khatmahKeepPortionHint": "يتأخّر تاريخ الختم.",
+  "khatmahMoreActions": "خيارات الخطة",
+  "khatmahRestart": "البدء من جديد",
+  "khatmahRestartTitle": "أتبدأ هذه الختمة من جديد؟",
+  "khatmahRestartBody": "تبدأ الخطة اليوم من الصفحة {page}، ويُمحى ما أكّدتَه من القراءة.",
+  "@khatmahRestartBody": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahRestarted": "بدأت الختمة من جديد اليوم",
+  "khatmahDelete": "حذف الخطة",
+  "khatmahDeleteTitle": "أتحذف هذه الخطة؟",
+  "khatmahDeleteBody": "تُحذف الخطة وما أكّدتَه من القراءة. وتبقى الختمات المكتملة.",
+  "khatmahDeleted": "حُذفت خطة الختمة",
+  "khatmahAllRead": "قرأتَ كل صفحات هذه الخطة",
+  "khatmahAllReadHint": "أنهِ الختمة لتُحفظ في قائمتك وتبدأ غيرها.",
+  "khatmahFinish": "إنهاء الختمة",
+  "khatmahFinished": "اكتملت الختمة وحُفظت",
+  "khatmahCompletedCount": "{count, plural, zero{0 ختمة مكتملة} one{ختمة مكتملة واحدة} two{ختمتان مكتملتان} few{{count} ختمات مكتملة} many{{count} ختمة مكتملة} other{{count} ختمة مكتملة}}",
+  "@khatmahCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "khatmahCompletedOn": "اكتملت في {date}",
+  "@khatmahCompletedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmahRemoveCompleted": "إزالة من القائمة",
+  "khatmahRemoved": "أُزيلت الختمة",
+  "khatmahLoadFailed": "تعذّر تحميل ختمتك.",
+  "khatmahSaveFailed": "تعذّر حفظ التغيير. لم يتغيّر شيء.",
+  "backupTabTitle": "النسخ الاحتياطي",
+  "backupSectionTitle": "النسخ الاحتياطي والاستعادة",
+  "backupSectionSubtitle": "احفظ نسخة من بياناتك في ملف واحد، أو انقلها إلى جهاز آخر.",
+  "backupPrivacyTitle": "يحتوي الملف على موقعك وخواطرك الشخصية",
+  "backupPrivacyBody": "الملف غير مشفّر، ويمكن لكل من يفتحه أن يقرأها.",
+  "backupIncludes": "محتوى الملف",
+  "backupExcludes": "ليس في الملف: التلاوات المنزّلة، وعمليات البحث الأخيرة في الأحاديث، وإعداد الفتح عند تسجيل الدخول.",
+  "backupCreate": "حفظ نسخة احتياطية",
+  "backupCreating": "جارٍ الحفظ…",
+  "backupRestore": "الاستعادة من ملف",
+  "backupFileType": "نسخة تواق الاحتياطية",
+  "backupSaved": "حُفظت النسخة الاحتياطية",
+  "backupSaveFailed": "تعذّر حفظ النسخة الاحتياطية. اختر مكانًا آخر وحاول مجددًا.",
+  "backupPickerFailed": "تعذّر فتح نافذة اختيار الملفات.",
+  "backupSafetyCopies": "فتح نسخ الأمان",
+  "backupReviewTitle": "أتستعيد هذه النسخة؟",
+  "backupMadeOn": "أُنشئت في {date} بتواق {version}",
+  "@backupMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSectionSettings": "الإعدادات والموقع",
+  "backupSectionPrayerHistory": "سجل الصلوات",
+  "backupSectionQuranNotes": "خواطر القرآن",
+  "backupSectionQuranBookmarks": "علامات القرآن",
+  "backupSectionKhatmahs": "خطط الختمة",
+  "backupSectionHadithFavorites": "الأحاديث المحفوظة",
+  "backupSectionFortressFavorites": "أبواب الحصن المفضلة",
+  "backupMerge": "دمج",
+  "backupMergeHint": "يضيف ما ينقص هذا الجهاز ولا يحذف منه شيئًا. وتبقى إعداداته وختمته الجارية كما هي.",
+  "backupReplace": "استبدال",
+  "backupReplaceHint": "يجعل بيانات هذا الجهاز مطابقة للملف، ويُحذف منه كل ما ليس في الملف.",
+  "backupColumnFile": "في الملف",
+  "backupColumnHere": "هنا الآن",
+  "backupColumnAfter": "بعد الاستعادة",
+  "backupSettingsKept": "تبقى",
+  "backupSettingsReplaced": "تُستبدل",
+  "backupSafetyNote": "تُحفظ أولًا نسخة أمان من بيانات هذا الجهاز.",
+  "backupApplyMerge": "دمج النسخة",
+  "backupApplyReplace": "استبدال بياناتي",
+  "backupApplying": "جارٍ الاستعادة. أبقِ تواق مفتوحًا.",
+  "backupRestored": "استُعيدت بياناتك",
+  "backupRestoredHint": "بياناتك السابقة محفوظة في نسخ الأمان.",
+  "backupProblemTitle": "لم يُستعَد هذا الملف",
+  "backupProblemForeign": "هذا الملف ليس نسخة احتياطية من تواق.",
+  "backupProblemNewer": "أُنشئت هذه النسخة بإصدار أحدث من تواق. حدِّث تواق ثم حاول مجددًا.",
+  "backupProblemDamaged": "النسخة تالفة أو عُدِّلت خارج تواق.",
+  "backupProblemUnreadable": "تعذّر فتح الملف. تأكّد من وجوده ومن صلاحية قراءته.",
+  "backupProblemUnchanged": "لم يتغيّر شيء على هذا الجهاز.",
+  "backupRestoreRolledBack": "تعثّرت الاستعادة قبل أن تكتمل، فأُعيدت بياناتك كما كانت.",
+  "backupRestoreInterrupted": "تعثّرت الاستعادة ولم يمكن التراجع عنها بعد. أغلق تواق وافتحه من جديد لإعادة بياناتك."
 }
