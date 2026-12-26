@@ -28,6 +28,8 @@ class EditionLibraryScreen extends HookConsumerWidget {
   final QuranEditionKind kind;
   final VoidCallback onBack;
 
+  static const double _contentWidth = 800;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -89,7 +91,7 @@ class EditionLibraryScreen extends HookConsumerWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: CenteredViewportShell(
-        maxContentWidth: 800,
+        maxContentWidth: _contentWidth,
         header: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
@@ -164,7 +166,13 @@ class EditionLibraryScreen extends HookConsumerWidget {
                 key: PageStorageKey(shown.value),
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 itemCount: rows.length,
-                itemBuilder: (_, index) => rows[index],
+                // The list spans the window so its margins scroll too.
+                itemBuilder: (_, index) => Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _contentWidth),
+                    child: SizedBox(width: double.infinity, child: rows[index]),
+                  ),
+                ),
               ),
       ),
     );
