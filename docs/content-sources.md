@@ -9,11 +9,44 @@ Bundled source text has not been changed by the launch-readiness work.
 | Prayer calculation | `packages/adhan_dart`, pinned Git submodule; calculation settings remain user-selected |
 | Hadith search, grading and references | [Dorar](https://dorar.net), through the pinned `dorar_hadith` package |
 | Reciter catalog, recordings and ayah timing | [MP3Quran](https://www.mp3quran.net), runtime API metadata and exact reciter/moshaf IDs |
-| Hisn al-Muslim | `packages/hisn_elmoslem`; [HisnElmoslem_App](https://github.com/muslimpack/HisnElmoslem_App), using the bundled source metadata |
+| Hisn al-Muslim | `packages/hisn_elmoslem`; [HisnElmoslem_App](https://github.com/muslimpack/HisnElmoslem_App), commit 2883fbe of 2026-11-17. Six corrected texts and the full commentary came with it |
+| Other adhkar collections | See [Adhkar collections](#adhkar-collections) |
 | Mushaf data and glyph preparation | `packages/mushaf_reader/assets/hive/manifest.json` and its data generator; package README records Wahy and quran_library as implementation resources |
 | QCF4 fonts | [King Fahd Quran Printing Complex](https://qurancomplex.gov.sa); separate source terms, as recorded in the package LICENSE |
 | Adhan recordings | [Athan-MP3](https://github.com/abodehq/Athan-MP3), as recorded in README.en.md |
 | Interface fonts | IBM Plex Sans Arabic and Noto families; bundled SIL Open Font License files |
+
+## Adhkar collections
+
+The Fortress shows four collections beside Hisn al-Muslim. They are all in
+`packages/hisn_elmoslem/assets/database/collections.db`, which
+`tool/content/build_adhkar_collections.py` builds.
+[content-assets.json](content-assets.json) records its SHA-256.
+
+| Collection | Book and author | Source and version | Terms |
+| --- | --- | --- | --- |
+| Quranic duas (48) and Sunnah duas (92) | الدعاء من الكتاب والسنة, Sa'id ibn 'Ali ibn Wahf al-Qahtani | [IslamHouse book 1170](https://enc.islamhouse.com/en/books/1170/1), collected 2026-12-26 | None stated |
+| Morning and evening adhkar (17) | الأذكار التي تقال صباحًا ومساءً, Muhammad ibn Salih al-Uthaymeen, dated 20-1-1418 AH | [IslamHouse book 12290](https://enc.islamhouse.com/en/books/12290/1), collected 2026-12-26 | None stated |
+| Ruqyah: long (190), medium (72) and short (33) | Khalid al-Juraisi | [muslimpack/Ruqayyah](https://github.com/muslimpack/Ruqayyah), commit 86a4b10 of 2026-11-20 | GPL-3.0 |
+
+Hisn al-Muslim's files and its commentary also come from a GPL-3.0 repository.
+
+**Two questions about terms are open.** IslamHouse publishes both books without
+saying whether an app may include them. Nobody has decided what the GPL-3.0 of
+the two muslimpack repositories asks of an app that includes their data. Settle
+both before the next public release.
+
+How the texts are handled:
+
+- Quran passages are stored as places in the Quran. The app shows its own
+  bundled Quran text.
+- Arabic text, references and gradings are copied as published. An item without
+  a reference says so. In Ibn Uthaymeen's list that is 15 of 17 items.
+- In Ibn Uthaymeen's list, one "(ثلاث مرات)،" stands between two adhkar. It is
+  left out because the book does not say which one it belongs to.
+- No English translation of these collections is included. Its terms are unclear.
+- Built-in tasbih phrases are Hisn al-Muslim items, shown with their source.
+- Adhkar the user writes stay on their computer and are marked as their own.
 
 ## Tafsirs and translations
 
