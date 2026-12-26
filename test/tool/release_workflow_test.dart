@@ -38,6 +38,19 @@ void main() {
     },
   );
 
+  test('Windows jobs check out files as they were committed', () {
+    final windows = jobs.values.cast<YamlMap>().where(
+      (job) => job['runs-on'] == 'windows-latest',
+    );
+    expect(windows, isNotEmpty);
+    for (final job in windows) {
+      expect(
+        ((job['steps'] as YamlList).first as YamlMap)['run'],
+        'git config --global core.autocrlf false',
+      );
+    }
+  });
+
   test('candidate builds do not require a Shorebird login', () {
     for (final platform in ['linux', 'windows', 'macos']) {
       final steps = (jobs[platform] as YamlMap)['steps'] as YamlList;
