@@ -23,11 +23,7 @@ enum PrayerCalendarPaging {
 @immutable
 class PrayerCalendarMonth {
   /// Creates a page for [month] (1-12) of [year] in the [paging] calendar.
-  const new({
-    required this.paging,
-    required this.year,
-    required this.month,
-  });
+  const new({required this.paging, required this.year, required this.month});
 
   /// The page that contains the calendar day [day].
   factory containing(

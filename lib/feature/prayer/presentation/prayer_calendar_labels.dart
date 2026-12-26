@@ -94,6 +94,16 @@ class PrayerCalendarLabels {
   String prayer(Prayer prayer, {DateTime? date}) =>
       prayer.getLocaleName(l10n, date: date);
 
+  /// Where the hadith is found.
+  String hadith(HadithReference hadith) {
+    final number = localizeDigits('${hadith.number}', _language);
+    return switch (hadith.collection) {
+      HadithCollection.bukhari => l10n.hadithBukhari(number),
+      HadithCollection.muslim => l10n.hadithMuslim(number),
+      HadithCollection.abuDawud => l10n.hadithAbuDawud(number),
+    };
+  }
+
   /// Name of [occasion].
   String occasion(DatedOccasion occasion) => switch (occasion.id) {
     DatedOccasionId.ramadan => l10n.prayerCalendarOccasionRamadan,

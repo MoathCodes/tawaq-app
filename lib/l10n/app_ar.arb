@@ -1575,5 +1575,8 @@
   "qiblaEastShort": "ق",
   "qiblaSouthShort": "ج",
   "qiblaWestShort": "غ",
-  "editionOnThisComputer": "على هذا الجهاز"
+  "editionOnThisComputer": "على هذا الجهاز",
+  "hadithBukhari": "صحيح البخاري {number}",
+  "hadithMuslim": "صحيح مسلم {number}",
+  "hadithAbuDawud": "سنن أبي داود {number}، صححه الألباني"
 }

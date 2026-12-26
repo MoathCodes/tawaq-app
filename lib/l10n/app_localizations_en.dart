@@ -3498,4 +3498,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editionOnThisComputer => 'On this computer';
+
+  @override
+  String hadithBukhari(String number) {
+    return 'Sahih al-Bukhari $number';
+  }
+
+  @override
+  String hadithMuslim(String number) {
+    return 'Sahih Muslim $number';
+  }
+
+  @override
+  String hadithAbuDawud(String number) {
+    return 'Sunan Abi Dawud $number, graded sahih by al-Albani';
+  }
 }

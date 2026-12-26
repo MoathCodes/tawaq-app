@@ -1799,5 +1799,29 @@
   "qiblaEastShort": "E",
   "qiblaSouthShort": "S",
   "qiblaWestShort": "W",
-  "editionOnThisComputer": "On this computer"
+  "editionOnThisComputer": "On this computer",
+  "hadithBukhari": "Sahih al-Bukhari {number}",
+  "@hadithBukhari": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "hadithMuslim": "Sahih Muslim {number}",
+  "@hadithMuslim": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "hadithAbuDawud": "Sunan Abi Dawud {number}, graded sahih by al-Albani",
+  "@hadithAbuDawud": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }
