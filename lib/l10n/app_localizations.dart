@@ -6969,7 +6969,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderBeforeAdhanTitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, other {{prayer} in {minutes} minutes}}'**
+  /// **'{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}'**
   String reminderBeforeAdhanTitle(int count, String prayer, String minutes);
 
   /// No description provided for @reminderMorningAdhkar.
@@ -7005,7 +7005,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderKahfHint.
   ///
   /// In en, this message translates to:
-  /// **'{minutes} minutes after sunrise. Scholars differ on its hadith (al-Mustadrak {number}): al-Albani graded it sahih, and al-Bayhaqi held it to be the words of the Companion.'**
+  /// **'{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' {number}), and others held it to be the words of the Companion.'**
   String reminderKahfHint(String minutes, String number);
 
   /// No description provided for @reminderOpen.

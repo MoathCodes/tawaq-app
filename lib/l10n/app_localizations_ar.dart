@@ -4193,6 +4193,8 @@ class AppLocalizationsAr extends AppLocalizations {
       locale: localeName,
       other: 'بقي على $prayer $minutes دقيقة',
       few: 'بقي على $prayer $minutes دقائق',
+      two: 'بقيت على $prayer دقيقتان',
+      one: 'بقيت على $prayer دقيقة',
     );
     return '$_temp0';
   }
@@ -4218,7 +4220,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reminderKahfHint(String minutes, String number) {
-    return 'بعد الشروق بـ $minutes دقيقة. اختلف العلماء في حديثها (المستدرك $number): صححه الألباني، ورجّح البيهقي وقفه على الصحابي.';
+    return 'بعد الشروق بـ $minutes دقيقة. اختلف العلماء في حديثها: صححه الألباني (صحيح الجامع $number)، ورجّح غيره وقفه على الصحابي.';
   }
 
   @override

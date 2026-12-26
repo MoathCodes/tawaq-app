@@ -28,15 +28,13 @@ sealed class PlannedReminder {
 /// The adhan of [prayer] is close.
 class BeforeAdhanReminder extends PlannedReminder {
   /// Creates the reminder.
-  const new({
-    required this.prayer,
-    required this.minutes,
-    required super.due,
-    required super.expires,
-  });
+  const new({required this.prayer, required super.due, required super.expires});
 
   final Prayer prayer;
-  final int minutes;
+
+  /// Whole minutes from [now] until the adhan, which is when this expires.
+  int minutesLeft(DateTime now) =>
+      (expires.difference(now).inSeconds / Duration.secondsPerMinute).ceil();
 }
 
 /// Morning or evening adhkar.
@@ -80,6 +78,8 @@ List<PlannedReminder> planReminders({
   return [
     if (settings.beforeAdhanMinutes > 0)
       for (final (prayer, adhan) in [
+        // In a northern summer Isha can come after midnight.
+        (Prayer.isha, timeline.ishaYesterday),
         (Prayer.fajr, timeline.fajrToday),
         (Prayer.dhuhr, timeline.dhuhrToday),
         (Prayer.asr, timeline.asrToday),
@@ -90,7 +90,6 @@ List<PlannedReminder> planReminders({
       ])
         BeforeAdhanReminder(
           prayer: prayer,
-          minutes: settings.beforeAdhanMinutes,
           due: adhan.subtract(before),
           expires: adhan,
         ),
@@ -115,10 +114,19 @@ List<PlannedReminder> planReminders({
         case final reasons when reasons.isNotEmpty)
       FastingReminder(
         reasons: reasons,
-        due: timeline.maghribToday.add(kReminderDelay),
+        due: _fastingDue(day),
         expires: timeline.fajrTomorrow,
       ),
   ];
+}
+
+/// Half an hour after Maghrib, but still on the evening before the fast: far
+/// north, Maghrib can come after midnight.
+TZDateTime _fastingDue(PrayerDaySnapshot day) {
+  final now = day.now;
+  final latest = TZDateTime(day.location, now.year, now.month, now.day, 23);
+  final due = day.timeline.maghribToday.add(kReminderDelay);
+  return due.isAfter(latest) ? latest : due;
 }
 
 /// Why the day after [today] is a day for fasting, by the user's choices.

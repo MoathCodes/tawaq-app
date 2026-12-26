@@ -79,11 +79,11 @@ void main() {
     await GlobalMaterialLocalizations.delegate.load(const Locale('ar'));
   });
 
-  late PrayerSettings riyadh;
+  late PrayerSettings place;
   late Location zone;
   setUp(() {
     zone = getLocation('Asia/Riyadh');
-    riyadh = PrayerSettings.defaultSettings().copyWith(
+    place = PrayerSettings.defaultSettings().copyWith(
       location: zone,
       coordinates: Coordinates(24.7136, 46.6753),
       timezoneResolved: true,
@@ -95,14 +95,54 @@ void main() {
     location: now.location,
     bundle: computePrayerDayBundle(
       inputs: PrayerTimeInputs(
-        method: riyadh.method,
-        coordinates: riyadh.coordinates,
+        method: place.method,
+        coordinates: place.coordinates,
         location: now.location,
-        adhanAdjustments: riyadh.adhanAdjustments,
+        adhanAdjustments: place.adhanAdjustments,
       ),
       anchorNow: now,
     ),
   );
+
+  Future<List<String>> run({
+    required TZDateTime from,
+    required TZDateTime to,
+    ReminderSettings settings = _everything,
+    Duration step = const Duration(minutes: 1),
+    String language = 'en',
+    bool muted = false,
+  }) async {
+    final shown = <String>[];
+    final container = ProviderContainer(
+      overrides: [
+        prayerAlertsReadyProvider.overrideWithValue(true),
+        prayerDayProvider.overrideWith(_Day.new),
+        effectivePrayerSettingsProvider.overrideWithValue(place),
+        adhanSettingsProvider.overrideWith(() => _Adhan(muted: muted)),
+        reminderSettingsProvider.overrideWith(() => _Reminders(settings)),
+        localeProvider.overrideWith(() => _Locale(language)),
+        showReminderProvider.overrideWithValue(
+          ({
+            required title,
+            required body,
+            required openLabel,
+            required location,
+          }) async => shown.add('$title | $body | $location'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(reminderSchedulerProvider, (_, _) {});
+    await container.read(adhanSettingsProvider.future);
+    await container.read(reminderSettingsProvider.future);
+    await container.read(localeProvider.future);
+    final day = container.read(prayerDayProvider.notifier) as _Day;
+    for (var now = from; !now.isAfter(to); now = now.add(step)) {
+      day.push(at(now));
+      await Future<void>.delayed(Duration.zero);
+    }
+    return shown;
+  }
 
   group('planReminders', () {
     List<PlannedReminder> plan(
@@ -129,6 +169,7 @@ void main() {
       final day = at(TZDateTime(zone, 2026, 12, 26, 12));
       final before = plan(2026, 12, 26).whereType<BeforeAdhanReminder>();
       expect(before.map((r) => r.prayer), [
+        Prayer.isha,
         Prayer.fajr,
         Prayer.dhuhr,
         Prayer.asr,
@@ -136,7 +177,7 @@ void main() {
         Prayer.isha,
         Prayer.fajr,
       ]);
-      expect(before.first.expires, day.timeline.fajrToday);
+      expect(before.first.expires, day.timeline.ishaYesterday);
       for (final reminder in before) {
         expect(
           reminder.expires.difference(reminder.due),
@@ -207,46 +248,6 @@ void main() {
   });
 
   group('scheduler', () {
-    Future<List<String>> run({
-      required TZDateTime from,
-      required TZDateTime to,
-      ReminderSettings settings = _everything,
-      Duration step = const Duration(minutes: 1),
-      String language = 'en',
-      bool muted = false,
-    }) async {
-      final shown = <String>[];
-      final container = ProviderContainer(
-        overrides: [
-          prayerAlertsReadyProvider.overrideWithValue(true),
-          prayerDayProvider.overrideWith(_Day.new),
-          effectivePrayerSettingsProvider.overrideWithValue(riyadh),
-          adhanSettingsProvider.overrideWith(() => _Adhan(muted: muted)),
-          reminderSettingsProvider.overrideWith(() => _Reminders(settings)),
-          localeProvider.overrideWith(() => _Locale(language)),
-          showReminderProvider.overrideWithValue(
-            ({
-              required title,
-              required body,
-              required openLabel,
-              required location,
-            }) async => shown.add('$title | $body | $location'),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.listen(reminderSchedulerProvider, (_, _) {});
-      await container.read(adhanSettingsProvider.future);
-      await container.read(reminderSettingsProvider.future);
-      await container.read(localeProvider.future);
-      final day = container.read(prayerDayProvider.notifier) as _Day;
-      for (var now = from; !now.isAfter(to); now = now.add(step)) {
-        day.push(at(now));
-        await Future<void>.delayed(Duration.zero);
-      }
-      return shown;
-    }
-
     test('shows each reminder of a Friday once', () async {
       final shown = await run(
         from: TZDateTime(zone, 2026, 12, 25),
@@ -289,6 +290,25 @@ void main() {
       );
     });
 
+    test('after a sleep, says how many minutes are left', () async {
+      final maghrib = at(TZDateTime(zone, 2026, 12, 26, 12))
+          .timeline
+          .maghribToday;
+      Future<List<String>> wake(Duration before, String language) => run(
+        from: maghrib.subtract(const Duration(hours: 1)),
+        to: maghrib.subtract(before),
+        step: const Duration(hours: 1) - before,
+        settings: const ReminderSettings(beforeAdhanMinutes: 30),
+        language: language,
+      );
+      const three = Duration(minutes: 2, seconds: 30);
+      expect(await wake(three, 'en'), [startsWith('Maghrib in 3 minutes')]);
+      expect(await wake(three, 'ar'), [startsWith('بقي على المغرب ٣ دقائق')]);
+      const one = Duration(seconds: 20);
+      expect(await wake(one, 'en'), [startsWith('Maghrib in 1 minute ')]);
+      expect(await wake(one, 'ar'), [startsWith('بقيت على المغرب دقيقة ')]);
+    });
+
     test('after a sleep, shows only what is still useful', () async {
       // Asleep from 05:00 to 16:00 on a Friday.
       final shown = await run(
@@ -303,6 +323,50 @@ void main() {
           startsWith('Evening adhkar'),
         ]),
       );
+    });
+  });
+
+  group('where the night is short', () {
+    setUp(() {
+      zone = getLocation('Europe/London');
+      place = PrayerSettings.defaultSettings().copyWith(
+        location: zone,
+        coordinates: Coordinates(51.5074, -0.1278),
+        method: CalculationMethod.muslimWorldLeague,
+        timezoneResolved: true,
+      );
+    });
+
+    test('announces an Isha after midnight once', () async {
+      final evening = TZDateTime(zone, 2026, 6, 21, 22);
+      final isha = at(evening).timeline.ishaToday;
+      expect(isha.day, 22, reason: 'Isha falls after midnight');
+      final shown = await run(
+        from: evening,
+        to: isha,
+        settings: const ReminderSettings(beforeAdhanMinutes: 10),
+      );
+      expect(shown.where((line) => line.startsWith('Isha')), [
+        startsWith('Isha in 10 minutes'),
+      ]);
+    });
+
+    test('announces a fast by 23:00 on the evening before it', () {
+      // Far north, Maghrib comes after midnight.
+      zone = getLocation('Atlantic/Reykjavik');
+      place = place.copyWith(
+        location: zone,
+        coordinates: Coordinates(64.1466, -21.9426),
+      );
+      // Sunday 21 June 2026, before Monday.
+      final day = at(TZDateTime(zone, 2026, 6, 21, 12));
+      final fast = planReminders(
+        day: day,
+        settings: const ReminderSettings(fastMondayThursday: true),
+        hijriAdjustmentDays: 0,
+      ).whereType<FastingReminder>().single;
+      expect(day.timeline.maghribToday.day, 22);
+      expect(fast.due, TZDateTime(zone, 2026, 6, 21, 23));
     });
   });
 

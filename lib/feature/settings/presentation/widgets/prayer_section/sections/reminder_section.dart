@@ -86,7 +86,7 @@ class ReminderSettingsSection extends ConsumerWidget {
           ),
           toggle(
             label: l10n.reminderKahf,
-            description: l10n.reminderKahfHint(number(30), number(3436)),
+            description: l10n.reminderKahfHint(number(30), number(6470)),
             value: settings.fridayKahf,
             set: (s, on) => s.copyWith(fridayKahf: on),
           ),

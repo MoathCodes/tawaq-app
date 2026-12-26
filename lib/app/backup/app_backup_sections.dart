@@ -221,7 +221,8 @@ BackupItems _mergeNotes(BackupItems current, BackupItems incoming) {
 }
 
 /// Adds missing khatmahs. The same plan on both sides keeps the furthest
-/// progress. Only one plan can be active, and this computer's stays.
+/// progress, unless it was started again on this computer since the backup.
+/// Only one plan can be active, and this computer's stays.
 BackupItems mergeKhatmahs(BackupItems current, BackupItems incoming) {
   Khatmah decode(Object? json) =>
       Khatmah.fromJson(json! as Map<String, dynamic>);
@@ -230,6 +231,7 @@ BackupItems mergeKhatmahs(BackupItems current, BackupItems incoming) {
     final ours = decode(current[key]);
     final theirs = decode(incoming[key]);
     if (!ours.isCompleted &&
+        ours.startDay == theirs.startDay &&
         (theirs.isCompleted || theirs.readThrough > ours.readThrough)) {
       merged[key] = incoming[key];
     }

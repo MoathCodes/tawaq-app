@@ -4095,6 +4095,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$prayer in $minutes minutes',
+      one: '$prayer in 1 minute',
     );
     return '$_temp0';
   }
@@ -4120,7 +4121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderKahfHint(String minutes, String number) {
-    return '$minutes minutes after sunrise. Scholars differ on its hadith (al-Mustadrak $number): al-Albani graded it sahih, and al-Bayhaqi held it to be the words of the Companion.';
+    return '$minutes minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami\' $number), and others held it to be the words of the Companion.';
   }
 
   @override

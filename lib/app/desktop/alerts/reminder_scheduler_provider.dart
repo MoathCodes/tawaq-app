@@ -108,7 +108,7 @@ void reminderScheduler(Ref ref) {
       )) {
         continue;
       }
-      final (:title, :body) = reminderCopy(l10n, reminder);
+      final (:title, :body) = reminderCopy(l10n, reminder, day.now);
       unawaited(
         ref
             .read(showReminderProvider)(

@@ -3,16 +3,17 @@ import 'package:tawaq/feature/prayer/domain/reminders/reminder_planner.dart';
 import 'package:tawaq/feature/prayer/presentation/localized_digits.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
-/// What the notification for [reminder] says. Only fasting has a body.
+/// What the notification for [reminder] says at [now]. Only fasting has a body.
 ({String title, String body}) reminderCopy(
   AppLocalizations l10n,
   PlannedReminder reminder,
+  DateTime now,
 ) => switch (reminder) {
-  BeforeAdhanReminder(:final prayer, :final minutes) => (
+  BeforeAdhanReminder(:final prayer) => (
     title: l10n.reminderBeforeAdhanTitle(
-      minutes,
+      reminder.minutesLeft(now),
       prayer.getLocaleName(l10n),
-      localizeDigits('$minutes', l10n.localeName),
+      localizeDigits('${reminder.minutesLeft(now)}', l10n.localeName),
     ),
     body: '',
   ),

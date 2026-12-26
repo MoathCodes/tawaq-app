@@ -2163,7 +2163,7 @@
       }
     }
   },
-  "reminderBeforeAdhanTitle": "{count, plural, other {{prayer} in {minutes} minutes}}",
+  "reminderBeforeAdhanTitle": "{count, plural, =1 {{prayer} in 1 minute} other {{prayer} in {minutes} minutes}}",
   "@reminderBeforeAdhanTitle": {
     "placeholders": {
       "count": {
@@ -2196,7 +2196,7 @@
     }
   },
   "reminderKahf": "Surat al-Kahf on Friday",
-  "reminderKahfHint": "{minutes} minutes after sunrise. Scholars differ on its hadith (al-Mustadrak {number}): al-Albani graded it sahih, and al-Bayhaqi held it to be the words of the Companion.",
+  "reminderKahfHint": "{minutes} minutes after sunrise. Scholars differ on its hadith: al-Albani graded it sahih (Sahih al-Jami' {number}), and others held it to be the words of the Companion.",
   "@reminderKahfHint": {
     "placeholders": {
       "minutes": {
