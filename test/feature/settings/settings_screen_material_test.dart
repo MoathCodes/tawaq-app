@@ -65,7 +65,7 @@ void main() {
         final controller = tester
             .widget<TabBar>(find.byType(TabBar))
             .controller!;
-        expect(controller.index, 3);
+        expect(controller.index, 4);
         final context = tester.element(find.byType(TabBar));
         expect(
           MaterialLocalizations.of(context).copyButtonLabel,
@@ -114,5 +114,64 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       },
     );
+
+    testWidgets('every tab can be opened in a narrow window in $locale', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      // The width left for settings at 900 px with the sidebar open.
+      tester.view
+        ..physicalSize = const Size(620, 700)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [
+          settingsStorageProvider.overrideWith(
+            (ref) async => Storage<String, String>.inMemory(),
+          ),
+          deviceLocationAvailableProvider.overrideWith((ref) async => false),
+        ],
+      );
+      addTearDown(container.dispose);
+      final theme = buildAppTheme(
+        palette: AppPalette.manuscript,
+        themeMode: ThemeMode.dark,
+        touch: false,
+        textScale: 1,
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: theme.toApproximateMaterialTheme(),
+            locale: Locale(locale),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FTheme(
+              data: theme,
+              child: const Scaffold(body: SettingsScreen()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final bar = tester.widget<TabBar>(find.byType(TabBar));
+      expect(bar.isScrollable, isTrue);
+      final backup = find.descendant(
+        of: find.byType(TabBar),
+        matching: find.text(
+          lookupAppLocalizations(Locale(locale)).backupTabTitle,
+        ),
+      );
+      await tester.ensureVisible(backup);
+      await tester.tap(backup);
+      await tester.pumpAndSettle();
+      expect(bar.controller!.index, 3);
+      expect(tester.takeException(), isNull);
+      debugDefaultTargetPlatformOverride = null;
+    });
   }
 }

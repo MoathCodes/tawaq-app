@@ -7,7 +7,7 @@ import 'package:tawaq/feature/backup/domain/backup_section.dart';
 const kBackupFileExtension = 'tawaq-backup';
 
 /// Largest file worth reading. Real backups are far smaller.
-const kBackupMaxBytes = 64 * 1024 * 1024;
+const int kBackupMaxBytes = 64 * 1024 * 1024;
 
 const _format = 'tawaq-backup';
 const _formatVersion = 1;

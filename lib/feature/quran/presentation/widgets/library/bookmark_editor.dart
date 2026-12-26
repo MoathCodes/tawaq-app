@@ -91,7 +91,6 @@ class _BookmarkEditor extends HookConsumerWidget {
               label: Text(l10n.quranBookmarkLabelField),
               hint: l10n.quranBookmarkLabelHint,
               autofocus: true,
-              maxLines: 1,
               inputFormatters: [
                 LengthLimitingTextInputFormatter(kQuranBookmarkLabelMaxLength),
               ],

@@ -1055,7 +1055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyboardShortcutsSectionTitle => 'Keyboard shortcuts';
 
   @override
-  String get keyboardShortcutsTabTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTabTitle => 'Shortcuts';
 
   @override
   String get kuwait => 'Kuwait';
@@ -3272,11 +3272,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get khatmahUndoMark => 'Undo last mark';
 
   @override
-  String khatmahMarked(int page) {
-    return 'Read through page $page';
-  }
-
-  @override
   String khatmahProgress(int read, int total) {
     return '$read of $total pages read';
   }
@@ -3345,9 +3340,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmahKeepPortionHint => 'The finish date moves later.';
-
-  @override
-  String get khatmahMoreActions => 'Plan options';
 
   @override
   String get khatmahRestart => 'Start again';

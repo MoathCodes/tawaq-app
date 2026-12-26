@@ -1553,7 +1553,7 @@
   "khatmahPagesField": "صفحات اليوم",
   "khatmahFewer": "أقل",
   "khatmahMore": "أكثر",
-  "khatmahPageRange": "الصفحات {from} إلى {to}",
+  "khatmahPageRange": "الصفحات من {from} إلى {to}",
   "@khatmahPageRange": {
     "placeholders": {
       "from": {
@@ -1644,14 +1644,6 @@
     }
   },
   "khatmahUndoMark": "التراجع عن آخر تأكيد",
-  "khatmahMarked": "قراءتك الآن حتى الصفحة {page}",
-  "@khatmahMarked": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "khatmahProgress": "قرأتَ {read} من {total} صفحة",
   "@khatmahProgress": {
     "placeholders": {
@@ -1674,8 +1666,8 @@
   "khatmahFinishDate": "تاريخ الختم",
   "khatmahStatus": "الحالة",
   "khatmahTimeLeft": "المدة الباقية",
-  "khatmahOnTrack": "على الموعد",
-  "khatmahBehind": "{count, plural, zero{0 صفحة} one{متأخّر صفحة واحدة} two{متأخّر صفحتين} few{متأخّر {count} صفحات} many{متأخّر {count} صفحة} other{متأخّر {count} صفحة}}",
+  "khatmahOnTrack": "ملتزم بالموعد",
+  "khatmahBehind": "{count, plural, zero{0 صفحة} one{متأخّر بصفحة واحدة} two{متأخّر بصفحتين} few{متأخّر بـ{count} صفحات} many{متأخّر بـ{count} صفحة} other{متأخّر بـ{count} صفحة}}",
   "@khatmahBehind": {
     "placeholders": {
       "count": {
@@ -1683,7 +1675,7 @@
       }
     }
   },
-  "khatmahAhead": "{count, plural, zero{0 صفحة} one{متقدّم صفحة واحدة} two{متقدّم صفحتين} few{متقدّم {count} صفحات} many{متقدّم {count} صفحة} other{متقدّم {count} صفحة}}",
+  "khatmahAhead": "{count, plural, zero{0 صفحة} one{متقدّم بصفحة واحدة} two{متقدّم بصفحتين} few{متقدّم بـ{count} صفحات} many{متقدّم بـ{count} صفحة} other{متقدّم بـ{count} صفحة}}",
   "@khatmahAhead": {
     "placeholders": {
       "count": {
@@ -1697,7 +1689,6 @@
   "khatmahKeepDateHint": "توزَّع الصفحات الباقية على الأيام الباقية.",
   "khatmahKeepPortion": "تثبيت ورد اليوم",
   "khatmahKeepPortionHint": "يتأخّر تاريخ الختم.",
-  "khatmahMoreActions": "خيارات الخطة",
   "khatmahRestart": "البدء من جديد",
   "khatmahRestartTitle": "أتبدأ هذه الختمة من جديد؟",
   "khatmahRestartBody": "تبدأ الخطة اليوم من الصفحة {page}، ويُمحى ما أكّدتَه من القراءة.",

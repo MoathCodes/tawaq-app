@@ -25,6 +25,8 @@ class IconLabel extends StatelessWidget {
     final iconWidget = Icon(icon);
     return Row(
       spacing: AppSpacing.sm,
+      // A scrolling tab bar gives its tabs unlimited width.
+      mainAxisSize: .min,
       mainAxisAlignment: .center,
       children: [
         if (excludeIconSemantics)

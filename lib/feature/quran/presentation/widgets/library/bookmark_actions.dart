@@ -84,6 +84,9 @@ Future<void> toggleBookmark(
   final l10n = context.l10n;
   final isArabic = Localizations.localeOf(context).languageCode == 'ar';
   final controller = ref.read(quranMushafControllerProvider);
+  final log = ref.read(loggerProvider);
+  // The ayah actions popover may close before the user answers the toast.
+  final host = Navigator.of(context).context;
   try {
     final result = await ref
         .read(quranBookmarksStoreProvider.notifier)
@@ -96,30 +99,28 @@ Future<void> toggleBookmark(
             l10n: l10n,
             isArabic: isArabic,
           );
-    if (!context.mounted) return;
+    if (!host.mounted) return;
     if (!result.added) {
-      showBookmarkRemovedToast(context, result.bookmark, place);
+      showBookmarkRemovedToast(host, result.bookmark, place);
       return;
     }
     showFToast(
-      context: context,
+      context: host,
       icon: const Icon(FLucideIcons.bookmarkCheck),
       title: Text(l10n.quranBookmarkAdded(place)),
       suffixBuilder: (toastContext, entry) => FButton(
         variant: .outline,
         onPress: () {
           entry.dismiss();
-          if (!context.mounted) return;
-          unawaited(showBookmarkEditor(context, result.bookmark, place));
+          if (!host.mounted) return;
+          unawaited(showBookmarkEditor(host, result.bookmark, place));
         },
         child: Text(l10n.quranBookmarkEdit),
       ),
     );
   } on Object catch (error, stack) {
-    ref
-        .read(loggerProvider)
-        .e('Bookmark toggle failed', error: error, stackTrace: stack);
-    if (context.mounted) showBookmarkSaveFailedToast(context);
+    log.e('Bookmark toggle failed', error: error, stackTrace: stack);
+    if (host.mounted) showBookmarkSaveFailedToast(host);
   }
 }
 
@@ -163,15 +164,14 @@ void showBookmarkSaveFailedToast(BuildContext context) => showFToast(
 );
 
 /// Bookmark toggle for the ayah actions.
+///
+/// An icon alone, so the actions still fit one row.
 class AyahBookmarkButton extends ConsumerWidget {
   /// Creates an [AyahBookmarkButton].
-  const new({required this.ayah, required this.compact, super.key});
+  const new({required this.ayah, super.key});
 
   /// The selected ayah.
   final Ayah ayah;
-
-  /// Whether to show the icon alone.
-  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,31 +182,19 @@ class AyahBookmarkButton extends ConsumerWidget {
     final label = bookmark == null
         ? l10n.quranBookmarkAdd
         : l10n.quranBookmarkRemove;
-    final icon = Icon(
-      bookmark == null ? FLucideIcons.bookmark : FLucideIcons.bookmarkCheck,
-      size: 18,
-      color: bookmark?.color.resolve(context.theme),
-    );
-    void toggle() => unawaited(
-      toggleBookmark(context, ref, QuranBookmarkKind.ayah, ayah.ayahId),
-    );
-    if (compact) {
-      return FTooltip(
-        tipBuilder: (_, _) => Text(label),
-        child: FButton.icon(
-          variant: .outline,
-          semanticsLabel: label,
-          onPress: toggle,
-          child: icon,
+    return FTooltip(
+      tipBuilder: (_, _) => Text(label),
+      child: FButton.icon(
+        semanticsLabel: label,
+        onPress: () => unawaited(
+          toggleBookmark(context, ref, QuranBookmarkKind.ayah, ayah.ayahId),
         ),
-      );
-    }
-    return FButton(
-      variant: .outline,
-      mainAxisSize: MainAxisSize.min,
-      onPress: toggle,
-      suffix: icon,
-      child: Text(label),
+        child: Icon(
+          bookmark == null ? FLucideIcons.bookmark : FLucideIcons.bookmarkCheck,
+          size: 18,
+          color: bookmark?.color.resolve(context.theme),
+        ),
+      ),
     );
   }
 }

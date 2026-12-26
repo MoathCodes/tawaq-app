@@ -79,7 +79,7 @@ class QuranNotesState extends MapBase<int, QuranNote> {
 /// The only writable runtime authority for Quran notes and their drafts.
 @Riverpod(keepAlive: true)
 class QuranNotesStore extends _$QuranNotesStore {
-  late final Logger _log;
+  late Logger _log;
   Future<void> _writeTail = Future<void>.value();
   final _debounces = <int, Timer>{};
 

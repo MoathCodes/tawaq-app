@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/alert_text.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
@@ -165,7 +166,7 @@ class _ActiveKhatmah extends ConsumerWidget {
           if (status.finishDatePassed)
             FAlert(
               icon: const Icon(FLucideIcons.info),
-              title: Text(l10n.khatmahDatePassed),
+              title: AlertText(l10n.khatmahDatePassed),
             )
           else
             _MissedDays(plan: plan),
@@ -471,6 +472,14 @@ class _MissedDays extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final theme = context.theme;
+    Text hint(String text) => Text(
+      text,
+      maxLines: 4,
+      style: theme.typography.body.sm.copyWith(
+        color: theme.colors.mutedForeground,
+      ),
+    );
     return FSelectTileGroup<KhatmahCatchUp>(
       label: Text(l10n.khatmahMissedTitle),
       control: FMultiValueControl.lifted(
@@ -490,12 +499,12 @@ class _MissedDays extends ConsumerWidget {
         FSelectTile(
           value: KhatmahCatchUp.keepFinishDate,
           title: Text(l10n.khatmahKeepDate),
-          subtitle: Text(l10n.khatmahKeepDateHint),
+          subtitle: hint(l10n.khatmahKeepDateHint),
         ),
         FSelectTile(
           value: KhatmahCatchUp.keepDailyPortion,
           title: Text(l10n.khatmahKeepPortion),
-          subtitle: Text(l10n.khatmahKeepPortionHint),
+          subtitle: hint(l10n.khatmahKeepPortionHint),
         ),
       ],
     );

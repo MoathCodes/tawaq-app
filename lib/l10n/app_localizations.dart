@@ -1889,7 +1889,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboardShortcutsTabTitle.
   ///
   /// In en, this message translates to:
-  /// **'Keyboard shortcuts'**
+  /// **'Shortcuts'**
   String get keyboardShortcutsTabTitle;
 
   /// No description provided for @kuwait.
@@ -5658,12 +5658,6 @@ abstract class AppLocalizations {
   /// **'Undo last mark'**
   String get khatmahUndoMark;
 
-  /// No description provided for @khatmahMarked.
-  ///
-  /// In en, this message translates to:
-  /// **'Read through page {page}'**
-  String khatmahMarked(int page);
-
   /// No description provided for @khatmahProgress.
   ///
   /// In en, this message translates to:
@@ -5747,12 +5741,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The finish date moves later.'**
   String get khatmahKeepPortionHint;
-
-  /// No description provided for @khatmahMoreActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan options'**
-  String get khatmahMoreActions;
 
   /// No description provided for @khatmahRestart.
   ///

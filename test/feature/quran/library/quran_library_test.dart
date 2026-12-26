@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
@@ -305,10 +304,33 @@ void main() {
       await clearToasts(tester);
     }, variant: linux);
 
+    testWidgets('the message still opens the editor after the ayah actions '
+        'close', (tester) async {
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await fixture.pumpHost(
+        tester,
+        child: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (_, visible, _) => visible
+              ? AyahBookmarkButton(ayah: FakeReader.ayah(9))
+              : const SizedBox.shrink(),
+        ),
+      );
+      await tester.tap(buttonNamed('Bookmark'));
+      await tester.pumpAndSettle();
+      shown.value = false;
+      await tester.pump();
+      await tester.tap(find.text('Label and color'));
+      await tester.pumpAndSettle();
+      expect(find.text('Label (optional)'), findsOneWidget);
+      await clearToasts(tester);
+    }, variant: linux);
+
     testWidgets('the ayah action names what it will do', (tester) async {
       await fixture.pumpHost(
         tester,
-        child: AyahBookmarkButton(ayah: FakeReader.ayah(9), compact: true),
+        child: AyahBookmarkButton(ayah: FakeReader.ayah(9)),
       );
       await tester.tap(buttonNamed('Bookmark'));
       await tester.pumpAndSettle();

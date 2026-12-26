@@ -23,7 +23,9 @@ import 'package:tawaq/feature/quran/data/sources/khatmahs.dart';
 import 'package:tawaq/feature/quran/data/sources/quran_bookmarks.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
+import 'package:tawaq/feature/quran/presentation/providers/khatmah_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:tawaq/feature/settings/data/models/desktop_settings.dart';
 import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
@@ -514,6 +516,8 @@ void main() {
     await container.read(localeProvider.future);
     await container.read(themeProvider.future);
     expect(await container.read(quranBookmarksStoreProvider.future), isEmpty);
+    expect(await container.read(quranNotesStoreProvider.future), isEmpty);
+    expect((await container.read(khatmahStoreProvider.future)).active, isNull);
     container.read(localeProvider.notifier).setLocale(const Locale('en'));
     await pumpEventQueue();
 
@@ -529,6 +533,12 @@ void main() {
       await container.read(quranBookmarksStoreProvider.future),
       hasLength(1),
     );
+    expect(await container.read(quranNotesStoreProvider.future), hasLength(2));
+    final khatmahs = await container.read(khatmahStoreProvider.future);
+    expect((khatmahs.active?.id, khatmahs.completed.length), ('now', 1));
+    // The refreshed stores still take edits.
+    await container.read(quranNotesStoreProvider.notifier).save(1, 'after');
+    expect(container.read(quranNotesStoreProvider).value![1]!.text, 'after');
     await pumpEventQueue();
     expect((await settings.read('locale'))!.data, '"ar"');
   });

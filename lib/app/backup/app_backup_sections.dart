@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:hivez_flutter/hivez_flutter.dart';

@@ -504,7 +504,7 @@
   "keyboardShortcutsCategorySubtitle": "Available when using the app on desktop.",
   "keyboardShortcutsSectionSubtitle": "Reference list of keyboard shortcuts available on desktop. Shortcuts work app-wide from any screen, including this one. They cannot be customized.",
   "keyboardShortcutsSectionTitle": "Keyboard shortcuts",
-  "keyboardShortcutsTabTitle": "Keyboard shortcuts",
+  "keyboardShortcutsTabTitle": "Shortcuts",
   "kuwait": "Kuwait",
   "languageLabel": "Language",
   "lastThirdOfTheNight": "Last Third Of The Night",
@@ -1693,14 +1693,6 @@
     }
   },
   "khatmahUndoMark": "Undo last mark",
-  "khatmahMarked": "Read through page {page}",
-  "@khatmahMarked": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "khatmahProgress": "{read} of {total} pages read",
   "@khatmahProgress": {
     "placeholders": {
@@ -1746,7 +1738,6 @@
   "khatmahKeepDateHint": "Unread pages are spread over the days left.",
   "khatmahKeepPortion": "Keep the daily portion",
   "khatmahKeepPortionHint": "The finish date moves later.",
-  "khatmahMoreActions": "Plan options",
   "khatmahRestart": "Start again",
   "khatmahRestartTitle": "Start this khatmah again?",
   "khatmahRestartBody": "The plan starts today from page {page}. Your progress so far is cleared.",

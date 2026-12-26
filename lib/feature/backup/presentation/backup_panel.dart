@@ -10,6 +10,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
+import 'package:tawaq/core/widgets/alert_text.dart';
 import 'package:tawaq/feature/backup/data/backup_service.dart';
 import 'package:tawaq/feature/backup/domain/backup_document.dart';
 import 'package:tawaq/feature/backup/domain/backup_section.dart';
@@ -149,8 +150,8 @@ class BackupPanel extends HookConsumerWidget {
       children: [
         FAlert(
           icon: const Icon(FLucideIcons.lock),
-          title: Text(l10n.backupPrivacyTitle),
-          subtitle: Text(l10n.backupPrivacyBody),
+          title: AlertText(l10n.backupPrivacyTitle),
+          subtitle: AlertText(l10n.backupPrivacyBody),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,13 +185,10 @@ class BackupPanel extends HookConsumerWidget {
           ],
         ),
         if (problem.value case (:final title, :final body))
-          Semantics(
-            liveRegion: true,
-            child: FAlert(
-              variant: .destructive,
-              title: Text(title),
-              subtitle: body == null ? null : Text(body),
-            ),
+          FAlert(
+            variant: .destructive,
+            title: AlertText(title),
+            subtitle: body == null ? null : AlertText(body),
           ),
         Wrap(
           spacing: AppSpacing.sm,

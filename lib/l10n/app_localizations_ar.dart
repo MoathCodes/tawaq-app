@@ -3284,7 +3284,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahPageRange(int from, int to) {
-    return 'الصفحات $from إلى $to';
+    return 'الصفحات من $from إلى $to';
   }
 
   @override
@@ -3359,11 +3359,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get khatmahUndoMark => 'التراجع عن آخر تأكيد';
 
   @override
-  String khatmahMarked(int page) {
-    return 'قراءتك الآن حتى الصفحة $page';
-  }
-
-  @override
   String khatmahProgress(int read, int total) {
     return 'قرأتَ $read من $total صفحة';
   }
@@ -3393,18 +3388,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get khatmahTimeLeft => 'المدة الباقية';
 
   @override
-  String get khatmahOnTrack => 'على الموعد';
+  String get khatmahOnTrack => 'ملتزم بالموعد';
 
   @override
   String khatmahBehind(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'متأخّر $count صفحة',
-      many: 'متأخّر $count صفحة',
-      few: 'متأخّر $count صفحات',
-      two: 'متأخّر صفحتين',
-      one: 'متأخّر صفحة واحدة',
+      other: 'متأخّر بـ$count صفحة',
+      many: 'متأخّر بـ$count صفحة',
+      few: 'متأخّر بـ$count صفحات',
+      two: 'متأخّر بصفحتين',
+      one: 'متأخّر بصفحة واحدة',
       zero: '0 صفحة',
     );
     return '$_temp0';
@@ -3415,11 +3410,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'متقدّم $count صفحة',
-      many: 'متقدّم $count صفحة',
-      few: 'متقدّم $count صفحات',
-      two: 'متقدّم صفحتين',
-      one: 'متقدّم صفحة واحدة',
+      other: 'متقدّم بـ$count صفحة',
+      many: 'متقدّم بـ$count صفحة',
+      few: 'متقدّم بـ$count صفحات',
+      two: 'متقدّم بصفحتين',
+      one: 'متقدّم بصفحة واحدة',
       zero: '0 صفحة',
     );
     return '$_temp0';
@@ -3444,9 +3439,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmahKeepPortionHint => 'يتأخّر تاريخ الختم.';
-
-  @override
-  String get khatmahMoreActions => 'خيارات الخطة';
 
   @override
   String get khatmahRestart => 'البدء من جديد';

@@ -197,7 +197,7 @@ class _AyahSelectionActionsContent extends ConsumerWidget {
             ),
             shareButton,
             copyButton,
-            AyahBookmarkButton(ayah: ayah, compact: compact),
+            AyahBookmarkButton(ayah: ayah),
             dismissButton,
           ],
         );

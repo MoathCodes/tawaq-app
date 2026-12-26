@@ -144,12 +144,20 @@ class RestoreDialog extends HookConsumerWidget {
                   FSelectTile(
                     value: RestoreMode.merge,
                     title: Text(l10n.backupMerge),
-                    subtitle: Text(l10n.backupMergeHint),
+                    subtitle: Text(
+                      l10n.backupMergeHint,
+                      maxLines: 6,
+                      style: muted,
+                    ),
                   ),
                   FSelectTile(
                     value: RestoreMode.replace,
                     title: Text(l10n.backupReplace),
-                    subtitle: Text(l10n.backupReplaceHint),
+                    subtitle: Text(
+                      l10n.backupReplaceHint,
+                      maxLines: 6,
+                      style: muted,
+                    ),
                   ),
                 ],
               ),
