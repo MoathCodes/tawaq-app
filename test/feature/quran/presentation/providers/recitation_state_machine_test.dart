@@ -71,7 +71,6 @@ void main() {
         hasLength(1),
       );
       expect(result.effects.whereType<ClearNativeAbLoop>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<LoadSurah>(), hasLength(1));
       expect(result.effects.whereType<PersistPlaybackState>(), hasLength(1));
       final persist = result.effects.whereType<PersistPlaybackState>().single;
@@ -195,32 +194,6 @@ void main() {
       expect(result.state.position, resume);
       final load = result.effects.whereType<LoadRange>().single;
       expect(load.seekTo, resume);
-    });
-
-    test('PlaySurah with range repeat emits SetNativeLoop.file', () {
-      const state = RecitationState();
-      final result = _run(
-        state,
-        const PlaySurah(reciter: _reciter, moshaf: _moshaf, surah: 1),
-        rangeRepeatCount: 3,
-      );
-      final loop = result.effects.whereType<SetNativeLoop>().single;
-      expect(loop.mode, NativeLoopMode.file);
-    });
-
-    test('PlayRange emits SetNativeLoop.off for bounded range', () {
-      const state = RecitationState();
-      final result = _run(
-        state,
-        const PlayRange(
-          reciter: _reciter,
-          moshaf: _moshaf,
-          from: AyahReference(surah: 1, ayah: 2),
-          to: AyahReference(surah: 1, ayah: 3),
-        ),
-      );
-      final loop = result.effects.whereType<SetNativeLoop>().single;
-      expect(loop.mode, NativeLoopMode.off);
     });
   });
 
@@ -779,25 +752,25 @@ void main() {
       ],
     );
 
-    test('whole surah repeat decrements via native Loop.file', () {
-      const state = RecitationState(
-        status: RecitationStatus.playing,
-        reciter: _reciter,
-        moshaf: _moshaf,
-        surah: 1,
-        duration: Duration(milliseconds: 10000),
-        repeatsRemaining: 2,
-        active: true,
-      );
-      final result = _run(
-        state,
-        const AudioCompleted(),
-        timeline: timeline,
-      );
-      expect(result.state.repeatsRemaining, 1);
-      expect(result.state.isPlaying, isTrue);
-      expect(result.effects, isEmpty);
-      expect(result.effects.whereType<LoadSurah>(), isEmpty);
+    test('whole surah repeats the chosen number of times, then ends', () {
+      var state = _run(
+        const RecitationState(),
+        const PlaySurah(reciter: _reciter, moshaf: _moshaf, surah: 1),
+        rangeRepeatCount: 3,
+      ).state;
+      var plays = 1;
+      while (plays < 10) {
+        final result = _run(
+          state.copyWith(status: RecitationStatus.playing),
+          const AudioCompleted(),
+          timeline: timeline,
+        );
+        state = result.state;
+        if (state.isEnded) break;
+        expect(result.effects.whereType<LoadSurah>(), hasLength(1));
+        plays++;
+      }
+      expect(plays, 3);
     });
 
     test('whole surah repeat reloads when ayahRepeatCount > 1', () {
@@ -839,7 +812,6 @@ void main() {
       expect(result.state.isEnded, isTrue);
       expect(result.state.position, const Duration(milliseconds: 10000));
       expect(result.effects.whereType<PauseAtEof>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<StopAudio>(), isEmpty);
       expect(result.effects.whereType<ClearPlaybackPosition>(), isEmpty);
     });
@@ -947,7 +919,6 @@ void main() {
       expect(result.state.surah, 3);
       expect(result.state.position, const Duration(milliseconds: 10000));
       expect(result.effects.whereType<PauseAtEof>(), hasLength(1));
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<LoadSurah>(), isEmpty);
       expect(result.effects.whereType<LoadGaplessContinuation>(), isEmpty);
     });
@@ -1145,7 +1116,7 @@ void main() {
       expect(result.effects.whereType<PauseAudio>(), isEmpty);
     });
 
-    test('AlertResume reloads paused sessions then pauses', () {
+    test('AlertResume reloads paused sessions without sound', () {
       const paused = RecitationState(
         status: RecitationStatus.paused,
         reciter: _reciter,
@@ -1162,7 +1133,7 @@ void main() {
         result.effects.whereType<LoadSurah>().first.seekTo,
         paused.position,
       );
-      expect(result.effects.whereType<PauseAudio>(), hasLength(1));
+      expect(result.effects.whereType<LoadSurah>().single.startPaused, isTrue);
     });
 
     test('AlertResume reloads ranged sessions via LoadRange', () {
@@ -1548,25 +1519,124 @@ void main() {
   });
 
   group('Multi-surah range advancement', () {
-    test('AudioCompleted advances bounded cross-surah range', () {
-      const state = RecitationState(
-        status: RecitationStatus.playing,
-        reciter: _reciter,
-        moshaf: _moshaf,
-        surah: 8,
-        rangeFrom: AyahReference(surah: 8, ayah: 1),
-        rangeTo: AyahReference(surah: 9, ayah: 129),
-        segmentStartAyah: 1,
-        segmentEndAyah: 75,
-        active: true,
+    const everySurah = Moshaf(
+      id: 1,
+      name: 'Hafs',
+      server: 'https://example.com/',
+      surahList: [8, 9, 11],
+      surahTotal: 3,
+    );
+
+    /// Plays 8:41 to 11:5 and returns the surahs loaded until it ends.
+    ({List<int> surahs, RecitationState end}) play({
+      int repeats = 1,
+      RecitationSleep sleep = RecitationSleep.off,
+      AyahReference to = const AyahReference(surah: 11, ayah: 5),
+    }) {
+      var state = _run(
+        const RecitationState(),
+        PlayRange(
+          reciter: _reciter,
+          moshaf: everySurah,
+          from: const AyahReference(surah: 8, ayah: 41),
+          to: const AyahReference(surah: 8, ayah: 75),
+          globalFrom: const AyahReference(surah: 8, ayah: 41),
+          globalTo: to,
+        ),
+        rangeRepeatCount: repeats,
+      ).state.copyWith(sleep: sleep);
+      final surahs = [8];
+      while (surahs.length < 20) {
+        final result = _run(
+          state.copyWith(status: RecitationStatus.playing),
+          const AudioCompleted(),
+          rangeRepeatCount: repeats,
+        );
+        state = result.state;
+        if (state.isEnded) break;
+        final load = result.effects.whereType<LoadRange>().single;
+        expect(load.from.ayah, load.from.surah == 8 ? 41 : 1);
+        expect(result.effects.whereType<CancelSleepTimer>(), isEmpty);
+        surahs.add(load.from.surah);
+      }
+      return (surahs: surahs, end: state);
+    }
+
+    test('a range continues past surahs the moshaf does not publish', () {
+      expect(play().surahs, [8, 9, 11]);
+      expect(
+        play(to: const AyahReference(surah: 10, ayah: 5)).surahs,
+        [8, 9],
       );
-      final result = _run(state, const AudioCompleted());
-      expect(result.state.isLoading, isTrue);
-      expect(result.effects.whereType<LoadNextRangeSegment>(), hasLength(1));
+    });
+
+    test('a range repeats as a whole', () {
+      expect(play(repeats: 2).surahs, [8, 9, 11, 8, 9, 11]);
+    });
+
+    test('the sleep timer survives moving to the next surah', () {
+      final ofRange = play(repeats: 2, sleep: RecitationSleep.endOfRange);
+      expect(ofRange.surahs, [8, 9, 11]);
+      expect(ofRange.end.sleep, RecitationSleep.off);
+
+      final ofSurah = play(repeats: 2, sleep: RecitationSleep.endOfSurah);
+      expect(ofSurah.surahs, [8]);
+      expect(ofSurah.end.sleep, RecitationSleep.off);
     });
   });
 
   group('Coverage of remaining transitions', () {
+    group('while an alert owns the player', () {
+      final suspended = _run(
+        const RecitationState(
+          status: RecitationStatus.playing,
+          reciter: _reciter,
+          moshaf: _moshaf,
+          surah: 1,
+          position: Duration(seconds: 30),
+          active: true,
+        ),
+        const AlertSuspend(),
+      ).state;
+
+      test('a stop is final', () {
+        final stopped = _run(suspended, const Stop()).state;
+        final resumed = _run(stopped, const AlertResume());
+        expect(resumed.effects, isEmpty);
+        expect(resumed.state.userStopped, isTrue);
+      });
+
+      test('a newly chosen surah plays afterwards', () {
+        final chosen = _run(
+          suspended,
+          const PlaySurah(reciter: _reciter, moshaf: _moshaf, surah: 3),
+        ).state;
+        final load = _run(
+          chosen,
+          const AlertResume(),
+        ).effects.whereType<LoadSurah>().single;
+        expect(load.surah, 3);
+        expect(load.seekTo, Duration.zero);
+      });
+    });
+
+    test('a fired sleep boundary does not fire again on resume', () {
+      final result = _run(
+        const RecitationState(
+          status: RecitationStatus.playing,
+          reciter: _reciter,
+          moshaf: _moshaf,
+          surah: 1,
+          duration: Duration(seconds: 10),
+          sleep: RecitationSleep.endOfSurah,
+          active: true,
+        ),
+        const AudioPosition(Duration(seconds: 10)),
+      );
+      expect(result.effects.whereType<PauseAudio>(), hasLength(1));
+      expect(result.state.sleep, RecitationSleep.off);
+    });
+
     test('SetSleep updates sleep state with no effects', () {
       const state = RecitationState(
         status: RecitationStatus.playing,
@@ -1600,7 +1670,6 @@ void main() {
         result.effects.whereType<ResetNativePlaybackModes>(),
         hasLength(1),
       );
-      expect(result.effects.whereType<SetNativeLoop>(), hasLength(1));
       expect(result.effects.whereType<LoadAyahLoop>(), hasLength(1));
       expect(result.effects.whereType<RefreshAbLoop>(), hasLength(1));
     });
@@ -1743,65 +1812,6 @@ void main() {
       expect(result.effects.whereType<StopAudio>(), isEmpty);
       expect(result.effects.whereType<ClearPlaybackPosition>(), isEmpty);
     });
-
-    test('AudioCompleted with repeats remaining uses native file loop', () {
-      final timeline = _timeline(
-        ayat: [
-          const AyahTiming(ayah: 1, startMs: 0, endMs: 5000),
-        ],
-      );
-      const state = RecitationState(
-        status: RecitationStatus.playing,
-        reciter: _reciter,
-        moshaf: _moshaf,
-        surah: 1,
-        duration: Duration(milliseconds: 5000),
-        repeatsRemaining: 2,
-        active: true,
-      );
-      final result = _run(
-        state,
-        const AudioCompleted(),
-        timeline: timeline,
-      );
-      expect(result.state.repeatsRemaining, 1);
-      expect(result.state.isPlaying, isTrue);
-      expect(result.effects, isEmpty);
-    });
-
-    test(
-      'duplicate AudioCompleted on same EOF ends early with repeats left',
-      () {
-        final timeline = _timeline(
-          ayat: [
-            const AyahTiming(ayah: 1, startMs: 0, endMs: 5000),
-          ],
-        );
-        const state = RecitationState(
-          status: RecitationStatus.playing,
-          reciter: _reciter,
-          moshaf: _moshaf,
-          surah: 1,
-          duration: Duration(milliseconds: 5000),
-          repeatsRemaining: 2,
-          active: true,
-        );
-        final once = _run(state, const AudioCompleted(), timeline: timeline);
-        expect(once.state.repeatsRemaining, 1);
-        expect(once.state.isPlaying, isTrue);
-        expect(once.effects, isEmpty);
-
-        // Mirrors completionStream + PlaybackCompleted firing on the same EOF.
-        final twice = _run(
-          once.state,
-          const AudioCompleted(),
-          timeline: timeline,
-        );
-        expect(twice.state.repeatsRemaining, 1);
-        expect(twice.state.isEnded, isTrue);
-        expect(twice.effects.whereType<PauseAtEof>(), hasLength(1));
-      },
-    );
 
     test('TogglePlayPause when ended replays whole surah', () {
       const state = RecitationState(

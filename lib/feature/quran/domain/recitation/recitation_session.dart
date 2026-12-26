@@ -230,6 +230,8 @@ class RecitationSession {
   /// Begins gapless preparation without forcing the visible loading status.
   int beginGaplessLoad({required bool hasTiming}) {
     final generation = _state.loadGeneration + 1;
+    // The previous surah's ayah times must not place the next one.
+    _timeline = const RecitationTimeline();
     _commit(
       _state.copyWith(
         loadGeneration: generation,
@@ -265,20 +267,6 @@ class RecitationSession {
 
   void discardTimeline() {
     _timeline = const RecitationTimeline();
-  }
-
-  void setRangeEnded() {
-    final endedPosition = _state.duration > Duration.zero
-        ? _state.duration
-        : _state.position;
-    _commit(
-      _state.copyWith(
-        status: RecitationStatus.ended,
-        position: endedPosition,
-        currentAyah: null,
-        ayahLoopExiting: false,
-      ),
-    );
   }
 
   void seedTrackIndex(int? index) => _lastTrackIndex = index;

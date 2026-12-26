@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:mpv_audio_kit/mpv_audio_kit.dart' show Gapless, Loop;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' show Gapless;
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/audio/audio_lease.dart';
@@ -302,12 +302,15 @@ RecitationViewState recitationView(Ref ref) => RecitationViewState(
 /// persisted id stays unset so the player can present the reciter menu.
 @Riverpod(keepAlive: true)
 Future<SelectedRecitation?> selectedRecitation(Ref ref) async {
-  final reciters = await ref.watch(recitersProvider.future);
-  final settings = ref.watch(recitationSettingsProvider.select((s) => s.value));
-  final reciterId = settings?.reciterId;
-  final moshafId = settings?.moshafId;
+  final (reciterId, moshafId) = ref.watch(
+    recitationSettingsProvider.select(
+      (s) => (s.value?.reciterId, s.value?.moshafId),
+    ),
+  );
+  // Without a choice there is nothing to look up, so stay off the network.
   if (reciterId == null || moshafId == null) return null;
 
+  final reciters = await ref.watch(recitersProvider.future);
   final reciter = reciters.where((r) => r.id == reciterId).firstOrNull;
   if (reciter == null) return null;
   final moshaf = reciter.moshaf.where((m) => m.id == moshafId).firstOrNull;
@@ -817,7 +820,11 @@ class RecitationController extends _$RecitationController {
   void clearError() => _session.clearError();
 
   /// Retries restoring the saved selection and Quran reference data.
-  Future<void> retryInitialization() => _initializeSession();
+  Future<void> retryInitialization() {
+    // Otherwise the failed catalog request answers again without a new try.
+    ref.invalidate(recitersProvider);
+    return _initializeSession();
+  }
 
   /// Moves the mushaf to the current playback location.
   ///
@@ -1200,8 +1207,7 @@ class RecitationController extends _$RecitationController {
       (effect) =>
           effect is LoadSurah ||
           effect is LoadRange ||
-          effect is LoadGaplessContinuation ||
-          effect is LoadNextRangeSegment,
+          effect is LoadGaplessContinuation,
     );
 
     Future<void> applyOne(RecitationEffect effect) async {
@@ -1216,6 +1222,7 @@ class RecitationController extends _$RecitationController {
             moshaf: effect.moshaf,
             surah: effect.surah,
             resumeFrom: effect.seekTo,
+            startPaused: effect.startPaused,
           );
         case LoadRange():
           await _load(
@@ -1225,6 +1232,7 @@ class RecitationController extends _$RecitationController {
             startAyah: effect.from.ayah,
             endAyah: effect.to?.ayah,
             resumeFrom: effect.seekTo,
+            startPaused: effect.startPaused,
           );
         case PauseAudio():
           await _service.pause(owner: kRecitationLeaseOwner);
@@ -1264,20 +1272,8 @@ class RecitationController extends _$RecitationController {
             fromSurah: effect.fromSurah,
             toSurah: effect.toSurah,
           );
-        case LoadNextRangeSegment():
-          await _loadNextRangeSegment(
-            reciter: effect.reciter,
-            moshaf: effect.moshaf,
-            globalFrom: effect.globalFrom,
-            globalTo: effect.globalTo,
-            currentSurah: effect.currentSurah,
-          );
         case ClearPlaybackPosition():
           ref.read(recitationSettingsProvider.notifier).clearPlaybackPosition();
-        case SetNativeLoop(:final mode):
-          await _service.setLoop(
-            mode == NativeLoopMode.file ? Loop.file : Loop.off,
-          );
         case ClearNativeAbLoop():
           await _service.clearAbLoop();
         case ResetNativePlaybackModes():
@@ -1300,8 +1296,7 @@ class RecitationController extends _$RecitationController {
     for (final effect in effects) {
       final deferAfterLoad =
           hasLoad &&
-          (effect is SetNativeLoop ||
-              effect is LoadAyahLoop ||
+          (effect is LoadAyahLoop ||
               effect is RefreshAbLoop ||
               effect is PauseAudio);
       if (deferAfterLoad) {
@@ -1355,6 +1350,7 @@ class RecitationController extends _$RecitationController {
     int? startAyah,
     int? endAyah,
     Duration? resumeFrom,
+    bool startPaused = false,
   }) async {
     final newGen = _session.beginLoad(hasTiming: moshaf.hasTiming);
 
@@ -1465,6 +1461,7 @@ class RecitationController extends _$RecitationController {
         subtitle: reciter.name,
       ),
       start: seekTo,
+      startPaused: startPaused,
       owner: kRecitationLeaseOwner,
     );
     if (newGen != state.loadGeneration || state.suspendedSnapshot != null) {
@@ -1509,38 +1506,6 @@ class RecitationController extends _$RecitationController {
     await _service.setAbLoopA(start);
     await _service.setAbLoopB(end);
     await _service.setAbLoopCount(ayahRepeatCount - 1);
-  }
-
-  Future<void> _loadNextRangeSegment({
-    required Reciter reciter,
-    required Moshaf moshaf,
-    required AyahReference globalFrom,
-    required AyahReference globalTo,
-    required int currentSurah,
-  }) async {
-    final next = nextSegmentForRange(
-      from: globalFrom,
-      to: globalTo,
-      currentSurah: currentSurah,
-      mushaf: _mushaf,
-    );
-    if (next == null) {
-      _session.setRangeEnded();
-      await _service.setLoop(Loop.off);
-      await _service.pauseAtEof();
-      return;
-    }
-
-    _dispatch(
-      PlayRange(
-        reciter: reciter,
-        moshaf: moshaf,
-        from: AyahReference(surah: next.surah, ayah: next.startAyah),
-        to: AyahReference(surah: next.surah, ayah: next.endAyah),
-        globalFrom: globalFrom,
-        globalTo: globalTo,
-      ),
-    );
   }
 
   Future<void> _openGaplessContinuation({
@@ -1620,9 +1585,7 @@ class RecitationController extends _$RecitationController {
       stateForTimeline: state,
       nextTiming: timing,
     );
-    if (timing != null) {
-      _session.installTimeline(bookkeeping.timeline, generation: newGen);
-    }
+    _session.installTimeline(bookkeeping.timeline, generation: newGen);
 
     final currentTrack = AudioTrack.network(
       id: 'recitation-${reciter.id}-$fromSurah',

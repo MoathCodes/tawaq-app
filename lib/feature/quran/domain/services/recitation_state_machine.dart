@@ -93,7 +93,12 @@ RecitationTransition transition(
     case SetSleep():
       return _setSleep(state, event);
     case AudioPosition():
-      return _onAudioPosition(state, event, timeline: timeline);
+      return _onAudioPosition(
+        state,
+        event,
+        timeline: timeline,
+        surahAyahCount: surahAyahCount,
+      );
     case AudioDuration():
       return _onAudioDuration(state, event);
     case AudioStarted():
@@ -105,7 +110,11 @@ RecitationTransition transition(
     case AudioPaused():
       return _onAudioPaused(state);
     case AudioCompleted():
-      return _onAudioCompleted(state, timeline: timeline);
+      return _handleSelectionEnd(
+        state,
+        timeline: timeline,
+        surahAyahCount: surahAyahCount,
+      );
     case AudioError():
       return _onAudioError(state, event);
     case PendingSeekTimeout():
@@ -421,12 +430,16 @@ final class LoadSurah extends RecitationEffect {
     required this.moshaf,
     required this.surah,
     this.seekTo,
+    this.startPaused = false,
   });
 
   final Reciter reciter;
   final Moshaf moshaf;
   final int surah;
   final Duration? seekTo;
+
+  /// Load without sounding, for a session that was paused.
+  final bool startPaused;
 }
 
 /// Load a global range and optionally seek.
@@ -438,6 +451,7 @@ final class LoadRange extends RecitationEffect {
     required this.from,
     this.to,
     this.seekTo,
+    this.startPaused = false,
   });
 
   final Reciter reciter;
@@ -445,6 +459,9 @@ final class LoadRange extends RecitationEffect {
   final AyahReference from;
   final AyahReference? to;
   final Duration? seekTo;
+
+  /// Load without sounding, for a session that was paused.
+  final bool startPaused;
 }
 
 /// Pause the audio engine.
@@ -555,41 +572,6 @@ final class LoadGaplessContinuation extends RecitationEffect {
   final int toSurah;
 }
 
-/// Load the next surah-local segment in a global multi-surah range.
-final class LoadNextRangeSegment extends RecitationEffect {
-  /// Creates [LoadNextRangeSegment].
-  const new({
-    required this.reciter,
-    required this.moshaf,
-    required this.globalFrom,
-    required this.globalTo,
-    required this.currentSurah,
-  });
-
-  final Reciter reciter;
-  final Moshaf moshaf;
-  final AyahReference globalFrom;
-  final AyahReference globalTo;
-  final int currentSurah;
-}
-
-/// Native mpv repeat mode applied via [SetNativeLoop].
-enum NativeLoopMode {
-  /// No native file/playlist looping.
-  off,
-
-  /// Loop the current file (native mpv file loop).
-  file,
-}
-
-/// Sets native mpv repeat mode.
-final class SetNativeLoop extends RecitationEffect {
-  /// Creates [SetNativeLoop].
-  const new(this.mode);
-
-  final NativeLoopMode mode;
-}
-
 /// Clears armed A-B loop markers without reloading audio.
 final class ClearNativeAbLoop extends RecitationEffect {
   /// Creates [ClearNativeAbLoop].
@@ -643,11 +625,6 @@ List<RecitationEffect> _nativeLoopEffectsForSession(
   if (clearAbLoop) {
     effects.add(const ClearNativeAbLoop());
   }
-  if (shouldUseNativeFileLoop(state)) {
-    effects.add(const SetNativeLoop(NativeLoopMode.file));
-  } else {
-    effects.add(const SetNativeLoop(NativeLoopMode.off));
-  }
   final loopAyah = ayah ?? state.currentAyah ?? state.currentSegment?.startAyah;
   if (state.ayahRepeatCount > 1 &&
       loopAyah != null &&
@@ -666,13 +643,16 @@ List<RecitationEffect> _nativeLoopEffectsForSession(
   return effects;
 }
 
-List<RecitationEffect> _terminalEndedEffects() {
-  return const [SetNativeLoop(NativeLoopMode.off), PauseAtEof()];
-}
-
 // ---------------------------------------------------------------------------
 // Transition implementations
 // ---------------------------------------------------------------------------
+
+/// While an alert owns the player, a new selection takes the place of the
+/// interrupted one, and [AlertResume] loads it when the alert ends.
+RecitationState _behindAlert(RecitationState next) =>
+    next.suspendedSnapshot == null
+    ? next
+    : next.copyWith(suspendedSnapshot: next.copyWith(suspendedSnapshot: null));
 
 RecitationTransition _playSurah(
   RecitationState state,
@@ -705,7 +685,7 @@ RecitationTransition _playSurah(
     pendingSeekTarget: null,
   );
   return (
-    state: next,
+    state: _behindAlert(next),
     effects: [
       const CancelSleepTimer(),
       ..._nativeLoopEffectsForSession(next, ayah: firstAyah),
@@ -721,17 +701,21 @@ RecitationTransition _playSurah(
         rangeFromAyah: event.persistRangeFrom?.ayah,
         rangeToSurah: event.persistRangeTo?.surah,
         rangeToAyah: event.persistRangeTo?.ayah,
+        positionMs: event.resumeFrom?.inMilliseconds,
       ),
     ],
   );
 }
 
+/// [continuing] marks the next surah of a range that is already playing. It
+/// keeps the sleep timer the listener set.
 RecitationTransition _playRange(
   RecitationState state,
   PlayRange event, {
   required RecitationTimeline timeline,
   required int ayahRepeatCount,
   required int rangeRepeatCount,
+  bool continuing = false,
 }) {
   final segStart = event.from.ayah;
   final segEnd = event.to?.ayah;
@@ -754,7 +738,7 @@ RecitationTransition _playRange(
     status: RecitationStatus.loading,
     error: null,
     active: true,
-    sleep: RecitationSleep.off,
+    sleep: continuing ? state.sleep : RecitationSleep.off,
     repeatsRemaining: rangeRepeatCount,
     ayahRepeatsRemaining: ayahRepeatCount,
     ayahRepeatCount: ayahRepeatCount,
@@ -764,9 +748,9 @@ RecitationTransition _playRange(
   );
 
   return (
-    state: next,
+    state: _behindAlert(next),
     effects: [
-      const CancelSleepTimer(),
+      if (!continuing) const CancelSleepTimer(),
       ..._nativeLoopEffectsForSession(next, ayah: segStart),
       LoadRange(
         reciter: event.reciter,
@@ -781,6 +765,7 @@ RecitationTransition _playRange(
         rangeFromAyah: globalFrom.ayah,
         rangeToSurah: globalTo?.surah,
         rangeToAyah: globalTo?.ayah,
+        positionMs: event.resumeFrom?.inMilliseconds,
       ),
     ],
   );
@@ -1023,6 +1008,8 @@ RecitationTransition _stop(RecitationState state) {
       ayahLoopExiting: false,
       ayahRepeatsRemaining: state.ayahRepeatCount,
       pendingSeekTarget: null,
+      // Stopped during an alert, so nothing comes back when it ends.
+      suspendedSnapshot: null,
     ),
     effects: const [
       StopAudio(),
@@ -1178,6 +1165,7 @@ RecitationTransition _playRangeSegmentInGlobalBounds(
   required int ayahRepeatCount,
   required int rangeRepeatCount,
   int Function(int surah)? surahAyahCount,
+  bool continuing = false,
 }) {
   final startAyah = targetSurah == globalFrom.surah ? globalFrom.ayah : 1;
   final int? endAyah;
@@ -1202,6 +1190,7 @@ RecitationTransition _playRangeSegmentInGlobalBounds(
     timeline: timeline,
     ayahRepeatCount: ayahRepeatCount,
     rangeRepeatCount: rangeRepeatCount,
+    continuing: continuing,
   );
 }
 
@@ -1213,6 +1202,7 @@ RecitationTransition _onAudioPosition(
   RecitationState state,
   AudioPosition event, {
   required RecitationTimeline timeline,
+  int Function(int surah)? surahAyahCount,
 }) {
   if (state.userStopped || state.isIdle) {
     return (state: state, effects: const []);
@@ -1238,6 +1228,7 @@ RecitationTransition _onAudioPosition(
           status: RecitationStatus.paused,
           position: event.position,
           currentAyah: null,
+          sleep: RecitationSleep.off,
         ),
         effects: const [PauseAudio()],
       );
@@ -1252,6 +1243,7 @@ RecitationTransition _onAudioPosition(
       return _handleSelectionEnd(
         state.copyWith(position: event.position),
         timeline: timeline,
+        surahAyahCount: surahAyahCount,
       );
     }
 
@@ -1262,6 +1254,7 @@ RecitationTransition _onAudioPosition(
         return _advanceAfterAyahLoop(
           state.copyWith(position: event.position),
           timeline: timeline,
+          surahAyahCount: surahAyahCount,
         );
       }
     }
@@ -1418,6 +1411,7 @@ RecitationTransition _onAudioAbLoopExhausted(
 RecitationTransition _advanceAfterAyahLoop(
   RecitationState state, {
   required RecitationTimeline timeline,
+  int Function(int surah)? surahAyahCount,
 }) {
   final currentAyah = state.currentAyah;
   final reciter = state.reciter;
@@ -1441,6 +1435,7 @@ RecitationTransition _advanceAfterAyahLoop(
     return _handleSelectionEnd(
       state.copyWith(ayahLoopExiting: false),
       timeline: timeline,
+      surahAyahCount: surahAyahCount,
     );
   }
 
@@ -1470,27 +1465,89 @@ RecitationTransition _advanceAfterAyahLoop(
   );
 }
 
+/// The first surah [moshaf] publishes from [surah] on, or null.
+int? _publishedSurahFrom(Moshaf moshaf, int surah) {
+  for (var next = surah; next <= 114; next++) {
+    if (moshaf.hasSurah(next)) return next;
+  }
+  return null;
+}
+
 RecitationTransition _handleSelectionEnd(
   RecitationState state, {
   required RecitationTimeline timeline,
+  int Function(int surah)? surahAyahCount,
 }) {
-  if (state.repeatsRemaining > 1) {
-    if (shouldUseNativeFileLoop(state)) {
-      return (
-        state: state.copyWith(
-          repeatsRemaining: state.repeatsRemaining - 1,
-          ayahLoopExiting: false,
-          pendingSeekTarget: null,
-        ),
-        effects: const [],
-      );
-    }
-    return _repeatSelection(state, timeline: timeline);
+  final rangeFrom = state.rangeFrom;
+  final rangeTo = state.rangeTo;
+  final surah = state.surah;
+  final reciter = state.reciter;
+  final moshaf = state.moshaf;
+
+  // The next surah of a bounded range, past any the moshaf does not publish.
+  int? nextInRange;
+  if (rangeFrom != null && rangeTo != null && surah != null && moshaf != null) {
+    final next = _publishedSurahFrom(moshaf, surah + 1);
+    if (next != null && next <= rangeTo.surah) nextInRange = next;
   }
 
   final endedPosition = state.duration > Duration.zero
       ? state.duration
       : state.position;
+
+  final sleepsHere = switch (state.sleep) {
+    RecitationSleep.endOfAyah || RecitationSleep.endOfSurah => true,
+    RecitationSleep.endOfRange => nextInRange == null,
+    _ => false,
+  };
+  if (sleepsHere) {
+    return (
+      state: state.copyWith(
+        status: RecitationStatus.ended,
+        position: endedPosition,
+        currentAyah: null,
+        ayahLoopExiting: false,
+        pendingSeekTarget: null,
+        sleep: RecitationSleep.off,
+      ),
+      effects: const [PauseAtEof()],
+    );
+  }
+
+  // A range over several surahs plays through before it repeats.
+  final repeats = state.repeatsRemaining > 1;
+  final repeatsFromFirstSurah =
+      nextInRange == null &&
+      repeats &&
+      rangeFrom != null &&
+      rangeTo != null &&
+      moshaf != null &&
+      rangeFrom.surah != rangeTo.surah;
+  final targetSurah = repeatsFromFirstSurah
+      ? _publishedSurahFrom(moshaf, rangeFrom.surah)
+      : nextInRange;
+  if (targetSurah != null &&
+      rangeFrom != null &&
+      reciter != null &&
+      moshaf != null) {
+    return _playRangeSegmentInGlobalBounds(
+      state,
+      reciter: reciter,
+      moshaf: moshaf,
+      targetSurah: targetSurah,
+      globalFrom: rangeFrom,
+      globalTo: rangeTo,
+      timeline: timeline,
+      ayahRepeatCount: state.ayahRepeatCount,
+      rangeRepeatCount: repeatsFromFirstSurah
+          ? state.repeatsRemaining - 1
+          : state.repeatsRemaining,
+      surahAyahCount: surahAyahCount,
+      continuing: true,
+    );
+  }
+
+  if (repeats) return _repeatSelection(state, timeline: timeline);
 
   // Terminal: whole surah playback.
   if (state.isWholeSurah) {
@@ -1502,41 +1559,7 @@ RecitationTransition _handleSelectionEnd(
         ayahLoopExiting: false,
         pendingSeekTarget: null,
       ),
-      effects: _terminalEndedEffects(),
-    );
-  }
-
-  // Bounded multi-surah range — advance to the next surah-local segment.
-  final rangeFrom = state.rangeFrom;
-  final rangeTo = state.rangeTo;
-  final surah = state.surah;
-  final reciter = state.reciter;
-  final moshaf = state.moshaf;
-  if (rangeFrom != null &&
-      rangeTo != null &&
-      surah != null &&
-      reciter != null &&
-      moshaf != null &&
-      surah < rangeTo.surah) {
-    final loading = state.copyWith(
-      status: RecitationStatus.loading,
-      currentAyah: null,
-      position: Duration.zero,
-      ayahLoopExiting: false,
-      pendingSeekTarget: null,
-    );
-    return (
-      state: loading,
-      effects: [
-        ..._nativeLoopEffectsForSession(loading),
-        LoadNextRangeSegment(
-          reciter: reciter,
-          moshaf: moshaf,
-          globalFrom: rangeFrom,
-          globalTo: rangeTo,
-          currentSurah: surah,
-        ),
-      ],
+      effects: const [PauseAtEof()],
     );
   }
 
@@ -1550,7 +1573,7 @@ RecitationTransition _handleSelectionEnd(
         ayahLoopExiting: false,
         pendingSeekTarget: null,
       ),
-      effects: _terminalEndedEffects(),
+      effects: const [PauseAtEof()],
     );
   }
 
@@ -1568,11 +1591,8 @@ RecitationTransition _handleSelectionEnd(
     );
   }
 
-  var nextSurah = surah + 1;
-  while (nextSurah <= 114 && !moshaf.hasSurah(nextSurah)) {
-    nextSurah++;
-  }
-  if (nextSurah > 114 || !moshaf.hasSurah(nextSurah)) {
+  final nextSurah = _publishedSurahFrom(moshaf, surah + 1);
+  if (nextSurah == null) {
     return (
       state: state.copyWith(
         status: RecitationStatus.ended,
@@ -1581,7 +1601,7 @@ RecitationTransition _handleSelectionEnd(
         ayahLoopExiting: false,
         pendingSeekTarget: null,
       ),
-      effects: _terminalEndedEffects(),
+      effects: const [PauseAtEof()],
     );
   }
 
@@ -1663,13 +1683,6 @@ RecitationTransition _repeatSelection(
   );
 }
 
-RecitationTransition _onAudioCompleted(
-  RecitationState state, {
-  required RecitationTimeline timeline,
-}) {
-  return _handleSelectionEnd(state, timeline: timeline);
-}
-
 RecitationTransition _alertSuspend(RecitationState state) {
   if (!state.isPlaying &&
       !state.isPaused &&
@@ -1714,6 +1727,7 @@ RecitationTransition _alertResume(RecitationState state) {
           from: seg.from,
           to: seg.to,
           seekTo: snapshot.position,
+          startPaused: snapshot.isPaused,
         ),
       );
     } else {
@@ -1723,6 +1737,7 @@ RecitationTransition _alertResume(RecitationState state) {
           moshaf: snapshot.moshaf!,
           surah: snapshot.surah!,
           seekTo: snapshot.position,
+          startPaused: snapshot.isPaused,
         ),
       );
     }
@@ -1739,11 +1754,6 @@ RecitationTransition _alertResume(RecitationState state) {
           ayah: snapshot.currentAyah!,
         ),
       );
-    }
-
-    // openAndSeekTo starts playback; restore paused sessions after load.
-    if (snapshot.isPaused) {
-      effects.add(const PauseAudio());
     }
   }
 

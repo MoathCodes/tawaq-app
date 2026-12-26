@@ -75,6 +75,9 @@ class Mp3QuranApi {
           ),
         )
         .toList();
+    if (ayat.isEmpty) {
+      throw Mp3QuranApiException('No ayah timing for surah $surah');
+    }
     return SurahTiming(surah: surah, readId: readId, ayat: ayat);
   }
 

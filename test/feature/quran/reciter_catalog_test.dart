@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
+import 'package:mushaf_reader/mushaf_reader.dart' show AyahTiming, SurahTiming;
 import 'package:tawaq/feature/quran/data/repository/recitation_repository.dart';
 import 'package:tawaq/feature/quran/data/sources/mp3quran_api.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
@@ -100,5 +101,53 @@ void main() {
       await cache.readCatalog(allowStale: true),
       jsonDecode(jsonEncode([invalid])),
     );
+  });
+
+  test('one unusable entry does not hide the other reciters', () async {
+    final root = await Directory.systemTemp.createTemp('tawaq-one-bad-');
+    addTearDown(() => root.delete(recursive: true));
+    final client = MockClient((_) async => http.Response('', 500));
+    final cache = RecitationCache(
+      client: client,
+      logger: Logger(),
+      rootOverride: root,
+    );
+    await cache.writeCatalog([
+      saved.copyWith(id: 8, name: ' ').toJson(),
+      saved.toJson(),
+      saved.copyWith(id: 9, moshaf: []).toJson(),
+    ]);
+    final repository = RecitationRepository(
+      api: Mp3QuranApi(client: client, logger: Logger()),
+      cache: cache,
+      logger: Logger(),
+    );
+    expect(await repository.reciters(), [saved]);
+  });
+
+  test('an empty timing answer is an error and is asked for again', () async {
+    final root = await Directory.systemTemp.createTemp('tawaq-timing-');
+    addTearDown(() => root.delete(recursive: true));
+    var body = '[]';
+    final client = MockClient((_) async => http.Response(body, 200));
+    final cache = RecitationCache(
+      client: client,
+      logger: Logger(),
+      rootOverride: root,
+    );
+    final repository = RecitationRepository(
+      api: Mp3QuranApi(client: client, logger: Logger()),
+      cache: cache,
+      logger: Logger(),
+    );
+    expect(await repository.timing(1, 5), isNull);
+    // As an earlier version saved it.
+    await cache.writeTiming(
+      5,
+      1,
+      const SurahTiming(surah: 1, readId: 5, ayat: <AyahTiming>[]).toJson(),
+    );
+    body = '[{"ayah": 1, "start_time": 0, "end_time": 900}]';
+    expect((await repository.timing(1, 5))!.ayat, hasLength(1));
   });
 }

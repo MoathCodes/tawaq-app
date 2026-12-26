@@ -39,10 +39,11 @@ class RecitationRepository {
     final cached = await _cache.readCatalog(allowStale: true);
     if (cached != null) {
       try {
-        final reciters = cached
-            .map((entry) => Reciter.fromJson(entry as Map<String, dynamic>))
-            .toList();
-        _validateCatalog(reciters);
+        final reciters = _usable(
+          cached
+              .map((entry) => Reciter.fromJson(entry as Map<String, dynamic>))
+              .toList(),
+        );
         _memoryCatalog = reciters;
         // Freshness controls refresh, never whether saved choices can restore.
         unawaited(_refreshIfStale());
@@ -77,8 +78,7 @@ class RecitationRepository {
   }
 
   Future<List<Reciter>> _fetchAndMerge() async {
-    final reciters = await _api.fetchReciters();
-    _validateCatalog(reciters);
+    final reciters = _usable(await _api.fetchReciters());
     List<TimingRead> reads;
     try {
       reads = await _api.fetchTimingReads();
@@ -107,33 +107,41 @@ class RecitationRepository {
         .toList();
   }
 
-  void _validateCatalog(List<Reciter> reciters) {
+  /// The entries that can be played. One bad entry must not hide the others.
+  List<Reciter> _usable(List<Reciter> reciters) {
     final reciterIds = <int>{};
-    if (reciters.isEmpty) throw const FormatException('Empty reciter catalog');
+    final usable = <Reciter>[];
     for (final reciter in reciters) {
+      final moshafIds = <int>{};
+      final moshaf = reciter.moshaf
+          .where((m) => _isPlayable(m) && moshafIds.add(m.id))
+          .toList();
       if (reciter.id <= 0 ||
           reciter.name.trim().isEmpty ||
-          !reciterIds.add(reciter.id) ||
-          reciter.moshaf.isEmpty) {
-        throw const FormatException('Invalid reciter identity');
+          moshaf.isEmpty ||
+          !reciterIds.add(reciter.id)) {
+        _logger.w('Skipping reciter ${reciter.id}: incomplete catalog entry');
+        continue;
       }
-      final moshafIds = <int>{};
-      for (final moshaf in reciter.moshaf) {
-        final server = Uri.tryParse(moshaf.server);
-        if (moshaf.id <= 0 ||
-            !moshafIds.add(moshaf.id) ||
-            moshaf.name.trim().isEmpty ||
-            server == null ||
-            !['http', 'https'].contains(server.scheme) ||
-            server.host.isEmpty ||
-            moshaf.surahList.isEmpty ||
-            moshaf.surahList.any((s) => s < 1 || s > 114)) {
-          throw const FormatException(
-            'Invalid moshaf identity or audio source',
-          );
-        }
-      }
+      usable.add(
+        moshaf.length == reciter.moshaf.length
+            ? reciter
+            : reciter.copyWith(moshaf: moshaf),
+      );
     }
+    if (usable.isEmpty) throw const FormatException('Empty reciter catalog');
+    return usable;
+  }
+
+  bool _isPlayable(Moshaf moshaf) {
+    final server = Uri.tryParse(moshaf.server);
+    return moshaf.id > 0 &&
+        moshaf.name.trim().isNotEmpty &&
+        server != null &&
+        ['http', 'https'].contains(server.scheme) &&
+        server.host.isNotEmpty &&
+        moshaf.surahList.isNotEmpty &&
+        moshaf.surahList.every((s) => s >= 1 && s <= 114);
   }
 
   /// Returns per-ayah timing for [surah] from [readId], or null on failure.
@@ -146,8 +154,11 @@ class RecitationRepository {
     if (cached != null) {
       try {
         final timing = SurahTiming.fromJson(cached);
-        _timingLru[key] = timing;
-        return timing;
+        // An earlier version saved an empty answer as if it were the timing.
+        if (timing.ayat.isNotEmpty) {
+          _timingLru[key] = timing;
+          return timing;
+        }
       } on Object catch (error) {
         _logger.w('Corrupt cached timing $readId/$surah: $error');
       }

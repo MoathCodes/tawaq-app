@@ -76,6 +76,56 @@ void main() {
     }
   });
 
+  test('a sign-in page or an empty answer is never saved as audio', () async {
+    for (final response in [
+      http.StreamedResponse(
+        Stream.value('<html>Sign in</html>'.codeUnits),
+        200,
+        headers: {'content-type': 'text/html'},
+      ),
+      _response(chunks: const []),
+    ]) {
+      final repository = _repo(tempDir, _client((_) => response));
+      final reciter = _reciter();
+      await expectLater(
+        repository.saveSurahAudio(
+          reciter: reciter,
+          moshaf: reciter.moshaf.single,
+          surah: 1,
+          surahName: 'A',
+        ),
+        throwsA(isA<HttpException>()),
+      );
+      expect(
+        tempDir
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.contains('.mp3')),
+        isEmpty,
+      );
+    }
+  });
+
+  test('a saved surah is found after the catalog renames its reciter', () async {
+    final folder = Directory('${tempDir.path}/audio/1-1 Old name — Old')
+      ..createSync(recursive: true);
+    File('${folder.path}/001 Old.mp3').writeAsBytesSync([1]);
+    final abandoned = File('${folder.path}/002 Old.mp3.part')
+      ..writeAsBytesSync([1]);
+
+    final repository = _repo(tempDir, _client((_) => throw StateError('net')));
+    final reciter = _reciter();
+    Future<bool> saved(int surah) => repository.isSurahCached(
+      reciter: reciter,
+      moshaf: reciter.moshaf.single,
+      surah: surah,
+      surahName: 'New',
+    );
+    expect(await saved(1), isTrue);
+    expect(await saved(2), isFalse);
+    expect(abandoned.existsSync(), isFalse);
+  });
+
   group('downloadAudio progress + cancellation', () {
     for (final stallHeaders in [true, false]) {
       test(
