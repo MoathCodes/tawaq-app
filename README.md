@@ -62,10 +62,10 @@
 يمكن لمستخدمي macOS ولينكس تثبيت أحدث إصدار مستقر بهذا الأمر، أو أحدث نسخة تجريبية ما دام لا يوجد إصدار مستقر:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MoathCodes/tawaq-app/1284a735eba297bc233280cd891ec5d0a872bca4/website/public/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/MoathCodes/tawaq-app/2d8d6dcc7e86ef4ef6da949238ce0567ff03ed08/website/public/install.sh | bash
 ```
 
-هذا المثبّت مثبّت إلى [نسخة منشورة من شفرة المستودع](https://github.com/MoathCodes/tawaq-app/blob/1284a735eba297bc233280cd891ec5d0a872bca4/website/public/install.sh)، ويتحقق من SHA-256 الخاص بملف الإصدار قبل تشغيله. على macOS يثبّت تَوَّاق في `~/Applications` ويزيل علامة الحجر من نسخة تَوَّاق فقط، حتى لا تحتاج إلى خطوات Finder الإضافية. على لينكس يثبّته في `~/.local/opt/tawaq` ويطلب كلمة المرور مرة واحدة فقط إن أثبت فحص المكتبات أن التوزيعة تفتقد مكتبة مطلوبة.
+هذا المثبّت مثبّت إلى [نسخة منشورة من شفرة المستودع](https://github.com/MoathCodes/tawaq-app/blob/2d8d6dcc7e86ef4ef6da949238ce0567ff03ed08/website/public/install.sh)، ويتحقق من SHA-256 الخاص بملف الإصدار قبل تشغيله. على macOS يثبّت تَوَّاق في `~/Applications` ويزيل علامة الحجر من نسخة تَوَّاق فقط، حتى لا تحتاج إلى خطوات Finder الإضافية. على لينكس يثبّته في `~/.local/opt/tawaq` ويطلب كلمة المرور مرة واحدة فقط إن أثبت فحص المكتبات أن التوزيعة تفتقد مكتبة مطلوبة.
 
 تفضل تثبيتًا قابلًا للمراجعة؟ حمّل ZIP المناسب من صفحة الإصدارات، وفك ضغطه ثم شغّل `./install.sh`. يدعم المثبّت `--uninstall`، ويستبدل التثبيت السابق من دون حذف بياناتك.
 
