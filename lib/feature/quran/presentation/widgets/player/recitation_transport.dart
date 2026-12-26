@@ -188,73 +188,91 @@ class _TransportPill extends ConsumerWidget {
             surah != null &&
             !isInitializing &&
             playback.canPlay;
+        // Nothing to play yet: invite the listener into the player instead of
+        // showing a play button that cannot work.
+        final isIdle =
+            surahName.isEmpty &&
+            !playback.canPlay &&
+            !isLoading &&
+            !isInitializing &&
+            !playback.hasInitializationError;
         final isRtl = Directionality.of(context) == TextDirection.rtl;
 
         return ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: IntrinsicWidth(
             child: FTile(
-              style: _compactTileStyle(theme),
+              style: _compactTileStyle(
+                theme,
+                // A bare play circle nests in the rounded end; anything else
+                // needs the same room as the chevron on the far side.
+                leading: showSkip || isIdle ? 12 : 4,
+              ),
               semanticsLabel: drawerOpen
                   ? l10n.quranRecitationClosePlayer
                   : l10n.quranRecitationOpenPlayer,
-              prefix: RecitationTransportControls(
-                isPlaying: playback.isPlaying,
-                isLoading: isLoading,
-                isInitializing: isInitializing,
-                canPlay: playback.canPlay,
-                isEnded: isEnded,
-                onPlayPause: playback.canPlay
-                    ? controller.togglePlayPause
-                    : null,
-                leftSlot: leftSkipControl(
-                  isRtl: isRtl,
-                  skipPrevious: hasAyahTiming
-                      ? controller.skipAyahPrevious
-                      : controller.skipSurahPrevious,
-                  skipNext: hasAyahTiming
-                      ? controller.skipAyahNext
-                      : controller.skipSurahNext,
-                  previousLabel: hasAyahTiming
-                      ? l10n.quranRecitationPreviousAyah
-                      : l10n.quranRecitationPreviousSurah,
-                  nextLabel: hasAyahTiming
-                      ? l10n.quranRecitationNextAyah
-                      : l10n.quranRecitationNextSurah,
-                  icon: hasAyahTiming
-                      ? FLucideIcons.arrowLeft
-                      : FLucideIcons.skipBack,
-                ),
-                rightSlot: rightSkipControl(
-                  isRtl: isRtl,
-                  skipPrevious: hasAyahTiming
-                      ? controller.skipAyahPrevious
-                      : controller.skipSurahPrevious,
-                  skipNext: hasAyahTiming
-                      ? controller.skipAyahNext
-                      : controller.skipSurahNext,
-                  previousLabel: hasAyahTiming
-                      ? l10n.quranRecitationPreviousAyah
-                      : l10n.quranRecitationPreviousSurah,
-                  nextLabel: hasAyahTiming
-                      ? l10n.quranRecitationNextAyah
-                      : l10n.quranRecitationNextSurah,
-                  icon: hasAyahTiming
-                      ? FLucideIcons.arrowRight
-                      : FLucideIcons.skipForward,
-                ),
-                showSkip: showSkip,
-                playbackSemanticsLabel: playbackLabel,
-                playbackTooltip: playbackLabel,
-              ),
-              title: isInitializing || surahName.isNotEmpty
+              prefix: isIdle
+                  ? Icon(
+                      FLucideIcons.headphones,
+                      size: 16,
+                      color: colors.primary,
+                    )
+                  : RecitationTransportControls(
+                      isPlaying: playback.isPlaying,
+                      isLoading: isLoading,
+                      isInitializing: isInitializing,
+                      canPlay: playback.canPlay,
+                      isEnded: isEnded,
+                      onPlayPause: playback.canPlay
+                          ? controller.togglePlayPause
+                          : null,
+                      leftSlot: leftSkipControl(
+                        isRtl: isRtl,
+                        skipPrevious: hasAyahTiming
+                            ? controller.skipAyahPrevious
+                            : controller.skipSurahPrevious,
+                        skipNext: hasAyahTiming
+                            ? controller.skipAyahNext
+                            : controller.skipSurahNext,
+                        previousLabel: hasAyahTiming
+                            ? l10n.quranRecitationPreviousAyah
+                            : l10n.quranRecitationPreviousSurah,
+                        nextLabel: hasAyahTiming
+                            ? l10n.quranRecitationNextAyah
+                            : l10n.quranRecitationNextSurah,
+                      ),
+                      rightSlot: rightSkipControl(
+                        isRtl: isRtl,
+                        skipPrevious: hasAyahTiming
+                            ? controller.skipAyahPrevious
+                            : controller.skipSurahPrevious,
+                        skipNext: hasAyahTiming
+                            ? controller.skipAyahNext
+                            : controller.skipSurahNext,
+                        previousLabel: hasAyahTiming
+                            ? l10n.quranRecitationPreviousAyah
+                            : l10n.quranRecitationPreviousSurah,
+                        nextLabel: hasAyahTiming
+                            ? l10n.quranRecitationNextAyah
+                            : l10n.quranRecitationNextSurah,
+                      ),
+                      showSkip: showSkip,
+                      playbackSemanticsLabel: playbackLabel,
+                      playbackTooltip: playbackLabel,
+                    ),
+              title: isIdle
+                  ? Text(
+                      l10n.listenToQuran,
+                      style: titleStyle.copyWith(fontWeight: FontWeight.w500),
+                    )
+                  : isInitializing || surahName.isNotEmpty
                   ? Row(
                       children: [
                         Container(
                           width: 1,
                           height: 24,
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.sm,
+                          margin: const EdgeInsetsDirectional.only(
+                            end: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
                             color: colors.border,
@@ -312,21 +330,29 @@ class _TransportSuffix extends StatelessWidget {
 }
 
 /// A compact [FTileStyle] suitable for the constrained title bar pill.
-FTileStyle _compactTileStyle(FThemeData theme) {
+FTileStyle _compactTileStyle(FThemeData theme, {required double leading}) {
+  final padding = EdgeInsetsGeometryDelta.value(
+    EdgeInsetsDirectional.fromSTEB(leading, 4, 12, 4),
+  );
   final base = theme.tileStyles.primary;
   return base.copyWith(
-    contentDecoration: .delta([
-      .all(.boxDelta(border: .all(color: Colors.transparent))),
-    ]),
+    backgroundColor: const FVariants.all(Colors.transparent),
+    contentDecoration: FVariants.from(
+      ShapeDecoration(
+        color: theme.colors.foreground.withValues(alpha: 0.05),
+        shape: const StadiumBorder(),
+      ),
+      variants: {
+        [.hovered, .pressed]: .shapeDelta(
+          color: theme.colors.foreground.withValues(alpha: 0.1),
+        ),
+      },
+    ),
     contentStyle: base.contentStyle.copyWith(
-      suffixedPadding: const EdgeInsetsGeometryDelta.value(
-        EdgeInsets.fromLTRB(6, 4, 8, 4),
-      ),
-      unsuffixedPadding: const EdgeInsetsGeometryDelta.value(
-        EdgeInsets.fromLTRB(6, 4, 8, 4),
-      ),
-      prefixIconSpacing: 6,
-      suffixIconSpacing: 4,
+      suffixedPadding: padding,
+      unsuffixedPadding: padding,
+      prefixIconSpacing: AppSpacing.sm,
+      suffixIconSpacing: AppSpacing.sm,
     ),
   );
 }

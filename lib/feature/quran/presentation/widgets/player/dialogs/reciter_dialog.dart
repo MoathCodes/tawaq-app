@@ -4,13 +4,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
-import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
@@ -36,8 +33,8 @@ Future<ReciterPick?> showReciterDialog(
     animation: animation,
     constraints: dialogConstraints(
       context,
-      preferredWidth: 840,
-      preferredHeight: 520,
+      preferredWidth: 560,
+      preferredHeight: 640,
       minWidth: 360,
     ),
     clipBehavior: Clip.antiAlias,
@@ -108,9 +105,7 @@ class _ReciterDialog extends HookConsumerWidget {
         return false;
       }
       if (downloadedFilter.value &&
-          !r.moshaf.any(
-            (m) => downloadedKeys.contains((r.id, m.id)),
-          )) {
+          !r.moshaf.any((m) => downloadedKeys.contains((r.id, m.id)))) {
         return false;
       }
       if (timedFilter.value && !r.hasTiming) {
@@ -288,11 +283,14 @@ class _ReciterDialog extends HookConsumerWidget {
             ],
           ),
         ),
-        Container(height: 1, color: colors.border),
-        const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.fromLTRB(
+              TawaqDialogShell.gutter,
+              AppSpacing.xs,
+              TawaqDialogShell.gutter,
+              TawaqDialogShell.gutter,
+            ),
             child: recitersAsync.isLoading && reciters.isEmpty
                 ? const Center(child: FCircularProgress())
                 : visibleReciterList.isEmpty
@@ -305,68 +303,17 @@ class _ReciterDialog extends HookConsumerWidget {
                       ),
                     ),
                   )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final useSplit = isContainerAtLeast(
-                        context,
-                        constraints,
-                        FBreakpoint.md,
-                      );
-
-                      if (useSplit) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              flex: 11,
-                              child: _ReciterListPane(
-                                reciters: visibleReciterList,
-                                intent: intent,
-                                selectedReciterId: selectedReciterId,
-                                selectedMoshafId: selectedMoshafId,
-                                focusedReciterId: focusedReciterId.value,
-                                downloadedKeys: downloadedKeys,
-                                onReciterPress: onReciterPress,
-                                applyingReciterId: applyingReciterId.value,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                              child: Container(
-                                width: 1,
-                                color: colors.border.withValues(alpha: 0.65),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 9,
-                              child: _ReciterRiwayahPane(
-                                reciter: focusedReciter,
-                                intent: intent,
-                                selectedReciterId: selectedReciterId,
-                                selectedMoshafId: selectedMoshafId,
-                                downloadedKeys: downloadedKeys,
-                                onPick: onPick,
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-
-                      return _ReciterListPane(
-                        reciters: visibleReciterList,
-                        intent: intent,
-                        selectedReciterId: selectedReciterId,
-                        selectedMoshafId: selectedMoshafId,
-                        focusedReciterId: focusedReciterId.value,
-                        downloadedKeys: downloadedKeys,
-                        onReciterPress: onReciterPress,
-                        inlineRiwayahFor: focusedReciter,
-                        onPick: onPick,
-                        applyingReciterId: applyingReciterId.value,
-                      );
-                    },
+                : _ReciterListPane(
+                    reciters: visibleReciterList,
+                    intent: intent,
+                    selectedReciterId: selectedReciterId,
+                    selectedMoshafId: selectedMoshafId,
+                    focusedReciterId: focusedReciterId.value,
+                    downloadedKeys: downloadedKeys,
+                    onReciterPress: onReciterPress,
+                    inlineRiwayahFor: focusedReciter,
+                    onPick: onPick,
+                    applyingReciterId: applyingReciterId.value,
                   ),
           ),
         ),
@@ -377,38 +324,18 @@ class _ReciterDialog extends HookConsumerWidget {
 
 // --- shared helpers ---
 
-/// Stable identity for a reciter + moshaf pair in [FSelectTileGroup].
-@immutable
-class _ReciterMoshafKey {
-  /// Creates a reciter/moshaf key.
-  const new(this.reciterId, this.moshafId);
-
-  /// Reciter catalog id.
-  final int reciterId;
-
-  /// Moshaf catalog id.
-  final int moshafId;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _ReciterMoshafKey &&
-      other.reciterId == reciterId &&
-      other.moshafId == moshafId;
-
-  @override
-  int get hashCode => Object.hash(reciterId, moshafId);
-}
+/// Same padding with and without a trailing icon, so every row is as tall.
+const _kReciterRowPadding = EdgeInsets.symmetric(
+  horizontal: AppSpacing.lg,
+  vertical: 10,
+);
 
 /// Tile style for reciter rows in the picker.
 const _reciterTileStyle = FItemStyleDelta.delta(
   contentStyle: .delta(
     titleSpacing: 2,
-    suffixedPadding: .value(
-      EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-    ),
+    suffixedPadding: .value(_kReciterRowPadding),
+    unsuffixedPadding: .value(_kReciterRowPadding),
     prefixIconSpacing: AppSpacing.sm,
   ),
 );
@@ -435,12 +362,10 @@ String _moshafPrimaryLabel(Moshaf moshaf, AppLocalizations l10n) {
   final parts = <String>[];
   if (tags.riwayah != null) parts.add(tags.riwayah!);
   if (tags.style != null) {
-    parts.add(
-      switch (tags.style!) {
-        RecitationStyle.murattal => l10n.quranReciterStyleMurattal,
-        RecitationStyle.mujawwad => l10n.quranReciterStyleMujawwad,
-      },
-    );
+    parts.add(switch (tags.style!) {
+      RecitationStyle.murattal => l10n.quranReciterStyleMurattal,
+      RecitationStyle.mujawwad => l10n.quranReciterStyleMujawwad,
+    });
   }
   return parts.isNotEmpty ? parts.join(' · ') : moshaf.name;
 }
@@ -518,10 +443,7 @@ class _MoshafPrefix extends StatelessWidget {
 /// Download/timing meta icons for a reciter header row.
 class _ReciterHeaderMeta extends StatelessWidget {
   /// Creates reciter header meta icons.
-  const new({
-    required this.reciter,
-    required this.downloadedKeys,
-  });
+  const new({required this.reciter, required this.downloadedKeys});
 
   /// Reciter being displayed.
   final Reciter reciter;
@@ -561,10 +483,7 @@ class _ReciterHeaderMeta extends StatelessWidget {
 /// Download/timing meta icons for a moshaf row.
 class _MoshafMetaRow extends StatelessWidget {
   /// Creates moshaf meta icons.
-  const new({
-    required this.moshaf,
-    required this.downloaded,
-  });
+  const new({required this.moshaf, required this.downloaded});
 
   /// Moshaf being displayed.
   final Moshaf moshaf;
@@ -682,11 +601,7 @@ class _ReciterFilterBar extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.active,
-    required this.onPress,
-  });
+  const new({required this.label, required this.active, required this.onPress});
 
   final String label;
   final bool active;
@@ -856,15 +771,14 @@ FTile _buildReciterTile(
 
   return FTile(
     style: _reciterTileStyle,
-    prefix: Icon(
-      FLucideIcons.mic,
-      size: 17,
-      color: isApplied || isFocused ? colors.primary : colors.mutedForeground,
-    ),
     title: Text(
       reciter.name,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
+      style: context.theme.typography.body.md.copyWith(
+        fontWeight: FontWeight.w600,
+        color: isApplied || isFocused ? colors.primary : colors.foreground,
+      ),
     ),
     subtitle: Text(
       activeMoshaf != null
@@ -887,7 +801,7 @@ FTile _buildReciterTile(
           )
         : multi
         ? Icon(
-            isFocused ? FLucideIcons.chevronDown : FLucideIcons.chevronLeft,
+            isFocused ? FLucideIcons.chevronDown : FLucideIcons.chevronRight,
             size: 16,
             color: colors.mutedForeground,
           )
@@ -937,189 +851,4 @@ FTile _buildInlineMoshafTile(
     selected: isApplied,
     onPress: selectable ? () => onPick(reciter, moshaf) : null,
   );
-}
-
-/// Detail pane showing riwayah options for the focused reciter.
-class _ReciterRiwayahPane extends StatelessWidget {
-  /// Creates the riwayah detail pane.
-  const new({
-    required this.reciter,
-    required this.intent,
-    required this.selectedReciterId,
-    required this.selectedMoshafId,
-    required this.downloadedKeys,
-    required this.onPick,
-  });
-
-  final Reciter? reciter;
-  final RecitationPickIntent intent;
-  final int? selectedReciterId;
-  final int? selectedMoshafId;
-  final Set<(int, int)> downloadedKeys;
-  final void Function(Reciter reciter, Moshaf moshaf) onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = context.theme;
-    final colors = theme.colors;
-
-    if (reciter == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            l10n.quranSelectReciter,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: colors.mutedForeground,
-            ),
-          ),
-        ),
-      );
-    }
-
-    final selectable = _selectableMoshafs(reciter!, intent);
-    if (selectable.length <= 1) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            l10n.quranReciterRiwayahCount(selectable.length),
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: colors.mutedForeground,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return _ReciterMoshafGroup(
-      reciter: reciter!,
-      intent: intent,
-      tileStyle: _reciterTileStyle,
-      selectedReciterId: selectedReciterId,
-      selectedMoshafId: selectedMoshafId,
-      downloadedKeys: downloadedKeys,
-      onPick: onPick,
-      label: Text(
-        reciter!.name,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: theme.typography.body.sm.copyWith(
-          fontWeight: FontWeight.w700,
-          color: colors.foreground,
-        ),
-      ),
-    );
-  }
-}
-
-/// Radio tile group for picking a moshaf within a reciter.
-class _ReciterMoshafGroup extends StatelessWidget {
-  /// Creates a moshaf select group.
-  const new({
-    required this.reciter,
-    required this.intent,
-    required this.tileStyle,
-    required this.selectedReciterId,
-    required this.selectedMoshafId,
-    required this.downloadedKeys,
-    required this.onPick,
-    this.label,
-  });
-
-  final Reciter reciter;
-  final RecitationPickIntent intent;
-  final FItemStyleDelta tileStyle;
-  final int? selectedReciterId;
-  final int? selectedMoshafId;
-  final Set<(int, int)> downloadedKeys;
-  final void Function(Reciter reciter, Moshaf moshaf) onPick;
-  final Widget? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.theme.colors;
-    final ayahIntent = intent == RecitationPickIntent.ayahLevel;
-    final selectable = _selectableMoshafs(reciter, intent);
-    final initial = selectedReciterId == reciter.id && selectedMoshafId != null
-        ? _ReciterMoshafKey(reciter.id, selectedMoshafId!)
-        : null;
-
-    return LayoutBuilder(
-      builder: (context, constraints) => ScrollOverflowHintViewport(
-        builder: (controller) => CenteredViewportShell.scrollTab(
-          controller: controller,
-          maxContentWidth: constraints.maxWidth,
-          child: FSelectTileGroup<_ReciterMoshafKey>(
-            key: ValueKey('Tile-Group-Riwayat${reciter.id}'),
-            divider: FItemDivider.full,
-            label: label,
-            control: FMultiValueControl.managedRadio(
-              initial: initial,
-              onChange: (selected) {
-                final key = selected.firstOrNull;
-                if (key == null) return;
-                final moshaf = reciter.moshaf.firstWhere(
-                  (m) => m.id == key.moshafId,
-                );
-                onPick(reciter, moshaf);
-              },
-            ),
-            children: [
-              for (final moshaf in selectable)
-                _buildMoshafTile(
-                  reciter: reciter,
-                  moshaf: moshaf,
-                  ayahIntent: ayahIntent,
-                  downloadedKeys: downloadedKeys,
-                  l10n: l10n,
-                  colors: colors,
-                  tileStyle: tileStyle,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static FSelectTile<_ReciterMoshafKey> _buildMoshafTile({
-    required Reciter reciter,
-    required Moshaf moshaf,
-    required bool ayahIntent,
-    required Set<(int, int)> downloadedKeys,
-    required AppLocalizations l10n,
-    required FColors colors,
-    required FItemStyleDelta tileStyle,
-  }) {
-    final selectable = !ayahIntent || moshaf.hasTiming;
-    final tags = moshafTags(moshaf.name);
-    final primary = _moshafPrimaryLabel(moshaf, l10n);
-    final subtitle = selectable
-        ? _moshafSubtitle(moshaf: moshaf, tags: tags, l10n: l10n)
-        : l10n.quranReciterSurahOnly;
-
-    return FSelectTile.suffix(
-      style: tileStyle,
-      value: _ReciterMoshafKey(reciter.id, moshaf.id),
-      enabled: selectable,
-      checkedIcon: Icon(FLucideIcons.check, size: 16, color: colors.primary),
-      uncheckedIcon: const Icon(
-        FLucideIcons.check,
-        size: 16,
-        color: Colors.transparent,
-      ),
-      prefix: _MoshafPrefix(style: tags.style),
-      title: Text(primary, maxLines: 2, overflow: TextOverflow.ellipsis),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      details: _MoshafMetaRow(
-        moshaf: moshaf,
-        downloaded: downloadedKeys.contains((reciter.id, moshaf.id)),
-      ),
-    );
-  }
 }

@@ -7,6 +7,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_preview_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 /// Icon preview control for the selected Adhan sound.
 ///
@@ -183,8 +184,8 @@ class _PreviewButton extends StatelessWidget {
         ? l10n.adhanStop
         : l10n.previewListen;
     return SizedBox(
-      width: 44,
-      height: 44,
+      width: 36,
+      height: 36,
       child: FButton.icon(
         semanticsLabel: message,
         semanticsTooltip: message,
@@ -195,8 +196,8 @@ class _PreviewButton extends StatelessWidget {
                 hasError && !active
                     ? FLucideIcons.circleAlert
                     : active
-                    ? FLucideIcons.square
-                    : FLucideIcons.play,
+                    ? TawaqIcons.stop
+                    : TawaqIcons.play,
               ),
       ),
     );

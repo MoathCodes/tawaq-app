@@ -122,9 +122,7 @@ class QuranDivisionSearchSelect<T> extends StatelessWidget {
 
     final select = FSelect<T>.searchBuilder(
       enabled: ready && enabled,
-      label: showLabel && !inlineLabel
-          ? Text(fieldName)
-          : const SizedBox.shrink(),
+      label: showLabel && !inlineLabel ? Text(fieldName) : null,
       prefixBuilder: inlineLabel
           ? _quranInlineSelectPrefixBuilder(fieldName)
           : null,

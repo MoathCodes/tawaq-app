@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "installations": {
+    "generic": {
+      "package:marionette_flutter": {
+        "skills": [
+          {
+            "name": "marionette-flutter-setup",
+            "installedAt": "2026-12-26T03:45:31.500103Z",
+            "contentHash": "iJt4ON1u1TI0ST3b0bZaJw==",
+            "path": "skills/marionette-flutter-setup"
+          },
+          {
+            "name": "marionette-flutter-to-patrol",
+            "installedAt": "2026-12-26T03:45:31.501202Z",
+            "contentHash": "wc7ksJhh9i2VScNqG0UOrw==",
+            "path": "skills/marionette-flutter-to-patrol"
+          },
+          {
+            "name": "marionette-flutter-drive-app",
+            "installedAt": "2026-12-26T03:45:31.502834Z",
+            "contentHash": "+bLxUMd44YqZOe+1FF888w==",
+            "path": "skills/marionette-flutter-drive-app"
+          }
+        ]
+      }
+    }
+  }
+}

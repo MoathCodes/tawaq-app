@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
@@ -13,6 +14,7 @@ import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/volume_slider.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
@@ -109,6 +111,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   @override
   void initState() {
     super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
@@ -119,6 +122,19 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
       curve: Curves.easeOut,
       reverseCurve: Curves.easeIn,
     );
+  }
+
+  /// Escape closes the player wherever focus is, unless one of its dialogs is
+  /// on top and should take the key first.
+  bool _onKey(KeyEvent event) {
+    if (!widget.open ||
+        event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return false;
+    }
+    widget.onClose();
+    return true;
   }
 
   @override
@@ -144,6 +160,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _controller.dispose();
     super.dispose();
   }
@@ -288,22 +305,34 @@ class _DrawerPanel extends HookConsumerWidget {
             ? constraints.maxWidth.clamp(320.0, 680.0)
             : 620.0;
         final isNarrow = width < 480;
+        // Without a reciter nothing can play, so the panel offers that one
+        // step instead of a row of disabled controls.
+        final needsReciter = meta.reciter == null && !meta.isInitializing;
+        final actions = _DrawerActionsSection(
+          configuredRangeLabel: rangeLabel.isNotEmpty ? rangeLabel : surahName,
+          ayahRepeatCount: ayahRepeat,
+          rangeRepeatCount: rangeRepeat,
+          wide: !isNarrow,
+        );
 
         return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: constraints.maxHeight),
           child: Container(
             width: width,
-            margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            margin: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.xl,
+            ),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             decoration: BoxDecoration(
               color: colors.card,
-              border: Border.all(color: colors.border),
-              borderRadius: BorderRadius.vertical(
-                bottom: context.theme.radii.xl.bottomLeft,
-              ),
+              border: Border.all(color: theme.surfaces.hairline),
+              borderRadius: theme.radii.xl,
               boxShadow: [
                 BoxShadow(
-                  color: colors.barrier.withValues(alpha: 0.4),
+                  color: Colors.black.withValues(alpha: 0.18),
                   blurRadius: 40,
                   offset: const Offset(0, 20),
                 ),
@@ -313,41 +342,41 @@ class _DrawerPanel extends HookConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _DrawerHeader(
-                  reciterName: reciterName,
-                  riwayah: riwayah,
-                  isInitializing: meta.isInitializing,
-                  onGoToQuran: onGoToQuran,
-                ),
-                const SizedBox(height: AppSpacing.lg),
+                if (!needsReciter) ...[
+                  _DrawerHeader(
+                    reciterName: reciterName,
+                    riwayah: riwayah,
+                    isInitializing: meta.isInitializing,
+                    onGoToQuran: onGoToQuran,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _DrawerTransportSection(
-                          surahLeftSlot: surahLeftSlot,
-                          surahRightSlot: surahRightSlot,
-                          ayahLeftSlot: ayahLeftSlot,
-                          ayahRightSlot: ayahRightSlot,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        _DrawerActionsSection(
-                          configuredRangeLabel: rangeLabel.isNotEmpty
-                              ? rangeLabel
-                              : surahName,
-                          ayahRepeatCount: ayahRepeat,
-                          rangeRepeatCount: rangeRepeat,
-                        ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Container(height: 1, color: colors.border),
-                        const SizedBox(height: AppSpacing.md),
-                        _DrawerSettingsSection(
-                          isNarrow: isNarrow,
-                          persistedVolume: persistedVolume,
-                        ),
-                      ],
+                      children: needsReciter
+                          ? [
+                              const _DrawerIdle(),
+                              const SizedBox(height: AppSpacing.xl),
+                              actions,
+                            ]
+                          : [
+                              _DrawerTransportSection(
+                                surahLeftSlot: surahLeftSlot,
+                                surahRightSlot: surahRightSlot,
+                                ayahLeftSlot: ayahLeftSlot,
+                                ayahRightSlot: ayahRightSlot,
+                              ),
+                              const SizedBox(height: AppSpacing.xl),
+                              actions,
+                              const SizedBox(height: AppSpacing.xl),
+                              _DrawerSettingsSection(
+                                isNarrow: isNarrow,
+                                persistedVolume: persistedVolume,
+                              ),
+                            ],
                     ),
                   ),
                 ),

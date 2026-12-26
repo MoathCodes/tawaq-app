@@ -159,21 +159,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String adhanHoursLeft(int hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      hours,
-      locale: localeName,
-      other: 'متبقي $hours ساعة',
-      many: 'متبقي $hours ساعة',
-      few: 'متبقي $hours ساعات',
-      two: 'متبقي ساعتين',
-      one: 'متبقي ساعة',
-      zero: 'الآن',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String adhanMinsAgo(int mins) {
     String _temp0 = intl.Intl.pluralLogic(
       mins,
@@ -183,21 +168,6 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'قبل $mins دقائق',
       two: 'قبل دقيقتين',
       one: 'قبل دقيقة',
-      zero: 'الآن',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String adhanMinsLeft(int mins) {
-    String _temp0 = intl.Intl.pluralLogic(
-      mins,
-      locale: localeName,
-      other: 'متبقي $mins دقيقة',
-      many: 'متبقي $mins دقيقة',
-      few: 'متبقي $mins دقائق',
-      two: 'متبقي دقيقتين',
-      one: 'متبقي دقيقة',
       zero: 'الآن',
     );
     return '$_temp0';
@@ -280,9 +250,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appearance => 'المظهر';
-
-  @override
-  String get appearanceSubtitle => 'تخصيص سمة التطبيق وألوانه.';
 
   @override
   String get appName => 'تَوَّاق';
@@ -414,7 +381,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerTimeSinceStart => 'منذ بداية الصلاة';
 
   @override
-  String get eventTimeSinceStart => 'منذ بداية الحدث';
+  String get eventTimeSinceStart => 'منذ بدايته';
 
   @override
   String get eventTimeRemaining => 'الوقت المتبقي';
@@ -512,7 +479,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get egyptian => 'الهيئة العامة المصرية للمساحة';
 
   @override
-  String get english => 'الإنجيليزية';
+  String get english => 'الإنجليزية';
 
   @override
   String get englishLanguage => 'الإنجليزية';
@@ -630,7 +597,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressNoFavoriteChapters =>
-      'لا توجد أبواب مفضلة بعد — أضف إشارة مرجعية من القائمة الجانبية';
+      'لا توجد أبواب مفضلة بعد. اضغط علامة الحفظ بجانب أي باب ليظهر هنا.';
 
   @override
   String get fortressNoRecommendations => 'لا توجد توصيات متاحة حالياً';
@@ -860,9 +827,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithNoDetailsSelected => 'اختر حديثًا من النتائج لعرض التفاصيل';
 
   @override
-  String get hadithNoRecentSearches => 'لا توجد عمليات بحث حديثة';
-
-  @override
   String get hadithOpenFilters => 'التصفية';
 
   @override
@@ -1087,7 +1051,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get keyboardShortcutsSectionTitle => 'اختصارات لوحة المفاتيح';
 
   @override
-  String get keyboardShortcutsTabTitle => 'الإختصارات';
+  String get keyboardShortcutsTabTitle => 'الاختصارات';
 
   @override
   String get kuwait => 'الكويت';
@@ -1152,7 +1116,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lockToPreventEdits => 'اقفل لمنع التعديل';
 
   @override
-  String get logPrayerStatus => 'تسجيل حالة الصلاة';
+  String get logPrayerStatus => 'سجّل الصلاة';
 
   @override
   String get longitude => 'خط الطول';
@@ -1266,7 +1230,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noReflectionsMatchSearch => 'لا توجد خواطر تطابق بحثك';
 
   @override
-  String get noReflectionsYet => 'لا خواطر بعد — اكتب خاطرة على آية لتظهر هنا';
+  String get noReflectionsYet =>
+      'لا خواطر بعد. حدّد آية واكتب خاطرة لتظهر هنا.';
 
   @override
   String get noResults => 'لا توجد نتائج.';
@@ -1362,15 +1327,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingLanguageArabic => 'العربية';
 
   @override
-  String get onboardingLanguageArabicSubtitle =>
-      'واجهة عربية مع تخطيط من اليمين لليسار';
-
-  @override
   String get onboardingLanguageEnglish => 'English';
-
-  @override
-  String get onboardingLanguageEnglishSubtitle =>
-      'واجهة إنجليزية مع تخطيط من اليسار لليمين';
 
   @override
   String get onboardingLanguageStepHint =>
@@ -1379,9 +1336,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingLocationTipSubtitle =>
       'نستخدم مدينتك فقط لحساب مواقيت الصلاة بدقة. يُخزَّن موقعك على هذا الجهاز.';
-
-  @override
-  String get onboardingLocationTipTitle => 'لماذا نحتاج موقعك';
 
   @override
   String get onboardingOpenSetupAction => 'فتح الإعداد';
@@ -1458,9 +1412,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get onboardingWelcomeTipSubtitle =>
       'يمكنك مراجعة أي من هذه الخيارات لاحقًا من الإعدادات.';
-
-  @override
-  String get onboardingWelcomeTipTitle => 'خذ وقتك';
 
   @override
   String onboardingWelcomeTitle(String appName) {
@@ -1578,7 +1529,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prepareForPrayer => 'تجهز للصلاة.';
 
   @override
-  String get previewFailed => 'تعذرت المعاينة — حاول مجددًا.';
+  String get previewFailed => 'تعذر تشغيل المعاينة. حاول مرة أخرى.';
 
   @override
   String get previewListen => 'معاينة';
@@ -1659,13 +1610,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranRangeModeLabel => 'نهاية التشغيل';
 
   @override
-  String get quranRangePlay => 'تشغيل المقطع';
+  String get quranRangePlay => 'تشغيل المدى';
 
   @override
   String get quranRangePresetAyah => 'هذه الآية';
 
   @override
-  String get quranRangePresetContinueFromHere => 'استمر من هنا';
+  String get quranRangePresetContinueFromHere => 'من هنا فصاعدًا';
 
   @override
   String get quranRangePresetCustom => 'مخصص';
@@ -1709,17 +1660,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر قارئًا متزامنًا لتشغيل مدى الآيات هذا';
 
   @override
-  String get quranRangeSave => 'حفظ المدى';
-
-  @override
-  String get quranRangeScope => 'المدى';
-
-  @override
   String get quranRangeSuggestedHint =>
-      'اقتراح من موضع قراءتك الحالي — احفظه للاحتفاظ به.';
+      'اقتراح من موضع قراءتك الحالي. يُحفظ المدى عند تشغيله.';
 
   @override
-  String get quranRangeTitle => 'المدى والتكرار للحفظ';
+  String get quranRangeTitle => 'المدى والتكرار';
 
   @override
   String get quranRangeTo => 'إلى — السورة والآية';
@@ -1812,36 +1757,58 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحفظ التلاوات تلقائيًا أثناء الاستماع.';
 
   @override
-  String get quranRecitationOfflineClearSelection => 'إلغاء التحديد';
-
-  @override
-  String get quranRecitationOfflineDelete => 'حذف التلاوات';
-
-  @override
-  String get quranRecitationOfflineDeleteAll => 'حذف جميع التلاوات';
+  String get quranRecitationOfflineDelete => 'حذف التلاوة';
 
   @override
   String quranRecitationOfflineDeleteConfirm(int count, String size) {
-    return 'هل تريد حذف $count من التلاوات ($size)؟ لا يمكن التراجع عن ذلك.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستُحذف $count تلاوة ($size).',
+      many: 'ستُحذف $count تلاوة ($size).',
+      few: 'ستُحذف $count تلاوات ($size).',
+      two: 'ستُحذف تلاوتان ($size).',
+      one: 'ستُحذف تلاوة واحدة ($size).',
+    );
+    return '$_temp0 يمكنك الاستماع إليها عبر الإنترنت في أي وقت.';
   }
 
   @override
   String quranRecitationOfflineDeleteFailed(int count) {
-    return 'تعذر حذف $count من التلاوات. ستبقى محددة لإعادة المحاولة.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذر حذف $count تلاوة. ستبقى محددة لإعادة المحاولة.',
+      few: 'تعذر حذف $count تلاوات. ستبقى محددة لإعادة المحاولة.',
+      two: 'تعذر حذف تلاوتين. ستبقيان محددتين لإعادة المحاولة.',
+      one: 'تعذر حذف تلاوة واحدة. ستبقى محددة لإعادة المحاولة.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get quranRecitationOfflineDeleteSelected => 'حذف المحدد';
 
   @override
-  String get quranRecitationOfflineDeleteTitle => 'حذف التلاوات؟';
+  String get quranRecitationOfflineDeleteTitle => 'الحذف من هذا الجهاز؟';
 
   @override
-  String get quranRecitationOfflineEmpty => 'لا توجد تلاوات محفوظة بعد.';
+  String get quranRecitationOfflineEmpty =>
+      'لا توجد تلاوات محفوظة بعد. عند تفعيل الحفظ تبقى كل سورة تشغّلها على هذا الجهاز وتعمل دون إنترنت.';
 
   @override
   String quranRecitationOfflineFileCount(int count) {
-    return '$count ملفات';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملف',
+      many: '$count ملفًا',
+      few: '$count ملفات',
+      two: 'ملفان',
+      one: 'ملف واحد',
+      zero: 'لا ملفات',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1930,7 +1897,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranRecitationRepeatScopeEachAyah => 'تكرار كل آية';
 
   @override
-  String get quranRecitationRepeatScopeSelection => 'تكرار المقطع';
+  String get quranRecitationRepeatScopeSelection => 'تكرار المدى كاملًا';
 
   @override
   String get quranRecitationSeekBarLabel => 'موضع التلاوة';
@@ -2208,9 +2175,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchPlaceQueryHint => 'مدينة أو منطقة أو عنوان';
-
-  @override
-  String get searchPlaceSubmitHint => 'اضغط Enter أو زر البحث';
 
   @override
   String get searchQuran => 'ابحث في القرآن...';
@@ -2496,7 +2460,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$streak أيام',
       two: 'يومان',
       one: 'يوم واحد',
-      zero: '0',
+      zero: '0 أيام',
     );
     return '$_temp0';
   }
@@ -2548,9 +2512,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tehran => 'طهران';
 
   @override
-  String get timeFormat => 'تنسيق الوقت';
-
-  @override
   String get timeSectionSubtitle => 'إعداد طريقة الحساب وتنسيق الوقت والإقامة.';
 
   @override
@@ -2560,7 +2521,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timezone => 'المنطقة الزمنية';
 
   @override
-  String get todayAchievement => 'إنجاز اليوم';
+  String get todayAchievement => 'صلوات اليوم';
 
   @override
   String get todaysSchedule => 'جدول اليوم';
@@ -3060,9 +3021,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحديد المنطقة الزمنية للجهاز. أعد المحاولة أو اختر منطقة زمنية يدويًا.';
 
   @override
-  String get onboardingSetupSection => 'الإعداد';
-
-  @override
   String get alertPositionPreview => 'معاينة التنبيه';
 
   @override
@@ -3090,4 +3048,67 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'متوقف';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String durationMinutesShort(String minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String durationIn(String duration) {
+    return 'بعد $duration';
+  }
+
+  @override
+  String nextPrayerInline(String prayer) {
+    return 'التالية: $prayer';
+  }
+
+  @override
+  String get listenToQuran => 'استمع إلى القرآن';
+
+  @override
+  String prayersLogged(String count, String total) {
+    return 'سُجّل $count من $total';
+  }
+
+  @override
+  String get clearPrayerStatus => 'إزالة التسجيل';
+
+  @override
+  String get switchToArabic => 'التبديل إلى العربية';
+
+  @override
+  String get switchToEnglish => 'التبديل إلى الإنجليزية';
+
+  @override
+  String get playerIdleTitle => 'استمع وأنت تقرأ';
+
+  @override
+  String get playerIdleBody =>
+      'اختر قارئًا، ثم شغّل سورة أو نطاقًا من الآيات، وستتابع الصفحة التلاوة.';
+
+  @override
+  String get hadithFilterAny => 'الكل';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get quranRecitationOfflineAutoSaveHint =>
+      'تبقى كل سورة تشغّلها على هذا الجهاز للاستماع دون إنترنت.';
+
+  @override
+  String get quranRecitationOfflineStorage => 'المحفوظ على هذا الجهاز';
+
+  @override
+  String get stepDecrease => 'إنقاص';
+
+  @override
+  String get stepIncrease => 'زيادة';
 }

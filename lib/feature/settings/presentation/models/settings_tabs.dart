@@ -8,6 +8,7 @@ import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/secti
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/tabs/settings_appearance_tab.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Stable application identity for a settings destination.
@@ -86,7 +87,7 @@ const kSettingsTabs = <SettingsTab>[
   ),
   SettingsTab(
     id: SettingsTabId.prayerTimes,
-    icon: FLucideIcons.clock,
+    icon: TawaqIcons.prayer,
     label: _prayerTimesLabel,
     visible: _alwaysVisible,
     builder: _prayerTimesBody,
@@ -125,16 +126,15 @@ Widget _appearanceBody(AppLocalizations l10n) => const SettingsAppearanceTab();
 
 Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
-  spacing: AppSpacing.lg,
+  spacing: AppSpacing.xl,
   children: [
     PrayerTimeSettings(),
     PrayerAdhanSettings(chrome: SettingsChrome.section),
   ],
 );
 
-Widget _locationBody(AppLocalizations l10n) => const PrayerLocationSettings(
-  gateMapToSettingsTab: true,
-);
+Widget _locationBody(AppLocalizations l10n) =>
+    const PrayerLocationSettings(gateMapToSettingsTab: true);
 
 Widget _keyboardShortcutsBody(AppLocalizations l10n) =>
     const KeyboardShortcutsSection();
@@ -162,10 +162,7 @@ List<SettingsTab> visibleTabs({bool? showKeyboardShortcuts}) {
 }
 
 /// Index of a tab key in the visible list, or `-1` if not visible.
-int indexForTabKey(
-  String tabKey, {
-  bool? showKeyboardShortcuts,
-}) {
+int indexForTabKey(String tabKey, {bool? showKeyboardShortcuts}) {
   final id = settingsTabIdFromWire(tabKey);
   if (id == null) return -1;
   final tabs = visibleTabs(showKeyboardShortcuts: showKeyboardShortcuts);
@@ -178,14 +175,8 @@ int indexForTabKey(
 }
 
 /// Resolves [tabKey] to a visible tab key, falling back to appearance.
-String resolveVisibleTabKey(
-  String tabKey, {
-  bool? showKeyboardShortcuts,
-}) {
-  if (indexForTabKey(
-        tabKey,
-        showKeyboardShortcuts: showKeyboardShortcuts,
-      ) >=
+String resolveVisibleTabKey(String tabKey, {bool? showKeyboardShortcuts}) {
+  if (indexForTabKey(tabKey, showKeyboardShortcuts: showKeyboardShortcuts) >=
       0) {
     return settingsTabIdFromWire(tabKey)!.wireValue;
   }

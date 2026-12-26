@@ -95,6 +95,9 @@ class StudyPanel extends HookConsumerWidget {
       label: l10n.studyMode,
       child: StaticCard(
         padding: EdgeInsets.zero,
+        backgroundColor: context.theme.colors.card,
+        borderColor: context.theme.surfaces.hairline,
+        borderRadius: context.theme.radii.lg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -109,7 +112,7 @@ class StudyPanel extends HookConsumerWidget {
                     return ReadingSwipeViewport(
                       viewportMinHeight: constraints.maxHeight,
                       horizontalPadding: 0,
-                      topPadding: AppSpacing.md,
+                      topPadding: 0,
                       bottomPadding: AppSpacing.lg + AppSpacing.xl,
                       textDirection: kReadingPageTurnDirection,
                       canGoNext: navigation.canGoNext,

@@ -111,6 +111,7 @@ class HadithSearchColumn extends HookConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             FButton.icon(
+              variant: .primary,
               onPress: canSearch && !session.searchBusy ? submit : null,
               semanticsTooltip: l10n.hadithSearchAction,
               child: const Icon(FLucideIcons.search, size: 18),

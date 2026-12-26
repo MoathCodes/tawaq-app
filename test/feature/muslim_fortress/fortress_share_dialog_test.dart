@@ -308,8 +308,11 @@ void main() {
   testWidgets(
     'share card and actions fit narrow large text in both locales and themes',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(360, 640));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      // The dialog sizes itself from the window, so resize the window itself.
+      tester.view
+        ..physicalSize = const Size(360, 640)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       for (final locale in [const Locale('ar'), const Locale('en')]) {
         for (final mode in [ThemeMode.light, ThemeMode.dark]) {
           final container = ProviderContainer();

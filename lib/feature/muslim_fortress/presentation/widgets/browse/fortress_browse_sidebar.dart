@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
@@ -235,9 +235,7 @@ class FortressBrowseSidebar extends HookConsumerWidget {
                     )
                   : ListView.separated(
                       itemCount: filteredCategories.length,
-                      separatorBuilder: (context, index) => SizedBox(
-                        height: compact ? AppSpacing.xs : AppSpacing.sm,
-                      ),
+                      separatorBuilder: (_, _) => const SizedBox(height: 2),
                       itemBuilder: (context, index) {
                         final category = filteredCategories[index];
 
@@ -302,17 +300,11 @@ class FortressCategoryListTile extends ConsumerWidget {
       ),
     );
 
-    final bgColor = isSelected
-        ? theme.colors.primary.withAlpha(20)
-        : Colors.transparent;
-    final borderColor = isSelected
-        ? theme.colors.primary
-        : theme.colors.border.withAlpha(80);
-
+    final bgColor = isSelected ? theme.surfaces.selected : Colors.transparent;
     final l10n = context.l10n;
 
-    return MouseClick(
-      onClick: () {
+    return FTappable(
+      onPress: () {
         if (onSelected == null || !isSelected) {
           ref
               .read(fortressScreenControllerProvider.notifier)
@@ -320,25 +312,29 @@ class FortressCategoryListTile extends ConsumerWidget {
         }
         onSelected?.call();
       },
+      selected: isSelected,
       semanticsLabel: category.title,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? AppSpacing.sm : AppSpacing.md,
-          vertical: compact ? AppSpacing.sm : AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: theme.radii.md,
-          border: Border.all(color: borderColor),
-        ),
-        child: ExcludeSemantics(
-          child: FortressCategoryRow(
-            category: category,
-            l10n: l10n,
-            compact: compact,
-            selected: isSelected,
-            trailing: FortressFavoriteToggle(chapterId: chapterId),
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: AnimatedContainer(
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : theme.durations.instant,
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+          decoration: BoxDecoration(
+            color: !isSelected && states.contains(FTappableVariant.hovered)
+                ? theme.colors.foreground.withValues(alpha: 0.05)
+                : bgColor,
+            borderRadius: theme.radii.md,
+          ),
+          child: ExcludeSemantics(
+            child: FortressCategoryRow(
+              category: category,
+              l10n: l10n,
+              compact: compact,
+              selected: isSelected,
+              trailing: FortressFavoriteToggle(chapterId: chapterId),
+            ),
           ),
         ),
       ),

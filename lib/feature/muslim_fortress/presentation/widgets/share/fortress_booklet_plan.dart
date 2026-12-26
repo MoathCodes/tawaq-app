@@ -1,15 +1,14 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:characters/characters.dart';
 import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/services/fortress_commentary_parser.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_share_include.dart';
-import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
+import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 class FortressBookletDetailFailure implements Exception {

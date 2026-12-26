@@ -4,10 +4,10 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
+import 'package:tawaq/core/utils/platform_brightness_provider.dart';
 import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/core/utils/platform_brightness_provider.dart';
 import 'package:tawaq/theme/custom_themes.dart';
 import 'package:tawaq/theme/omarchy_theme.dart';
 import 'package:tawaq/theme/omarchy_theme_provider.dart';
@@ -75,7 +75,13 @@ FThemeData buildAppTheme({
     style: style,
     icons: base.icons,
     tabsStyle: tabs.standard,
-    extensions: [radii, const AppDurations.standard(), tabs],
+    switchStyle: _switchStyle(colors, style),
+    extensions: [
+      radii,
+      const AppDurations.standard(),
+      tabs,
+      AppSurfaces.inherit(colors: colors, palette: palette),
+    ],
   );
 }
 
@@ -165,6 +171,21 @@ ThemeData buildAppMaterialTheme(
       cursorColor: colors.primary,
       selectionColor: colors.primary.withValues(alpha: 0.22),
       selectionHandleColor: colors.primary,
+    ),
+  );
+}
+
+/// Forui's off track is the secondary colour, which disappears on dark cards.
+FSwitchStyle _switchStyle(FColors colors, FStyle style) {
+  final off = Color.lerp(colors.secondary, colors.foreground, 0.22)!;
+  return FSwitchStyle.inherit(colors: colors, style: style).copyWith(
+    trackColor: FVariants(
+      off,
+      variants: {
+        [.disabled]: colors.disable(off),
+        [.selected]: colors.primary,
+        [.selected.and(.disabled)]: colors.disable(colors.primary),
+      },
     ),
   );
 }

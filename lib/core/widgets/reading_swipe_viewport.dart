@@ -241,9 +241,7 @@ class ReadingSwipeViewport extends HookWidget {
                       progress: nextProgress,
                       label: l10n.next,
                       showLabel: showAffordanceLabels,
-                      icon: _isRtl
-                          ? FLucideIcons.chevronLeft
-                          : FLucideIcons.chevronRight,
+                      icon: FLucideIcons.chevronRight,
                       colors: colors,
                       radii: theme.radii,
                       slideFromStart: _isRtl,
@@ -263,9 +261,7 @@ class ReadingSwipeViewport extends HookWidget {
                       progress: previousProgress,
                       label: l10n.fortressPrevious,
                       showLabel: showAffordanceLabels,
-                      icon: _isRtl
-                          ? FLucideIcons.chevronRight
-                          : FLucideIcons.chevronLeft,
+                      icon: FLucideIcons.chevronLeft,
                       colors: colors,
                       radii: theme.radii,
                       slideFromStart: !_isRtl,

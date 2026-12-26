@@ -12,6 +12,7 @@ import 'package:tawaq/app/shell/shell_sidebar.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/settings/presentation/provider/desktop_settings_provider.dart';
+import 'package:tawaq/theme/theme.dart';
 
 /// The main shell of the application.
 ///
@@ -43,8 +44,9 @@ class PageShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isMobile = isLessThan(context, FBreakpoint.sm);
-    final colors = context.theme.colors;
-    final borderWidth = context.theme.style.borderWidth;
+    final theme = context.theme;
+    final colors = theme.colors;
+    final surfaces = theme.surfaces;
 
     // Window controls sit on a fixed physical side, independent of locale
     // direction: macOS on the left, Windows/Linux on the right. The title bar
@@ -73,13 +75,8 @@ class PageShell extends ConsumerWidget {
         NonSelectable(
           child: Container(
             height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            decoration: BoxDecoration(
-              color: colors.card,
-              border: Border(
-                bottom: BorderSide(color: colors.border, width: borderWidth),
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            color: surfaces.chrome,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final gap = constraints.maxWidth - titleBarSideReserve * 2;
@@ -120,7 +117,10 @@ class PageShell extends ConsumerWidget {
             children: [
               FScaffold(
                 scaffoldStyle: FScaffoldStyleDelta.delta(
-                  sidebarBackgroundColor: colors.card,
+                  backgroundColor: isMobile
+                      ? colors.background
+                      : surfaces.chrome,
+                  sidebarBackgroundColor: surfaces.chrome,
                   childPadding: const .value(.zero),
                 ),
                 sidebar: isAtLeast(context, FBreakpoint.sm)
@@ -129,9 +129,12 @@ class PageShell extends ConsumerWidget {
                 footer: isMobile
                     ? const NonSelectable(child: ShellBottomNavigationBar())
                     : null,
-                child: RepaintBoundary(
-                  child: ShellShortcutScope(
-                    child: DesktopSelectionArea(child: wrappedChild),
+                child: _PageSurface(
+                  framed: !isMobile,
+                  child: RepaintBoundary(
+                    child: ShellShortcutScope(
+                      child: DesktopSelectionArea(child: wrappedChild),
+                    ),
                   ),
                 ),
               ),
@@ -140,6 +143,38 @@ class PageShell extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The page itself, laid on the window chrome like a sheet of paper.
+class _PageSurface extends StatelessWidget {
+  const new({required this.framed, required this.child});
+
+  /// Whether the sheet shows its rounded edge. Narrow windows go edge to edge.
+  final bool framed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!framed) return child;
+    final theme = context.theme;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        end: AppSpacing.sm,
+        bottom: AppSpacing.sm,
+      ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: theme.radii.lg,
+          border: Border.all(color: theme.surfaces.hairline),
+        ),
+        child: ClipRRect(
+          borderRadius: theme.radii.lg,
+          child: ColoredBox(color: theme.colors.background, child: child),
+        ),
+      ),
     );
   }
 }

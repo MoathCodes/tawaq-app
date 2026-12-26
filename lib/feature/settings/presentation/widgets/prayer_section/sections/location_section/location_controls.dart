@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -19,11 +20,11 @@ import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/domain/services/timezone_catalog.dart';
 import 'package:tawaq/feature/settings/presentation/provider/location_provider.dart';
+import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:timezone/timezone.dart' as tz;
-
 
 /// Default map center (Makkah).
 const kDefaultCenter = LatLng(21.4362544, 39.6817387);
@@ -220,22 +221,20 @@ class PlaceSearchField extends HookConsumerWidget {
           controller: queryController,
           onChange: onQueryChanged,
         ),
-        label: Text(l10n.searchPlaceLabel),
+        label: Text(
+          l10n.searchPlaceLabel,
+          style: context.theme.typography.body.md.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         hint: hint,
-        // description: Text(
-        //   l10n.searchPlaceSubmitHint,
-        //   style: context.theme.textFieldStyles.sm.descriptionTextStyle.base
-        //       .copyWith(
-        //         fontSize: 12,
-        //       ),
-        // ),
         textInputAction: TextInputAction.search,
         onSubmit: canSubmit ? (_) => unawaited(submit()) : null,
         clearIconBuilder: localizedSearchClearButton,
         clearable: (value) => enabled && value.text.isNotEmpty,
         prefixBuilder: (_, _, _) => Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Icon(FLucideIcons.search, color: colors.secondaryForeground),
+          child: Icon(FLucideIcons.mapPin, color: colors.mutedForeground),
         ),
         suffixBuilder: (_, _, _) {
           if (isSearching) {
@@ -345,8 +344,8 @@ class TimezoneSelect extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        FSwitch(
-          label: Text(l10n.useSystemTimezone),
+        SettingsSwitch(
+          label: l10n.useSystemTimezone,
           value: settings?.useSystemTimezone ?? true,
           enabled: enabled,
           onChange: useDevice,

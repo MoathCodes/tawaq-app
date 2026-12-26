@@ -18,8 +18,8 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortre
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/muslim_fortress_welcome_pane.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
-import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
+import 'package:tawaq/theme/theme.dart';
 
 /// Muslim Fortress screen — sidebar browse, welcome home, and focus reading.
 class MuslimFortressScreen extends HookConsumerWidget {
@@ -195,10 +195,7 @@ class MuslimFortressScreen extends HookConsumerWidget {
                                             onPress: () =>
                                                 compactReading.value = false,
                                             prefix: Icon(
-                                              Directionality.of(context) ==
-                                                      TextDirection.rtl
-                                                  ? FLucideIcons.arrowRight
-                                                  : FLucideIcons.arrowLeft,
+                                              FLucideIcons.arrowLeft,
                                             ),
                                             child: Text(
                                               l10n.fortressBackToCatalog,

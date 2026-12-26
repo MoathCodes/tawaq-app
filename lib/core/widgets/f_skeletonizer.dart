@@ -72,7 +72,16 @@ class FSkeletonizer extends StatelessWidget {
       enabled: enabled,
       effect: reduceMotion(context)
           ? SolidColorEffect(color: colors.secondary)
-          : effect ?? ShimmerEffect(baseColor: colors.secondary),
+          : effect ??
+                ShimmerEffect(
+                  baseColor: colors.secondary,
+                  // The package default is near white, which flares on dark.
+                  highlightColor: Color.lerp(
+                    colors.secondary,
+                    colors.foreground,
+                    0.08,
+                  )!,
+                ),
       ignoreContainers: ignoreContainers,
       ignorePointers: ignorePointers,
       justifyMultiLineText: justifyMultiLineText,

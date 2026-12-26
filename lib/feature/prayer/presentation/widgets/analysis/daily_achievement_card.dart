@@ -1,27 +1,22 @@
-import 'dart:async';
-
-import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/hooks/hooks.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
-import 'package:tawaq/feature/prayer/domain/models/prayer_analysis_section.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/domain/services/prayer_analytics_calculator.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/provider/prayer_completion_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// Daily achievement section: header, streaks, tracker, and status breakdown.
+/// Today at a glance: which prayers are logged, and the running streaks.
+///
+/// Read-only. The schedule beside it is the one place to log a prayer.
 class DailyAchievementCard extends ConsumerWidget {
   const new({super.key});
 
@@ -34,82 +29,72 @@ class DailyAchievementCard extends ConsumerWidget {
         (state) => state.value?.periodAnalytics,
       ),
     );
-    final todayStatusCounts = ref.watch(
-      prayerAnalysisSectionProvider.select(
-        (state) => state.value?.todayStatusCounts,
-      ),
-    );
-    final todayPerformanceScore = ref.watch(
-      prayerAnalysisSectionProvider.select(
-        (state) => state.value?.todayPerformanceScore ?? 0.0,
-      ),
-    );
     final statuses = ref.watch(
       prayerAnalysisSectionProvider.select(
         (state) => state.value?.todayPrayerStatuses,
       ),
     );
 
-    if (analytics == null || todayStatusCounts == null || statuses == null) {
+    if (analytics == null || statuses == null) {
       return const SizedBox.shrink();
     }
 
-    final loggedCount = todayStatusCounts.values.fold<int>(
-      0,
-      (total, count) => total + count,
-    );
-    final percent = (todayPerformanceScore * 100).round();
+    final logged = statuses.values
+        .where((status) => status != CompletionStatus.none)
+        .length;
 
     return StaticCard(
-      backgroundColor: Colors.transparent,
-      borderColor: Colors.transparent,
+      backgroundColor: theme.colors.card,
+      borderColor: theme.surfaces.hairline,
+      borderRadius: theme.radii.lg,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.todayAchievement,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+              Semantics(
+                header: true,
+                child: Text(
+                  l10n.todayAchievement,
+                  style: theme.typography.body.lg.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              Semantics(
-                label: PrayerSemantics.todayPerformance(
-                  l10n: l10n,
-                  percent: percent,
+              Text(
+                localizedDigits(
+                  l10n,
+                  l10n.prayersLogged(
+                    '$logged',
+                    '${PrayerAnalyticsCalculator.prayersPerDay}',
+                  ),
                 ),
-                readOnly: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colors.primary.withValues(alpha: 0.12),
-                    borderRadius: theme.radii.full,
-                    border: Border.all(
-                      color: theme.colors.primary.withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Text(
-                    '$loggedCount/${PrayerAnalyticsCalculator.prayersPerDay} · $percent%',
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              for (final prayer in kObligatoryPrayers)
+                Expanded(
+                  child: _DayCell(
+                    label: prayer.getLocaleName(l10n),
+                    status: statuses[prayer] ?? CompletionStatus.none,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Container(height: 1, color: theme.surfaces.hairline),
           const SizedBox(height: AppSpacing.lg),
           Semantics(
             label: PrayerSemantics.streakSummary(
@@ -118,73 +103,89 @@ class DailyAchievementCard extends ConsumerWidget {
               bestStreak: analytics.bestStreak,
             ),
             readOnly: true,
-            child: _DailyStreakBanner(
-              currentStreak: analytics.currentStreak,
-              bestStreak: analytics.bestStreak,
+            excludeSemantics: true,
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                Expanded(
+                  child: _StreakHighlight(
+                    icon: FLucideIcons.flame,
+                    label: l10n.currentStreak,
+                    value: localizedDigits(
+                      l10n,
+                      l10n.streakInDays(analytics.currentStreak),
+                    ),
+                    emphasized: analytics.currentStreak > 0,
+                  ),
+                ),
+                Expanded(
+                  child: _StreakHighlight(
+                    icon: FLucideIcons.trophy,
+                    label: l10n.bestStreak,
+                    value: localizedDigits(
+                      l10n,
+                      l10n.streakInDays(analytics.bestStreak),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          _DailyPrayerTracker(statuses: statuses),
-          const SizedBox(height: AppSpacing.lg),
-          _DailyStatusGrid(counts: todayStatusCounts),
         ],
       ),
     );
   }
 }
 
-class _DailyStreakBanner extends StatelessWidget {
-  const new({required this.currentStreak, required this.bestStreak});
+/// One prayer of today: filled with the logged status, or an empty outline.
+class _DayCell extends StatelessWidget {
+  const new({required this.label, required this.status});
 
-  final int currentStreak;
-  final int bestStreak;
+  final String label;
+  final CompletionStatus status;
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
+    final theme = context.theme;
     final colors = theme.colors;
-    final l10n = context.l10n;
+    final logged = status != CompletionStatus.none;
+    final color = status.getBadgeColor(colors);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.lg,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: theme.radii.md,
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            colors.primary.withValues(alpha: 0.2),
-            colors.primary.withValues(alpha: 0.06),
-          ],
-        ),
-        border: Border.all(color: colors.primary.withValues(alpha: 0.28)),
-      ),
-      child: Row(
+    return Semantics(
+      label: logged ? '$label, ${status.getLocaleName(context.l10n)}' : label,
+      excludeSemantics: true,
+      child: Column(
+        spacing: 6,
         children: [
-          Expanded(
-            child: _StreakHighlight(
-              icon: FLucideIcons.flame,
-              label: l10n.currentStreak,
-              streak: currentStreak,
-              streakLabel: l10n.streakInDays,
-              emphasized: true,
+          AnimatedContainer(
+            duration: reduceMotion(context)
+                ? Duration.zero
+                : theme.durations.normal,
+            curve: Curves.easeOutCubic,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: logged ? color : colors.muted.withValues(alpha: 0.6),
+              borderRadius: theme.radii.md,
+              border: Border.all(color: logged ? color : colors.border),
             ),
+            child: logged
+                ? Icon(
+                    status.getIcon(),
+                    size: 16,
+                    color: status == CompletionStatus.jamaah
+                        ? colors.primaryForeground
+                        : colors.foreground,
+                  )
+                : null,
           ),
-          Container(
-            width: 1,
-            height: 44,
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            color: colors.border.withValues(alpha: 0.35),
-          ),
-          Expanded(
-            child: _StreakHighlight(
-              icon: FLucideIcons.trophy,
-              label: l10n.bestStreak,
-              streak: bestStreak,
-              streakLabel: l10n.streakInDays,
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.body.xs.copyWith(
+              color: logged ? colors.foreground : colors.mutedForeground,
+              fontWeight: logged ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
         ],
@@ -197,47 +198,41 @@ class _StreakHighlight extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
-    required this.streak,
-    required this.streakLabel,
+    required this.value,
     this.emphasized = false,
   });
 
   final IconData icon;
   final String label;
-  final int streak;
-  final String Function(int) streakLabel;
+  final String value;
   final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
+    final theme = context.theme;
     final colors = theme.colors;
-    final valueStyle =
-        (emphasized ? theme.typography.body.xl : theme.typography.body.lg)
-            .copyWith(
-              fontWeight: FontWeight.w800,
-              color: emphasized ? colors.primary : colors.foreground,
-            );
-
     return Row(
+      spacing: AppSpacing.sm,
       children: [
         Icon(
           icon,
-          size: emphasized ? 26 : 22,
+          size: 20,
           color: emphasized ? colors.primary : colors.mutedForeground,
         ),
-        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                streakLabel(streak),
+                value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: valueStyle,
+                style: theme.typography.body.md.copyWith(
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  color: emphasized ? colors.primary : colors.foreground,
+                ),
               ),
-              const SizedBox(height: AppSpacing.xs),
               Text(
                 label,
                 maxLines: 1,
@@ -250,311 +245,6 @@ class _StreakHighlight extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DailyPrayerTracker extends ConsumerWidget {
-  const new({required this.statuses});
-
-  final Map<Prayer, CompletionStatus> statuses;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = FTheme.of(context).colors;
-    final l10n = context.l10n;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final prayer in kObligatoryPrayers) ...[
-          _DailyTrackerRow(prayer: prayer, label: prayer.getLocaleName(l10n)),
-          if (prayer != kObligatoryPrayers.last)
-            const SizedBox(height: AppSpacing.sm),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        _DailyStackedBar(statuses: statuses, colors: colors),
-      ],
-    );
-  }
-}
-
-class _DailyTrackerRow extends ConsumerWidget {
-  const new({required this.prayer, required this.label});
-
-  final Prayer prayer;
-  final String label;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = FTheme.of(context);
-    final colors = theme.colors;
-    final status = ref.watch(
-      prayerAnalysisSectionProvider.select(
-        (state) =>
-            state.value?.todayPrayerStatuses[prayer] ?? CompletionStatus.none,
-      ),
-    );
-    final isLogged = status != CompletionStatus.none;
-    final statusColor = isLogged
-        ? status.getBadgeColor(colors)
-        : colors.mutedForeground.withValues(alpha: 0.35);
-
-    return Row(
-      children: [
-        _TrackerStatusChip(prayer: prayer, status: status),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            label,
-            style: theme.typography.body.sm.copyWith(
-              color: isLogged ? colors.foreground : colors.mutedForeground,
-              fontWeight: isLogged ? FontWeight.w600 : FontWeight.w500,
-            ),
-          ),
-        ),
-        Text(
-          isLogged ? status.getLocaleName(context.l10n) : '—',
-          style: theme.typography.body.xs.copyWith(
-            color: isLogged ? statusColor : colors.mutedForeground,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DailyStackedBar extends StatelessWidget {
-  const new({required this.statuses, required this.colors});
-
-  final Map<Prayer, CompletionStatus> statuses;
-  final FColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-    final segments = <Widget>[];
-
-    for (final prayer in kObligatoryPrayers) {
-      final status = statuses[prayer] ?? CompletionStatus.none;
-      final color = status == CompletionStatus.none
-          ? colors.mutedForeground.withValues(alpha: 0.15)
-          : status.getBadgeColor(colors);
-
-      segments.add(
-        Expanded(
-          child: Container(
-            height: 8,
-            margin: const EdgeInsets.symmetric(horizontal: 2),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(children: segments),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          context.l10n.performanceIndicator,
-          style: theme.typography.body.xs.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DailyStatusGrid extends StatelessWidget {
-  const new({required this.counts});
-
-  static const List<CompletionStatus> _statuses = [
-    CompletionStatus.jamaah,
-    CompletionStatus.onTime,
-    CompletionStatus.late,
-  ];
-
-  final Map<CompletionStatus, int> counts;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = responsiveColumnCount(
-          context,
-          constraints.maxWidth,
-          maxColumns: 4,
-        );
-
-        return Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final status in _statuses)
-              SizedBox(
-                width: columns == 4
-                    ? (constraints.maxWidth - AppSpacing.sm * 3) / 6
-                    : (constraints.maxWidth - AppSpacing.sm) / 4.3,
-                child: _DailyStatusChip(
-                  status: status,
-                  value: counts[status] ?? 0,
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _DailyStatusChip extends StatelessWidget {
-  const new({required this.status, required this.value});
-
-  final CompletionStatus status;
-  final int value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-    final colors = theme.colors;
-    final color = status.getBadgeColor(colors);
-    final icon = status.getIcon();
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: theme.radii.sm,
-        border: Border.all(color: color.withValues(alpha: 0.22)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 12, color: color),
-                const SizedBox(width: AppSpacing.xs),
-              ],
-              Text(
-                '$value',
-                style: theme.typography.body.lg.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            status.getLocaleName(context.l10n),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.xs.copyWith(
-              color: colors.mutedForeground,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TrackerStatusChip extends HookConsumerWidget {
-  const new({required this.prayer, required this.status});
-
-  final Prayer prayer;
-  final CompletionStatus status;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final l10n = context.l10n;
-    final todayKey = ref.watch(prayerCalendarDayKeyProvider);
-    if (todayKey == 0) {
-      return const SizedBox.shrink();
-    }
-    final prayerTime = ref.watch(
-      prayerScheduleProvider(todayKey).select(
-        (rows) =>
-            rows.where((row) => row.prayer == prayer).firstOrNull?.prayerTime,
-      ),
-    );
-    final enable = ref.watch(
-      prayerDayProvider.select((asyncDay) {
-        final now = asyncDay.value?.now;
-        return now != null && prayerTime != null && prayerTime.isBefore(now);
-      }),
-    );
-    final isLogged = status != CompletionStatus.none;
-    final statusColor = isLogged
-        ? status.getBadgeColor(colors)
-        : colors.mutedForeground.withValues(alpha: 0.35);
-    final icon = status.getIcon();
-    final (:isHovered, :setHovered) = useHoverState();
-
-    final background = isLogged
-        ? (isHovered && enable
-              ? colors.hover(statusColor.withValues(alpha: 0.18))
-              : statusColor.withValues(alpha: 0.18))
-        : (isHovered && enable
-              ? colors.secondary
-              : colors.background.withValues(alpha: 0.35));
-
-    final borderColor = isLogged
-        ? statusColor.withValues(alpha: 0.55)
-        : (isHovered && enable
-              ? colors.border
-              : colors.border.withValues(alpha: 0.35));
-
-    return MouseClick(
-      disabled: !enable,
-      onHoverChange: enable ? (hovering) => setHovered(value: hovering) : null,
-      onClick: enable
-          ? () => unawaited(
-              ref
-                  .read(prayerCompletionActionsProvider.notifier)
-                  .cycleTodayPrayerStatus(
-                    prayer: prayer,
-                    currentStatus: status,
-                  ),
-            )
-          : null,
-      semanticsLabel: enable
-          ? (isLogged ? status.getLocaleName(l10n) : l10n.logPrayerStatus)
-          : '${l10n.logPrayerStatus}, ${l10n.prepareForPrayer}',
-      child: ExcludeSemantics(
-        child: Opacity(
-          opacity: enable ? 1 : 0.45,
-          child: AnimatedContainer(
-            duration: theme.durations.fast,
-            curve: Curves.easeOutCubic,
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: theme.radii.sm,
-              border: Border.all(color: borderColor),
-            ),
-            alignment: Alignment.center,
-            child: icon == null
-                ? const SizedBox.shrink()
-                : Icon(icon, size: 14, color: statusColor),
-          ),
-        ),
-      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -12,6 +13,13 @@ import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
+
+/// Turns [delta] pages, or spreads when two pages are shown.
+void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
+  controller.animateToPage(
+    controller.currentPage + delta * controller.pagesPerViewport,
+  ),
+);
 
 /// One reading scope for the header, Mushaf, and study pane. Editable fields
 /// and separate dialog/popover focus scopes keep their own keyboard behavior.
@@ -26,11 +34,7 @@ class QuranReadingShortcuts extends HookConsumerWidget {
     final selecting = useRef(false);
     final focus = useFocusNode(debugLabel: 'Quran reading');
 
-    void movePage(int delta) => unawaited(
-      controller.animateToPage(
-        controller.currentPage + delta * controller.pagesPerViewport,
-      ),
-    );
+    void movePage(int delta) => turnMushafPage(controller, delta);
 
     Future<void> moveAyah(int delta) async {
       if (selecting.value) return;

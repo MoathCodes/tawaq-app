@@ -19,7 +19,6 @@ FButtonStyle closeButtonStyle({
     hoverBg: Colors.red.withValues(alpha: isLight ? 0.1 : 0.2),
     hoverColor: hoverColor,
     normalColor: colors.mutedForeground,
-    normalBorder: colors.border,
   );
 }
 
@@ -33,10 +32,9 @@ FButtonStyle windowControlButtonStyle({
     colors: colors,
     typography: typography,
     style: style,
-    hoverBg: colors.muted.withValues(alpha: 0.7),
+    hoverBg: colors.foreground.withValues(alpha: 0.08),
     hoverColor: colors.foreground,
     normalColor: colors.mutedForeground,
-    normalBorder: colors.border,
     borderRadius: BorderRadius.circular(6),
   );
 }
@@ -48,7 +46,6 @@ FButtonStyle _windowButton({
   required Color hoverBg,
   required Color hoverColor,
   required Color normalColor,
-  required Color normalBorder,
   BorderRadiusGeometry? borderRadius,
 }) {
   final radius = borderRadius ?? style.borderRadius.md;
@@ -57,10 +54,7 @@ FButtonStyle _windowButton({
   return FButtonStyle(
     decoration: FVariants.from(
       ShapeDecoration(
-        shape: RoundedSuperellipseBorder(
-          borderRadius: radius,
-          side: BorderSide(color: normalBorder, width: style.borderWidth),
-        ),
+        shape: RoundedSuperellipseBorder(borderRadius: radius),
         color: Colors.transparent,
       ),
       variants: {
@@ -98,7 +92,7 @@ FButtonStyle _windowButton({
       ),
       padding: const EdgeInsets.all(7),
       spacing: 0,
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: const BoxConstraints(minWidth: 34, minHeight: 32),
     ),
     iconContentStyle: FButtonIconContentStyle(
       iconStyle: FVariants.from(
@@ -109,7 +103,7 @@ FButtonStyle _windowButton({
         },
       ),
       padding: const EdgeInsets.all(7),
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      constraints: const BoxConstraints(minWidth: 34, minHeight: 32),
     ),
     tappableStyle: style.tappableStyle,
   );

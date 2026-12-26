@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -44,26 +45,14 @@ class FortressCategoryRow extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                fortressRecurrenceLabel(category.recurrence, l10n),
-                style: theme.typography.body.sm.copyWith(
-                  // The selected tile already tints its surface with a
-                  // low-alpha primary fill. Keep the recurrence label opaque
-                  // so the selected identity does not turn informational text
-                  // into a low-contrast overlay.
-                  color: selected ? colors.primary : colors.mutedForeground,
+                '${fortressRecurrenceLabel(category.recurrence, l10n)} · '
+                '${localizedDigits(l10n, l10n.fortressSupplicationCount(category.supplicationCount))}',
+                style: theme.typography.body.xs.copyWith(
+                  color: colors.mutedForeground,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (!compact) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.fortressSupplicationCount(category.supplicationCount),
-                  style: theme.typography.body.xs.copyWith(
-                    color: colors.mutedForeground,
-                  ),
-                ),
-              ],
             ],
           ),
         ),

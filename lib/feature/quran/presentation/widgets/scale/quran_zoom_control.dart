@@ -150,7 +150,11 @@ class QuranZoomControl extends HookConsumerWidget {
         ] else ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            children: [percentLabel, resetButton],
+            children: [
+              if (zoomState.value != kMushafZoomFitPage) resetButton,
+              const SizedBox(height: 36),
+              percentLabel,
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

@@ -69,24 +69,8 @@
       }
     }
   },
-  "adhanHoursLeft": "{hours, plural, =0 {الآن} =1 {متبقي ساعة} =2 {متبقي ساعتين} few {متبقي {hours} ساعات} many {متبقي {hours} ساعة} other {متبقي {hours} ساعة}}",
-  "@adhanHoursLeft": {
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
   "adhanMinsAgo": "{mins, plural, =0 {الآن} =1 {قبل دقيقة} =2 {قبل دقيقتين} few {قبل {mins} دقائق} many {قبل {mins} دقيقة} other {قبل {mins} دقيقة}}",
   "@adhanMinsAgo": {
-    "placeholders": {
-      "mins": {
-        "type": "int"
-      }
-    }
-  },
-  "adhanMinsLeft": "{mins, plural, =0 {الآن} =1 {متبقي دقيقة} =2 {متبقي دقيقتين} few {متبقي {mins} دقائق} many {متبقي {mins} دقيقة} other {متبقي {mins} دقيقة}}",
-  "@adhanMinsLeft": {
     "placeholders": {
       "mins": {
         "type": "int"
@@ -118,7 +102,6 @@
   "adhanVolumeLabel": "مستوى صوت التنبيهات (الأذان والإقامة)",
   "advancedSettingsTitle": "إعدادات متقدمة",
   "appearance": "المظهر",
-  "appearanceSubtitle": "تخصيص سمة التطبيق وألوانه.",
   "appName": "تَوَّاق",
   "@appName": {},
   "appTextSize": "حجم نص التطبيق",
@@ -169,7 +152,7 @@
   "currentStreak": "الإنجاز الحالي",
   "prayerTimeRemaining": "الوقت المتبقي",
   "prayerTimeSinceStart": "منذ بداية الصلاة",
-  "eventTimeSinceStart": "منذ بداية الحدث",
+  "eventTimeSinceStart": "منذ بدايته",
   "eventTimeRemaining": "الوقت المتبقي",
   "customParametersCollapsedHint": "انقر لتكوين إعدادات الحساب المخصصة",
   "customParametersLabel": "إعدادات مخصصة",
@@ -199,7 +182,7 @@
   "editsSavedDescription": "حُفظت تغييراتك بنجاح.",
   "editsSavedTitle": "حُفظت التعديلات",
   "egyptian": "الهيئة العامة المصرية للمساحة",
-  "english": "الإنجيليزية",
+  "english": "الإنجليزية",
   "englishLanguage": "الإنجليزية",
   "errorLoadingTafsir": "تعذّر تحميل التفسير",
   "errorLoadingTranslation": "تعذّر تحميل الترجمة",
@@ -248,7 +231,7 @@
     }
   },
   "fortressNoAdhkarInChapter": "لا توجد أذكار في هذا الباب",
-  "fortressNoFavoriteChapters": "لا توجد أبواب مفضلة بعد — أضف إشارة مرجعية من القائمة الجانبية",
+  "fortressNoFavoriteChapters": "لا توجد أبواب مفضلة بعد. اضغط علامة الحفظ بجانب أي باب ليظهر هنا.",
   "fortressNoRecommendations": "لا توجد توصيات متاحة حالياً",
   "fortressNoSearchResults": "لم يُعثر على نتائج",
   "fortressPrevious": "السابق",
@@ -344,7 +327,6 @@
   "hadithNarrator": "الراوي",
   "hadithNarrators": "الرواة",
   "hadithNoDetailsSelected": "اختر حديثًا من النتائج لعرض التفاصيل",
-  "hadithNoRecentSearches": "لا توجد عمليات بحث حديثة",
   "hadithOpenFilters": "التصفية",
   "hadithRecentSearches": "عمليات البحث الأخيرة",
   "hadithResetFilters": "إعادة ضبط الفلاتر",
@@ -473,7 +455,7 @@
   "keyboardShortcutsCategorySubtitle": "متاحة عند استخدام التطبيق على سطح المكتب.",
   "keyboardShortcutsSectionSubtitle": "قائمة مرجعية للاختصارات المتاحة على سطح المكتب. تعمل الاختصارات في كل الشاشات بما فيها هذه. لا يمكن تخصيصها.",
   "keyboardShortcutsSectionTitle": "اختصارات لوحة المفاتيح",
-  "keyboardShortcutsTabTitle": "الإختصارات",
+  "keyboardShortcutsTabTitle": "الاختصارات",
   "kuwait": "الكويت",
   "languageLabel": "اللغة",
   "lastThirdOfTheNight": "الثلث الأخير من الليل",
@@ -500,7 +482,7 @@
   "locationSectionTitle": "الموقع",
   "locationServicesDisabled": "خدمات الموقع معطّلة.",
   "lockToPreventEdits": "اقفل لمنع التعديل",
-  "logPrayerStatus": "تسجيل حالة الصلاة",
+  "logPrayerStatus": "سجّل الصلاة",
   "longitude": "خط الطول",
   "madhab_hanafi": "حنفي",
   "madhab_shafi": "شافعي",
@@ -548,7 +530,7 @@
   "prayerAnalyticsNoRecords": "لا توجد سجلات للصلاة في هذه الفترة",
   "prayerAnalyticsNoRecordsHint": "سجّل حالة صلاة في جدول اليوم لتظهر هنا.",
   "noReflectionsMatchSearch": "لا توجد خواطر تطابق بحثك",
-  "noReflectionsYet": "لا خواطر بعد — اكتب خاطرة على آية لتظهر هنا",
+  "noReflectionsYet": "لا خواطر بعد. حدّد آية واكتب خاطرة لتظهر هنا.",
   "noResults": "لا توجد نتائج.",
   "noResultsFound": "لا توجد نتائج",
   "northAmerica": "أمريكا الشمالية (ISNA)",
@@ -594,12 +576,9 @@
   "onboardingFinishSubtitle": "مواقيت صلاتك جاهزة. يمكنك تعديل أي إعداد لاحقًا من الإعدادات.",
   "onboardingFinishTitle": "كل شيء جاهز",
   "onboardingLanguageArabic": "العربية",
-  "onboardingLanguageArabicSubtitle": "واجهة عربية مع تخطيط من اليمين لليسار",
   "onboardingLanguageEnglish": "English",
-  "onboardingLanguageEnglishSubtitle": "واجهة إنجليزية مع تخطيط من اليسار لليمين",
   "onboardingLanguageStepHint": "اختر اللغة التي تفضّلها للقوائم والعناوين.",
   "onboardingLocationTipSubtitle": "نستخدم مدينتك فقط لحساب مواقيت الصلاة بدقة. يُخزَّن موقعك على هذا الجهاز.",
-  "onboardingLocationTipTitle": "لماذا نحتاج موقعك",
   "onboardingOpenSetupAction": "فتح الإعداد",
   "onboardingRerunSubtitle": "أعد خطوات اللغة والموقع ومواقيت الصلاة والتنبيهات.",
   "onboardingRerunTitle": "إعادة الإعداد",
@@ -636,7 +615,6 @@
   },
   "onboardingWelcomeSubtitle": "سنساعدك على ضبط مواقيت الصلاة والتنبيهات والمظهر في خطوات موجّهة.",
   "onboardingWelcomeTipSubtitle": "يمكنك مراجعة أي من هذه الخيارات لاحقًا من الإعدادات.",
-  "onboardingWelcomeTipTitle": "خذ وقتك",
   "onboardingWelcomeTitle": "مرحبًا بك في {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
@@ -696,7 +674,7 @@
   "prayerTrackerSubtitle": "تتبع صلواتك وحافظ على انتظامك، انقر على صلاة لتسجيلها كمكتملة.",
   "prayerTrackerTitle": "متابعة الصلاة",
   "prepareForPrayer": "تجهز للصلاة.",
-  "previewFailed": "تعذرت المعاينة — حاول مجددًا.",
+  "previewFailed": "تعذر تشغيل المعاينة. حاول مرة أخرى.",
   "previewListen": "معاينة",
   "qatar": "قطر",
   "quran": "القرآن الكريم",
@@ -730,9 +708,9 @@
   "quranRangeJuzNotFound": "تعذّر تحديد الجزء لهذه الآية",
   "quranRangeLastAyah": "الآية الأخيرة",
   "quranRangeModeLabel": "نهاية التشغيل",
-  "quranRangePlay": "تشغيل المقطع",
+  "quranRangePlay": "تشغيل المدى",
   "quranRangePresetAyah": "هذه الآية",
-  "quranRangePresetContinueFromHere": "استمر من هنا",
+  "quranRangePresetContinueFromHere": "من هنا فصاعدًا",
   "quranRangePresetCustom": "مخصص",
   "quranRangePresetFailed": "تعذّر تطبيق هذا الاختيار للمدى",
   "quranRangePresetHizb": "هذا الحزب",
@@ -759,10 +737,8 @@
   },
   "quranRangeRepeatTwice": "مرتان",
   "quranRangeRequiresTimedReciter": "اختر قارئًا متزامنًا لتشغيل مدى الآيات هذا",
-  "quranRangeSave": "حفظ المدى",
-  "quranRangeScope": "المدى",
-  "quranRangeSuggestedHint": "اقتراح من موضع قراءتك الحالي — احفظه للاحتفاظ به.",
-  "quranRangeTitle": "المدى والتكرار للحفظ",
+  "quranRangeSuggestedHint": "اقتراح من موضع قراءتك الحالي. يُحفظ المدى عند تشغيله.",
+  "quranRangeTitle": "المدى والتكرار",
   "quranRangeTo": "إلى — السورة والآية",
   "quranRangeToAyah": "إلى — الآية",
   "quranRangeToShort": "إلى",
@@ -790,10 +766,8 @@
   "quranRecitationOfflineAutoSave": "الحفظ أثناء الاستماع",
   "quranRecitationOfflineAutoSaveOffHint": "يمكنك الاستماع عبر الإنترنت. استخدم «حفظ دون اتصال» للسورة الحالية.",
   "quranRecitationOfflineAutoSaveOnHint": "تُحفظ التلاوات تلقائيًا أثناء الاستماع.",
-  "quranRecitationOfflineClearSelection": "إلغاء التحديد",
-  "quranRecitationOfflineDelete": "حذف التلاوات",
-  "quranRecitationOfflineDeleteAll": "حذف جميع التلاوات",
-  "quranRecitationOfflineDeleteConfirm": "هل تريد حذف {count} من التلاوات ({size})؟ لا يمكن التراجع عن ذلك.",
+  "quranRecitationOfflineDelete": "حذف التلاوة",
+  "quranRecitationOfflineDeleteConfirm": "{count, plural, =1{ستُحذف تلاوة واحدة ({size}).} =2{ستُحذف تلاوتان ({size}).} few{ستُحذف {count} تلاوات ({size}).} many{ستُحذف {count} تلاوة ({size}).} other{ستُحذف {count} تلاوة ({size}).}} يمكنك الاستماع إليها عبر الإنترنت في أي وقت.",
   "@quranRecitationOfflineDeleteConfirm": {
     "placeholders": {
       "count": {
@@ -804,7 +778,7 @@
       }
     }
   },
-  "quranRecitationOfflineDeleteFailed": "تعذر حذف {count} من التلاوات. ستبقى محددة لإعادة المحاولة.",
+  "quranRecitationOfflineDeleteFailed": "{count, plural, =1{تعذر حذف تلاوة واحدة. ستبقى محددة لإعادة المحاولة.} =2{تعذر حذف تلاوتين. ستبقيان محددتين لإعادة المحاولة.} few{تعذر حذف {count} تلاوات. ستبقى محددة لإعادة المحاولة.} other{تعذر حذف {count} تلاوة. ستبقى محددة لإعادة المحاولة.}}",
   "@quranRecitationOfflineDeleteFailed": {
     "placeholders": {
       "count": {
@@ -813,9 +787,9 @@
     }
   },
   "quranRecitationOfflineDeleteSelected": "حذف المحدد",
-  "quranRecitationOfflineDeleteTitle": "حذف التلاوات؟",
-  "quranRecitationOfflineEmpty": "لا توجد تلاوات محفوظة بعد.",
-  "quranRecitationOfflineFileCount": "{count} ملفات",
+  "quranRecitationOfflineDeleteTitle": "الحذف من هذا الجهاز؟",
+  "quranRecitationOfflineEmpty": "لا توجد تلاوات محفوظة بعد. عند تفعيل الحفظ تبقى كل سورة تشغّلها على هذا الجهاز وتعمل دون إنترنت.",
+  "quranRecitationOfflineFileCount": "{count, plural, =0{لا ملفات} =1{ملف واحد} =2{ملفان} few{{count} ملفات} many{{count} ملفًا} other{{count} ملف}}",
   "@quranRecitationOfflineFileCount": {
     "placeholders": {
       "count": {
@@ -877,7 +851,7 @@
     }
   },
   "quranRecitationRepeatScopeEachAyah": "تكرار كل آية",
-  "quranRecitationRepeatScopeSelection": "تكرار المقطع",
+  "quranRecitationRepeatScopeSelection": "تكرار المدى كاملًا",
   "quranRecitationSeekBarLabel": "موضع التلاوة",
   "quranRecitationSavedOffline": "محفوظ دون اتصال",
   "quranRecitationSaveOffline": "حفظ دون اتصال",
@@ -1035,7 +1009,6 @@
   "searchPlaceAction": "بحث",
   "searchPlaceLabel": "البحث عن موقع",
   "searchPlaceQueryHint": "مدينة أو منطقة أو عنوان",
-  "searchPlaceSubmitHint": "اضغط Enter أو زر البحث",
   "searchQuran": "ابحث في القرآن...",
   "searchYourReflections": "ابحث في خواطرك",
   "selectAyahToSeeContent": "اختر آية لعرض المحتوى.",
@@ -1177,7 +1150,7 @@
   "sourceLabel": "المصدر:",
   "status": "الحالة",
   "stone": "حجر",
-  "streakInDays": "{streak, plural, =0 {0} =1 {يوم واحد} =2 {يومان} few {{streak} أيام} many {{streak} يومًا} other {{streak} يومًا}}",
+  "streakInDays": "{streak, plural, =0 {0 أيام} =1 {يوم واحد} =2 {يومان} few {{streak} أيام} many {{streak} يومًا} other {{streak} يومًا}}",
   "@streakInDays": {
     "placeholders": {
       "streak": {
@@ -1215,11 +1188,10 @@
   "tafsirAlMuyassar": "التفسير الميسر",
   "tafsirTextMayBeIncomplete": "قد يكون هذا التفسير مقطوعًا في النص المصدر.",
   "tehran": "طهران",
-  "timeFormat": "تنسيق الوقت",
   "timeSectionSubtitle": "إعداد طريقة الحساب وتنسيق الوقت والإقامة.",
   "timeSectionTitle": "مواقيت الصلاة",
   "timezone": "المنطقة الزمنية",
-  "todayAchievement": "إنجاز اليوم",
+  "todayAchievement": "صلوات اليوم",
   "todaysSchedule": "جدول اليوم",
   "toggleArabic": "بدّل اللغة",
   "total": "الإجمالي",
@@ -1446,7 +1418,6 @@
     }
   },
   "deviceTimezoneUnavailable": "تعذّر تحديد المنطقة الزمنية للجهاز. أعد المحاولة أو اختر منطقة زمنية يدويًا.",
-  "onboardingSetupSection": "الإعداد",
   "alertPositionPreview": "معاينة التنبيه",
   "alertPositionPreviewDisabled": "فعّل التنبيهات داخل التطبيق لاستخدام هذا الموضع.",
   "hadithSavedEmptyTitle": "لا توجد أحاديث محفوظة بعد",
@@ -1455,5 +1426,63 @@
   "hadithSearchEmptyHint": "جرّب عبارة أخرى أو عدّل خيارات البحث.",
   "hadithEditSearchAction": "تعديل البحث",
   "notificationsSummaryEnabled": "مفعّل",
-  "notificationsSummaryDisabled": "متوقف"
+  "notificationsSummaryDisabled": "متوقف",
+  "durationHoursMinutes": "{hours} س {minutes} د",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMinutesShort": "{minutes} د",
+  "@durationMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "durationIn": "بعد {duration}",
+  "@durationIn": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPrayerInline": "التالية: {prayer}",
+  "@nextPrayerInline": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "listenToQuran": "استمع إلى القرآن",
+  "prayersLogged": "سُجّل {count} من {total}",
+  "@prayersLogged": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "clearPrayerStatus": "إزالة التسجيل",
+  "switchToArabic": "التبديل إلى العربية",
+  "switchToEnglish": "التبديل إلى الإنجليزية",
+  "playerIdleTitle": "استمع وأنت تقرأ",
+  "playerIdleBody": "اختر قارئًا، ثم شغّل سورة أو نطاقًا من الآيات، وستتابع الصفحة التلاوة.",
+  "hadithFilterAny": "الكل",
+  "edit": "تعديل",
+  "quranRecitationOfflineAutoSaveHint": "تبقى كل سورة تشغّلها على هذا الجهاز للاستماع دون إنترنت.",
+  "quranRecitationOfflineStorage": "المحفوظ على هذا الجهاز",
+  "stepDecrease": "إنقاص",
+  "stepIncrease": "زيادة"
 }

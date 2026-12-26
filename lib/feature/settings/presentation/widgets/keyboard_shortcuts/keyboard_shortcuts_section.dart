@@ -21,21 +21,19 @@ class KeyboardShortcutsSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.lg,
+      spacing: AppSpacing.xl,
       children: [
         for (final category in AppShortcutCategory.values)
           if (grouped[category]?.isNotEmpty ?? false)
             SettingsGroup(
               title: category.title(l10n),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: SettingsRows(
                 children: [
                   for (final shortcut in grouped[category]!)
                     ShortcutListRow(shortcut: shortcut),
                 ],
               ),
             ),
-        const SizedBox(height: AppSpacing.lg),
       ],
     );
   }

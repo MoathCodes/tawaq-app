@@ -154,17 +154,13 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String hoursString = hoursNumberFormat.format(hours);
 
-    return '$hoursString hours ago';
-  }
-
-  @override
-  String adhanHoursLeft(int hours) {
-    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.compact(
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
       locale: localeName,
+      other: '$hoursString hours ago',
+      one: '1 hour ago',
     );
-    final String hoursString = hoursNumberFormat.format(hours);
-
-    return '$hoursString hours left';
+    return '$_temp0';
   }
 
   @override
@@ -174,17 +170,14 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     final String minsString = minsNumberFormat.format(mins);
 
-    return '$minsString minutes ago';
-  }
-
-  @override
-  String adhanMinsLeft(int mins) {
-    final intl.NumberFormat minsNumberFormat = intl.NumberFormat.compact(
+    String _temp0 = intl.Intl.pluralLogic(
+      mins,
       locale: localeName,
+      other: '$minsString minutes ago',
+      one: '1 minute ago',
+      zero: 'just now',
     );
-    final String minsString = minsNumberFormat.format(mins);
-
-    return '$minsString minutes left';
+    return '$_temp0';
   }
 
   @override
@@ -260,13 +253,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanVolumeLabel => 'Alert volume (adhan and iqamah)';
 
   @override
-  String get advancedSettingsTitle => 'Advanced Settings';
+  String get advancedSettingsTitle => 'Advanced settings';
 
   @override
   String get appearance => 'Appearance';
-
-  @override
-  String get appearanceSubtitle => 'Customize the app\'s theme and colors.';
 
   @override
   String get appName => 'Tawaq';
@@ -310,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location is updated automatically. Turn off the switch above to pick a location on the map.';
 
   @override
-  String get autoSelectOrMap => 'Auto Select or Map';
+  String get autoSelectOrMap => 'Auto select or map';
 
   @override
   String get ayahBookmark => 'Bookmark';
@@ -336,31 +326,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
-  String get basicParametersTitle => 'Basic Parameters';
+  String get basicParametersTitle => 'Basic parameters';
 
   @override
-  String get bestStreak => 'Best Streak';
+  String get bestStreak => 'Best streak';
 
   @override
   String get blue => 'Blue';
 
   @override
-  String get bookmarks => 'bookmarks';
+  String get bookmarks => 'Bookmarks';
 
   @override
-  String get calculationMethod => 'Calculation Method';
+  String get calculationMethod => 'Calculation method';
 
   @override
   String get cancel => 'Cancel';
 
   @override
-  String get changingTimezone => 'Changing Timezone';
+  String get changingTimezone => 'Changing timezone';
 
   @override
   String get chooseCalculationMethod => 'Choose your calculation method';
 
   @override
-  String get chooseLocation => 'Choose Location';
+  String get chooseLocation => 'Choose location';
 
   @override
   String get collapse => 'Collapse';
@@ -378,19 +368,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completed => 'Completed';
 
   @override
-  String get completionStatus => 'Completion Status';
+  String get completionStatus => 'Completion status';
 
   @override
   String get coordinates => 'Coordinates';
 
   @override
-  String get currentPrayer => 'Current Prayer';
+  String get currentPrayer => 'Current prayer';
 
   @override
-  String get currentEvent => 'Current time';
+  String get currentEvent => 'Now';
 
   @override
-  String get currentStreak => 'Current Streak';
+  String get currentStreak => 'Current streak';
 
   @override
   String get prayerTimeRemaining => 'Time remaining';
@@ -399,7 +389,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerTimeSinceStart => 'Since prayer began';
 
   @override
-  String get eventTimeSinceStart => 'Since event began';
+  String get eventTimeSinceStart => 'Since it began';
 
   @override
   String get eventTimeRemaining => 'Time remaining';
@@ -412,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customParametersLabel => 'Custom parameters';
 
   @override
-  String get customParametersTitle => 'Custom Parameters';
+  String get customParametersTitle => 'Custom parameters';
 
   @override
   String get daily => 'Daily';
@@ -515,7 +505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errorOccurredWhile(String whileError) {
-    return 'Error Occurred While $whileError';
+    return 'Error occurred while $whileError';
   }
 
   @override
@@ -530,10 +520,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expandPanel => 'Expand panel';
 
   @override
-  String get fajr => 'Fajir';
+  String get fajr => 'Fajr';
 
   @override
-  String get fajrAngleLabel => 'Fajr Angle (°)';
+  String get fajrAngleLabel => 'Fajr angle (°)';
 
   @override
   String get footnote => 'Footnote';
@@ -617,7 +607,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fortressNoFavoriteChapters =>
-      'No favorite chapters yet — bookmark one from the sidebar';
+      'No favorites yet. The bookmark beside a chapter adds it here.';
 
   @override
   String get fortressNoRecommendations =>
@@ -739,13 +729,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressWelcomeTitle => 'Choose a chapter and begin dhikr';
 
   @override
-  String get gettingLocation => 'Getting Location';
+  String get gettingLocation => 'Getting location';
 
   @override
   String get goToPrayerPage => 'Go to Prayer Page';
 
   @override
-  String get graphicalAnalysis => 'Graphical Analysis';
+  String get graphicalAnalysis => 'Graphical analysis';
 
   @override
   String get green => 'Green';
@@ -754,10 +744,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadith => 'Hadith';
 
   @override
-  String get hadithActiveFilters => 'Active Filters';
+  String get hadithActiveFilters => 'Active filters';
 
   @override
-  String get hadithAlternateHadithSahih => 'Alternate Authentic Hadith';
+  String get hadithAlternateHadithSahih => 'Alternate authentic Hadith';
 
   @override
   String get hadithBackToSearch => 'Back to search';
@@ -816,7 +806,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The source judgment stays visible for weak reports or warnings about their chain.';
 
   @override
-  String get hadithGradeExplanation => 'Grade Explanation';
+  String get hadithGradeExplanation => 'Grade explanation';
 
   @override
   String get hadithMuhaddith => 'Muhaddith';
@@ -835,13 +825,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a hadith from results to view details';
 
   @override
-  String get hadithNoRecentSearches => 'No recent searches yet';
-
-  @override
   String get hadithOpenFilters => 'Filters';
 
   @override
-  String get hadithRecentSearches => 'Recent Searches';
+  String get hadithRecentSearches => 'Recent searches';
 
   @override
   String get hadithResetFilters => 'Reset filters';
@@ -930,10 +917,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get highLatitudeRule_seventhOfTheNight => 'Seventh of the Night';
 
   @override
-  String get highLatitudeRule_twilightAngle => 'Twilight Angle';
+  String get highLatitudeRule_twilightAngle => 'Twilight angle';
 
   @override
-  String get highLatitudeRuleLabel => 'High Latitude Rule';
+  String get highLatitudeRuleLabel => 'High latitude rule';
 
   @override
   String hizbLabel(int number) {
@@ -948,13 +935,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter valid latitude and longitude values.';
 
   @override
-  String get invalidCoordinatesTitle => 'Invalid Coordinates';
+  String get invalidCoordinatesTitle => 'Invalid coordinates';
 
   @override
   String get invalidParametersDescription => 'Please check your input values.';
 
   @override
-  String get invalidParametersTitle => 'Invalid Parameters';
+  String get invalidParametersTitle => 'Invalid parameters';
 
   @override
   String invalidParametersWithError(String message, String error) {
@@ -965,7 +952,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get iqamah => 'Iqamah';
 
   @override
-  String get iqamahAdjustment => 'Iqamah Adjustment';
+  String get iqamahAdjustment => 'Iqamah adjustment';
 
   @override
   String get iqamahAfterAdhan => 'Iqamah (minutes after adhan)';
@@ -1018,10 +1005,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isha => 'Isha';
 
   @override
-  String get ishaAngleLabel => 'Isha Angle (°)';
+  String get ishaAngleLabel => 'Isha angle (°)';
 
   @override
-  String get ishaIntervalLabel => 'Isha Interval (min)';
+  String get ishaIntervalLabel => 'Isha interval (min)';
 
   @override
   String get islamicTheme => 'Manuscript';
@@ -1030,7 +1017,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jamaah => 'Jamaah';
 
   @override
-  String get jamaahRate => 'Jamaah Rate';
+  String get jamaahRate => 'Jamaah rate';
 
   @override
   String get jumuah => 'Jumuah';
@@ -1055,7 +1042,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyboardShortcutsSectionTitle => 'Keyboard shortcuts';
 
   @override
-  String get keyboardShortcutsTabTitle => 'Keyboard shortcuts';
+  String get keyboardShortcutsTabTitle => 'Shortcuts';
 
   @override
   String get kuwait => 'Kuwait';
@@ -1064,13 +1051,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Language';
 
   @override
-  String get lastThirdOfTheNight => 'Last Third Of The Night';
+  String get lastThirdOfTheNight => 'Last third of the night';
 
   @override
   String get late => 'Late';
 
   @override
-  String get lateRate => 'Late Rate';
+  String get lateRate => 'Late rate';
 
   @override
   String get latitude => 'Latitude';
@@ -1082,10 +1069,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loading => 'Loading...';
 
   @override
-  String get loadingAnalytics => 'Loading Analytics';
+  String get loadingAnalytics => 'Loading analytics';
 
   @override
-  String get loadingLocationSettings => 'Loading Location Settings';
+  String get loadingLocationSettings => 'Loading location settings';
 
   @override
   String get loadingSchedule => 'Loading schedule';
@@ -1120,7 +1107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lockToPreventEdits => 'Lock to prevent edits';
 
   @override
-  String get logPrayerStatus => 'Prayer Status';
+  String get logPrayerStatus => 'Log this prayer';
 
   @override
   String get longitude => 'Longitude';
@@ -1138,7 +1125,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maghrib => 'Maghrib';
 
   @override
-  String get maghribAngleLabel => 'Maghrib Angle (°)';
+  String get maghribAngleLabel => 'Maghrib angle (°)';
 
   @override
   String get mediaSessionAppName => 'Tawaq';
@@ -1170,13 +1157,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get midnight => 'Midnight';
 
   @override
-  String get minute => 'minute';
+  String get minute => 'min';
 
   @override
   String get missed => 'Missed';
 
   @override
-  String get missedRate => 'Missed Rate';
+  String get missedRate => 'Missed rate';
 
   @override
   String get monthly => 'Monthly';
@@ -1206,10 +1193,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get nextPrayer => 'Next Prayer';
+  String get nextPrayer => 'Next prayer';
 
   @override
-  String get nextEvent => 'Next time';
+  String get nextEvent => 'Up next';
 
   @override
   String get noDataAvailable => 'No data available';
@@ -1235,7 +1222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noReflectionsYet =>
-      'No reflections yet — write one on an ayah to see it here';
+      'No reflections yet. Select an ayah and write one to see it here.';
 
   @override
   String get noResults => 'No results found.';
@@ -1303,7 +1290,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTranslationAvailable => 'No translation available for this ayah';
 
   @override
-  String get nowActive => 'Now Active';
+  String get nowActive => 'Now active';
 
   @override
   String get onboardingFinishAction => 'Get started';
@@ -1323,15 +1310,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingLanguageArabic => 'العربية';
 
   @override
-  String get onboardingLanguageArabicSubtitle =>
-      'Right-to-left layout with Arabic interface';
-
-  @override
   String get onboardingLanguageEnglish => 'English';
-
-  @override
-  String get onboardingLanguageEnglishSubtitle =>
-      'Left-to-right layout with English interface';
 
   @override
   String get onboardingLanguageStepHint =>
@@ -1340,9 +1319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingLocationTipSubtitle =>
       'We use your city only to calculate accurate prayer times. Your location is stored on this device.';
-
-  @override
-  String get onboardingLocationTipTitle => 'Why we need your location';
 
   @override
   String get onboardingOpenSetupAction => 'Open setup';
@@ -1424,15 +1400,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can revisit any of these choices later in Settings.';
 
   @override
-  String get onboardingWelcomeTipTitle => 'Take your time';
-
-  @override
   String onboardingWelcomeTitle(String appName) {
     return 'Welcome to $appName';
   }
 
   @override
-  String get onTime => 'On Time';
+  String get onTime => 'On time';
 
   @override
   String get onTimePrayersLast30Days => 'On time prayers (last 30 days)';
@@ -1447,7 +1420,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onTimePrayersToday => 'On time prayers (today)';
 
   @override
-  String get onTimeRate => 'On Time Rate';
+  String get onTimeRate => 'On time rate';
 
   @override
   String get openFolder => 'Open folder';
@@ -1478,7 +1451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pageNotFound => 'Page Not Found';
+  String get pageNotFound => 'Page not found';
 
   @override
   String get pageNotFoundDescription =>
@@ -1489,7 +1462,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your custom parameters have been saved successfully.';
 
   @override
-  String get parametersSavedTitle => 'Parameters Saved';
+  String get parametersSavedTitle => 'Parameters saved';
 
   @override
   String get performanceIndicator => 'Performance Indicator';
@@ -1525,26 +1498,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settings for prayer times, tracking, and related configurations.';
 
   @override
-  String get prayerSettingsTitle => 'Prayer Settings';
+  String get prayerSettingsTitle => 'Prayer settings';
 
   @override
-  String get prayerTimeAdjustmentsTitle => 'Prayer Time Adjustments (minutes)';
+  String get prayerTimeAdjustmentsTitle => 'Prayer time adjustments (minutes)';
 
   @override
-  String get prayerTimes => 'Prayer Times';
+  String get prayerTimes => 'Prayer times';
 
   @override
   String get prayerTrackerSubtitle =>
       'Track your prayers and stay consistent, click on a prayer to mark it as completed.';
 
   @override
-  String get prayerTrackerTitle => 'Prayer Tracker';
+  String get prayerTrackerTitle => 'Prayer tracker';
 
   @override
   String get prepareForPrayer => 'Prepare yourself for the prayer.';
 
   @override
-  String get previewFailed => 'Preview failed — try again.';
+  String get previewFailed => 'The preview could not play. Try again.';
 
   @override
   String get previewListen => 'Preview';
@@ -1565,10 +1538,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not enough width for a two-page spread — showing one page.';
 
   @override
-  String get quranLayoutDoublePage => 'Double Page';
+  String get quranLayoutDoublePage => 'Double page';
 
   @override
-  String get quranLayoutStudyMode => 'Study Mode';
+  String get quranLayoutStudyMode => 'Study mode';
 
   @override
   String get quranStudyDismissSelection => 'Dismiss ayah selection';
@@ -1625,13 +1598,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranRangeModeLabel => 'End behavior';
 
   @override
-  String get quranRangePlay => 'Play selection';
+  String get quranRangePlay => 'Play range';
 
   @override
   String get quranRangePresetAyah => 'This ayah';
 
   @override
-  String get quranRangePresetContinueFromHere => 'Continue from here';
+  String get quranRangePresetContinueFromHere => 'From here on';
 
   @override
   String get quranRangePresetCustom => 'Custom';
@@ -1675,17 +1648,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a synced reciter to play this ayah range';
 
   @override
-  String get quranRangeSave => 'Save range';
-
-  @override
-  String get quranRangeScope => 'Range';
-
-  @override
   String get quranRangeSuggestedHint =>
-      'Suggested from your current reading — Save to keep it.';
+      'Suggested from where you are reading. Playing it keeps it as your range.';
 
   @override
-  String get quranRangeTitle => 'Range & repeat for memorization';
+  String get quranRangeTitle => 'Range & repeat';
 
   @override
   String get quranRangeTo => 'To — surah & ayah';
@@ -1778,36 +1745,51 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recitations are saved automatically while you listen.';
 
   @override
-  String get quranRecitationOfflineClearSelection => 'Clear selection';
-
-  @override
-  String get quranRecitationOfflineDelete => 'Delete downloads';
-
-  @override
-  String get quranRecitationOfflineDeleteAll => 'Delete all downloads';
+  String get quranRecitationOfflineDelete => 'Delete download';
 
   @override
   String quranRecitationOfflineDeleteConfirm(int count, String size) {
-    return 'Delete $count downloads ($size)? This cannot be undone.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recitations ($size) will be deleted.',
+      one: '1 recitation ($size) will be deleted.',
+    );
+    return '$_temp0 You can listen again online at any time.';
   }
 
   @override
   String quranRecitationOfflineDeleteFailed(int count) {
-    return 'Could not delete $count downloads. They remain selected for retry.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recitations could not be deleted. They stay selected so you can try again.',
+      one: '1 recitation could not be deleted. It stays selected so you can try again.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get quranRecitationOfflineDeleteSelected => 'Delete selected';
 
   @override
-  String get quranRecitationOfflineDeleteTitle => 'Delete downloads?';
+  String get quranRecitationOfflineDeleteTitle => 'Delete from this computer?';
 
   @override
-  String get quranRecitationOfflineEmpty => 'No recitations saved yet.';
+  String get quranRecitationOfflineEmpty =>
+      'No recitations saved yet. With saving on, each surah you play stays on this computer and plays without internet.';
 
   @override
   String quranRecitationOfflineFileCount(int count) {
-    return '$count files';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+      zero: 'No files',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1895,7 +1877,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranRecitationRepeatScopeEachAyah => 'Repeat each ayah';
 
   @override
-  String get quranRecitationRepeatScopeSelection => 'Repeat selection';
+  String get quranRecitationRepeatScopeSelection => 'Repeat whole range';
 
   @override
   String get quranRecitationSeekBarLabel => 'Recitation position';
@@ -2064,7 +2046,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Parameters have been reset to default values.';
 
   @override
-  String get resetCompleteTitle => 'Reset Complete';
+  String get resetCompleteTitle => 'Reset complete';
 
   @override
   String get resetToDefaults => 'Reset to Defaults';
@@ -2076,7 +2058,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get saveParameters => 'Save Parameters';
+  String get saveParameters => 'Save parameters';
 
   @override
   String scheduleAlertEventAdhan(String prayer) {
@@ -2139,9 +2121,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchPlaceQueryHint => 'City, region, or address';
-
-  @override
-  String get searchPlaceSubmitHint => 'Press Enter or tap search';
 
   @override
   String get searchQuran => 'Search Quran...';
@@ -2428,7 +2407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get studyMode => 'Study Mode';
+  String get studyMode => 'Study mode';
 
   @override
   String get studyTabCurrentAyah => 'Current ayah';
@@ -2445,7 +2424,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sunnahOsNotificationBody => 'Sunnah prayer time has arrived.';
 
   @override
-  String get sunnahTimes => 'Sunnah Times';
+  String get sunnahTimes => 'Sunnah times';
 
   @override
   String get sunrise => 'Sunrise';
@@ -2474,23 +2453,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tehran => 'Tehran';
 
   @override
-  String get timeFormat => 'Time Format';
-
-  @override
   String get timeSectionSubtitle =>
       'Configure calculation method, time format, and Iqamah settings.';
 
   @override
-  String get timeSectionTitle => 'Prayer Times';
+  String get timeSectionTitle => 'Prayer times';
 
   @override
   String get timezone => 'Timezone';
 
   @override
-  String get todayAchievement => 'Today\'s Achievement';
+  String get todayAchievement => 'Today’s prayers';
 
   @override
-  String get todaysSchedule => 'Today\'s Schedule';
+  String get todaysSchedule => 'Today’s schedule';
 
   @override
   String get toggleArabic => 'Toggle Arabic';
@@ -2550,10 +2526,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useDeviceLocation => 'Use device location';
 
   @override
-  String get useMyLocation => 'Use My Location';
+  String get useMyLocation => 'Use my location';
 
   @override
-  String get useSystemTimezone => 'Use System Timezone';
+  String get useSystemTimezone => 'Use system timezone';
 
   @override
   String get violet => 'Violet';
@@ -2987,9 +2963,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Device timezone could not be detected. Retry or choose a timezone manually.';
 
   @override
-  String get onboardingSetupSection => 'Setup';
-
-  @override
   String get alertPositionPreview => 'Alert preview';
 
   @override
@@ -3018,4 +2991,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'Off';
+
+  @override
+  String durationHoursMinutes(String hours, String minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String durationMinutesShort(String minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String durationIn(String duration) {
+    return 'in $duration';
+  }
+
+  @override
+  String nextPrayerInline(String prayer) {
+    return 'Next: $prayer';
+  }
+
+  @override
+  String get listenToQuran => 'Listen to the Quran';
+
+  @override
+  String prayersLogged(String count, String total) {
+    return '$count of $total logged';
+  }
+
+  @override
+  String get clearPrayerStatus => 'Clear';
+
+  @override
+  String get switchToArabic => 'Switch to Arabic';
+
+  @override
+  String get switchToEnglish => 'Switch to English';
+
+  @override
+  String get playerIdleTitle => 'Listen while you read';
+
+  @override
+  String get playerIdleBody =>
+      'Choose a reciter, then play a surah or any range of ayahs. The page follows along.';
+
+  @override
+  String get hadithFilterAny => 'Any';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get quranRecitationOfflineAutoSaveHint =>
+      'Each surah you play stays on this computer for listening without internet.';
+
+  @override
+  String get quranRecitationOfflineStorage => 'Saved on this computer';
+
+  @override
+  String get stepDecrease => 'Decrease';
+
+  @override
+  String get stepIncrease => 'Increase';
 }

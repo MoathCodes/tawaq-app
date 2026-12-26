@@ -41,71 +41,68 @@ Widget _host({required Widget child, required FThemeData theme}) => FTheme(
 
 void main() {
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets(
-      'selected and unselected recurrence labels remain readable in '
-      '${mode.name} Manuscript theme',
-      (tester) async {
-        final theme = _theme(mode);
-        final colors = theme.colors;
-        const category = FortressCategory(
-          chapterId: 1,
-          title: 'Morning remembrance',
-          recurrence: HisnRecurrence.daily,
-          supplicationCount: 4,
-        );
-        final l10n = AppLocalizationsEn();
+    testWidgets('selected and unselected recurrence labels remain readable in '
+        '${mode.name} Manuscript theme', (tester) async {
+      final theme = _theme(mode);
+      final colors = theme.colors;
+      const category = FortressCategory(
+        chapterId: 1,
+        title: 'Morning remembrance',
+        recurrence: HisnRecurrence.daily,
+        supplicationCount: 4,
+      );
+      final l10n = AppLocalizationsEn();
 
-        await tester.pumpWidget(
-          _host(
-            theme: theme,
-            child: ColoredBox(
-              color: colors.background,
-              child: Column(
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.primary.withAlpha(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: FortressCategoryRow(
-                        category: category,
-                        l10n: l10n,
-                        selected: true,
-                      ),
+      await tester.pumpWidget(
+        _host(
+          theme: theme,
+          child: ColoredBox(
+            color: colors.background,
+            child: Column(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primary.withAlpha(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: FortressCategoryRow(
+                      category: category,
+                      l10n: l10n,
+                      selected: true,
                     ),
                   ),
-                  FortressCategoryRow(category: category, l10n: l10n),
-                ],
-              ),
+                ),
+                FortressCategoryRow(category: category, l10n: l10n),
+              ],
             ),
           ),
-        );
+        ),
+      );
 
-        final recurrenceLabels = tester
-            .widgetList<Text>(find.text(l10n.daily))
-            .toList();
-        expect(recurrenceLabels, hasLength(2));
-        expect(recurrenceLabels[0].style?.color, colors.primary);
-        expect(recurrenceLabels[1].style?.color, colors.mutedForeground);
+      final recurrenceLabels = tester
+          .widgetList<Text>(find.textContaining(l10n.daily))
+          .toList();
+      expect(recurrenceLabels, hasLength(2));
+      expect(recurrenceLabels[0].style?.color, colors.mutedForeground);
+      expect(recurrenceLabels[1].style?.color, colors.mutedForeground);
 
-        // Mirror FortressCategoryListTile's selected fill over the actual
-        // sidebar surface, then check the resolved text/surface pair.
-        final selectedSurface = Color.alphaBlend(
-          colors.primary.withAlpha(20),
-          colors.background,
-        );
-        expect(
-          _contrastRatio(colors.primary, selectedSurface),
-          greaterThanOrEqualTo(4.5),
-          reason: 'selected recurrence label should remain normal text',
-        );
-        expect(
-          _contrastRatio(colors.mutedForeground, colors.background),
-          greaterThanOrEqualTo(4.5),
-          reason: 'unselected recurrence label should remain normal text',
-        );
-      },
-    );
+      // Mirror FortressCategoryListTile's selected fill over the actual
+      // sidebar surface, then check the resolved text/surface pair.
+      final selectedSurface = Color.alphaBlend(
+        colors.primary.withAlpha(20),
+        colors.background,
+      );
+      expect(
+        _contrastRatio(colors.primary, selectedSurface),
+        greaterThanOrEqualTo(4.5),
+        reason: 'selected recurrence label should remain normal text',
+      );
+      expect(
+        _contrastRatio(colors.mutedForeground, colors.background),
+        greaterThanOrEqualTo(4.5),
+        reason: 'unselected recurrence label should remain normal text',
+      );
+    });
   }
 }

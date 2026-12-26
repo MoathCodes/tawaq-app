@@ -1,40 +1,30 @@
-import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
-import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
+import 'package:tawaq/app/shell/shell_next_prayer.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
-import 'package:tawaq/l10n/app_localizations.dart';
-import 'package:tawaq/theme/spacing.dart';
-import 'package:tawaq/theme/theme_extensions.dart';
+import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
+import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
+import 'package:tawaq/gen/assets.gen.dart';
+import 'package:tawaq/theme/theme.dart';
 
-const _kCollapsed = 105.0;
-const _kExpanded = 250.0;
-Duration _sidebarAnimDuration(BuildContext context) =>
-    reduceMotion(context) ? Duration.zero : context.theme.durations.fast;
+/// Sidebar width when only icons show.
+const kSidebarCollapsedWidth = 72.0;
 
-FSidebarItemStyleDelta _sidebarItemStyle(BuildContext context) {
-  final theme = FTheme.of(context);
-  return FSidebarItemStyleDelta.delta(
-    backgroundColor: FVariants(
-      Colors.transparent,
-      variants: {
-        [.selected, .hovered, .pressed]: theme.colors.hover(
-          theme.colors.secondary,
-        ),
-        [.disabled]: Colors.transparent,
-      },
-    ),
-  );
-}
+/// Sidebar width when labels show.
+const kSidebarExpandedWidth = 232.0;
+
+/// Icons keep this column in both states, so only the labels move.
+const _kGutter = 12.0;
+const _kIconSlot = kSidebarCollapsedWidth - _kGutter * 2;
 
 /// The sidebar for the main shell.
 class ShellSidebar extends HookConsumerWidget {
@@ -43,25 +33,29 @@ class ShellSidebar extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const mainRoutes = kMainRoutes;
-    const secondaryRoutes = kSecondaryRoutes;
-    final theme = FTheme.of(context);
+    final theme = context.theme;
+    final l10n = context.l10n;
     final router = GoRouter.of(context);
-    final duration = _sidebarAnimDuration(context);
+    final duration = reduceMotion(context)
+        ? Duration.zero
+        : theme.durations.normal;
     final isTablet = isLessThan(context, FBreakpoint.lg);
     final isCollapsed = ref.watch(
       sidebarSettingsProvider.select((s) => s.value ?? isTablet),
     );
     final wasTablet = useRef<bool?>(null);
+    // Set while a narrow window, not the user, is what collapsed the sidebar.
+    final autoCollapsed = useRef(false);
 
     useListenable(router.routeInformationProvider);
+    final location = router.routeInformationProvider.value.uri.path;
 
     final controller = useAnimationController(
       duration: duration,
       initialValue: isCollapsed ? 0.0 : 1.0,
     );
     final animation = useMemoized(
-      () => CurveTween(curve: Curves.easeInOut).animate(controller),
+      () => CurveTween(curve: Curves.easeInOutCubic).animate(controller),
       [controller],
     );
 
@@ -73,318 +67,348 @@ class ShellSidebar extends HookConsumerWidget {
     useEffect(() {
       final previous = wasTablet.value;
       wasTablet.value = isTablet;
-      if (previous != null && !previous && isTablet) {
+      if (previous == null || previous == isTablet) return null;
+      final collapse = isTablet && !isCollapsed;
+      final restore = !isTablet && autoCollapsed.value;
+      if (collapse || restore) {
+        autoCollapsed.value = collapse;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!context.mounted) return;
           ref
               .read(sidebarSettingsProvider.notifier)
-              .setCollapsed(collapsed: true);
+              .setCollapsed(collapsed: collapse);
         });
       }
       return null;
     }, [isTablet]);
 
-    void toggle() => WidgetsBinding.instance.addPostFrameCallback(
-      (_) async => ref
-          .read(sidebarSettingsProvider.notifier)
-          .setCollapsed(collapsed: !isCollapsed),
+    void toggle() {
+      autoCollapsed.value = false;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) async => ref
+            .read(sidebarSettingsProvider.notifier)
+            .setCollapsed(collapsed: !isCollapsed),
+      );
+    }
+
+    Widget routeItem(AppNavigationRoute route) => _SidebarItem(
+      key: ValueKey(route.path),
+      icon: route.icon,
+      label: route.localizedLabel(l10n),
+      selected: route.containsLocation(location),
+      hint: route.navigationEnabled ? null : ShellA11y.navDisabledHint(l10n),
+      onPress: route.navigationEnabled ? () => route.activate(context) : null,
+      expansion: animation,
     );
 
     return AnimatedBuilder(
       animation: animation,
-      builder: (_, _) {
-        // Defer expanded chrome until the width animation finishes so labels
-        // and the footer button are not laid out in a still-narrow sidebar.
-        final isVisuallyExpanded =
-            animation.status == AnimationStatus.completed;
-        final width =
-            _kCollapsed + (animation.value * (_kExpanded - _kCollapsed));
-
-        return FSidebar(
-          style: FSidebarStyleDelta.delta(
-            // Adopt the "chrome" surface so the sidebar reads as one piece with
-            // the title bar. Forui's default paints `colors.background`, which
-            // would erase the scaffold's sidebar colour — so we set it here and
-            // keep the trailing hairline toward the content.
-            decoration: .value(
-              BoxDecoration(
-                color: theme.colors.card,
-                border: BorderDirectional(
-                  end: BorderSide(
-                    color: theme.colors.border,
-                    width: theme.style.borderWidth,
-                  ),
-                ),
-              ),
-            ),
-            headerPadding: const .value(
-              EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            ),
-            constraints: BoxConstraints.tightFor(width: width),
+      builder: (context, child) => FSidebar.raw(
+        style: FSidebarStyleDelta.delta(
+          decoration: .value(BoxDecoration(color: theme.surfaces.chrome)),
+          headerPadding: const .value(EdgeInsets.zero),
+          contentPadding: const .value(EdgeInsets.zero),
+          footerPadding: const .value(EdgeInsets.zero),
+          constraints: BoxConstraints.tightFor(
+            width:
+                kSidebarCollapsedWidth +
+                animation.value *
+                    (kSidebarExpandedWidth - kSidebarCollapsedWidth),
           ),
-          header: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FLabel(
-                layout: .vertical,
-                child: Text(
-                  'توّاق',
-                  style: theme.typography.body.lg.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize:
-                        theme.typography.body.lg.fontSize! +
-                        (animation.value *
-                            (theme.typography.body.xl2.fontSize! -
-                                theme.typography.body.lg.fontSize!)),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const FDivider(),
-            ],
-          ),
-          footer: Column(
-            children: [
-              for (final (key, route) in [('secondary', secondaryRoutes)])
-                _RouteGroup(
-                  routes: route,
-                  groupKey: key,
-                  expanded: isVisuallyExpanded,
-                ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: isVisuallyExpanded
-                    ? FButton(
-                        key: ValueKey(isVisuallyExpanded),
-                        variant: .ghost,
-                        style: .delta(
-                          decoration: .delta([
-                            .all(.boxDelta(color: theme.colors.background)),
-                          ]),
-                          contentStyle: const .delta(
-                            padding: .value(EdgeInsets.all(AppSpacing.sm)),
-                          ),
-                        ),
-                        mainAxisAlignment: .spaceBetween,
-                        onPress: toggle,
-                        suffix: const Icon(FLucideIcons.panelRightOpen),
-                        child: Expanded(child: Text(context.l10n.collapse)),
-                      )
-                    : MergedActionSemantics(
-                        key: ValueKey(isVisuallyExpanded),
-                        label: ShellA11y.expandSidebarLabel(context.l10n),
-                        child: FButton.icon(
-                          onPress: toggle,
-                          variant: .ghost,
-                          style: .delta(
-                            decoration: .delta([
-                              .all(.boxDelta(color: theme.colors.background)),
-                            ]),
-                          ),
-                          child: const Icon(FLucideIcons.panelRightClose),
-                        ),
-                      ),
-              ),
-            ],
-          ),
+        ),
+        child: child!,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _kGutter),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final (key, routes) in [('main', mainRoutes)])
-              _RouteGroup(
-                routes: routes,
-                groupKey: key,
-                expanded: isVisuallyExpanded,
+            const SizedBox(height: AppSpacing.sm),
+            _Brand(expansion: animation),
+            const SizedBox(height: AppSpacing.lg),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    for (final route in kMainRoutes)
+                      if (route is HadithRoute)
+                        _HadithItems(
+                          active: route.containsLocation(location),
+                          home: routeItem(route),
+                          expansion: animation,
+                        )
+                      else
+                        routeItem(route),
+                  ],
+                ),
               ),
+            ),
+            if (location != const PrayerRoute().location)
+              AnimatedBuilder(
+                animation: animation,
+                // The card's text needs the full width, so it waits for it.
+                builder: (_, _) =>
+                    ShellNextPrayer(expanded: animation.value == 1),
+              ),
+            const SizedBox(height: AppSpacing.md),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xs,
+              children: [
+                for (final route in kSecondaryRoutes) routeItem(route),
+                _SidebarItem(
+                  key: const ValueKey('sidebar-toggle'),
+                  icon: isCollapsed
+                      ? FLucideIcons.panelLeftOpen
+                      : FLucideIcons.panelLeftClose,
+                  label: isCollapsed
+                      ? ShellA11y.expandSidebarLabel(l10n)
+                      : l10n.collapse,
+                  onPress: toggle,
+                  expansion: animation,
+                  mirrored: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }
 
-class _RouteGroup extends ConsumerWidget {
-  const new({
-    required this.routes,
-    required this.groupKey,
-    required this.expanded,
-  });
-  final List<AppNavigationRoute> routes;
-  final String groupKey;
-  final bool expanded;
+class _Brand extends StatelessWidget {
+  const new({required this.expansion});
+
+  final Animation<double> expansion;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final itemStyle = _sidebarItemStyle(context);
-
-    return FSidebarGroup(
-      key: ValueKey('$groupKey-${expanded ? 'expanded' : 'collapsed'}'),
-      children: [
-        for (final r in routes)
-          if (r is HadithRoute)
-            _HadithSidebarItems(expanded: expanded)
-          else
-            expanded
-                ? _expandedSidebarItem(
-                    context: context,
-                    route: r,
-                    itemStyle: itemStyle,
-                    l10n: l10n,
-                  )
-                : _collapsedSidebarItem(context: context, route: r, l10n: l10n),
-      ],
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          SizedBox(
+            width: _kIconSlot,
+            child: Center(
+              child: ExcludeSemantics(
+                child: Assets.images.appIcon.image(
+                  width: 34,
+                  height: 34,
+                  cacheWidth: 102,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: FadeTransition(
+              opacity: expansion,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: AppSpacing.xs),
+                child: Text(
+                  'توّاق',
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.clip,
+                  style: theme.typography.body.xl.copyWith(
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-Widget _expandedSidebarItem({
-  required BuildContext context,
-  required AppNavigationRoute route,
-  required FSidebarItemStyleDelta itemStyle,
-  required AppLocalizations l10n,
-}) {
-  final currentPath = GoRouter.of(context)
-      .routeInformationProvider
-      .value
-      .uri
-      .path;
-  final selected = route.containsLocation(currentPath);
-  final enabled = route.navigationEnabled;
-  final item = FSidebarItem(
-    key: ValueKey(route.path),
-    style: itemStyle,
-    onPress: enabled ? () => route.activate(context) : null,
-    icon: Icon(route.icon),
-    selected: selected,
-    label: Text(route.localizedLabel(l10n)),
-  );
-  if (enabled) {
-    return item;
-  }
-  return Semantics(
-    hint: ShellA11y.navDisabledHint(l10n),
-    enabled: false,
-    child: item,
-  );
-}
+/// One row of the sidebar.
+///
+/// The same widget serves both widths: the icon stays put and the label fades
+/// in the space beside it. Nothing swaps mid-animation, so nothing can
+/// overflow while the sidebar moves.
+class _SidebarItem extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.onPress,
+    required this.expansion,
+    this.selected = false,
+    this.child = false,
+    this.mirrored = false,
+    this.hint,
+    super.key,
+  });
 
-Widget _collapsedSidebarItem({
-  required BuildContext context,
-  required AppNavigationRoute route,
-  required AppLocalizations l10n,
-}) {
-  final currentPath = GoRouter.of(context)
-      .routeInformationProvider
-      .value
-      .uri
-      .path;
-  final selected = route.containsLocation(currentPath);
-  final enabled = route.navigationEnabled;
-  return MergedActionSemantics(
-    key: ValueKey(route.path),
-    label: ShellA11y.navItemLabel(route.localizedLabel(l10n)),
-    hint: enabled ? null : ShellA11y.navDisabledHint(l10n),
-    selected: selected,
-    enabled: enabled,
-    child: FButton.icon(
-      onPress: enabled ? () => route.activate(context) : null,
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPress;
+  final Animation<double> expansion;
+  final bool selected;
+
+  /// Whether this row sits beneath a parent destination.
+  final bool child;
+
+  /// Whether the icon points along the reading direction.
+  final bool mirrored;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final enabled = onPress != null;
+    final color = !enabled
+        ? colors.disable(colors.mutedForeground)
+        : selected
+        ? colors.primary
+        : colors.mutedForeground;
+
+    Widget glyph = Icon(icon, size: child ? 16 : 20, color: color);
+    if (mirrored && Directionality.of(context) == TextDirection.rtl) {
+      glyph = Transform.flip(flipX: true, child: glyph);
+    }
+
+    final row = FTappable(
+      onPress: onPress,
       selected: selected,
-      variant: selected ? .secondary : .ghost,
-      child: Icon(route.icon),
-    ),
-  );
+      excludeSemantics: true,
+      builder: (context, states, _) => FFocusedOutline(
+        focused: states.contains(FTappableVariant.primaryFocused),
+        child: AnimatedContainer(
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : theme.durations.instant,
+          constraints: BoxConstraints(minHeight: child ? 34 : 38),
+          decoration: BoxDecoration(
+            borderRadius: theme.radii.md,
+            color: selected
+                ? theme.surfaces.selected
+                : enabled && states.contains(FTappableVariant.hovered)
+                ? colors.foreground.withValues(alpha: 0.06)
+                : Colors.transparent,
+          ),
+          child: Row(
+            children: [
+              // A child row steps in once there is a label to line it up with.
+              if (child)
+                SizeTransition(
+                  axis: Axis.horizontal,
+                  sizeFactor: expansion,
+                  child: const SizedBox(width: AppSpacing.lg),
+                ),
+              SizedBox(
+                width: _kIconSlot,
+                child: Center(child: glyph),
+              ),
+              Expanded(
+                child: FadeTransition(
+                  opacity: expansion,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.fade,
+                    style: theme.typography.body.sm.copyWith(
+                      height: 1.3,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      color: enabled
+                          ? colors.foreground
+                          : colors.disable(colors.foreground),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return MergedActionSemantics(
+      label: label,
+      hint: hint,
+      selected: selected,
+      enabled: enabled,
+      onTap: onPress,
+      child: ListenableBuilder(
+        listenable: expansion,
+        builder: (context, _) => expansion.value > 0
+            ? row
+            : FTooltip(
+                tipAnchor: AlignmentDirectional.centerStart.resolve(
+                  Directionality.of(context),
+                ),
+                childAnchor: AlignmentDirectional.centerEnd.resolve(
+                  Directionality.of(context),
+                ),
+                tipBuilder: (_, _) => Text(label),
+                child: row,
+              ),
+      ),
+    );
+  }
 }
 
 /// The study desk is the parent destination; its collections are available
 /// beneath it whenever Hadith is open, including the collapsed sidebar.
-class _HadithSidebarItems extends ConsumerWidget {
-  const _HadithSidebarItems({required this.expanded});
-  final bool expanded;
+class _HadithItems extends ConsumerWidget {
+  const new({
+    required this.active,
+    required this.home,
+    required this.expansion,
+  });
+
+  final bool active;
+  final Widget home;
+  final Animation<double> expansion;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!active) return home;
     const route = HadithRoute();
-    final active = route.containsLocation(
-      GoRouter.of(context).routeInformationProvider.value.uri.path,
-    );
-    if (!active) {
-      return expanded
-          ? _expandedSidebarItem(
-              context: context,
-              route: route,
-              itemStyle: _sidebarItemStyle(context),
-              l10n: context.l10n,
-            )
-          : _collapsedSidebarItem(
-              context: context,
-              route: route,
-              l10n: context.l10n,
-            );
-    }
+    final l10n = context.l10n;
     final collection = ref.watch(
       hadithSessionControllerProvider.select((s) => s.context),
     );
     final controller = ref.read(hadithSessionControllerProvider.notifier);
-    Widget item(
-      String key,
-      String label,
-      IconData icon,
-      bool selected,
-      VoidCallback action, {
-      bool child = false,
-    }) {
-      final button = expanded
-          ? FSidebarItem(
-              key: ValueKey(key),
-              style: _sidebarItemStyle(context),
-              label: Text(label),
-              icon: Icon(icon, size: child ? 16 : 20),
-              selected: selected,
-              onPress: action,
-            )
-          : MergedActionSemantics(
-              key: ValueKey(key),
-              label: label,
-              selected: selected,
-              child: FButton.icon(
-                semanticsTooltip: label,
-                selected: selected,
-                variant: selected ? .secondary : .ghost,
-                onPress: action,
-                child: Icon(icon, size: child ? 18 : 20),
-              ),
-            );
-      return Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: child ? (expanded ? 24 : 12) : 0,
-        ),
-        child: button,
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
       children: [
-        item(
-          route.path,
-          context.l10n.hadith,
-          route.icon,
-          collection is SearchCollection,
-          () => route.activate(context),
+        _SidebarItem(
+          key: ValueKey(route.path),
+          icon: route.icon,
+          label: route.localizedLabel(l10n),
+          selected: collection is SearchCollection,
+          onPress: () => route.activate(context),
+          expansion: expansion,
         ),
-        item(
-          'hadith-sidebar-topics',
-          context.l10n.hadithTopics,
-          FLucideIcons.library,
-          collection is TopicsCollection || collection is CategoryCollection,
-          controller.openTopics,
+        _SidebarItem(
+          key: const ValueKey('hadith-sidebar-topics'),
+          icon: FLucideIcons.library,
+          label: l10n.hadithTopics,
+          selected:
+              collection is TopicsCollection ||
+              collection is CategoryCollection,
+          onPress: controller.openTopics,
+          expansion: expansion,
           child: true,
         ),
-        item(
-          'hadith-sidebar-saved',
-          context.l10n.bookmarks,
-          FLucideIcons.bookmark,
-          collection is SavedCollection,
-          () => controller.openBookmarks(),
+        _SidebarItem(
+          key: const ValueKey('hadith-sidebar-saved'),
+          icon: FLucideIcons.bookmark,
+          label: l10n.bookmarks,
+          selected: collection is SavedCollection,
+          onPress: () => controller.openBookmarks(),
+          expansion: expansion,
           child: true,
         ),
       ],

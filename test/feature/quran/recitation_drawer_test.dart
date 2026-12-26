@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 // Fixture overrides belong to an independent root test scope.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
@@ -31,6 +32,7 @@ import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
+import 'package:tawaq/theme/tawaq_icons.dart';
 
 /// Minimal theme wrapper so the drawer surface renders without a full
 /// ProviderScope. The animation tests only need widget geometry, not the
@@ -181,7 +183,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(left.icon, FLucideIcons.skipBack);
+      expect(left.icon, TawaqIcons.skipBack);
       expect(left.label, 'Previous');
     });
 
@@ -193,7 +195,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(right.icon, FLucideIcons.skipForward);
+      expect(right.icon, TawaqIcons.skipForward);
       expect(right.label, 'Next');
     });
 
@@ -205,7 +207,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(left.icon, FLucideIcons.skipBack);
+      expect(left.icon, TawaqIcons.skipBack);
       expect(left.label, 'Next');
     });
 
@@ -217,7 +219,7 @@ void main() {
         previousLabel: 'Previous',
         nextLabel: 'Next',
       );
-      expect(right.icon, FLucideIcons.skipForward);
+      expect(right.icon, TawaqIcons.skipForward);
       expect(right.label, 'Previous');
     });
 
@@ -622,6 +624,22 @@ void main() {
       },
     );
 
+    testWidgets('Escape closes the player', (tester) async {
+      tester.view.physicalSize = const Size(400, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(scopeWrap(const SizedBox.shrink()));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(RecitationDrawerOverlay)),
+      );
+      expect(container.read(recitationDrawerProvider), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(container.read(recitationDrawerProvider), isFalse);
+    });
+
     testWidgets('shows cache tile with formatted total bytes', (tester) async {
       tester.view.physicalSize = const Size(400, 2000);
       tester.view.devicePixelRatio = 1;
@@ -793,7 +811,10 @@ class _TestLocaleNotifier extends LocaleNotifier {
 class _NavigableRecitationController extends _TestRecitationControllerNotifier {
   int navigationCount = 0;
   @override
-  RecitationState build() => const RecitationState(surah: 2);
+  RecitationState build() => const RecitationState(
+    surah: 2,
+    reciter: Reciter(id: 1, name: 'Test reciter', moshaf: []),
+  );
   @override
   Future<void> goToPlaybackInMushaf() async {
     navigationCount++;

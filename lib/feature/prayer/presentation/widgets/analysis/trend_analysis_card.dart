@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_analytics.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
@@ -40,7 +41,9 @@ class TrendAnalysisCard extends ConsumerWidget {
     );
 
     return StaticCard(
-      backgroundColor: Colors.transparent,
+      backgroundColor: theme.colors.card,
+      borderColor: theme.surfaces.hairline,
+      borderRadius: theme.radii.lg,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,7 +53,7 @@ class TrendAnalysisCard extends ConsumerWidget {
             child: Text(
               l10n.playerAnalytics,
               style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -141,7 +144,7 @@ class _PeriodTrendBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         _PeriodCompletionSummary(
           completionPercentage: analytics.completionPercentage,
-          subtitle: _periodSubtitle(l10n, period),
+          subtitle: localizedDigits(l10n, _periodSubtitle(l10n, period)),
         ),
         const SizedBox(height: AppSpacing.lg),
         const _PeriodRateBars(),
@@ -216,7 +219,6 @@ class _PeriodCompletionSummary extends StatelessWidget {
     final theme = FTheme.of(context);
     final colors = theme.colors;
     final percent = (completionPercentage * 100).round();
-    final fillColor = _completionColor(completionPercentage, colors);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,10 +227,10 @@ class _PeriodCompletionSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(
-              '$percent%',
+              localizedDigits(context.l10n, '$percent%'),
               style: theme.typography.body.xl3.copyWith(
                 fontWeight: FontWeight.w800,
-                color: fillColor,
+                color: colors.foreground,
                 height: 1,
               ),
             ),
@@ -249,24 +251,11 @@ class _PeriodCompletionSummary extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         AnalysisMetricBar(
           value: completionPercentage,
-          color: fillColor,
+          color: colors.primary,
           backgroundColor: colors.mutedForeground.withValues(alpha: 0.12),
         ),
       ],
     );
-  }
-
-  static Color _completionColor(double value, FColors colors) {
-    if (value >= 0.75) {
-      return CompletionStatus.jamaah.getBadgeColor(colors);
-    }
-    if (value >= 0.5) {
-      return CompletionStatus.onTime.getBadgeColor(colors);
-    }
-    if (value >= 0.25) {
-      return CompletionStatus.late.getBadgeColor(colors);
-    }
-    return CompletionStatus.missed.getBadgeColor(colors);
   }
 }
 
@@ -327,7 +316,7 @@ class _RateBarRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Flexible(
+        Expanded(
           flex: 2,
           child: Text(
             label,
@@ -339,6 +328,7 @@ class _RateBarRow extends StatelessWidget {
           ),
         ),
         Expanded(
+          flex: 4,
           child: AnalysisMetricBar(
             value: value,
             minHeight: 6,
@@ -346,15 +336,16 @@ class _RateBarRow extends StatelessWidget {
             backgroundColor: colors.mutedForeground.withValues(alpha: 0.1),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          '$percent%',
-          maxLines: 1,
-          softWrap: false,
-          textAlign: TextAlign.end,
-          style: theme.typography.body.xs.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
+        Expanded(
+          child: Text(
+            localizedDigits(context.l10n, '$percent%'),
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.end,
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],

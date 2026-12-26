@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:forui/forui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive_field_row.dart';
@@ -25,26 +25,11 @@ class CustomParametersAccordion extends HookConsumerWidget {
     final l10n = context.l10n;
     final expanded = useState(false);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: FAccordion(
-        control: .lifted(
-          expanded: (_) => expanded.value,
-          onChange: (_, value) => expanded.value = value,
-        ),
-        style: const .delta(
-          dividerStyle: .delta(
-            color: Colors.transparent,
-            padding: .value(EdgeInsets.zero),
-          ),
-        ),
-        children: [
-          FAccordionItem(
-            title: Text(l10n.customParametersTitle),
-            child: const CustomParametersContent(),
-          ),
-        ],
-      ),
+    return SettingsExpandableRow(
+      title: l10n.customParametersTitle,
+      expanded: expanded.value,
+      onExpandedChange: (value) => expanded.value = value,
+      child: const CustomParametersContent(),
     );
   }
 }

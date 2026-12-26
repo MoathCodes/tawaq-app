@@ -8,10 +8,7 @@ import 'package:tawaq/theme/theme.dart';
 /// A read-only settings row showing a shortcut label and key combo.
 class ShortcutListRow extends StatelessWidget {
   /// Creates a shortcut list row.
-  const new({
-    required this.shortcut,
-    super.key,
-  });
+  const new({required this.shortcut, super.key});
 
   /// Shortcut metadata from the catalog.
   final ShortcutDef shortcut;
@@ -23,13 +20,11 @@ class ShortcutListRow extends StatelessWidget {
 
     final labelColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
+      spacing: 2,
       children: [
         Text(
           shortcut.label(l10n),
-          style: theme.typography.body.sm.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w500),
         ),
         Text(
           shortcut.description(l10n),
@@ -42,33 +37,26 @@ class ShortcutListRow extends StatelessWidget {
 
     final indicator = ShortcutIndicator(shortcut: shortcut, showAliases: true);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stack = constraints.maxWidth < context.theme.breakpoints.sm;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = constraints.maxWidth < context.theme.breakpoints.sm;
 
-          if (stack) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.sm,
-              children: [
-                labelColumn,
-                indicator,
-              ],
-            );
-          }
-
-          return Row(
+        if (stack) {
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              Expanded(child: labelColumn),
-              indicator,
-            ],
+            spacing: AppSpacing.sm,
+            children: [labelColumn, indicator],
           );
-        },
-      ),
+        }
+
+        return Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(child: labelColumn),
+            indicator,
+          ],
+        );
+      },
     );
   }
 }

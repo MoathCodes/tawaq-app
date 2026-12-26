@@ -32,6 +32,9 @@ Logger logger = Logger(printer: _printer());
 /// failed).
 String? logFilePath;
 
+/// Extra destination for log lines in debug builds, set before startup.
+LogOutput? debugLogOutput;
+
 /// Wires the global [logger] to also write to a file and to emit in release.
 ///
 /// Call once early in `main` (after the Flutter binding is initialised). The
@@ -54,6 +57,7 @@ Future<void> initFileLogging() async {
       output: MultiOutput([
         ConsoleOutput(),
         FileOutput(file: file, overrideExisting: true),
+        ?debugLogOutput,
       ]),
     );
     logFilePath = file.path;

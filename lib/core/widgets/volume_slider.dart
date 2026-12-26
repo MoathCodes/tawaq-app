@@ -1,6 +1,9 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/theme.dart';
 
 /// A volume slider (0–100) whose local value is synced to a persisted volume
 /// and whose preview updates continuously while dragging.
@@ -45,24 +48,20 @@ class PersistedVolumeSlider extends HookWidget {
     // Local state mirrors the persisted value; updated by the effect below
     // whenever the authoritative value changes from outside this widget.
     final volumeState = useState<double>(persistedVolume);
-    final colors = context.theme.colors;
+    final theme = context.theme;
+    final colors = theme.colors;
 
-    useEffect(
-      () {
-        volumeState.value = persistedVolume;
-        return null;
-      },
-      [persistedVolume],
-    );
+    useEffect(() {
+      volumeState.value = persistedVolume;
+      return null;
+    }, [persistedVolume]);
 
     final normalizedVolume = (volumeState.value / 100).clamp(0.0, 1.0);
 
-    return FSlider(
+    final slider = FSlider(
       enabled: enabled,
       control: FSliderControl.liftedContinuous(
-        value: FSliderValue(
-          max: normalizedVolume,
-        ),
+        value: FSliderValue(max: normalizedVolume),
         onChange: (value) {
           final next = (value.max * 100).clamp(0, 100).toDouble();
           volumeState.value = next;
@@ -70,42 +69,34 @@ class PersistedVolumeSlider extends HookWidget {
         },
       ),
       onEnd: (value) => onCommit(value.max * 100),
-      marks: [
-        .mark(
-          value: 0,
-          label: Icon(
-            Icons.volume_off,
-            color: _isPassed(normalizedVolume, 0) && !(normalizedVolume > 0.01)
-                ? colors.primary
-                : colors.secondaryForeground,
-            size: 16,
-          ),
+    );
+    final l10n = AppLocalizations.of(context);
+    final percent = (normalizedVolume * 100).round();
+    return Row(
+      spacing: AppSpacing.md,
+      children: [
+        Icon(
+          switch (percent) {
+            0 => FLucideIcons.volumeX,
+            < 50 => FLucideIcons.volume1,
+            _ => FLucideIcons.volume2,
+          },
+          size: 18,
+          color: colors.mutedForeground,
         ),
-        .mark(
-          value: 0.5,
-          label: Icon(
-            Icons.volume_down,
-            size: 16,
-            color: _isPassed(normalizedVolume, 0.5)
-                ? colors.primary
-                : colors.secondaryForeground,
-          ),
-        ),
-        .mark(
-          value: 1,
-          label: Icon(
-            Icons.volume_up,
-            size: 16,
-            color: _isPassed(normalizedVolume, 1)
-                ? colors.primary
-                : colors.secondaryForeground,
+        Expanded(child: slider),
+        SizedBox(
+          width: 40,
+          child: Text(
+            l10n == null ? '$percent%' : localizedDigits(l10n, '$percent%'),
+            textAlign: TextAlign.end,
+            style: theme.typography.body.xs.copyWith(
+              color: colors.mutedForeground,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ],
     );
-  }
-
-  bool _isPassed(double value, double mark) {
-    return value >= mark;
   }
 }

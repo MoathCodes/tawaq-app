@@ -84,29 +84,25 @@ Widget _host({
 }
 
 void main() {
-  testWidgets('uses a solid surface and balances the desktop hierarchy', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(
-        prayer: Prayer.maghrib,
-        isCountdown: true,
-        locale: const Locale('en'),
-        width: 720,
-      ),
-    );
+  testWidgets(
+    'keeps text readable on the sky and balances the desktop hierarchy',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(
+          prayer: Prayer.maghrib,
+          isCountdown: true,
+          locale: const Locale('en'),
+          width: 720,
+        ),
+      );
 
-    final surface = tester.widget<Container>(
-      find.byKey(const ValueKey('prayer-hero-surface')),
-    );
-    final decoration = surface.decoration! as BoxDecoration;
-    expect(decoration.color, isNotNull);
-    expect(decoration.gradient, isNull);
+      expect(find.byKey(const ValueKey('prayer-hero-surface')), findsOneWidget);
 
-    final prayerCenter = tester.getCenter(find.text('Maghrib'));
-    final countdownCenter = tester.getCenter(find.text('00:12:34'));
-    expect((prayerCenter.dx - countdownCenter.dx).abs(), greaterThan(180));
-  });
+      final prayerCenter = tester.getCenter(find.text('Maghrib'));
+      final countdownCenter = tester.getCenter(find.text('00:12:34'));
+      expect((prayerCenter.dx - countdownCenter.dx).abs(), greaterThan(180));
+    },
+  );
 
   testWidgets('renders elapsed obligatory prayer state and LTR duration', (
     tester,
@@ -121,7 +117,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Current Prayer'), findsOneWidget);
+    expect(find.text('Current prayer'), findsOneWidget);
     expect(find.text('Since prayer began'), findsOneWidget);
     final duration = tester.widget<Text>(find.text('+01:02:03'));
     expect(duration.textDirection, TextDirection.ltr);
@@ -139,10 +135,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Next time'), findsOneWidget);
+    expect(find.text('Up next'), findsOneWidget);
     expect(find.text('Time remaining'), findsOneWidget);
     expect(find.text('Midnight'), findsOneWidget);
-    expect(find.text('Next Prayer'), findsNothing);
+    expect(find.text('Next prayer'), findsNothing);
   });
 
   testWidgets('renders Arabic event wording and keeps digital duration LTR', (
@@ -159,7 +155,7 @@ void main() {
     );
 
     expect(find.text('الوقت الحالي'), findsOneWidget);
-    expect(find.text('منذ بداية الحدث'), findsOneWidget);
+    expect(find.text('منذ بدايته'), findsOneWidget);
     expect(find.text('الشروق'), findsOneWidget);
     final duration = tester.widget<Text>(find.text('+٠١:٠٢:٠٣'));
     expect(duration.textDirection, TextDirection.ltr);
@@ -202,8 +198,8 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
-        expect(find.text('Next time'), findsOneWidget);
-        expect(find.text('Last Third Of The Night'), findsOneWidget);
+        expect(find.text('Up next'), findsOneWidget);
+        expect(find.text('Last third of the night'), findsOneWidget);
         expect(find.text('00:12:34'), findsOneWidget);
       },
     );

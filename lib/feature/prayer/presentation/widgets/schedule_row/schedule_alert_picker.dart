@@ -22,30 +22,26 @@ extension ScheduleAlertModeUi on ScheduleAlertMode {
   };
 
   /// Short label for compact UI.
-  String label(
-    AppLocalizations l10n, {
-    PrayerAlertKind? alertKind,
-  }) => switch (this) {
-    ScheduleAlertMode.off => l10n.scheduleAlertOff,
-    ScheduleAlertMode.sound => switch (alertKind) {
-      PrayerAlertKind.iqamah => l10n.scheduleAlertIqamahSound,
-      _ => l10n.scheduleAlertSound,
-    },
-    ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotify,
-  };
+  String label(AppLocalizations l10n, {PrayerAlertKind? alertKind}) =>
+      switch (this) {
+        ScheduleAlertMode.off => l10n.scheduleAlertOff,
+        ScheduleAlertMode.sound => switch (alertKind) {
+          PrayerAlertKind.iqamah => l10n.scheduleAlertIqamahSound,
+          _ => l10n.scheduleAlertSound,
+        },
+        ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotify,
+      };
 
   /// Longer hint for the picker popover.
-  String hint(
-    AppLocalizations l10n, {
-    PrayerAlertKind? alertKind,
-  }) => switch (this) {
-    ScheduleAlertMode.off => l10n.scheduleAlertOffHint,
-    ScheduleAlertMode.sound => switch (alertKind) {
-      PrayerAlertKind.iqamah => l10n.scheduleAlertIqamahSoundHint,
-      _ => l10n.scheduleAlertSoundHint,
-    },
-    ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotifyHint,
-  };
+  String hint(AppLocalizations l10n, {PrayerAlertKind? alertKind}) =>
+      switch (this) {
+        ScheduleAlertMode.off => l10n.scheduleAlertOffHint,
+        ScheduleAlertMode.sound => switch (alertKind) {
+          PrayerAlertKind.iqamah => l10n.scheduleAlertIqamahSoundHint,
+          _ => l10n.scheduleAlertSoundHint,
+        },
+        ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotifyHint,
+      };
 }
 
 /// Compact alert trigger that opens an [FSelectTileGroup] in a popover.
@@ -99,10 +95,7 @@ class ScheduleAlertPicker extends StatelessWidget {
     ValueChanged<ScheduleAlertMode>? onChanged,
     Key? key,
   }) {
-    const modes = [
-      ScheduleAlertMode.off,
-      ScheduleAlertMode.notifyOnly,
-    ];
+    const modes = [ScheduleAlertMode.off, ScheduleAlertMode.notifyOnly];
     const interactiveModes = {
       ScheduleAlertMode.off,
       ScheduleAlertMode.notifyOnly,
@@ -136,17 +129,14 @@ class ScheduleAlertPicker extends StatelessWidget {
   /// Called when an interactive mode is chosen.
   final ValueChanged<ScheduleAlertMode>? onChanged;
 
-  static const _triggerSize = 30.0;
+  static const _triggerSize = 32.0;
 
   static const _compactTileStyle = FItemStyleDelta.delta(
     padding: .value(EdgeInsets.zero),
     contentStyle: .delta(
       titleSpacing: 0,
       suffixedPadding: .value(
-        EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: 6,
-        ),
+        EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
       ),
       prefixIconSpacing: AppSpacing.sm,
     ),
@@ -162,26 +152,15 @@ class ScheduleAlertPicker extends StatelessWidget {
     final pickerSemanticsLabel =
         '${l10n.scheduleAlertPickerTitle(eventLabel)}, '
         '${mode.label(l10n, alertKind: alertKind)}';
-    final trigger = AnimatedContainer(
-      duration: theme.durations.fast,
-      width: _triggerSize,
-      height: _triggerSize,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: active
-            ? colors.primary.withValues(alpha: 0.12)
-            : colors.secondary.withValues(alpha: 0.65),
-        border: Border.all(
-          color: active
-              ? colors.primary.withValues(alpha: 0.4)
-              : colors.border.withValues(alpha: 0.7),
-        ),
-      ),
+    // Quiet by default: five of these sit in a column beside the times.
+    final trigger = SizedBox.square(
+      dimension: _triggerSize,
       child: Icon(
         mode.icon,
-        size: 14,
-        color: active ? colors.primary : colors.mutedForeground,
+        size: 16,
+        color: active
+            ? colors.primary
+            : colors.mutedForeground.withValues(alpha: 0.75),
       ),
     );
 
@@ -207,9 +186,10 @@ class ScheduleAlertPicker extends StatelessWidget {
           preferredWidth: 248,
           minWidth: 192,
         );
-        final tileMaxHeight = switch (
-          selectPopoverPortalConstraints(context, maxHeight: 168)
-        ) {
+        final tileMaxHeight = switch (selectPopoverPortalConstraints(
+          context,
+          maxHeight: 168,
+        )) {
           FAutoWidthPortalConstraints(:final maxHeight) => maxHeight,
           _ => 168.0,
         };
