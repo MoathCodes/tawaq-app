@@ -11,6 +11,7 @@ struct _MyApplication {
   GtkApplication parent_instance;
   char** dart_entrypoint_arguments;
   FlMethodChannel* single_instance_channel;
+  FlEngine* engine;
   gboolean pending_activation;
   gboolean bootstrap_complete;
 };
@@ -124,8 +125,12 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
-  FlBinaryMessenger* messenger =
-      fl_engine_get_binary_messenger(fl_view_get_engine(view));
+  // Flutter can leave a timer behind that uses the engine after closing the
+  // window has freed it, which crashes. Keep the engine until the main loop has
+  // ended and no timer can run.
+  self->engine = FL_ENGINE(g_object_ref(fl_view_get_engine(view)));
+
+  FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(self->engine);
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
   self->single_instance_channel = fl_method_channel_new(
       messenger, kSingleInstanceChannel, FL_METHOD_CODEC(codec));
@@ -175,6 +180,7 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_object(&self->single_instance_channel);
+  g_clear_object(&self->engine);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
@@ -189,6 +195,7 @@ static void my_application_class_init(MyApplicationClass* klass) {
 
 static void my_application_init(MyApplication* self) {
   self->single_instance_channel = nullptr;
+  self->engine = nullptr;
   self->pending_activation = FALSE;
   self->bootstrap_complete = FALSE;
 }
