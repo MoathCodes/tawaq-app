@@ -98,7 +98,7 @@ class StudyContentSection<T> extends StatelessWidget {
     required this.emptyMessage,
     required this.sourceSelector,
     required this.contentBuilder,
-    required this.missingBuilder,
+    this.missingBuilder,
     this.isEmpty,
     super.key,
   });
@@ -118,8 +118,9 @@ class StudyContentSection<T> extends StatelessWidget {
   /// Whether loaded content holds nothing to show.
   final bool Function(T data)? isEmpty;
 
-  /// Shown when the content is null because it is not downloaded.
-  final Widget Function() missingBuilder;
+  /// Shown when the content is null because it is not downloaded. Without it
+  /// null reads as empty.
+  final Widget Function()? missingBuilder;
 
   /// Source picker shown above content (tafsir/translation selector).
   final Widget sourceSelector;
@@ -146,16 +147,17 @@ class StudyContentSection<T> extends StatelessWidget {
         _messagePlaceholder(typography, colors, errorMessage),
       ),
       data: (data) {
-        if (data == null) {
+        final missing = missingBuilder;
+        if (data == null && missing != null) {
           return _statusColumn(
             context,
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: missingBuilder(),
+              child: missing(),
             ),
           );
         }
-        if (isEmpty?.call(data) ?? false) {
+        if (data == null || (isEmpty?.call(data) ?? false)) {
           return _statusColumn(
             context,
             _messagePlaceholder(typography, colors, emptyMessage),

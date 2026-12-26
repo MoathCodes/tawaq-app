@@ -21,11 +21,11 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/feature/quran/data/models/translation.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_mushaf_pane.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
@@ -40,7 +40,7 @@ class _HarnessSettings extends QuranScreenSettingsNotifier {
   Future<QuranScreenState> build() async => QuranScreenState.initial().copyWith(
     layout: QuranReadingLayout.studyMode,
     translationEnabled: true,
-    selectedTranslation: TranslationId.saheehInternational,
+    selectedTranslation: kDefaultTranslation,
   );
 }
 
@@ -175,12 +175,9 @@ class _StudyFixture extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = theme.colors;
     final typography = theme.typography;
-    const source = TranslationId.saheehInternational;
-    const translation = Translation(
-      id: 1,
-      sura: 1,
-      aya: 1,
-      translation: 'In the name of Allāh,[2] the Entirely Merciful, the Especially Merciful.[3]',
+    const source = kDefaultTranslation;
+    const translation = AyahTranslation(
+      text: 'In the name of Allāh,[2] the Entirely Merciful, the Especially Merciful.[3]',
     );
     return QuranSemantics.landmark(
       label: 'Quran study',
@@ -193,14 +190,14 @@ class _StudyFixture extends StatelessWidget {
               style: typography.body.lg.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
-            StudyContentSection<Translation?>(
+            StudyContentSection<AyahTranslation>(
               asyncValue: const AsyncData(translation),
               contentKey: 'harness-translation',
               errorMessage: 'Translation unavailable',
               emptyMessage: 'No translation available',
-              sourceSelector: const TranslationSourceSelector(showLabel: false),
+              sourceSelector: const TranslationSourceSelector(),
               contentBuilder: (value) => TranslationProse(
-                translation: value!,
+                translation: value,
                 source: source,
                 style: typography.body.md.copyWith(
                   color: colors.foreground,

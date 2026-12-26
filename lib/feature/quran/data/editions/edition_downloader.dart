@@ -108,10 +108,11 @@ class EditionDownloader {
             sha256: edition.sha256,
           ),
     };
-    await [
+    // Unlike `.wait` on a list, this rethrows the publisher's own failure.
+    await Future.wait([
       _quranEncReleases(from(.quranEnc), result),
       _quranpediaReleases(from(.quranpedia), result),
-    ].wait;
+    ]);
     return result;
   }
 
