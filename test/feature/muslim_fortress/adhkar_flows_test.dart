@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
@@ -50,6 +51,26 @@ void main() {
     await tester.sendKeyEvent(key);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the language changes on the tasbih without errors', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = await FortressHarness.pump(tester, client: client);
+    // The Fortress stays open underneath, with its side panel.
+    await tap(tester, app.l10n.fortressTasbih);
+    expect(app.path, kTasbihPath);
+    for (final language in ['ar', 'en']) {
+      app.container.read(localeProvider.notifier).setLocale(Locale(language));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: language);
+      await tester.pumpAndSettle();
+      expect(find.text(app.l10n.fortressTasbihChange), findsOneWidget);
+    }
+    // Lets the short timers of the closed page run out.
+    await tester.pump(const Duration(seconds: 1));
+    semantics.dispose();
+  });
 
   for (final language in ['en', 'ar']) {
     testWidgets('tasbih dialogs close every way and open again ($language)', (

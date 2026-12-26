@@ -1040,13 +1040,10 @@ RecitationTransition _skipAyahPrevious(
   RecitationState state, {
   required RecitationTimeline timeline,
 }) {
-  final current = currentAyahOrGuess(state, timeline);
-  if (current == null) return (state: state, effects: const []);
+  final target = previousAyahTarget(state, timeline);
+  if (target == null) return (state: state, effects: const []);
 
-  final first = firstPlayableAyah(state);
-  if (current <= first) return (state: state, effects: const []);
-
-  return _navigateToAyah(state, targetAyah: current - 1, timeline: timeline);
+  return _navigateToAyah(state, targetAyah: target, timeline: timeline);
 }
 
 RecitationTransition _skipSurahNext(
@@ -1205,7 +1202,8 @@ RecitationTransition _onAudioPosition(
   required RecitationTimeline timeline,
   int Function(int surah)? surahAyahCount,
 }) {
-  if (state.userStopped || state.isIdle) {
+  // The player pauses a moment past the end, where the next ayah begins.
+  if (state.userStopped || state.isIdle || state.isEnded) {
     return (state: state, effects: const []);
   }
 

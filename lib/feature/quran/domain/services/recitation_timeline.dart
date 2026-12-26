@@ -87,6 +87,14 @@ class RecitationTimeline {
     return Duration(milliseconds: clamped);
   }
 
+  /// Keeps [position] inside the last ayah of the range.
+  ///
+  /// The player stops a moment past the end, where the next ayah begins.
+  Duration beforeRangeEnd(Duration position) {
+    final last = rangeEnd - const Duration(milliseconds: 1);
+    return last > Duration.zero && position > last ? last : position;
+  }
+
   /// Snaps [position] to the start of the ayah that contains it when timing
   /// exists; otherwise returns [position] unchanged.
   Duration snapToNearestAyah(Duration position) {

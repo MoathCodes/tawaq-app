@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
@@ -112,6 +113,29 @@ void main() {
         expect(harness.mushaf.selectedAyahId, 1002);
       },
     );
+
+    testWidgets('a finished range opens at its last ayah', (tester) async {
+      final repo = _GoToRepo();
+      final harness = await _pumpHarness(
+        tester,
+        repo: repo,
+        playback: const RecitationState(
+          status: RecitationStatus.ended,
+          surah: 1,
+          moshaf: _timedMoshaf,
+          rangeFrom: AyahReference(surah: 1, ayah: 2),
+          rangeTo: AyahReference(surah: 1, ayah: 2),
+          position: Duration(milliseconds: 20000),
+          active: true,
+        ),
+        timeline: const RecitationTimeline(timing: _surah1Timing),
+      );
+
+      await harness.notifier.goToPlaybackInMushaf();
+      await tester.pumpAndSettle();
+
+      expect(harness.mushaf.selectedAyahId, 1002);
+    });
 
     testWidgets(
       'timed reciter skips out-of-range ayah without throwing',

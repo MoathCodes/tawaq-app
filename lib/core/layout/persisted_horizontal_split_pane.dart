@@ -54,7 +54,7 @@ class PersistedHorizontalSplitPane extends StatefulWidget {
   /// Content shown in the main pane.
   final Widget mainPane;
 
-  /// Index of [sidePane] among [FResizable] children (`0` or `1`).
+  /// Screen side of [sidePane]: `0` for the left, `1` for the right.
   final int sideRegionIndex;
 
   /// Optional divider style. Defaults to the theme context style.
@@ -72,7 +72,6 @@ class _PersistedHorizontalSplitPaneState
   int? _cachedMainFlex;
   int? _cachedSideMinFlex;
   int? _cachedMainMinFlex;
-  int? _cachedSideRegionIndex;
   double? _cachedTotalWidth;
   bool _dragging = false;
   Widget? _cachedSidePane;
@@ -119,8 +118,7 @@ class _PersistedHorizontalSplitPaneState
         _cachedSideFlex == sideFlex &&
         _cachedMainFlex == mainFlex &&
         _cachedSideMinFlex == sideMinFlex &&
-        _cachedMainMinFlex == mainMinFlex &&
-        _cachedSideRegionIndex == widget.sideRegionIndex) {
+        _cachedMainMinFlex == mainMinFlex) {
       return;
     }
 
@@ -128,7 +126,6 @@ class _PersistedHorizontalSplitPaneState
     _cachedMainFlex = mainFlex;
     _cachedSideMinFlex = sideMinFlex;
     _cachedMainMinFlex = mainMinFlex;
-    _cachedSideRegionIndex = widget.sideRegionIndex;
 
     final sideRegion = FResizableRegion.flex(
       key: const ValueKey('persisted-split-side'),
@@ -136,7 +133,8 @@ class _PersistedHorizontalSplitPaneState
       minFlex: sideMinFlex,
       builder: (_, _, _) => ValueListenableBuilder<Widget>(
         valueListenable: _sidePaneNotifier,
-        builder: (_, pane, _) => pane,
+        builder: (_, pane, _) =>
+            Directionality(textDirection: TextDirection.ltr, child: pane),
       ),
     );
     final mainRegion = FResizableRegion.flex(
@@ -145,13 +143,12 @@ class _PersistedHorizontalSplitPaneState
       minFlex: mainMinFlex,
       builder: (_, _, _) => ValueListenableBuilder<Widget>(
         valueListenable: _mainPaneNotifier,
-        builder: (_, pane, _) => pane,
+        builder: (_, pane, _) =>
+            Directionality(textDirection: TextDirection.ltr, child: pane),
       ),
     );
 
-    _regions = widget.sideRegionIndex == 0
-        ? [sideRegion, mainRegion]
-        : [mainRegion, sideRegion];
+    _regions = [sideRegion, mainRegion];
   }
 
   bool _paneChanged(Widget? cached, Widget next) {
@@ -209,8 +206,13 @@ class _PersistedHorizontalSplitPaneState
           mainMinFlex: mainMinFlex,
         );
 
+        // The direction picks the side. Swapping the regions instead moves the
+        // panes between parents, which breaks the accessibility tree when the
+        // language changes while this page is hidden under another one.
         return Directionality(
-          textDirection: TextDirection.ltr,
+          textDirection: widget.sideRegionIndex == 0
+              ? TextDirection.ltr
+              : TextDirection.rtl,
           child: FResizable(
             axis: Axis.horizontal,
             style: widget.style ?? const FResizableDividerStyleDelta.context(),
@@ -221,7 +223,7 @@ class _PersistedHorizontalSplitPaneState
                 }
               },
               onResizeEnd: (value) {
-                final sideData = value[widget.sideRegionIndex];
+                final sideData = value.first;
                 final reResolved = widget.resolve(
                   totalWidth: totalWidth,
                   sideWidth: sideData.extent.current,

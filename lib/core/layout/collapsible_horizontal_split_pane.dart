@@ -239,14 +239,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
       ),
     );
 
-    final children = _sideOnLeft
-        ? [sideContent, Expanded(child: mainPane)]
-        : [Expanded(child: mainPane), sideContent];
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(children: children),
-    );
+    return _besideMainPane(sideContent);
   }
 
   Widget _buildCollapsed(BuildContext context) {
@@ -260,15 +253,25 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
       onPress: () => onCollapsedChanged(false),
     );
 
-    final children = _sideOnLeft
-        ? [tab, Expanded(child: mainPane)]
-        : [Expanded(child: mainPane), tab];
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(children: children),
-    );
+    return _besideMainPane(tab);
   }
+
+  /// Puts [side] on its side of the screen without reordering the children, as
+  /// [PersistedHorizontalSplitPane] does.
+  Widget _besideMainPane(Widget side) => Directionality(
+    textDirection: _sideOnLeft ? TextDirection.ltr : TextDirection.rtl,
+    child: Row(
+      children: [
+        Directionality(textDirection: TextDirection.ltr, child: side),
+        Expanded(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: mainPane,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Compact, clearly-visible collapse button overlaid on the pane header chrome.

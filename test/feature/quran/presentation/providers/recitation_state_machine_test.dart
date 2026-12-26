@@ -385,6 +385,58 @@ void main() {
       expect(tick.state.currentAyah, 2);
     });
 
+    test('a range of one ayah does not move to the next ayah at its end', () {
+      const timeline = RecitationTimeline(
+        timing: SurahTiming(
+          surah: 1,
+          readId: 1,
+          ayat: [
+            AyahTiming(ayah: 1, startMs: 0, endMs: 5000),
+            AyahTiming(ayah: 2, startMs: 5000, endMs: 10000),
+          ],
+        ),
+        rangeStartAyah: 1,
+        rangeEndAyah: 1,
+      );
+      const playing = RecitationState(
+        status: RecitationStatus.playing,
+        reciter: _reciter,
+        moshaf: _moshaf,
+        surah: 1,
+        rangeFrom: AyahReference(surah: 1, ayah: 1),
+        rangeTo: AyahReference(surah: 1, ayah: 1),
+        segmentStartAyah: 1,
+        segmentEndAyah: 1,
+        currentAyah: 1,
+        position: Duration(milliseconds: 4900),
+        duration: Duration(milliseconds: 10000),
+        active: true,
+      );
+      final ended = _run(
+        playing,
+        const AudioPosition(Duration(milliseconds: 5010)),
+        timeline: timeline,
+      );
+      expect(ended.state.isEnded, isTrue);
+
+      // The player stops a moment later, and reports where.
+      final late = _run(
+        ended.state,
+        const AudioPosition(Duration(milliseconds: 5080)),
+        timeline: timeline,
+      );
+      expect(late.state, ended.state);
+      expect(late.effects, isEmpty);
+
+      final back = _run(
+        late.state,
+        const SkipAyahPrevious(),
+        timeline: timeline,
+      );
+      expect(back.state.currentAyah, 1);
+      expect(back.effects.whereType<SeekAudio>(), hasLength(1));
+    });
+
     test('Seek while ended transitions to paused when position > 0', () {
       final timeline = _timeline(
         ayat: const [AyahTiming(ayah: 1, startMs: 0, endMs: 5000)],

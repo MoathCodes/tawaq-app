@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_analysis_section.dart';
@@ -23,6 +23,7 @@ class TrendChart extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = FTheme.of(context);
     final l10n = context.l10n;
+    final textDirection = Directionality.of(context);
     final period = ref.watch(
       prayerAnalyticsSettingsProvider.select(
         (value) => value.value?.period ?? PrayerAnalyticsPeriod.weekly,
@@ -122,6 +123,7 @@ class TrendChart extends ConsumerWidget {
                         color: theme.colors.foreground,
                         fontWeight: FontWeight.w700,
                       ),
+                      textDirection: textDirection,
                       children: [
                         TextSpan(
                           text: '${l10n.total}: $total\n',
@@ -178,7 +180,11 @@ class TrendChart extends ConsumerWidget {
                   ),
                 ),
               ),
-              barGroups: groups,
+              // The chart always draws from the left, so Arabic needs the
+              // first day last.
+              barGroups: textDirection == TextDirection.rtl
+                  ? groups.reversed.toList()
+                  : groups,
             ),
           ),
         );
