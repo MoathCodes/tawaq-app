@@ -36,6 +36,12 @@ CHAPTERS = [
     (1302, 1005, 'ruqyah', 'الرقية الشرعية المتوسطة', None),
     (1301, 1006, 'ruqyah', 'الرقية الشرعية المطولة', None),
 ]
+# The Quran chapter of the book ends with duas its author worded after an ayah.
+# They are his words, so they are never shown or marked as Quran.
+ADAPTED = range(49, 54)
+# Left out because the source itself grades them weak. The app says so on the
+# chapter, and docs/content-sources.md names them.
+WEAK_RUQYAH = {171, 174}
 COUNTS = {'ثلاث': 3, 'أربع': 4, 'سبع': 7, 'مائة': 100}
 MARKS = re.compile(r'[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]')
 FOLD = str.maketrans('أإآٱىة', 'اااايه')
@@ -90,8 +96,21 @@ def ayat(*ranges):
     return 'QuranText[' + ','.join(f'({s}:{a}:{b})' for s, a, b in ranges) + ']'
 
 
+def numbered(data, numbers, key='number'):
+    """Every item of the book in its order, with those the research set aside."""
+    items = sorted(data['items'] + data['leftOut'], key=lambda item: item[key])
+    assert [item[key] for item in items] == list(numbers), 'items are missing'
+    return items
+
+
 def quran_duas(quran, items, paragraphs):
     for item in items:
+        if item['number'] in ADAPTED:
+            text, source = re.fullmatch(
+                r'\d+-\s*\(\((.+)\)\)\[\d+\]\.\s*\[\d+\]\s*(مقتبس من .+)',
+                paragraphs[item['sourceParagraph']]).groups()
+            yield 1001, item['number'], text, 1, source, None, plain(text)
+            continue
         surah = item['surah']
         start, end = item['ayahStart'], item['ayahEnd']
         printed = paragraphs[item['sourceParagraph']]
@@ -176,6 +195,11 @@ def ibn_uthaymeen(quran, items):
 
 def ruqyah(quran, items):
     for item in items:
+        if item['id'] in WEAK_RUQYAH:
+            assert item['grading'] == 'ضعيف'
+            assert not item['medium'] and not item['short']
+            continue
+        assert item['grading'] in ('قرآن', 'صحيح', 'حسن'), item['grading']
         ranges = [(r['surah'], r['ayahStart'], r['ayahEnd'])
                   for r in item.get('quran', [])]
         text = ayat(*ranges) if ranges else item['arabic'].strip()
@@ -196,11 +220,11 @@ def main():
     quran = Quran()
     paragraphs = {row['id']: row['original_text'].strip()
                   for row in load('raw/islamhouse/b1170_1.json')['data']}
-    ruqyah_items = load('ruqyah.json')['items']
+    ruqyah_items = numbered(load('ruqyah.json'), range(1, 193), key='id')
     rows = [
         *ibn_uthaymeen(quran, load('morning_evening_ibn_uthaymeen.json')['items']),
-        *quran_duas(quran, load('quran_duas.json')['items'], paragraphs),
-        *sunnah_duas(load('sunnah_duas.json')['items'], paragraphs),
+        *quran_duas(quran, numbered(load('quran_duas.json'), range(1, 54)), paragraphs),
+        *sunnah_duas(numbered(load('sunnah_duas.json'), range(54, 150)), paragraphs),
         *ruqyah(quran, ruqyah_items),
     ]
 

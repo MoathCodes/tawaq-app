@@ -46,6 +46,9 @@ enum FortressCollection {
 /// Chapter id of the user's own adhkar. Bundled chapter ids stay below it.
 const kOwnAdhkarChapterId = 2000;
 
+/// Chapter id of the longest ruqyah, the one chapter that is not whole.
+const kLongRuqyahChapterId = 1301;
+
 /// A chapter for browse and category cards.
 @immutable
 class FortressCategory {

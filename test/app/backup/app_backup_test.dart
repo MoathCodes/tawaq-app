@@ -375,6 +375,26 @@ void main() {
     expect(await contents(), once);
   });
 
+  test('a backup from before own adhkar and tasbih leaves both alone', () async {
+    await service().export(file, appVersion: _version);
+    await tamper(
+      (sections) => sections
+        ..remove(BackupSectionId.ownAdhkar)
+        ..remove(BackupSectionId.tasbihCounts),
+    );
+    await (await box<QuranNote>('quran_ayah_notes')).clear();
+    for (final mode in RestoreMode.values) {
+      final target = service();
+      final plan = await target.inspect(file);
+      expect(plan.countIn(BackupSectionId.ownAdhkar), isNull);
+      expect(plan.countAfter(BackupSectionId.ownAdhkar, mode), 1);
+      await target.restore(plan, mode, appVersion: _version);
+      expect((await box<OwnDhikr>(kOwnAdhkarBox)).values, [_dhikr(1, 'ذكري')]);
+      expect((await box<TasbihCount>(kTasbihCountsBox)).get('86'), _tasbih());
+      expect((await box<QuranNote>('quran_ayah_notes')).length, 2);
+    }
+  });
+
   group('a file that must be refused changes nothing', () {
     Future<void> expectRefused(BackupProblem problem) async {
       final before = await contents();
@@ -426,6 +446,11 @@ void main() {
     test('one changed word', () async {
       final text = await File(file).readAsString();
       await File(file).writeAsString(text.replaceFirst('Second', 'Secret'));
+      await expectRefused(BackupProblem.damaged);
+    });
+
+    test('a file without a section every backup has', () async {
+      await tamper((sections) => sections.remove(BackupSectionId.khatmahs));
       await expectRefused(BackupProblem.damaged);
     });
 

@@ -261,6 +261,16 @@ void main() {
     await tap(tester, l10n.fortressUndo);
     expect(row(), (count: 4, total: 4, day: 4, target: 33));
 
+    // Undo in the toast still works after leaving the page.
+    await tap(tester, l10n.fortressTasbihReset);
+    expect(row().count, 0);
+    app.router.go(kFortressPath);
+    await tester.pumpAndSettle();
+    expect(app.path, isNot(kTasbihPath));
+    await tap(tester, l10n.fortressUndo);
+    expect(row(), (count: 4, total: 4, day: 4, target: 33));
+    await tap(tester, l10n.fortressTasbih);
+
     // Tab reaches a button, which keeps its own Space.
     await tap(tester, l10n.fortressTasbihNoTarget);
     expect(row().target, 0);

@@ -25,7 +25,7 @@ The Fortress shows four collections beside Hisn al-Muslim. They are all in
 
 | Collection | Book and author | Source and version | Terms |
 | --- | --- | --- | --- |
-| Quranic duas (48) and Sunnah duas (92) | الدعاء من الكتاب والسنة, Sa'id ibn 'Ali ibn Wahf al-Qahtani | [IslamHouse book 1170](https://enc.islamhouse.com/en/books/1170/1), collected 2026-12-26 | None stated |
+| Quranic duas (53) and Sunnah duas (96) | الدعاء من الكتاب والسنة, Sa'id ibn 'Ali ibn Wahf al-Qahtani | [IslamHouse book 1170](https://enc.islamhouse.com/en/books/1170/1), collected 2026-12-26 | None stated |
 | Morning and evening adhkar (17) | الأذكار التي تقال صباحًا ومساءً, Muhammad ibn Salih al-Uthaymeen, dated 20-1-1418 AH | [IslamHouse book 12290](https://enc.islamhouse.com/en/books/12290/1), collected 2026-12-26 | None stated |
 | Ruqyah: long (190), medium (72) and short (33) | Khalid al-Juraisi | [muslimpack/Ruqayyah](https://github.com/muslimpack/Ruqayyah), commit 86a4b10 of 2026-11-20 | GPL-3.0 |
 
@@ -42,6 +42,11 @@ How the texts are handled:
   bundled Quran text.
 - Arabic text, references and gradings are copied as published. An item without
   a reference says so. In Ibn Uthaymeen's list that is 15 of 17 items.
+- Quranic duas 49 to 53 are the author's own wording after an ayah. They are
+  shown as his words, with his note that names the ayah.
+- The long ruqyah leaves out items 171 (al-Tirmidhi 2084) and 174 (Ibn Majah
+  1446), because the source grades them weak. The chapter says so in the app.
+  The build fails if any other item of these books is missing.
 - In Ibn Uthaymeen's list, one "(ثلاث مرات)،" stands between two adhkar. It is
   left out because the book does not say which one it belongs to.
 - No English translation of these collections is included. Its terms are unclear.

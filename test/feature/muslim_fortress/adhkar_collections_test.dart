@@ -47,8 +47,8 @@ void main() {
     expect(counts, {
       FortressCollection.hisn: 335,
       FortressCollection.ibnUthaymeen: 17,
-      FortressCollection.quranDuas: 48,
-      FortressCollection.sunnahDuas: 92,
+      FortressCollection.quranDuas: 53,
+      FortressCollection.sunnahDuas: 96,
       // The two shorter ruqyahs repeat items of the longest one.
       FortressCollection.ruqyah: 190 + 72 + 33,
       FortressCollection.own: 1,
@@ -81,6 +81,15 @@ void main() {
     expect(dua.text, startsWith('﴿'));
     expect(dua.text.trim(), endsWith('﴾'));
     expect(dua.source, contains('سورة البقرة'));
+  });
+
+  test('a dua the author worded after an ayah does not show as Quran', () {
+    for (final dua in repository.loadDuas(1001).skip(48)) {
+      expect(dua.text, startsWith('الل'));
+      expect(dua.text, isNot(contains('﴿')));
+      expect(dua.source, startsWith('مقتبس من سورة'));
+      expect(dua.grading, isNull);
+    }
   });
 
   test('search ignores marks and spelling on both sides, everywhere', () {

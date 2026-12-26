@@ -137,6 +137,11 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                         : '${category.collection.book(l10n)} · '
                               '${category.collection.author(l10n)}',
                   ),
+                  if (category.chapterId == kLongRuqyahChapterId)
+                    _FortressHeaderMeta(
+                      icon: FLucideIcons.info,
+                      label: l10n.fortressRuqyahLeftOut,
+                    ),
                 ],
               ),
             ],

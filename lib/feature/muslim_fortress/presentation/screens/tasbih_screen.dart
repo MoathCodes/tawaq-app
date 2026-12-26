@@ -47,7 +47,7 @@ class TasbihScreen extends ConsumerWidget {
     Future<void> choose(int current) async {
       final chosen = await showTasbihPhrasePicker(context, selected: current);
       if (chosen == null || !context.mounted) return;
-      await _save(context, ref, (store) => store.select(chosen));
+      await _save(context, (store) => store.select(chosen));
     }
 
     return PageKeys(
@@ -119,12 +119,12 @@ class TasbihScreen extends ConsumerWidget {
 /// Runs [change] and reports it when the disk refuses it.
 Future<bool> _save(
   BuildContext context,
-  WidgetRef ref,
   Future<void> Function(TasbihCountsStore) change,
 ) async {
-  final log = ref.read(loggerProvider);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final log = container.read(loggerProvider);
   try {
-    await change(ref.read(tasbihCountsStoreProvider.notifier));
+    await change(container.read(tasbihCountsStoreProvider.notifier));
     return true;
   } on Object catch (error, stack) {
     log.e('Saving a tasbih count failed', error: error, stackTrace: stack);
@@ -168,7 +168,7 @@ class _TasbihCounter extends HookConsumerWidget {
     // Space and Enter count again after any other control was used.
     Future<bool> run(Future<void> Function(TasbihCountsStore) change) {
       dial.requestFocus();
-      return _save(context, ref, change);
+      return _save(context, change);
     }
 
     void countOnce() {
@@ -180,19 +180,23 @@ class _TasbihCounter extends HookConsumerWidget {
 
     Future<void> reset() async {
       final cleared = count;
+      // The toast stays when the user leaves this page.
+      final host = Navigator.of(context).context;
       final done = await run((store) => store.reset(id));
-      if (!done || !context.mounted) return;
+      if (!done || !host.mounted) return;
       showFToast(
-        context: context,
+        context: host,
         icon: const Icon(FLucideIcons.rotateCcw),
-        title: Text(context.l10n.fortressTasbihResetDone),
+        title: Text(host.l10n.fortressTasbihResetDone),
         suffixBuilder: (_, entry) => FButton(
           variant: .outline,
           onPress: () {
             entry.dismiss();
-            unawaited(run((store) => store.restore(id, cleared)));
+            if (context.mounted) dial.requestFocus();
+            if (!host.mounted) return;
+            unawaited(_save(host, (store) => store.restore(id, cleared)));
           },
-          child: Text(context.l10n.fortressUndo),
+          child: Text(host.l10n.fortressUndo),
         ),
       );
     }

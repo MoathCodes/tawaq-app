@@ -4172,6 +4172,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressAuthorJuraisi => 'خالد الجريسي';
 
   @override
+  String get fortressRuqyahLeftOut => 'دون دعاءين حكم عليهما المصدر بالضعف';
+
+  @override
   String get fortressHisnTab => 'الحصن';
 
   @override

@@ -27,8 +27,8 @@ class RestorePlan {
   final Map<BackupSectionId, BackupItems> _current;
   final Map<BackupSectionId, BackupItems> _merged;
 
-  /// Items the file holds in [id].
-  int countIn(BackupSectionId id) => document.sections[id]!.length;
+  /// Items the file holds in [id], or null if it was made before [id] existed.
+  int? countIn(BackupSectionId id) => document.sections[id]?.length;
 
   /// Items stored on this computer in [id].
   int countHere(BackupSectionId id) => _current[id]!.length;
@@ -36,7 +36,7 @@ class RestorePlan {
   /// Items stored in [id] once this file is restored with [mode].
   int countAfter(BackupSectionId id, RestoreMode mode) => switch (mode) {
     RestoreMode.merge => _merged[id]!.length,
-    RestoreMode.replace => countIn(id),
+    RestoreMode.replace => countIn(id) ?? countHere(id),
   };
 }
 
@@ -150,15 +150,20 @@ class BackupService {
     final current = <BackupSectionId, BackupItems>{};
     final merged = <BackupSectionId, BackupItems>{};
     for (final section in sections) {
-      final incoming = document.sections[section.id]!;
+      final here = await section.read();
+      final incoming = document.sections[section.id];
+      current[section.id] = here;
+      if (incoming == null) {
+        merged[section.id] = here;
+        continue;
+      }
       try {
         section.validate(incoming);
       } on Object {
         // Model decoders throw many error types for wrong shapes.
         throw const BackupFileException(BackupProblem.damaged);
       }
-      current[section.id] = await section.read();
-      merged[section.id] = section.merge(current[section.id]!, incoming);
+      merged[section.id] = section.merge(here, incoming);
     }
     return RestorePlan._(document: document, current: current, merged: merged);
   }
@@ -175,13 +180,14 @@ class BackupService {
     final before = await snapshot(appVersion: appVersion);
     final target = {
       for (final section in sections)
-        section.id: switch (mode) {
-          RestoreMode.replace => plan.document.sections[section.id]!,
-          RestoreMode.merge => section.merge(
-            before.sections[section.id]!,
-            plan.document.sections[section.id]!,
-          ),
-        },
+        if (plan.document.sections[section.id] case final incoming?)
+          section.id: switch (mode) {
+            RestoreMode.replace => incoming,
+            RestoreMode.merge => section.merge(
+              before.sections[section.id]!,
+              incoming,
+            ),
+          },
     };
     await directory.create(recursive: true);
     final safetyCopy = File(
@@ -244,7 +250,8 @@ class BackupService {
     Map<BackupSectionId, BackupItems>? unchangedFrom,
   ) async {
     for (final section in sections) {
-      final items = target[section.id]!;
+      final items = target[section.id];
+      if (items == null) continue;
       final stored = unchangedFrom?[section.id];
       if (stored != null && jsonEncode(stored) == jsonEncode(items)) continue;
       await section.write(items);

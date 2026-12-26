@@ -206,8 +206,8 @@ void main() {
         ],
         [
           ('ibnUthaymeen', 1201, 17),
-          ('quranDuas', 1001, 48),
-          ('sunnahDuas', 1101, 92),
+          ('quranDuas', 1001, 53),
+          ('sunnahDuas', 1101, 96),
           ('ruqyah', 1303, 33),
           ('ruqyah', 1302, 72),
           ('ruqyah', 1301, 190),
@@ -232,7 +232,8 @@ void main() {
     });
 
     test('Quran duas show the words of the bundled Quran', () {
-      final items = client.contents.byTitleId(1001);
+      // The last five are the author's own words, after an ayah.
+      final items = client.contents.byTitleId(1001).take(48);
       for (final item in items) {
         // The database holds a place in the Quran, never its text.
         expect(item.rawContent, matches(r'^Quran(Text|Words)\[[\d:(),-]+\]$'));

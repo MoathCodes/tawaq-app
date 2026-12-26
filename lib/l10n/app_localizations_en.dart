@@ -4077,6 +4077,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressAuthorJuraisi => 'Khalid al-Juraisi';
 
   @override
+  String get fortressRuqyahLeftOut => 'Without two duas its source grades weak';
+
+  @override
   String get fortressHisnTab => 'Hisn';
 
   @override

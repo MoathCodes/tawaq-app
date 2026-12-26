@@ -6960,6 +6960,12 @@ abstract class AppLocalizations {
   /// **'Khalid al-Juraisi'**
   String get fortressAuthorJuraisi;
 
+  /// No description provided for @fortressRuqyahLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Without two duas its source grades weak'**
+  String get fortressRuqyahLeftOut;
+
   /// No description provided for @fortressHisnTab.
   ///
   /// In en, this message translates to:
