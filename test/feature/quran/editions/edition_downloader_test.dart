@@ -179,7 +179,10 @@ void main() {
     publisher.builtAt = '2026-02-02T00:00:00+00:00';
     final library = container.read(editionLibraryProvider.notifier)
       ..download(_mujahid);
-    await library.remove(_mujahid);
+    final removing = library.remove(_mujahid);
+    // Pressing Update again before the deletion is done starts nothing.
+    library.download(_mujahid);
+    await removing;
     await Future<void>.delayed(const Duration(seconds: 2));
     expect(files(), isEmpty);
     expect(state().installed, isEmpty);

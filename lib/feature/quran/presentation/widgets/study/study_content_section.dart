@@ -323,17 +323,23 @@ class TranslationCredit extends ConsumerWidget {
     final version = source.publisher == .quranEnc
         ? ref.watch(editionVersionProvider(source)).value
         : null;
-    return Text(
-      [
-        ?source.credit(isArabic: context.isArabic),
-        [
-          l10n.editionPublisher(source.publisher),
-          if (version != null) l10n.editionVersion(version),
-        ].join(' · '),
-      ].join('\n'),
-      style: context.theme.typography.body.xs.copyWith(
-        color: context.theme.colors.mutedForeground,
-      ),
+    final style = context.theme.typography.body.xs.copyWith(
+      color: context.theme.colors.mutedForeground,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        if (source.credit(isArabic: context.isArabic) case final credit?)
+          Text(credit, style: style),
+        Text(
+          [
+            l10n.editionPublisher(source.publisher),
+            if (version != null) l10n.editionVersion(version),
+          ].join(' · '),
+          style: style,
+        ),
+      ],
     );
   }
 }
