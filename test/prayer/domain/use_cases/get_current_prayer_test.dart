@@ -36,6 +36,7 @@ PrayerDayTimeline _buildTimeline({
       yesterdaysSunnahTimes.lastThirdOfTheNight,
       location,
     ),
+    fajrTomorrow: TZDateTime.from(todaysPrayerTimes.fajrAfter, location),
   );
 }
 

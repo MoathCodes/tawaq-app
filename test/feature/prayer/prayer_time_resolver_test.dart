@@ -35,22 +35,17 @@ PrayerDaySnapshot _buildSnapshot({
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
-    middleOfNightToday: TZDateTime.from(
-      todaySunnah.middleOfTheNight,
-      location,
-    ),
+    middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(
       yesterdaySunnah.middleOfTheNight,
       location,
     ),
-    lastThirdToday: TZDateTime.from(
-      todaySunnah.lastThirdOfTheNight,
-      location,
-    ),
+    lastThirdToday: TZDateTime.from(todaySunnah.lastThirdOfTheNight, location),
     lastThirdYesterday: TZDateTime.from(
       yesterdaySunnah.lastThirdOfTheNight,
       location,
     ),
+    fajrTomorrow: TZDateTime.from(today.fajrAfter, location),
   );
 
   return PrayerDaySnapshot(
@@ -78,10 +73,7 @@ void main() {
       );
 
       expect(
-        resolveSunnahTime(
-          prayer: Prayer.ishaBefore,
-          snapshot: snapshot,
-        ),
+        resolveSunnahTime(prayer: Prayer.ishaBefore, snapshot: snapshot),
         snapshot.timeline.lastThirdYesterday,
       );
     });
@@ -94,10 +86,7 @@ void main() {
       );
 
       expect(
-        resolveSunnahTime(
-          prayer: Prayer.fajrAfter,
-          snapshot: snapshot,
-        ),
+        resolveSunnahTime(prayer: Prayer.fajrAfter, snapshot: snapshot),
         snapshot.timeline.middleOfNightYesterday,
       );
     });
@@ -133,10 +122,7 @@ void main() {
       );
 
       expect(
-        resolveSunnahTime(
-          prayer: Prayer.fajrAfter,
-          snapshot: snapshot,
-        ),
+        resolveSunnahTime(prayer: Prayer.fajrAfter, snapshot: snapshot),
         snapshot.timeline.middleOfNightToday,
       );
     });

@@ -39,22 +39,17 @@ PrayerDaySnapshot _buildSnapshot({
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
-    middleOfNightToday: TZDateTime.from(
-      todaySunnah.middleOfTheNight,
-      location,
-    ),
+    middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(
       yesterdaySunnah.middleOfTheNight,
       location,
     ),
-    lastThirdToday: TZDateTime.from(
-      todaySunnah.lastThirdOfTheNight,
-      location,
-    ),
+    lastThirdToday: TZDateTime.from(todaySunnah.lastThirdOfTheNight, location),
     lastThirdYesterday: TZDateTime.from(
       yesterdaySunnah.lastThirdOfTheNight,
       location,
     ),
+    fajrTomorrow: TZDateTime.from(today.fajrAfter, location),
   );
 
   return PrayerDaySnapshot(
@@ -75,17 +70,11 @@ void main() {
 
   group('scheduleAlertModeFromJson', () {
     test('migrates legacy int 0 to off', () {
-      expect(
-        scheduleAlertModeFromJson(0),
-        ScheduleAlertMode.off,
-      );
+      expect(scheduleAlertModeFromJson(0), ScheduleAlertMode.off);
     });
 
     test('migrates legacy int 1 to sound', () {
-      expect(
-        scheduleAlertModeFromJson(1),
-        ScheduleAlertMode.sound,
-      );
+      expect(scheduleAlertModeFromJson(1), ScheduleAlertMode.sound);
     });
 
     test('parses string modes', () {
@@ -149,11 +138,7 @@ void main() {
         ScheduleAlertMode.notifyOnly,
       );
       expect(
-        adhanSettingsModeFor(
-          settings,
-          PrayerAlertKind.iqamah,
-          Prayer.dhuhr,
-        ),
+        adhanSettingsModeFor(settings, PrayerAlertKind.iqamah, Prayer.dhuhr),
         ScheduleAlertMode.sound,
       );
     });
@@ -206,7 +191,10 @@ void main() {
       );
 
       final iqamahTarget = targets.singleWhere(
-        (t) => t.kind == PrayerAlertKind.iqamah && t.prayer == Prayer.dhuhr,
+        (t) =>
+            t.kind == PrayerAlertKind.iqamah &&
+            t.prayer == Prayer.dhuhr &&
+            t.prayerDayKey == 20260609,
       );
 
       expect(
@@ -234,7 +222,10 @@ void main() {
       );
 
       final iqamahTarget = targets.singleWhere(
-        (t) => t.kind == PrayerAlertKind.iqamah && t.prayer == Prayer.maghrib,
+        (t) =>
+            t.kind == PrayerAlertKind.iqamah &&
+            t.prayer == Prayer.maghrib &&
+            t.prayerDayKey == 20260609,
       );
 
       expect(iqamahTarget.windowEnd, isNull);
@@ -254,10 +245,7 @@ void main() {
         prayerSettings: prayerSettings,
       );
 
-      expect(
-        targets.where((t) => t.kind == PrayerAlertKind.iqamah),
-        isEmpty,
-      );
+      expect(targets.where((t) => t.kind == PrayerAlertKind.iqamah), isEmpty);
     });
   });
 
@@ -349,32 +337,6 @@ void main() {
       );
 
       expect(delivery.hasAnyEffect, isFalse);
-    });
-  });
-
-  group('prayerAlertFireDedupeKey', () {
-    test('includes kind and prayer', () {
-      final location = getLocation('Asia/Riyadh');
-      final key = prayerAlertFireDedupeKey(
-        now: TZDateTime(location, 2026, 6, 9, 12),
-        kind: PrayerAlertKind.iqamah,
-        prayer: Prayer.dhuhr,
-        location: location,
-      );
-
-      expect(key, '20260609-iqamah-dhuhr');
-    });
-
-    test('adhan dedupe key format', () {
-      final location = getLocation('Asia/Riyadh');
-      final key = prayerAlertFireDedupeKey(
-        now: TZDateTime(location, 2026, 6, 9, 12),
-        kind: PrayerAlertKind.adhan,
-        prayer: Prayer.fajr,
-        location: location,
-      );
-
-      expect(key, '20260609-adhan-fajr');
     });
   });
 }

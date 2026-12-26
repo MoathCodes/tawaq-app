@@ -141,7 +141,7 @@ Prayer getCurrentPrayer({
       timeline.ishaToday,
       tMiddle,
       tLastThird,
-      timeline.fajrToday.add(const Duration(days: 1)),
+      timeline.fajrTomorrow,
     ];
     labels = const [
       Prayer.isha,
@@ -166,7 +166,7 @@ Prayer getCurrentPrayer({
       timeline.ishaToday,
       tMiddle,
       tLastThird,
-      timeline.fajrToday.add(const Duration(days: 1)),
+      timeline.fajrTomorrow,
     ];
     labels = const [
       Prayer.fajr,
@@ -265,7 +265,9 @@ PrayerCardDecision computePrayerCardDecisionFromParts({
   );
 
   if (!nextRef.isAfter(currentRef)) {
-    nextRef = nextRef.add(const Duration(days: 1));
+    nextRef = orderedPrayers[nextIdx] == Prayer.fajr
+        ? timeline.fajrTomorrow
+        : nextRef.add(const Duration(days: 1));
   }
   if (currentTime.isBefore(currentRef)) currentRef = currentTime;
 
@@ -303,10 +305,8 @@ bool isScheduleRowCurrent({
 /// Next obligatory prayer after [currentPrayer] in the schedule list.
 Prayer? scheduleNextPrayer(Prayer currentPrayer) {
   final currentIdx = kObligatoryPrayers.indexWhere(
-    (prayer) => isScheduleRowCurrent(
-      rowPrayer: prayer,
-      currentPrayer: currentPrayer,
-    ),
+    (prayer) =>
+        isScheduleRowCurrent(rowPrayer: prayer, currentPrayer: currentPrayer),
   );
   if (currentIdx == -1 || currentIdx + 1 >= kObligatoryPrayers.length) {
     return null;
@@ -316,7 +316,7 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
 
 /// Next upcoming obligatory adhan after [snapshot.now].
 ///
-/// After Isha, wraps to tomorrow's Fajr (today's Fajr plus one day).
+/// After Isha, wraps to tomorrow's Fajr.
 ({Prayer prayer, DateTime adhanTime})? resolveNextAdhanGlance(
   PrayerDaySnapshot snapshot,
 ) {
@@ -328,10 +328,7 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
     (prayer: Prayer.asr, adhanTime: timeline.asrToday),
     (prayer: Prayer.maghrib, adhanTime: timeline.maghribToday),
     (prayer: Prayer.isha, adhanTime: timeline.ishaToday),
-    (
-      prayer: Prayer.fajr,
-      adhanTime: timeline.fajrToday.add(const Duration(days: 1)),
-    ),
+    (prayer: Prayer.fajr, adhanTime: timeline.fajrTomorrow),
   ];
 
   for (final candidate in candidates) {

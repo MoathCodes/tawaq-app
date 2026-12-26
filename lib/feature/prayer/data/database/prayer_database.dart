@@ -5,7 +5,6 @@ import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
-import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_history_migration.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
@@ -84,14 +83,14 @@ class PrayerDatabase {
     await _box.delete(id);
   }
 
-  /// Deletes all completions for [prayer] on [date]'s calendar day.
-  Future<void> deleteCompletionForPrayerOnDate(
+  /// Deletes all completions for [prayer] on [dayKey].
+  Future<void> deleteCompletionForPrayerOnDay(
     Prayer prayer,
-    DateTime date,
+    int dayKey,
     Location location,
   ) async {
     await ready;
-    final keys = await _findAllMatchingKeys(prayer, date, location);
+    final keys = await _findAllMatchingKeys(prayer, dayKey, location);
     for (final key in keys) {
       await _box.delete(key);
     }
@@ -104,36 +103,21 @@ class PrayerDatabase {
     return values.toList();
   }
 
-  /// Returns the earliest logged completion time, if any.
-  Future<DateTime?> getEarliestCompletionTime() async {
-    await ready;
-    final values = await _box.getAllValues();
-    if (values.isEmpty) return null;
-
-    var earliest = values.first.completionTime;
-    for (final completion in values) {
-      if (completion.completionTime.isBefore(earliest)) {
-        earliest = completion.completionTime;
-      }
-    }
-    return earliest;
-  }
-
   /// Returns a prayer completion by its ID.
   Future<PrayerCompletion?> getCompletionById(int id) async {
     await ready;
     return _box.get(id);
   }
 
-  /// Returns deduped completions for a calendar day in [location].
-  Future<List<PrayerCompletion>> getCompletionsForDate(
-    DateTime date,
+  /// Returns deduped completions for a calendar day (`yyyymmdd`).
+  Future<List<PrayerCompletion>> getCompletionsForDay(
+    int dayKey,
     Location location,
   ) async {
     await ready;
-    final completions = await _box.getValuesWhere((value) {
-      return value.completionTime.isSameCalendarDay(date, location);
-    });
+    final completions = await _box.getValuesWhere(
+      (value) => recordedDayKey(value, location) == dayKey,
+    );
 
     return dedupeCompletions(completions.toList(), location);
   }
@@ -146,9 +130,10 @@ class PrayerDatabase {
     Location location,
   ) async {
     await ready;
+    final dayKey = recordedDayKey(completion, location);
     final matchingKeys = await _findAllMatchingKeys(
       completion.prayer,
-      completion.completionTime,
+      dayKey,
       location,
     );
 
@@ -164,7 +149,7 @@ class PrayerDatabase {
         existingRows,
         prayer: completion.prayer,
         location: location,
-        day: completion.completionTime,
+        dayKey: dayKey,
       );
       final canonicalId = canonical?.id ?? matchingKeys.first;
       await _box.put(
@@ -233,7 +218,7 @@ class PrayerDatabase {
 
   Future<List<int>> _findAllMatchingKeys(
     Prayer prayer,
-    DateTime date,
+    int dayKey,
     Location location,
   ) async {
     final keys = await _box.getAllKeys();
@@ -242,7 +227,7 @@ class PrayerDatabase {
       final value = await _box.get(key);
       if (value != null &&
           value.prayer == prayer &&
-          value.completionTime.isSameCalendarDay(date, location)) {
+          recordedDayKey(value, location) == dayKey) {
         matches.add(key);
       }
     }

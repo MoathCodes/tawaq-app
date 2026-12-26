@@ -4,6 +4,7 @@ import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -14,8 +15,15 @@ Future<bool> isDayFullyComplete(
   Location location,
   DateTime date,
 ) async {
-  final completions = await database.getCompletionsForDate(date, location);
-  final statuses = mapPrayerStatuses(completions, location, date);
+  final completions = await database.getCompletionsForDay(
+    calendarDayKeyFromDate(date),
+    location,
+  );
+  final statuses = mapPrayerStatuses(
+    completions,
+    location,
+    calendarDayKeyFromDate(date),
+  );
   return kObligatoryPrayers.every((prayer) {
     final status = statuses[prayer] ?? CompletionStatus.none;
     return status != CompletionStatus.none && status != CompletionStatus.missed;
@@ -232,7 +240,7 @@ void main() {
       });
     });
 
-    group('getCompletionsForDate', () {
+    group('getCompletionsForDay', () {
       test('returns only completions for specified date', () async {
         await db.insertOrUpdateCompletion(
           PrayerCompletion(
@@ -262,10 +270,7 @@ void main() {
           location,
         );
 
-        final result = await db.getCompletionsForDate(
-          DateTime(2024, 5, 15),
-          location,
-        );
+        final result = await db.getCompletionsForDay(20240515, location);
 
         expect(result, hasLength(2));
         expect(result.every((c) => c.completionTime.day == 15), isTrue);
@@ -289,10 +294,7 @@ void main() {
             mecca,
           );
 
-          final result = await db.getCompletionsForDate(
-            DateTime(2024, 6, 5),
-            mecca,
-          );
+          final result = await db.getCompletionsForDay(20240605, mecca);
 
           expect(result, hasLength(1));
         },
@@ -309,10 +311,7 @@ void main() {
           location,
         );
 
-        final result = await db.getCompletionsForDate(
-          DateTime(2024, 5, 20),
-          location,
-        );
+        final result = await db.getCompletionsForDay(20240520, location);
 
         expect(result, isEmpty);
       });

@@ -45,11 +45,19 @@ abstract class PrayerCompletion with _$PrayerCompletion {
     /// The prayer that was completed.
     required Prayer prayer,
 
-    /// The time the prayer was completed.
+    /// Midnight of the completed day in the zone it was recorded in.
+    ///
+    /// Read the day through `recordedDayKey`: this instant names a different
+    /// calendar day once the prayer timezone changes.
     required DateTime completionTime,
 
     /// The status of the prayer completion.
     required CompletionStatus status,
+
+    /// Completed calendar day (`yyyymmdd`). Null on rows written before 1.0.
+    // Omitted when null so prepared history backups keep their exact shape.
+    // ignore: invalid_annotation_target
+    @JsonKey(includeIfNull: false) int? dayKey,
   }) = _PrayerCompletion;
 
   /// Creates a new instance of [PrayerCompletion] from a JSON object.

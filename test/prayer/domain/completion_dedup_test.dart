@@ -2,6 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart';
 
@@ -36,7 +37,7 @@ void main() {
         rows,
         prayer: Prayer.fajr,
         location: location,
-        day: day,
+        dayKey: calendarDayKeyFromDate(day),
       );
 
       expect(canonical?.id, 3);
@@ -68,10 +69,7 @@ void main() {
       final deduped = dedupeCompletions(rows, location);
 
       expect(deduped, hasLength(2));
-      expect(
-        deduped.singleWhere((c) => c.prayer == Prayer.fajr).id,
-        2,
-      );
+      expect(deduped.singleWhere((c) => c.prayer == Prayer.fajr).id, 2);
     });
 
     test('mapPrayerStatuses returns canonical statuses', () {
@@ -90,7 +88,11 @@ void main() {
         ),
       ];
 
-      final statuses = mapPrayerStatuses(rows, location, day);
+      final statuses = mapPrayerStatuses(
+        rows,
+        location,
+        calendarDayKeyFromDate(day),
+      );
 
       expect(statuses[Prayer.fajr], CompletionStatus.jamaah);
       expect(statuses[Prayer.dhuhr], CompletionStatus.none);
