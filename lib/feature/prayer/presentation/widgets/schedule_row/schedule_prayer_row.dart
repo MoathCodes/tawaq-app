@@ -41,11 +41,13 @@ String? _computePrayerRelativeTime({
   required CompletionStatus? status,
   required AppLocalizations l10n,
 }) {
-  if (isCurrentPrayer) {
+  final isFuture = prayerTime.isAfter(now);
+  // From sunrise to Dhuhr, and from midnight to Fajr, the highlighted row is
+  // the prayer to come.
+  if (isCurrentPrayer && !isFuture) {
     return l10n.currentPrayer;
   }
 
-  final isFuture = prayerTime.isAfter(now);
   final difference = now.difference(prayerTime).abs();
   final hours = difference.inHours;
   final totalMinutes = difference.inMinutes;
