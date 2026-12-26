@@ -22,7 +22,7 @@ def fixture():
             'distribution_policy_approved': True,
             'platforms': {name: {'os': 'fixture OS', 'evidence': 'fixture evidence', 'passed': True,
                                 'scenarios': {f'RC-{i:02}': 'passed' for i in range(1, 17)}} for name in PLATFORMS},
-            'artifacts': [{'name': name, 'sha256': 'b' * 64, 'url': 'https://example.invalid/' + name} for name in names]}
+            'artifacts': [{'name': name, 'sha256': 'b' * 64} for name in names]}
 
 
 class GateTests(unittest.TestCase):

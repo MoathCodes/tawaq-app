@@ -8,6 +8,9 @@ VERSION=$(grep '^version:' "$ROOT/pubspec.yaml" | head -n1 | sed 's/version: //'
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 PKG_NAME="tawaq"
 ARCH="amd64"
+# A tilde sorts before nothing, so 1.0.0~beta.9 is older than 1.0.0. The epoch
+# puts every version after beta.8, which was published as 1.0.0-beta.8.
+DEB_VERSION="1:${VERSION/-/\~}-${BUILD_NUMBER}"
 DEB_NAME="${PKG_NAME}_${VERSION}-${BUILD_NUMBER}_${ARCH}.deb"
 
 STAGING="$ROOT/dist/deb-staging"
@@ -50,11 +53,11 @@ done
 mkdir -p "$STAGING/DEBIAN"
 cat > "$STAGING/DEBIAN/control" <<EOF
 Package: $PKG_NAME
-Version: ${VERSION}-${BUILD_NUMBER}
+Version: ${DEB_VERSION}
 Section: utils
 Priority: optional
 Architecture: $ARCH
-Depends: libgtk-3-0, libdbusmenu-gtk3-4, libnotify4, mpv
+Depends: libc6 (>= 2.38), libgtk-3-0t64 | libgtk-3-0, libdbusmenu-gtk3-4, libnotify4, libasound2t64 | libasound2, libpulse0, libpipewire-0.3-0t64 | libpipewire-0.3-0
 Maintainer: Moath <moath@moathdev.me>
 Description: Tawaq — Prayer times, Quran, Hadith, and Athkar
  An all-in-one Islamic desktop companion with prayer times,
