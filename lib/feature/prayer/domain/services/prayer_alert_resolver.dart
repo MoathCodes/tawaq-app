@@ -6,8 +6,6 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/schedule_alert_mode.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
-import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
-import 'package:timezone/timezone.dart';
 
 /// A schedulable prayer alert event.
 class PrayerAlertTarget {
@@ -15,6 +13,7 @@ class PrayerAlertTarget {
   const new({
     required this.kind,
     required this.prayer,
+    required this.prayerDayKey,
     required this.scheduledTime,
     this.windowEnd,
   });
@@ -24,6 +23,10 @@ class PrayerAlertTarget {
 
   /// Prayer this alert belongs to.
   final Prayer prayer;
+
+  /// Calendar day (`yyyymmdd`) whose schedule this alert belongs to. Differs
+  /// from the day of [scheduledTime] when isha falls after midnight.
+  final int prayerDayKey;
 
   /// Local scheduled time for the event.
   final DateTime scheduledTime;
@@ -72,58 +75,102 @@ List<PrayerAlertTarget> scheduledPrayerAlertTargets({
 }) {
   final targets = <PrayerAlertTarget>[];
   final location = snapshot.location;
+  final timeline = snapshot.timeline;
 
-  DateTime adhanTime(Prayer prayer) =>
-      snapshot.today.getTimesForPrayer(prayer, location);
+  void addAdhanAndIqamah({
+    required Prayer prayer,
+    required int prayerDayKey,
+    required DateTime scheduled,
+    DateTime? nextAdhan,
+  }) {
+    // Under the middle-of-the-night rule isha or its iqamah can meet fajr.
+    // Neither is announced once fajr has begun.
+    bool meetsFajr(DateTime alertTime) =>
+        prayer == Prayer.isha &&
+        nextAdhan != null &&
+        !alertTime.isBefore(nextAdhan);
 
-  for (var i = 0; i < obligatoryAlertPrayers.length; i++) {
-    final prayer = obligatoryAlertPrayers[i];
-    final scheduled = adhanTime(prayer);
-    // Cap the catch-up at the next obligatory prayer's onset; isha (the last)
-    // has no same-day boundary, so it relies on the flat window only.
-    final nextAdhan = i + 1 < obligatoryAlertPrayers.length
-        ? adhanTime(obligatoryAlertPrayers[i + 1])
-        : null;
+    if (meetsFajr(scheduled)) return;
 
-    targets.add(
-      PrayerAlertTarget(
-        kind: PrayerAlertKind.adhan,
-        prayer: prayer,
-        scheduledTime: scheduled,
-        windowEnd: nextAdhan,
-      ),
-    );
+    // Cap the catch-up at the next obligatory prayer's onset, unless the alert
+    // itself falls at or after it, as a long iqamah offset can. That one keeps
+    // the flat catch-up window.
+    PrayerAlertTarget target(PrayerAlertKind kind, DateTime alertTime) =>
+        PrayerAlertTarget(
+          kind: kind,
+          prayer: prayer,
+          prayerDayKey: prayerDayKey,
+          scheduledTime: alertTime,
+          windowEnd: nextAdhan != null && alertTime.isBefore(nextAdhan)
+              ? nextAdhan
+              : null,
+        );
 
+    targets.add(target(PrayerAlertKind.adhan, scheduled));
     final iqamahMinutes = prayerSettings.iqamahSettings[prayer] ?? 0;
-    if (iqamahMinutes > 0) {
-      final iqamahTime = scheduled.add(Duration(minutes: iqamahMinutes));
-      // If iqamah falls at/after the next obligatory onset, drop the next-adhan
-      // cutoff so the flat catch-up window can still deliver it.
-      final iqamahWindowEnd =
-          nextAdhan != null && iqamahTime.isBefore(nextAdhan)
-          ? nextAdhan
-          : null;
+    final iqamah = scheduled.add(Duration(minutes: iqamahMinutes));
+    if (iqamahMinutes > 0 && !meetsFajr(iqamah)) {
+      targets.add(target(PrayerAlertKind.iqamah, iqamah));
+    }
+  }
+
+  // Both schedules stay watchable. Yesterday's isha (at high latitudes also its
+  // maghrib), its iqamah and its night times can land after midnight, while
+  // today's middle of the night can land before it. Times already past never
+  // fire, because a crossing needs an earlier tick.
+  for (final (times, middleOfNight, lastThird, nextFajr) in [
+    (
+      snapshot.yesterday,
+      timeline.middleOfNightYesterday,
+      timeline.lastThirdYesterday,
+      timeline.fajrToday,
+    ),
+    (
+      snapshot.today,
+      timeline.middleOfNightToday,
+      timeline.lastThirdToday,
+      timeline.fajrTomorrow,
+    ),
+  ]) {
+    final prayerDayKey = completionDayKey(times.date, location);
+    for (var i = 0; i < obligatoryAlertPrayers.length; i++) {
+      final prayer = obligatoryAlertPrayers[i];
+      final scheduled = times.getTimesForPrayer(prayer, location);
+      addAdhanAndIqamah(
+        prayer: prayer,
+        prayerDayKey: prayerDayKey,
+        scheduled: scheduled,
+        nextAdhan: i + 1 < obligatoryAlertPrayers.length
+            ? times.getTimesForPrayer(obligatoryAlertPrayers[i + 1], location)
+            : nextFajr,
+      );
+    }
+
+    for (final prayer in sunnahAlertPrayers) {
       targets.add(
         PrayerAlertTarget(
-          kind: PrayerAlertKind.iqamah,
+          kind: PrayerAlertKind.sunnah,
           prayer: prayer,
-          scheduledTime: iqamahTime,
-          windowEnd: iqamahWindowEnd,
+          prayerDayKey: prayerDayKey,
+          scheduledTime: switch (prayer) {
+            Prayer.fajrAfter => middleOfNight,
+            Prayer.ishaBefore => lastThird,
+            _ => times.getTimesForPrayer(prayer, location),
+          },
         ),
       );
     }
   }
 
-  for (final prayer in sunnahAlertPrayers) {
-    targets.add(
-      PrayerAlertTarget(
-        kind: PrayerAlertKind.sunnah,
-        prayer: prayer,
-        scheduledTime: resolveSunnahTime(
-          prayer: prayer,
-          snapshot: snapshot,
-        ),
-      ),
+  // Near the polar circle tomorrow's fajr can fall before midnight, while its
+  // own schedule is loaded only at midnight.
+  final fajrTomorrow = timeline.fajrTomorrow;
+  final todayKey = completionDayKey(snapshot.today.date, location);
+  if (completionDayKey(fajrTomorrow, location) == todayKey) {
+    addAdhanAndIqamah(
+      prayer: Prayer.fajr,
+      prayerDayKey: nextCalendarDayKey(todayKey),
+      scheduled: fajrTomorrow,
     );
   }
 
@@ -163,12 +210,11 @@ PrayerAlertDelivery resolvePrayerAlertDelivery({
   );
 }
 
-/// Dedupe key for a fired alert on [now]'s calendar day in [location].
-String prayerAlertFireDedupeKey({
-  required DateTime now,
-  required PrayerAlertKind kind,
-  required Prayer prayer,
-  required Location location,
-}) {
-  return '${completionDayKey(now, location)}-${kind.name}-${prayer.name}';
-}
+/// Identity of one alert, stable when settings move its scheduled time.
+({int prayerDayKey, PrayerAlertKind kind, Prayer prayer}) prayerAlertFireKey(
+  PrayerAlertTarget target,
+) => (
+  prayerDayKey: target.prayerDayKey,
+  kind: target.kind,
+  prayer: target.prayer,
+);

@@ -51,8 +51,9 @@ String noteTimeLabel(AppLocalizations l10n, DateTime when, {DateTime? now}) {
   final whenLocal = when.toLocal();
   final currentLocal = current.toLocal();
 
-  final whenDay = DateTime(whenLocal.year, whenLocal.month, whenLocal.day);
-  final today = DateTime(
+  // Calendar days as UTC so every step is exactly 24 hours.
+  final whenDay = DateTime.utc(whenLocal.year, whenLocal.month, whenLocal.day);
+  final today = DateTime.utc(
     currentLocal.year,
     currentLocal.month,
     currentLocal.day,

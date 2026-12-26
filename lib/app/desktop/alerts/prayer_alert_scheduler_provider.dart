@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,8 +12,10 @@ import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_event.dart';
+import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/schedule_alert_mode.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/domain/services/adhan_time_utils.dart';
 import 'package:tawaq/feature/prayer/domain/services/prayer_alert_resolver.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_alert_copy.dart';
@@ -36,10 +39,12 @@ void prayerAlertScheduler(Ref ref) {
   var previousNow = DateTime.fromMillisecondsSinceEpoch(0);
   var bootstrapped = false;
 
-  // Per-day dedupe: a fired alert is remembered until the calendar day rolls
-  // over, so re-evaluation (or a settings change) never re-fires it.
+  // A fired alert is remembered until its prayer day leaves the watched
+  // yesterday/today pair, so re-evaluation (or a settings change) never
+  // re-fires it.
   var firedDayKey = 0;
-  final firedKeys = <String>{};
+  final firedKeys =
+      <({int prayerDayKey, PrayerAlertKind kind, Prayer prayer})>{};
 
   // Memoized targets for the current (day, prayer settings) pair.
   int? cachedDayKey;
@@ -68,7 +73,11 @@ void prayerAlertScheduler(Ref ref) {
 
     if (firedDayKey != dayKey) {
       firedDayKey = dayKey;
-      firedKeys.clear();
+      final yesterdayKey = completionDayKey(
+        snapshot.yesterday.date,
+        snapshot.location,
+      );
+      firedKeys.removeWhere((fired) => fired.prayerDayKey < yesterdayKey);
     }
 
     final prayerSettings = ref.read(effectivePrayerSettingsProvider);
@@ -154,13 +163,7 @@ void prayerAlertScheduler(Ref ref) {
         continue;
       }
 
-      final fireKey = prayerAlertFireDedupeKey(
-        now: now,
-        kind: target.kind,
-        prayer: target.prayer,
-        location: snapshot.location,
-      );
-      if (!firedKeys.add(fireKey)) continue;
+      if (!firedKeys.add(prayerAlertFireKey(target))) continue;
 
       final delivery = resolvePrayerAlertDelivery(
         mode: mode,

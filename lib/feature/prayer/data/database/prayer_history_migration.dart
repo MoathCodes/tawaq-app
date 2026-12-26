@@ -60,6 +60,16 @@ class PrayerHistoryMigration {
 
   Future<void> _apply(String approvedDigest) async {
     final journal = await _readJournal();
+    if (journal['phase'] == 'complete' &&
+        journal['backup_sha256'] == approvedDigest) {
+      // Finished: the backup is only kept for the user, so later launches must
+      // neither re-hash it nor fail when it is gone.
+      final rows = await _box.getAllValues();
+      if (rows.any((row) => row.status == CompletionStatus.missed)) {
+        throw StateError('Completed migration still contains missed rows');
+      }
+      return;
+    }
     final bytes = await _backup.readAsBytes();
     final digest = sha256.convert(bytes).toString();
     if (approvedDigest != digest || journal['backup_sha256'] != digest) {
@@ -75,14 +85,6 @@ class PrayerHistoryMigration {
     if (byKey.length != rows.length)
       throw StateError('Duplicate history backup keys');
     final current = await _snapshot();
-    if (journal['phase'] == 'complete') {
-      if (current.any(
-        (row) => row['status_index'] == CompletionStatus.missed.index,
-      )) {
-        throw StateError('Completed migration still contains missed rows');
-      }
-      return;
-    }
     final currentByKey = {for (final row in current) row['key'] as int: row};
     for (final row in current) {
       if (jsonEncode(byKey[row['key']]) != jsonEncode(row)) {

@@ -49,3 +49,9 @@ DateTime completionCalendarDay(DateTime time, Location location) {
 int completionDayKey(DateTime time, Location location) {
   return calendarDayKeyFromDate(completionCalendarDay(time, location));
 }
+
+/// Day key of the calendar day after [dayKey].
+int nextCalendarDayKey(int dayKey) {
+  final day = dateFromCalendarDayKey(dayKey);
+  return calendarDayKeyFromDate(DateTime.utc(day.year, day.month, day.day + 1));
+}

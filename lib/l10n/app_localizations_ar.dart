@@ -979,15 +979,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invalidCoordinatesTitle => 'إحداثيات غير صالحة';
 
   @override
-  String get invalidParametersDescription => 'يرجى التحقق من القيم المدخلة.';
+  String get invalidParametersDescription =>
+      'راجع القيم المدخلة. يجب أن تكون زاويتا الفجر والعشاء أكبر من 0 ولا تتجاوزا 30 درجة، وألا تكون مدة العشاء سالبة.';
 
   @override
   String get invalidParametersTitle => 'إعدادات غير صالحة';
-
-  @override
-  String invalidParametersWithError(String message, String error) {
-    return '$message $error';
-  }
 
   @override
   String get iqamah => 'الإقامة';
@@ -1554,6 +1550,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerLocationRequiredTitle => 'حدّد موقعك';
+
+  @override
+  String get prayerMethodRequiredSubtitle =>
+      'لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.';
+
+  @override
+  String get prayerMethodRequiredTitle => 'اختر طريقة الحساب';
 
   @override
   String get prayerSettingsSubtitle => 'إعدادات الصلاة ومواقيتها ومتابعتها.';

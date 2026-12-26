@@ -15,7 +15,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provi
 import 'package:tawaq/main.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 
 class _PendingOnboarding extends OnboardingStateNotifier {
   @override

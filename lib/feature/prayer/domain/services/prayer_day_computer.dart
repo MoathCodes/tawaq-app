@@ -48,14 +48,24 @@ PrayerDayBundle computePrayerDayBundle({
   final location = inputs.location;
   final localNow = TZDateTime.from(anchorNow, location);
 
+  // Anchor at local noon. The engine steps days in 24-hour units, which lands
+  // on the wrong date from just after midnight on 23- and 25-hour days.
+  TZDateTime noon(int dayOffset) => TZDateTime(
+    location,
+    localNow.year,
+    localNow.month,
+    localNow.day + dayOffset,
+    12,
+  );
+
   final rawToday = computePrayerTimesForAnchor(
     inputs: inputs,
-    anchor: localNow,
+    anchor: noon(0),
     log: log,
   );
   final rawYesterday = computePrayerTimesForAnchor(
     inputs: inputs,
-    anchor: localNow.subtract(const Duration(days: 1)),
+    anchor: noon(-1),
     log: log,
   );
 
@@ -77,22 +87,17 @@ PrayerDayBundle computePrayerDayBundle({
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
-    middleOfNightToday: TZDateTime.from(
-      todaySunnah.middleOfTheNight,
-      location,
-    ),
+    middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(
       yesterdaySunnah.middleOfTheNight,
       location,
     ),
-    lastThirdToday: TZDateTime.from(
-      todaySunnah.lastThirdOfTheNight,
-      location,
-    ),
+    lastThirdToday: TZDateTime.from(todaySunnah.lastThirdOfTheNight, location),
     lastThirdYesterday: TZDateTime.from(
       yesterdaySunnah.lastThirdOfTheNight,
       location,
     ),
+    fajrTomorrow: TZDateTime.from(today.fajrAfter, location),
   );
 
   return PrayerDayBundle(
@@ -133,6 +138,11 @@ PrayerTimes _applyAdhanAdjustments(
     isha: applyAdhanAdjustment(
       prayerTime: times.isha,
       prayer: Prayer.isha,
+      adjustments: adjustments,
+    ),
+    fajrAfter: applyAdhanAdjustment(
+      prayerTime: times.fajrAfter,
+      prayer: Prayer.fajr,
       adjustments: adjustments,
     ),
   );
