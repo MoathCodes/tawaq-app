@@ -63,6 +63,14 @@ const aboutContent = AboutContent(
       url: 'https://www.mp3quran.net',
     ),
     AboutAcknowledgement(
+      name: 'OpenStreetMap',
+      description: AboutText(
+        en: 'Place search and map',
+        ar: 'البحث عن الأماكن والخريطة',
+      ),
+      url: 'https://www.openstreetmap.org/copyright',
+    ),
+    AboutAcknowledgement(
       name: 'HisnElmoslem_App',
       description: AboutText(
         en: 'Bundled Hisn al-Muslim content',
@@ -77,6 +85,38 @@ const aboutContent = AboutContent(
         ar: 'المصحف وخطوط القرآن؛ وفق شروط المصدر',
       ),
       url: 'https://qurancomplex.gov.sa',
+    ),
+    AboutAcknowledgement(
+      name: 'Tafsir Center for Quranic Studies (tafsir.net)',
+      description: AboutText(
+        en: 'Tafsir texts, CC BY 4.0; layout marks converted for display',
+        ar: 'نصوص التفاسير، رخصة CC BY 4.0؛ حُوّلت علامات التنسيق للعرض',
+      ),
+      url: 'https://tafsir.net',
+    ),
+    AboutAcknowledgement(
+      name: 'Quranpedia',
+      description: AboutText(
+        en: 'Tafsir Muqatil and the downloadable classical tafsirs',
+        ar: 'تفسير مقاتل والتفاسير التراثية القابلة للتنزيل',
+      ),
+      url: 'https://quranpedia.net',
+    ),
+    AboutAcknowledgement(
+      name: 'QuranEnc.com',
+      description: AboutText(
+        en: 'Translations, unmodified, credited to each publisher',
+        ar: 'ترجمات دون تعديل، منسوبة إلى ناشريها',
+      ),
+      url: 'https://quranenc.com',
+    ),
+    AboutAcknowledgement(
+      name: 'Tanzil',
+      description: AboutText(
+        en: 'Translations, for non-commercial use',
+        ar: 'ترجمات للاستخدام غير التجاري',
+      ),
+      url: 'https://tanzil.net/trans/',
     ),
     AboutAcknowledgement(
       name: 'Athan-MP3',

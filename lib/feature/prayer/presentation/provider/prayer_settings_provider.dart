@@ -8,10 +8,11 @@ import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
+import 'package:tawaq/core/utils/hijri_format.dart' show kMaxHijriAdjustmentDays;
 import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
+import 'package:tawaq/feature/prayer/data/sources/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:timezone/timezone.dart';
 
@@ -141,6 +142,17 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
   void set24HourFormat({required bool value}) =>
       _commit((s) => s.copyWith(is24Hours: value), '24h format');
 
+  /// Moves every Hijri date by [days], within the supported range.
+  void setHijriAdjustment(int days) => _commit(
+    (s) => s.copyWith(
+      hijriAdjustmentDays: days.clamp(
+        -kMaxHijriAdjustmentDays,
+        kMaxHijriAdjustmentDays,
+      ),
+    ),
+    'Hijri adjustment',
+  );
+
   /// Sets the iqamah times for prayers.
   void setIqamahTimes(Map<Prayer, int> t) =>
       _commit((s) => s.copyWith(iqamahSettings: t), 'Iqamah times');
@@ -223,12 +235,11 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
     int generation,
   ) async {
     try {
-      final details = await service.getPlaceDetails(coordinates);
+      final city = await service.cityAt(coordinates);
       if (!ref.mounted || generation != _locationGeneration) return;
-      final name = details.name;
-      if (name.isEmpty) return;
+      if (city == null) return;
       _commit(
-        (current) => current.copyWith(locationName: name),
+        (current) => current.copyWith(locationName: city.name),
         'Location name',
       );
     } on Object catch (error, stack) {

@@ -250,6 +250,10 @@ jobs:
       (needs.native_gate.result == 'success' || needs.native_gate.result == 'skipped') &&
       contains(github.event.inputs.platforms || 'macos,windows,linux', 'windows')
     steps:
+      # Git would write CRLF files here. Code generation writes LF, and the
+      # source check then sees every generated file as changed.
+      - run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -550,6 +554,10 @@ jobs:
       BETA_NUMBER: ${{ needs.beta_plan.outputs.number }}
       BETA_IDENTITY: ${{ needs.beta_plan.outputs.identity }}
     steps:
+      # Git would write CRLF files here. Code generation writes LF, and the
+      # source check then sees every generated file as changed.
+      - run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
         with:
           submodules: recursive

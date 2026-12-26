@@ -1123,9 +1123,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحديد المنطقة الزمنية من الإحداثيات.';
 
   @override
-  String locationNoPlaceFound(String coordinates) {
-    return 'لم يُعثر على مكان عند $coordinates.';
-  }
+  String get placeSearchFailed =>
+      'تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.';
 
   @override
   String get locationPermissionDenied => 'تم رفض إذن الموقع.';
@@ -2541,13 +2540,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tafsir => 'التفسير';
 
   @override
-  String get tafsirAlMuyassar => 'التفسير الميسر';
-
-  @override
-  String get tafsirTextMayBeIncomplete =>
-      'قد يكون هذا التفسير مقطوعًا في النص المصدر.';
-
-  @override
   String get tehran => 'طهران';
 
   @override
@@ -2583,6 +2575,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String trayNextPrayerStatus(String prayer, String time, String remaining) {
     return 'التالي: $prayer · $time · بعد $remaining';
+  }
+
+  @override
+  String trayNewVersion(String version) {
+    return 'تنزيل توّاق $version';
   }
 
   @override
@@ -3093,4 +3090,502 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationsSummaryDisabled => 'متوقف';
+
+  @override
+  String get editionLibraryTitle => 'التفاسير والترجمات';
+
+  @override
+  String get editionMoreTafsirs => 'المزيد من التفاسير';
+
+  @override
+  String get editionMoreTranslations => 'المزيد من الترجمات';
+
+  @override
+  String get editionTafsirsTab => 'التفاسير';
+
+  @override
+  String get editionTranslationsTab => 'الترجمات';
+
+  @override
+  String get editionSearchTafsirs => 'ابحث باسم الكتاب أو المؤلف';
+
+  @override
+  String get editionSearchTranslations => 'ابحث باللغة أو المترجم';
+
+  @override
+  String get editionNoMatches => 'لا يوجد كتاب يطابق بحثك';
+
+  @override
+  String get tafsirCategoryBrief => 'تفاسير مختصرة';
+
+  @override
+  String get tafsirCategoryNarrated => 'التفسير بالمأثور';
+
+  @override
+  String get tafsirCategoryComprehensive => 'تفاسير موسعة';
+
+  @override
+  String get tafsirCategorySciences => 'الغريب والإعراب وأسباب النزول';
+
+  @override
+  String get editionPublisherKingFahd => 'مجمع الملك فهد';
+
+  @override
+  String get editionPublisherTafsirCenter => 'مركز تفسير';
+
+  @override
+  String get editionPublisherQuranpedia => 'الموسوعة القرآنية';
+
+  @override
+  String editionAuthorDied(String author, int year) {
+    return '$author (ت $year هـ)';
+  }
+
+  @override
+  String get editionDownload => 'تنزيل';
+
+  @override
+  String editionDownloadSize(String size) {
+    return 'تنزيل ($size)';
+  }
+
+  @override
+  String editionDownloading(int percent) {
+    return 'جارٍ التنزيل $percent٪';
+  }
+
+  @override
+  String get editionPreparing => 'جارٍ التجهيز';
+
+  @override
+  String get editionUse => 'استخدام';
+
+  @override
+  String get editionInUse => 'مستخدم';
+
+  @override
+  String get editionUpdate => 'تحديث';
+
+  @override
+  String get editionCheckUpdates => 'البحث عن تحديثات';
+
+  @override
+  String editionUpdatesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يتوفر $count تحديث',
+      many: 'يتوفر $count تحديثًا',
+      few: 'تتوفر $count تحديثات',
+      two: 'يتوفر تحديثان',
+      one: 'يتوفر تحديث واحد',
+      zero: 'كل الكتب محدّثة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editionDelete => 'حذف التنزيل';
+
+  @override
+  String get editionDeleteFailed => 'تعذر حذف الملف';
+
+  @override
+  String editionDeleteConfirm(String name) {
+    return 'هل تريد حذف $name من هذا الجهاز؟ يمكنك تنزيله مرة أخرى.';
+  }
+
+  @override
+  String editionDeleteUpdateConfirm(String name) {
+    return 'هل تريد حذف التحديث المنزّل من $name؟ ستُستخدم النسخة المرفقة مع التطبيق.';
+  }
+
+  @override
+  String editionNotDownloaded(String name) {
+    return '$name غير موجود على هذا الجهاز. نزّله مرة واحدة واقرأه دون إنترنت.';
+  }
+
+  @override
+  String get editionFailedOffline =>
+      'تعذر الوصول إلى الناشر. تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.';
+
+  @override
+  String get editionFailedUnavailable =>
+      'لم يوفّر موقع الناشر الملف. حاول لاحقًا.';
+
+  @override
+  String get editionFailedWithdrawn => 'لم يعد الناشر يوفّر هذا الكتاب.';
+
+  @override
+  String get editionFailedDamaged =>
+      'وصل الملف تالفًا فلم يُثبَّت. حاول مرة أخرى.';
+
+  @override
+  String get editionFailedStorage =>
+      'تعذر حفظ الملف. تأكد من وجود مساحة فارغة على القرص.';
+
+  @override
+  String get editionWithdrawnNote => 'سحب الناشر هذا الكتاب. نرجو حذف نسختك.';
+
+  @override
+  String tafsirCoversAyat(int first, int last) {
+    return 'الآيات $first إلى $last';
+  }
+
+  @override
+  String tafsirPrintedPlace(int volume, int page) {
+    return 'ج $volume، ص $page';
+  }
+
+  @override
+  String tafsirPrintedPage(int page) {
+    return 'ص $page';
+  }
+
+  @override
+  String get tafsirFootnotes => 'الحواشي';
+
+  @override
+  String get tafsirContinueReading => 'متابعة القراءة';
+
+  @override
+  String get tafsirOpenReader => 'فتح في صفحة كاملة';
+
+  @override
+  String get tafsirCompare => 'مقارنة بتفسير آخر';
+
+  @override
+  String get tafsirCompareClose => 'إغلاق المقارنة';
+
+  @override
+  String get prayerCalendarOpen => 'التقويم';
+
+  @override
+  String get prayerCalendarTitle => 'تقويم مواقيت الصلاة';
+
+  @override
+  String get prayerCalendarByGregorian => 'أشهر ميلادية';
+
+  @override
+  String get prayerCalendarByHijri => 'أشهر هجرية';
+
+  @override
+  String get prayerCalendarPagingLabel => 'التنقل حسب';
+
+  @override
+  String get prayerCalendarPreviousMonth => 'الشهر السابق';
+
+  @override
+  String get prayerCalendarNextMonth => 'الشهر التالي';
+
+  @override
+  String get prayerCalendarToday => 'اليوم';
+
+  @override
+  String get prayerCalendarChooseMonth => 'اختيار الشهر والسنة';
+
+  @override
+  String get prayerCalendarYear => 'السنة';
+
+  @override
+  String get prayerCalendarPreviousYear => 'السنة السابقة';
+
+  @override
+  String get prayerCalendarNextYear => 'السنة التالية';
+
+  @override
+  String prayerCalendarYearRange(String first, String last) {
+    return 'أدخل سنة من $first إلى $last.';
+  }
+
+  @override
+  String get prayerCalendarGregorianDate => 'التاريخ';
+
+  @override
+  String get prayerCalendarHijriDate => 'الهجري';
+
+  @override
+  String prayerCalendarHijriYear(String year) {
+    return '$year هـ';
+  }
+
+  @override
+  String get prayerCalendarWeekday => 'اليوم';
+
+  @override
+  String get prayerCalendarNotes => 'ملاحظات';
+
+  @override
+  String get prayerCalendarFastLength => 'مدة الصيام';
+
+  @override
+  String get prayerCalendarFastLengthHint => 'من الفجر إلى المغرب';
+
+  @override
+  String prayerCalendarHours(String hours) {
+    return '$hours س';
+  }
+
+  @override
+  String prayerCalendarHoursMinutes(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String prayerCalendarHoursMinutesSpoken(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours ساعة',
+      few: '$hours ساعات',
+      two: 'ساعتان',
+      one: 'ساعة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'و$minutes دقيقة',
+      few: 'و$minutes دقائق',
+      two: 'ودقيقتان',
+      one: 'ودقيقة',
+      zero: '',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
+  String get prayerCalendarNightSection => 'الليلة التالية';
+
+  @override
+  String get prayerCalendarMiddleOfNight => 'منتصف الليل';
+
+  @override
+  String get prayerCalendarLastThird => 'بداية الثلث الأخير';
+
+  @override
+  String prayerCalendarIqamahAt(String time) {
+    return 'الإقامة $time';
+  }
+
+  @override
+  String get prayerCalendarEstimated => 'تقديري';
+
+  @override
+  String get prayerCalendarEstimatedHint =>
+      'علامة ≈ تعني وقتًا تقديريًا. عند خط العرض هذا لا تبلغ الشمس في ذلك اليوم الزاوية التي تتطلبها طريقة الحساب.';
+
+  @override
+  String get prayerCalendarNoTimes => 'لا مواقيت لهذا اليوم';
+
+  @override
+  String get prayerCalendarNoTimesHint =>
+      'عند خط العرض هذا لا يتوفر شروق أو غروب يمكن الحساب به حول هذا اليوم. اتبع مسجدك المحلي.';
+
+  @override
+  String get prayerCalendarHijriSource =>
+      'التواريخ الهجرية وفق تقويم أم القرى.';
+
+  @override
+  String prayerCalendarHijriSourceAdjusted(String days) {
+    return 'التواريخ الهجرية وفق تقويم أم القرى، والتعديل: $days.';
+  }
+
+  @override
+  String get prayerCalendarLoading => 'جارٍ تحميل تقويم مواقيت الصلاة';
+
+  @override
+  String get prayerCalendarLoadFailed => 'تعذّر حساب مواقيت الصلاة لهذا الشهر.';
+
+  @override
+  String get prayerCalendarExport => 'تصدير';
+
+  @override
+  String get prayerCalendarCopyText => 'نسخ كنص';
+
+  @override
+  String get prayerCalendarExportCsv => 'جدول بيانات (CSV)';
+
+  @override
+  String get prayerCalendarExportIcs => 'ملف تقويم (ICS)';
+
+  @override
+  String get prayerCalendarExportPdf => 'صفحة للطباعة (PDF)';
+
+  @override
+  String get prayerCalendarCopied => 'تم نسخ الشهر';
+
+  @override
+  String get prayerCalendarCopyFailed => 'تعذّر نسخ الشهر. حاول مرة أخرى.';
+
+  @override
+  String get prayerCalendarSaved => 'تم حفظ التقويم';
+
+  @override
+  String get prayerCalendarExportFailed => 'تعذّر حفظ الملف. حاول مرة أخرى.';
+
+  @override
+  String get prayerCalendarOccasionRamadan => 'رمضان';
+
+  @override
+  String get prayerCalendarOccasionEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get prayerCalendarOccasionTasua => 'تاسوعاء';
+
+  @override
+  String get prayerCalendarOccasionAshura => 'عاشوراء';
+
+  @override
+  String get prayerCalendarOccasionArafah => 'يوم عرفة';
+
+  @override
+  String get prayerCalendarOccasionEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get prayerCalendarOccasionTashriq => 'من أيام التشريق';
+
+  @override
+  String get prayerCalendarOccasionWhiteDays => 'من الأيام البيض';
+
+  @override
+  String get hijriAdjustmentTitle => 'تعديل التاريخ الهجري';
+
+  @override
+  String get hijriAdjustmentSubtitle =>
+      'يعتمد التطبيق تقويم أم القرى. عدّل التاريخ إذا اختلفت رؤية الهلال في بلدك.';
+
+  @override
+  String hijriAdjustmentValue(String value) {
+    String _temp0 = intl.Intl.selectLogic(value, {
+      'minus2': 'متأخر يومين',
+      'minus1': 'متأخر يومًا',
+      'plus1': 'متقدم يومًا',
+      'plus2': 'متقدم يومين',
+      'other': 'بلا تعديل',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String hijriAdjustmentToday(String date) {
+    return 'اليوم: $date';
+  }
+
+  @override
+  String get hijriAdjustmentDecrease => 'إرجاع التاريخ الهجري يومًا';
+
+  @override
+  String get hijriAdjustmentIncrease => 'تقديم التاريخ الهجري يومًا';
+
+  @override
+  String get hijriAdjustmentIshaNote =>
+      'في طريقة أم القرى يتبع تأخير العشاء في رمضان هذا التاريخ أيضًا.';
+
+  @override
+  String get qiblaOpen => 'القبلة';
+
+  @override
+  String get qiblaTitle => 'اتجاه القبلة';
+
+  @override
+  String qiblaDegrees(String degrees) {
+    return '$degrees°';
+  }
+
+  @override
+  String get qiblaFromTrueNorth => 'من الشمال الحقيقي باتجاه عقارب الساعة';
+
+  @override
+  String qiblaDistance(String distance) {
+    return '$distance كم إلى الكعبة';
+  }
+
+  @override
+  String get qiblaTrueNorthTitle => 'هذه ليست بوصلة مغناطيسية';
+
+  @override
+  String get qiblaTrueNorthNote =>
+      'يُقاس الاتجاه من الشمال الحقيقي، أي اتجاه القطب الشمالي على الخريطة. أما البوصلة المغناطيسية فتشير إلى الشمال المغناطيسي، وقد يختلف عنه بعدة درجات في مكانك.';
+
+  @override
+  String get qiblaSunTitle => 'اعرفها بالشمس اليوم';
+
+  @override
+  String get qiblaSunTowards => 'تكون الشمس في اتجاه القبلة. استقبل الشمس.';
+
+  @override
+  String get qiblaSunOpposite =>
+      'تكون الشمس عكس اتجاه القبلة تمامًا. اجعلها خلفك فيشير ظلك إلى القبلة.';
+
+  @override
+  String get qiblaSunNone => 'لا تكون الشمس على خط القبلة في نهار هذا اليوم.';
+
+  @override
+  String get qiblaSunSafety => 'لا تنظر إلى الشمس مباشرة. استعن بظل جسم قائم.';
+
+  @override
+  String get qiblaAtKaaba => 'أنت عند الكعبة';
+
+  @override
+  String get qiblaAtKaabaHint =>
+      'موقعك المحفوظ أقرب إلى الكعبة من أن يفيد معه اتجاه.';
+
+  @override
+  String qiblaDialLabel(String degrees, String direction) {
+    return 'قرص القبلة. الشمال في الأعلى. القبلة عند $degrees درجة، $direction.';
+  }
+
+  @override
+  String get qiblaNorth => 'شمال';
+
+  @override
+  String get qiblaNorthEast => 'شمال شرق';
+
+  @override
+  String get qiblaEast => 'شرق';
+
+  @override
+  String get qiblaSouthEast => 'جنوب شرق';
+
+  @override
+  String get qiblaSouth => 'جنوب';
+
+  @override
+  String get qiblaSouthWest => 'جنوب غرب';
+
+  @override
+  String get qiblaWest => 'غرب';
+
+  @override
+  String get qiblaNorthWest => 'شمال غرب';
+
+  @override
+  String get qiblaNorthShort => 'ش';
+
+  @override
+  String get qiblaEastShort => 'ق';
+
+  @override
+  String get qiblaSouthShort => 'ج';
+
+  @override
+  String get qiblaWestShort => 'غ';
+
+  @override
+  String get editionOnThisComputer => 'على هذا الجهاز';
+
+  @override
+  String hadithBukhari(String number) {
+    return 'صحيح البخاري $number';
+  }
+
+  @override
+  String hadithMuslim(String number) {
+    return 'صحيح مسلم $number';
+  }
+
+  @override
+  String hadithAbuDawud(String number) {
+    return 'سنن أبي داود $number، صححه الألباني';
+  }
 }

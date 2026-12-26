@@ -24,7 +24,7 @@ Follow the existing `_commit()` convention: guard unhydrated state, transform th
 
 Hive/Hivez stores mutable user data: prayer completions, favourites, recent searches, notes, and persisted preferences. Adapter declarations are in [`lib/hive/hive_adapters.dart`](../../lib/hive/hive_adapters.dart), generated, and registered during bootstrap.
 
-SQLite asset databases provide read-only reference content. [`AssetDatabaseService`](../../lib/core/database/asset_database_service.dart) version-copies an asset database into app storage and caches open connections; Quran sources use it. Muslim Fortress performs an analogous repository-owned copy/version process for its packaged databases.
+SQLite asset databases provide read-only reference content. They are read in place from the installed app through [`bundled_database.dart`](../../lib/core/database/bundled_database.dart), so nothing is copied to the user's disk. Tafsirs and translations share one format: [`EditionStore`](../../lib/feature/quran/data/editions/edition_store.dart) opens the bundled ones and those the reader downloaded into app storage. A downloaded copy of a bundled edition replaces it until deleted.
 
 ## Time is a shared source of truth
 

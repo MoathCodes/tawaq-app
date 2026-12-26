@@ -7,6 +7,7 @@ void main() {
       final label = HijriFormat.formatDate(
         DateTime(2026, 6, 10),
         'en',
+        adjustmentDays: 0,
       );
 
       expect(label, isNotEmpty);
@@ -14,15 +15,38 @@ void main() {
     });
 
     test('formats day-of-month for line calendar cells', () {
-      final day = HijriFormat.dayOfMonth(DateTime(2026, 6, 10), 'ar');
+      final day = HijriFormat.dayOfMonth(
+        DateTime(2026, 6, 10),
+        'ar',
+        adjustmentDays: 0,
+      );
 
       expect(day, isNotEmpty);
       expect(day, isNot(contains('10')));
     });
 
+    test('writes the Arabic month names correctly', () {
+      // hijri_date itself says ربيع الاول, جمادى الأول and جمادى الثاني.
+      expect(HijriFormat.monthName(3, 'ar'), 'ربيع الأول');
+      expect(HijriFormat.monthName(5, 'ar'), 'جمادى الأولى');
+      expect(HijriFormat.monthName(6, 'ar'), 'جمادى الآخرة');
+      expect(
+        HijriFormat.formatDate(
+          DateTime(2026, 12, 1),
+          'ar',
+          adjustmentDays: 0,
+        ),
+        contains('جمادى الآخرة'),
+      );
+    });
+
     test('falls back to English for unsupported locales', () {
       expect(
-        () => HijriFormat.fromGregorian(DateTime(2026, 6, 10), 'fr'),
+        () => HijriFormat.fromGregorian(
+          DateTime(2026, 6, 10),
+          'fr',
+          adjustmentDays: 0,
+        ),
         returnsNormally,
       );
     });

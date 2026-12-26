@@ -9,7 +9,7 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/reading_swipe_viewport.dart';
-import 'package:tawaq/feature/quran/domain/models/translation_source.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -201,11 +201,13 @@ class _StudyContentAccordion extends ConsumerWidget {
       ),
     );
     final selectedTafsir = ref.watch(
-      quranScreenSettingsProvider.select((v) => v.value?.selectedTafsir),
+      quranScreenSettingsProvider.select(
+        (v) => v.value?.selectedTafsir ?? kDefaultTafsir,
+      ),
     );
     final selectedTranslation = ref.watch(
       quranScreenSettingsProvider.select(
-        (v) => v.value?.selectedTranslation ?? kDefaultTranslationId,
+        (v) => v.value?.selectedTranslation ?? kDefaultTranslation,
       ),
     );
 

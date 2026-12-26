@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:free_map/free_map.dart';
+import 'package:flutter_map/flutter_map.dart';
 
-/// Creates and manages a [MapController] from the free_map package that is
-/// automatically disposed when the widget is removed from the tree.
+/// Creates and manages a [MapController] that is automatically disposed when the widget is removed from the tree.
 ///
 /// Example:
 /// ```dart

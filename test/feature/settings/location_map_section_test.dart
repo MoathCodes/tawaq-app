@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/location_section/location_map_section.dart';
@@ -21,9 +22,14 @@ void main() {
 
   setUpAll(tzdata.initializeTimeZones);
 
-  testWidgets('mapActive false then dispose does not assert', (tester) async {
+  testWidgets('the credit opens a link, and an inactive map can be disposed', (tester) async {
+    final opened = <Uri>[];
     final container = ProviderContainer(
       overrides: [
+        externalLinkLauncherProvider.overrideWithValue((uri) async {
+          opened.add(uri);
+          return true;
+        }),
         prayerSettingsProvider.overrideWith(_TestPrayerSettings.new),
       ],
     );
@@ -61,7 +67,18 @@ void main() {
       );
     }
 
-    // Inactive map avoids FmMap/tiles; still exercises flush-on-deactivate + dispose.
+    // The credit is a link, not a place on the map.
+    await pumpMap(mapActive: true);
+    await tester.pump();
+    await tester.tap(find.text('© OpenStreetMap'));
+    await tester.pump(const Duration(seconds: 2));
+    expect(opened, [Uri.parse('https://www.openstreetmap.org/copyright')]);
+    expect(
+      container.read(prayerSettingsProvider).value!.coordinates,
+      settings.coordinates,
+    );
+
+    // Inactive map avoids the map and its tiles; still exercises flush-on-deactivate + dispose.
     await pumpMap(mapActive: false);
     await tester.pump();
 

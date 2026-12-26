@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
 import 'package:tawaq/feature/about/data/about_info.dart';
+import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/feature/about/presentation/widgets/about_view.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -44,9 +45,15 @@ void main() {
                 buildNumber: '56',
               ),
             ),
+            newVersionProvider.overrideWith(
+              (ref) async => (
+                name: '2.4.0',
+                page: Uri.parse('https://example.com/v2.4.0'),
+              ),
+            ),
             externalLinkLauncherProvider.overrideWithValue((uri) async {
               destinations.add(uri);
-              return false;
+              return uri.host == 'example.com';
             }),
           ],
           child: FTheme(
@@ -73,6 +80,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('2.3.4+56'), findsOneWidget);
       expect(find.text('Bundled tafsir and translations'), findsNothing);
+      await tester.tap(find.text('Tawaq 2.4.0 is available'));
+      await tester.pumpAndSettle();
+      expect(destinations.single, Uri.parse('https://example.com/v2.4.0'));
+      destinations.clear();
       await tester.ensureVisible(find.text('Report an issue'));
       await tester.tap(find.text('Report an issue'));
       await tester.pumpAndSettle();

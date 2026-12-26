@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_pdf_export.dart';
+import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
@@ -914,9 +914,10 @@ Future<void> followup(Directory output, FortressRepository repository) async {
         .writeAsBytes(await document.save(), flush: true);
   });
   final after = await measure(
-    () => FortressPdfExport().run(
+    () => ImagePdfExport().run(
       pages: paths,
       destination: '${measurement.path}/after.pdf',
+      pageSize: (width: 432, height: 540),
       onProgress: (_) {},
     ),
   );
