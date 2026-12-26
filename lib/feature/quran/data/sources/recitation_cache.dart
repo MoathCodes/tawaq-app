@@ -173,6 +173,9 @@ class RecitationCache {
   /// Catalog entries older than this are refetched.
   static const catalogTtl = Duration(days: 7);
 
+  /// How long a server may send nothing before a download counts as failed.
+  static const _silenceLimit = Duration(seconds: 30);
+
   /// Schema version of the cached catalog. Bump to invalidate catalogs written
   /// by older builds (e.g. v2 fixed missing ayah-timing links).
   static const catalogVersion = 2;
@@ -192,7 +195,23 @@ class RecitationCache {
     }
     await dir.create(recursive: true);
     _root = dir;
+    _deleteAbandonedDownloads(dir);
     return dir;
+  }
+
+  /// Removes partial files a crash or forced quit left behind.
+  void _deleteAbandonedDownloads(Directory root) {
+    try {
+      final audio = Directory(p.join(root.path, 'audio'));
+      if (!audio.existsSync()) return;
+      for (final folder in audio.listSync().whereType<Directory>()) {
+        for (final file in folder.listSync().whereType<File>()) {
+          if (file.path.endsWith('.mp3.part')) file.deleteSync();
+        }
+      }
+    } on FileSystemException catch (error) {
+      _logger.w('Could not remove partial recitations: $error');
+    }
   }
 
   // ---- Audio -------------------------------------------------------------
@@ -239,6 +258,9 @@ class RecitationCache {
   }
 
   /// Returns the cached surah audio file, or null when not yet downloaded.
+  ///
+  /// The names in the path are labels that the catalog can change, so a file
+  /// saved under older labels is found by its ids.
   Future<File?> cachedAudio({
     required int reciterId,
     required int moshafId,
@@ -255,7 +277,19 @@ class RecitationCache {
       riwayahName: riwayahName,
       surahName: surahName,
     );
-    return file.existsSync() ? file : null;
+    if (file.existsSync()) return file;
+    final audio = file.parent.parent;
+    if (!audio.existsSync()) return null;
+    final folderPrefix = '$reciterId-$moshafId ';
+    final filePrefix = '${surah.toString().padLeft(3, '0')} ';
+    for (final folder in audio.listSync().whereType<Directory>()) {
+      if (!p.basename(folder.path).startsWith(folderPrefix)) continue;
+      for (final saved in folder.listSync().whereType<File>()) {
+        final name = p.basename(saved.path);
+        if (name.startsWith(filePrefix) && name.endsWith('.mp3')) return saved;
+      }
+    }
+    return null;
   }
 
   /// Saves a complete file. Callers share acquisition by exact cache path.
@@ -360,11 +394,18 @@ class RecitationCache {
         token.whenCancelled.then<http.StreamedResponse>(
           (_) => throw http.RequestAbortedException(request.url),
         ),
-      ]);
+      ]).timeout(_silenceLimit);
       if (token.isCancelled) return;
       if (response.statusCode != 200) {
         await response.stream.listen((_) {}).cancel();
         throw HttpException('GET $url failed with ${response.statusCode}');
+      }
+      // A hotel or airport sign-in page answers 200 for any address.
+      final type = (response.headers['content-type'] ?? '')
+          .toLowerCase();
+      if (type.startsWith('text/') || type.contains('json')) {
+        await response.stream.listen((_) {}).cancel();
+        throw HttpException('GET $url returned $type instead of audio');
       }
       final total = response.contentLength;
       var received = 0;
@@ -372,7 +413,7 @@ class RecitationCache {
       final destination = sink;
       final complete = Completer<void>();
       download.publish(DownloadProgress(receivedBytes: 0, totalBytes: total));
-      body = response.stream.listen(
+      body = response.stream.timeout(_silenceLimit).listen(
         (chunk) {
           if (token.isCancelled) return;
           destination.add(chunk);
@@ -395,7 +436,7 @@ class RecitationCache {
       await sink.close();
       sink = null;
       if (token.isCancelled) return;
-      if (total != null && received != total) {
+      if (received == 0 || (total != null && received != total)) {
         throw const HttpException('Incomplete recitation download');
       }
       await part.rename(file.path);
@@ -410,6 +451,8 @@ class RecitationCache {
         download.error = error;
         download.stack = stack;
         _logger.w('Recitation save failed', error: error, stackTrace: stack);
+        // Closes a request the server never answered.
+        token.cancel();
       }
     } finally {
       try {

@@ -84,6 +84,66 @@ void main() {
       );
     });
 
+    test('a stream that stops early at keep-open eof is an error', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(
+          playWhenReady: true,
+          position: Duration(seconds: 10),
+          duration: Duration(minutes: 3),
+        ),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+
+      handles.eofReached.add(true);
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackError>());
+    });
+
+    test('a speaker that cannot be opened is an error', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(playWhenReady: true),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+
+      handles.audioOutputState.add(AudioOutputState.failed);
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackError>());
+      verify(handles.player.stop).called(1);
+    });
+
+    test('an error line in the mpv log does not end playback', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(playWhenReady: true),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await service.play(_track, fadeIn: Duration.zero, owner: 'test');
+
+      handles.error.add(
+        const MpvLogError(
+          prefix: 'ffmpeg',
+          level: LogLevel.error,
+          text: 'Header missing',
+        ),
+      );
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackPlaying>());
+      expect(service.hasActiveTrack, isTrue);
+    });
+
     test('file:// eof with inflated duration emits PlaybackCompleted', () async {
       final fileTrack = AudioTrack.network(
         id: 'cached',
@@ -255,6 +315,10 @@ void main() {
 
       await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(service.state, isA<PlaybackBuffering>());
+
+      handles.buffering.add(false);
+      await pumpEventQueue();
+      expect(service.state, isA<PlaybackPlaying>());
     });
   });
 }

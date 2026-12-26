@@ -54,33 +54,6 @@ void main() {
       expect(clampRepeatCount(200), 99);
     });
 
-    test('shouldUseNativeFileLoop requires whole surah and repeats', () {
-      const whole = RecitationState(
-        surah: 1,
-        repeatsRemaining: 3,
-      );
-      expect(eligibleForNativeFileLoop(whole), isTrue);
-      expect(shouldUseNativeFileLoop(whole), isTrue);
-
-      const eachAyah = RecitationState(
-        surah: 1,
-        ayahRepeatCount: 2,
-        repeatsRemaining: 3,
-      );
-      expect(eligibleForNativeFileLoop(eachAyah), isFalse);
-      expect(shouldUseNativeFileLoop(eachAyah), isFalse);
-
-      const ranged = RecitationState(
-        surah: 1,
-        rangeFrom: AyahReference(surah: 1, ayah: 1),
-        rangeTo: AyahReference(surah: 1, ayah: 3),
-        segmentStartAyah: 1,
-        segmentEndAyah: 3,
-        repeatsRemaining: 3,
-      );
-      expect(eligibleForNativeFileLoop(ranged), isFalse);
-    });
-
     test('playable ayah bounds respect segment', () {
       final timeline = _timeline(ayat: _ayat);
       const state = RecitationState(

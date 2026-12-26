@@ -30,16 +30,6 @@ bool isNearTrackEnd(Duration position, Duration duration) {
       duration > Duration.zero;
 }
 
-/// Whole-surah sessions with no per-ayah repeat may use mpv file loop.
-bool eligibleForNativeFileLoop(RecitationState state) {
-  return state.isWholeSurah && state.ayahRepeatCount <= 1;
-}
-
-/// Whether the session should arm native file loop for remaining repeats.
-bool shouldUseNativeFileLoop(RecitationState state) {
-  return eligibleForNativeFileLoop(state) && state.repeatsRemaining > 1;
-}
-
 /// Current ayah from state, or guess from [timeline] at [state.position].
 int? currentAyahOrGuess(
   RecitationState state,
@@ -134,8 +124,13 @@ Duration? sleepBoundary(
     RecitationSleep.off => null,
     RecitationSleep.endOfAyah =>
       state.currentAyah == null ? null : timeline.endOfAyah(state.currentAyah!),
+    // [timeline] ends with the loaded surah, which is not the end of a range
+    // that goes on to another one. The end of the track decides there.
     RecitationSleep.endOfRange =>
-      timeline.rangeEnd > Duration.zero ? timeline.rangeEnd : null,
+      timeline.rangeEnd > Duration.zero &&
+              (state.rangeFrom == null || state.rangeTo?.surah == state.surah)
+          ? timeline.rangeEnd
+          : null,
     RecitationSleep.endOfSurah =>
       state.duration > Duration.zero ? state.duration : null,
     _ => null,

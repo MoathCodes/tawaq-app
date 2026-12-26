@@ -6,6 +6,7 @@ import 'package:tawaq/core/audio/audio_player_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 
 Future<void>? _shutdownFuture;
 
@@ -64,6 +65,12 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
     }
   }
 
+  if (ref.exists(recitationControllerProvider)) {
+    await step(
+      'recitation position',
+      ref.read(recitationControllerProvider.notifier).flushPlaybackCheckpoint,
+    );
+  }
   await step(
     'alerts',
     () => ref.read(prayerAlertDispatcherProvider.notifier).forceShutdown(),

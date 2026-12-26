@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:mpv_audio_kit/mpv_audio_kit.dart' show Gapless, Loop;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' show Gapless;
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/audio/audio_lease.dart';
@@ -302,12 +302,15 @@ RecitationViewState recitationView(Ref ref) => RecitationViewState(
 /// persisted id stays unset so the player can present the reciter menu.
 @Riverpod(keepAlive: true)
 Future<SelectedRecitation?> selectedRecitation(Ref ref) async {
-  final reciters = await ref.watch(recitersProvider.future);
-  final settings = ref.watch(recitationSettingsProvider.select((s) => s.value));
-  final reciterId = settings?.reciterId;
-  final moshafId = settings?.moshafId;
+  final (reciterId, moshafId) = ref.watch(
+    recitationSettingsProvider.select(
+      (s) => (s.value?.reciterId, s.value?.moshafId),
+    ),
+  );
+  // Without a choice there is nothing to look up, so stay off the network.
   if (reciterId == null || moshafId == null) return null;
 
+  final reciters = await ref.watch(recitersProvider.future);
   final reciter = reciters.where((r) => r.id == reciterId).firstOrNull;
   if (reciter == null) return null;
   final moshaf = reciter.moshaf.where((m) => m.id == moshafId).firstOrNull;
@@ -397,6 +400,10 @@ class RecitationController extends _$RecitationController {
   CancellationToken? _offlineSaveToken;
   Future<void> _effectsTail = Future<void>.value();
 
+  /// Counts the times an alert took or returned the player. Work queued before
+  /// one of them belongs to a session that was stopped or loaded again.
+  int _alertEpoch = 0;
+
   RecitationSession get _session =>
       _sessionInstance ??= _createSession(initialState: state);
 
@@ -441,7 +448,6 @@ class RecitationController extends _$RecitationController {
     );
     ref
       ..onDispose(() {
-        _persistPlaybackCheckpoint();
         _downloadToken?.cancel();
         _offlineSaveToken?.cancel();
         _sleepTimer?.cancel();
@@ -653,7 +659,12 @@ class RecitationController extends _$RecitationController {
   }) async {
     if (!moshaf.hasTiming) return false;
     _acceptUserSelection();
-    final segment = firstSegmentForRange(from: from, to: to, mushaf: _mushaf);
+    final segment = firstSegmentForRange(
+      from: from,
+      to: to,
+      moshaf: moshaf,
+      mushaf: _mushaf,
+    );
     _dispatch(
       PlayRange(
         reciter: reciter,
@@ -707,6 +718,7 @@ class RecitationController extends _$RecitationController {
         final segment = firstSegmentForRange(
           from: intent.from,
           to: intent.to,
+          moshaf: moshaf,
           mushaf: _mushaf,
         );
         _dispatch(
@@ -814,7 +826,11 @@ class RecitationController extends _$RecitationController {
   void clearError() => _session.clearError();
 
   /// Retries restoring the saved selection and Quran reference data.
-  Future<void> retryInitialization() => _initializeSession();
+  Future<void> retryInitialization() {
+    // Otherwise the failed catalog request answers again without a new try.
+    ref.invalidate(recitersProvider);
+    return _initializeSession();
+  }
 
   /// Moves the mushaf to the current playback location.
   ///
@@ -954,9 +970,10 @@ class RecitationController extends _$RecitationController {
   /// [AudioLeaseRegistry.acquire]. Bumps [RecitationState.loadGeneration] so
   /// an in-flight [_load] cannot re-steal the lease after release.
   ///
-  /// Pause/release run on the I/O mutex after prior seeks drain; pipeline
-  /// clear inside that section invalidates deferred/in-flight seeks so they
-  /// cannot reposition the engine after [ReleaseAudioLease].
+  /// Stops the engine directly instead of queueing behind the I/O mutex: a slow
+  /// or silent server can hold that queue, and the adhan must not wait for it.
+  /// The stop makes a load or seek in flight return, and [_startAlertEpoch]
+  /// drops whatever is still queued.
   Future<void> suspendForAlert() async {
     if (state.suspendedSnapshot != null) return;
 
@@ -974,11 +991,8 @@ class RecitationController extends _$RecitationController {
     if (state.surah == null || state.reciter == null) {
       // Lease without a resumable session — free the engine for adhan.
       if (holdsLease) {
-        await _enqueueIo(() async {
-          _seekPipeline.clear();
-          await _service.pause(owner: kRecitationLeaseOwner);
-          await _service.release(owner: kRecitationLeaseOwner);
-        });
+        _seekPipeline.clear();
+        await _service.stop(owner: kRecitationLeaseOwner);
       }
       return;
     }
@@ -990,15 +1004,11 @@ class RecitationController extends _$RecitationController {
       ayahRepeatCount: ayahRepeatCount,
       rangeRepeatCount: rangeRepeatCount,
     );
+    _startAlertEpoch();
     final decision = _session.dispatch(const AlertSuspend());
     _applySessionDecision(decision, runIo: false);
-    // Drain in-flight seeks, then clear+pause+release in one critical section.
-    await _enqueueIo(() async {
-      _seekPipeline.clear();
-      if (state.suspendedSnapshot == null) return;
-      await _service.pause(owner: kRecitationLeaseOwner);
-      await _service.release(owner: kRecitationLeaseOwner);
-    });
+    _seekPipeline.clear();
+    await _service.stop(owner: kRecitationLeaseOwner);
   }
 
   /// Resumes recitation from the saved position once the alert ends.
@@ -1008,6 +1018,7 @@ class RecitationController extends _$RecitationController {
   /// stale engine state if we only `openAndSeekTo` the last URI.
   Future<void> resumeAfterAlert() async {
     if (state.suspendedSnapshot == null) return;
+    _startAlertEpoch();
     _dispatch(const AlertResume());
   }
 
@@ -1177,6 +1188,13 @@ class RecitationController extends _$RecitationController {
     }
   }
 
+  /// Starts a new queue, so the reload after an alert never waits for a request
+  /// the interrupted session was stuck on.
+  void _startAlertEpoch() {
+    _alertEpoch++;
+    _effectsTail = Future<void>.value();
+  }
+
   /// Shared I/O mutex for machine effects and UI session seeks/skips.
   Future<void> _enqueueIo(Future<void> Function() work) {
     return _effectsTail = chainEffectsTail(_effectsTail, work);
@@ -1185,20 +1203,24 @@ class RecitationController extends _$RecitationController {
   Future<void> _applyEffects(List<RecitationEffect> effects) {
     // Serialize effect batches so concurrent dispatches cannot interleave
     // load/seek/pause side effects (same mutex as [_seekSession]).
-    return _enqueueIo(() => _runEffects(effects));
+    final epoch = _alertEpoch;
+    return _enqueueIo(() => _runEffects(effects, epoch));
   }
 
-  Future<void> _runEffects(List<RecitationEffect> effects) async {
+  Future<void> _runEffects(List<RecitationEffect> effects, int epoch) async {
     final deferred = <RecitationEffect>[];
     final hasLoad = effects.any(
       (effect) =>
           effect is LoadSurah ||
           effect is LoadRange ||
-          effect is LoadGaplessContinuation ||
-          effect is LoadNextRangeSegment,
+          effect is LoadGaplessContinuation,
     );
 
     Future<void> applyOne(RecitationEffect effect) async {
+      // An alert owns the engine, or has since given it back to a reload.
+      final superseded =
+          state.suspendedSnapshot != null || epoch != _alertEpoch;
+      if (superseded && effect is! ClearPlaybackPosition) return;
       switch (effect) {
         case LoadSurah():
           await _load(
@@ -1206,6 +1228,7 @@ class RecitationController extends _$RecitationController {
             moshaf: effect.moshaf,
             surah: effect.surah,
             resumeFrom: effect.seekTo,
+            startPaused: effect.startPaused,
           );
         case LoadRange():
           await _load(
@@ -1215,6 +1238,7 @@ class RecitationController extends _$RecitationController {
             startAyah: effect.from.ayah,
             endAyah: effect.to?.ayah,
             resumeFrom: effect.seekTo,
+            startPaused: effect.startPaused,
           );
         case PauseAudio():
           await _service.pause(owner: kRecitationLeaseOwner);
@@ -1239,9 +1263,6 @@ class RecitationController extends _$RecitationController {
             owner: kRecitationLeaseOwner,
           );
         case SeekAudio():
-          // AlertSuspend clears pending and sets suspendedSnapshot; skip so we
-          // never seek after ReleaseAudioLease / lease reacquire races.
-          if (state.suspendedSnapshot != null) break;
           await _seekPipeline.request(
             effect.position,
             mode: state.isLoading
@@ -1249,7 +1270,6 @@ class RecitationController extends _$RecitationController {
                 : SeekRequestMode.inTrack,
           );
         case LoadAyahLoop():
-          if (state.suspendedSnapshot != null) break;
           await _setAyahLoop(effect.ayah, state.ayahRepeatCount);
         case LoadGaplessContinuation():
           await _openGaplessContinuation(
@@ -1258,20 +1278,8 @@ class RecitationController extends _$RecitationController {
             fromSurah: effect.fromSurah,
             toSurah: effect.toSurah,
           );
-        case LoadNextRangeSegment():
-          await _loadNextRangeSegment(
-            reciter: effect.reciter,
-            moshaf: effect.moshaf,
-            globalFrom: effect.globalFrom,
-            globalTo: effect.globalTo,
-            currentSurah: effect.currentSurah,
-          );
         case ClearPlaybackPosition():
           ref.read(recitationSettingsProvider.notifier).clearPlaybackPosition();
-        case SetNativeLoop(:final mode):
-          await _service.setLoop(
-            mode == NativeLoopMode.file ? Loop.file : Loop.off,
-          );
         case ClearNativeAbLoop():
           await _service.clearAbLoop();
         case ResetNativePlaybackModes():
@@ -1279,7 +1287,6 @@ class RecitationController extends _$RecitationController {
         case PauseAtEof():
           await _service.pauseAtEof();
         case RefreshAbLoop(:final ayah, :final repeatCount):
-          if (state.suspendedSnapshot != null) break;
           await _setAyahLoop(ayah, repeatCount);
         // Runs on the I/O path after SeekAudio / LoadAyahLoop in the same batch.
         case HighlightAyah():
@@ -1295,8 +1302,7 @@ class RecitationController extends _$RecitationController {
     for (final effect in effects) {
       final deferAfterLoad =
           hasLoad &&
-          (effect is SetNativeLoop ||
-              effect is LoadAyahLoop ||
+          (effect is LoadAyahLoop ||
               effect is RefreshAbLoop ||
               effect is PauseAudio);
       if (deferAfterLoad) {
@@ -1308,6 +1314,15 @@ class RecitationController extends _$RecitationController {
     for (final effect in deferred) {
       await applyOne(effect);
     }
+  }
+
+  /// Writes the current position to disk, for a quit during playback.
+  ///
+  /// Providers cannot be written while they are disposed, so the quit sequence
+  /// calls this first.
+  Future<void> flushPlaybackCheckpoint() {
+    _persistPlaybackCheckpoint();
+    return ref.read(recitationSettingsProvider.notifier).flush();
   }
 
   void _persistPlaybackCheckpoint() {
@@ -1341,6 +1356,7 @@ class RecitationController extends _$RecitationController {
     int? startAyah,
     int? endAyah,
     Duration? resumeFrom,
+    bool startPaused = false,
   }) async {
     final newGen = _session.beginLoad(hasTiming: moshaf.hasTiming);
 
@@ -1451,6 +1467,7 @@ class RecitationController extends _$RecitationController {
         subtitle: reciter.name,
       ),
       start: seekTo,
+      startPaused: startPaused,
       owner: kRecitationLeaseOwner,
     );
     if (newGen != state.loadGeneration || state.suspendedSnapshot != null) {
@@ -1495,38 +1512,6 @@ class RecitationController extends _$RecitationController {
     await _service.setAbLoopA(start);
     await _service.setAbLoopB(end);
     await _service.setAbLoopCount(ayahRepeatCount - 1);
-  }
-
-  Future<void> _loadNextRangeSegment({
-    required Reciter reciter,
-    required Moshaf moshaf,
-    required AyahReference globalFrom,
-    required AyahReference globalTo,
-    required int currentSurah,
-  }) async {
-    final next = nextSegmentForRange(
-      from: globalFrom,
-      to: globalTo,
-      currentSurah: currentSurah,
-      mushaf: _mushaf,
-    );
-    if (next == null) {
-      _session.setRangeEnded();
-      await _service.setLoop(Loop.off);
-      await _service.pauseAtEof();
-      return;
-    }
-
-    _dispatch(
-      PlayRange(
-        reciter: reciter,
-        moshaf: moshaf,
-        from: AyahReference(surah: next.surah, ayah: next.startAyah),
-        to: AyahReference(surah: next.surah, ayah: next.endAyah),
-        globalFrom: globalFrom,
-        globalTo: globalTo,
-      ),
-    );
   }
 
   Future<void> _openGaplessContinuation({
@@ -1606,9 +1591,7 @@ class RecitationController extends _$RecitationController {
       stateForTimeline: state,
       nextTiming: timing,
     );
-    if (timing != null) {
-      _session.installTimeline(bookkeeping.timeline, generation: newGen);
-    }
+    _session.installTimeline(bookkeeping.timeline, generation: newGen);
 
     final currentTrack = AudioTrack.network(
       id: 'recitation-${reciter.id}-$fromSurah',
