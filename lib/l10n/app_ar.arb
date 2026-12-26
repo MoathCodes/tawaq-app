@@ -414,19 +414,8 @@
   "integerPlaceholder": "٠",
   "invalidCoordinatesDescription": "يرجى إدخال قيم صحيحة لخط العرض وخط الطول.",
   "invalidCoordinatesTitle": "إحداثيات غير صالحة",
-  "invalidParametersDescription": "يرجى التحقق من القيم المدخلة.",
+  "invalidParametersDescription": "راجع القيم المدخلة. يجب أن تكون زاويتا الفجر والعشاء أكبر من 0 ولا تتجاوزا 30 درجة، وألا تكون مدة العشاء سالبة.",
   "invalidParametersTitle": "إعدادات غير صالحة",
-  "invalidParametersWithError": "{message} {error}",
-  "@invalidParametersWithError": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      },
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "iqamah": "الإقامة",
   "iqamahAdjustment": "ضبط الإقامة",
   "iqamahAfterAdhan": "الإقامة (دقائق بعد الأذان)",
@@ -689,6 +678,8 @@
   "prayerLocationRequiredAction": "فتح إعدادات الموقع",
   "prayerLocationRequiredSubtitle": "تحتاج أوقات الصلاة إلى إحداثيات موقعك. افتح إعدادات الموقع لاختيار مدينة على الخريطة أو إدخال الإحداثيات يدويًا.",
   "prayerLocationRequiredTitle": "حدّد موقعك",
+  "prayerMethodRequiredSubtitle": "لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.",
+  "prayerMethodRequiredTitle": "اختر طريقة الحساب",
   "prayerSettingsSubtitle": "إعدادات الصلاة ومواقيتها ومتابعتها.",
   "prayerSettingsTitle": "إعدادات الصلاة",
   "prayerTimeAdjustmentsTitle": "تعديلات مواقيت الصلاة (بالدقائق)",
@@ -1212,8 +1203,6 @@
     }
   },
   "tafsir": "التفسير",
-  "tafsirAlMuyassar": "التفسير الميسر",
-  "tafsirTextMayBeIncomplete": "قد يكون هذا التفسير مقطوعًا في النص المصدر.",
   "tehran": "طهران",
   "timeFormat": "تنسيق الوقت",
   "timeSectionSubtitle": "إعداد طريقة الحساب وتنسيق الوقت والإقامة.",

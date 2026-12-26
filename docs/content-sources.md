@@ -15,52 +15,30 @@ Bundled source text has not been changed by the launch-readiness work.
 | Adhan recordings | [Athan-MP3](https://github.com/abodehq/Athan-MP3), as recorded in README.en.md |
 | Interface fonts | IBM Plex Sans Arabic and Noto families; bundled SIL Open Font License files |
 
-The four tafsir and ten translation edition names below come from
-`TafsirId` and `TranslationId`. [content-assets.json](content-assets.json)
-records the current asset bytes' SHA-256 digests. The repository does not
-currently record a verified upstream revision and redistribution permission
-for each SQLite edition. Those fields remain explicitly unresolved; do not
-infer them from an edition name or from the app's code license. Complete this
-provenance review before public distribution of these datasets.
+## Tafsirs and translations
 
-| Asset | Edition recorded by the app |
-| --- | --- |
-| `assets/database/tafseer_ar/tafseer_mouaser.db` | Tafsir Al-Muyassar / التفسير الميسر |
-| `assets/database/tafseer_ar/Quraan_Ba.db` | Tafsir Al-Baghawi / تفسير البغوي |
-| `assets/database/tafseer_ar/Quraan_IK.db` | Tafsir Ibn Kathir / تفسير ابن كثير |
-| `assets/database/tafseer_ar/Quraan_AS.db` | Tafsir As-Sa’di / تفسير السعدي |
-| `assets/database/saheeh_international.db` | Saheeh International (English) |
-| `assets/database/quran_bn.db` | Muhiuddin Khan (Bengali) |
-| `assets/database/quran_es.db` | Muhammad Isa García (Spanish) |
-| `assets/database/quran_fr.db` | Muhammad Hamidullah (French) |
-| `assets/database/quran_id.db` | DEPAGIS (Indonesian) |
-| `assets/database/quran_ru.db` | Elmir Kuliev (Russian) |
-| `assets/database/quran_sv.db` | Knut Bernström (Swedish) |
-| `assets/database/quran_tr.db` | Diyanet İşleri (Turkish) |
-| `assets/database/quran_ur.db` | Fateh Muhammad Jalandhari (Urdu) |
-| `assets/database/quran_zh.db` | Ma Jian (Chinese) |
+Every edition is one SQLite "pack". `tool/content/build_editions.py` builds the
+packs from the publishers' own files. [content-assets.json](content-assets.json)
+records the publisher, source version, terms and SHA-256 of each pack in the
+repository. The catalogues in `lib/feature/quran/domain/editions/` list every
+edition the app offers.
 
-## October 5 provenance investigation
+| Source | What comes from it | Terms |
+| --- | --- | --- |
+| [Tafsir Center](https://tafsir.net) | Al-Mukhtasar, As-Sa'di, Al-Baghawi, Ibn Kathir (bundled); al-Tabari and the grammar of the Quran (downloads hosted in `content/editions/`) | CC BY 4.0. Layout marks are converted for display; wording is unchanged |
+| [Quranpedia](https://quranpedia.net/dumps/manifest.json) | Muqatil ibn Sulayman (bundled); the other classical tafsirs (downloaded from Quranpedia) | Free in apps, with a credit link. Books Quranpedia withdraws are no longer offered |
+| [QuranEnc](https://quranenc.com) | English, Spanish, Chinese and Indonesian (bundled); 74 more translations (downloaded) | Republishing allowed unmodified, with the publisher, QuranEnc.com and version shown |
+| [Tanzil](https://tanzil.net/trans/) | Bengali, French, Russian, Swedish, Turkish and Urdu (bundled) | Non-commercial use, with a link back |
+| [King Fahd Complex](https://qurancomplex.gov.sa) | Al-Muyassar (bundled) | The complex's own terms |
 
-Git history identifies the Saheeh International and Al-Muyassar database imports
-in `edf6c4ba2881f8ad0d30012506fe4d465a537aa4`; the remaining edition imports are
-recorded per asset in the JSON inventory. An app import commit is not an upstream
-publisher revision. No bundled text was changed during this investigation.
+Quranpedia does not state which printed edition its text of Muqatil follows.
 
-The [Tanzil translation terms](https://tanzil.net/trans/), reviewed October 5,
-describe non-commercial downloads, permission for other use, and a backlink
-requirement for applications using more than three translations. This is a
-research lead, not proof that these SQLite files came from Tanzil or that their
-redistribution is permitted. The original download/conversion records and
-applicable publisher permissions are still needed to complete the inventory.
+Two labels were wrong before December 2026. The Urdu text was labelled
+Jalandhari; it is Abul A'la Maududi's. The Indonesian text did not match its
+label; it is now the Ministry of Religious Affairs translation from QuranEnc.
 
-The project owner identified [IslamHouse](https://islamhouse.com/en) as a source
-lead on October 5. Its [Saheeh International item](https://islamhouse.com/en/books/78592/)
-provides a PDF and links to QuranEnc. A separate [2020 publisher PDF](https://d1.islamhouse.com/data/en/ih_books/single2/en-translation-of-the-meanings-of-the-quran.pdf)
-hosted by IslamHouse requires written publisher permission for reproduction
-and distribution. That notice applies to that publication; matching it to the
-bundled SQLite edition remains unresolved. Hosting and download availability
-alone do not establish database redistribution permission. No permission
-record or exact download/conversion chain was supplied for the fourteen files.
-The homepage returned HTTP 429 during inspection; indexed item and publisher
-records were used as leads, without asserting a site-wide reuse policy.
+### Rules for adding an edition
+
+- Use only a source whose terms allow it, and record them here.
+- Never correct, shorten or merge the text. Convert markup only.
+- Check that every ayah has text, or that the app says when one has none.

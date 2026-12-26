@@ -186,8 +186,14 @@ abstract class AdhanSettings with _$AdhanSettings {
     @Default({})
     Map<Prayer, ScheduleAlertMode> sunnahModes,
 
-    @Default(AdhanSound.misharyAlafasi) AdhanSound sound,
-    @Default(IqamahSound.misharyAlafasi) IqamahSound iqamahSound,
+    // A value from a later version falls back alone. Failing the whole decode
+    // would also drop the user's mute and volume.
+    @JsonKey(unknownEnumValue: AdhanSound.misharyAlafasi)
+    @Default(AdhanSound.misharyAlafasi)
+    AdhanSound sound,
+    @JsonKey(unknownEnumValue: IqamahSound.misharyAlafasi)
+    @Default(IqamahSound.misharyAlafasi)
+    IqamahSound iqamahSound,
     @Default(80) double volume,
     @Default(false) bool muteAll,
 
@@ -209,7 +215,9 @@ abstract class AdhanSettings with _$AdhanSettings {
     /// Whether an operating-system notification is shown for adhan, iqamah,
     /// and notify-only prayer-time alerts.
     @Default(true) bool showOsNotification,
-    @Default(AdhanAlertPosition.topEnd) AdhanAlertPosition alertPosition,
+    @JsonKey(unknownEnumValue: AdhanAlertPosition.topEnd)
+    @Default(AdhanAlertPosition.topEnd)
+    AdhanAlertPosition alertPosition,
 
     /// Hard ceiling guarding against a stuck/never-completing adhan sound.
     /// Stored in seconds for JSON compactness; defaults to 8 minutes.

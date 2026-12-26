@@ -380,7 +380,8 @@ class _HeroStatusPopover extends ConsumerWidget {
         if (day == null || !day.now.isBefore(day.timeline.fajrToday)) {
           return null;
         }
-        final y = day.timeline.ishaYesterday;
+        // The schedule's own date: this isha can start after midnight.
+        final y = completionCalendarDay(day.yesterday.date, day.location);
         return DateTime(y.year, y.month, y.day);
       }),
     );

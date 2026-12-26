@@ -239,9 +239,8 @@ class _DocumentBuilder {
   static final _spaceAfterOpening = RegExp(r'(?<=[(\[«])\s+');
 
   /// Closes gaps around punctuation. The words are the publisher's and stay.
-  static String _typography(String text) => text
-      .replaceAll(_spaceBeforeMark, '')
-      .replaceAll(_spaceAfterOpening, '');
+  static String _typography(String text) =>
+      text.replaceAll(_spaceBeforeMark, '').replaceAll(_spaceAfterOpening, '');
 
   static void _ensureTrailingSpace(List<TafsirRun> runs) {
     final last = runs.last;

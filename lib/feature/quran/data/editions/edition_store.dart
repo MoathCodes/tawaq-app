@@ -62,11 +62,14 @@ class EditionStore {
     final opening = _openPack(edition);
     _open[edition.id] = opening;
     // A failed open must not be remembered: the file may arrive later.
-    opening.then<void>((_) {}, onError: (_, _) {
-      if (identical(_open[edition.id], opening)) {
-        unawaited(_open.remove(edition.id));
-      }
-    });
+    opening.then<void>(
+      (_) {},
+      onError: (_, _) {
+        if (identical(_open[edition.id], opening)) {
+          unawaited(_open.remove(edition.id));
+        }
+      },
+    );
     return opening;
   }
 
@@ -85,9 +88,8 @@ class EditionStore {
       final directory = await resolveBundledDatabases(
         assetDirectory: _bundledDirectory,
         fileNames: [name],
-        fallbackRoot: () async => Directory(
-          p.join((await _bundledFallback()).path, edition.id),
-        ),
+        fallbackRoot: () async =>
+            Directory(p.join((await _bundledFallback()).path, edition.id)),
         assetsRoot: _assetsRoot,
       );
       return EditionPack.open(p.join(directory, name));

@@ -2,7 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
 PrayerDaySnapshot _buildSnapshot({
@@ -34,22 +34,17 @@ PrayerDaySnapshot _buildSnapshot({
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
-    middleOfNightToday: TZDateTime.from(
-      todaySunnah.middleOfTheNight,
-      location,
-    ),
+    middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(
       yesterdaySunnah.middleOfTheNight,
       location,
     ),
-    lastThirdToday: TZDateTime.from(
-      todaySunnah.lastThirdOfTheNight,
-      location,
-    ),
+    lastThirdToday: TZDateTime.from(todaySunnah.lastThirdOfTheNight, location),
     lastThirdYesterday: TZDateTime.from(
       yesterdaySunnah.lastThirdOfTheNight,
       location,
     ),
+    fajrTomorrow: TZDateTime.from(today.fajrAfter, location),
   );
 
   return PrayerDaySnapshot(

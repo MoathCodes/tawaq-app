@@ -143,6 +143,9 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
     return PrayerScreen(
       onSetLocation: () =>
           const SettingsRoute(tab: kSettingsLocationTabKey).push<void>(context),
+      onSetMethod: () =>
+          const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
+              .push<void>(context),
       onOpenCalendar: () => const PrayerCalendarRoute().go(context),
       onOpenQibla: () => const QiblaRoute().go(context),
     );
@@ -165,6 +168,9 @@ class PrayerCalendarRoute extends GoRouteData with $PrayerCalendarRoute {
         onSetLocation: () =>
             const SettingsRoute(tab: kSettingsLocationTabKey)
                 .push<void>(context),
+        onSetMethod: () =>
+            const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
+                .push<void>(context),
       ),
     );
   }
@@ -185,6 +191,9 @@ class QiblaRoute extends GoRouteData with $QiblaRoute {
         onBack: () => const PrayerRoute().go(context),
         onSetLocation: () =>
             const SettingsRoute(tab: kSettingsLocationTabKey)
+                .push<void>(context),
+        onSetMethod: () =>
+            const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
                 .push<void>(context),
       ),
     );

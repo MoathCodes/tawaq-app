@@ -74,8 +74,14 @@ abstract final class StudyPanelTextStyles {
   static String? fontFor(String languageCode) => switch (languageCode) {
     'bn' || 'as' => FontFamily.notoSansBengali,
     'zh' || 'ja' => FontFamily.notoSansSC,
-    'ru' || 'ky' || 'tg' || 'uz' || 'mk' || 'sr' || 'vi' || 'yo' =>
-      FontFamily.notoSans,
+    'ru' ||
+    'ky' ||
+    'tg' ||
+    'uz' ||
+    'mk' ||
+    'sr' ||
+    'vi' ||
+    'yo' => FontFamily.notoSans,
     'ur' => FontFamily.notoNastaliqUrdu,
     _ => null,
   };

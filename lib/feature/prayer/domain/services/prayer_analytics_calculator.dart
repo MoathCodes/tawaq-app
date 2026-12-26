@@ -1,14 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:tawaq/core/utils/date_extensions.dart';
-import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_analysis_section.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_analytics.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:timezone/timezone.dart';
 
 /// Pure functions for prayer analytics and trend aggregation.
+///
+/// Days are stepped by calendar parts. Adding 24 hours lands on the wrong day
+/// around daylight-saving changes.
 class PrayerAnalyticsCalculator {
   const new _();
 
@@ -21,17 +24,11 @@ class PrayerAnalyticsCalculator {
     DateTime anchor,
   ) {
     final todayStart = DateTime(anchor.year, anchor.month, anchor.day);
-    final todayEnd = todayStart
-        .add(const Duration(days: 1))
-        .subtract(const Duration(milliseconds: 1));
+    final todayEnd = endOfDay(anchor);
 
     final start = switch (period) {
-      PrayerAnalyticsPeriod.weekly => todayStart.subtract(
-        const Duration(days: 6),
-      ),
-      PrayerAnalyticsPeriod.monthly => todayStart.subtract(
-        const Duration(days: 29),
-      ),
+      PrayerAnalyticsPeriod.weekly => _addDays(todayStart, -6),
+      PrayerAnalyticsPeriod.monthly => _addDays(todayStart, -29),
       PrayerAnalyticsPeriod.yearly => DateTime(
         todayStart.year,
         todayStart.month - 11,
@@ -47,13 +44,7 @@ class PrayerAnalyticsCalculator {
     DateTime anchor,
   ) {
     final range = periodCalendarRange(period, anchor);
-    final startDay = DateTime(
-      range.start.year,
-      range.start.month,
-      range.start.day,
-    );
-    final endDay = DateTime(range.end.year, range.end.month, range.end.day);
-    return endDay.difference(startDay).inDays + 1;
+    return _daysBetween(range.start, range.end) + 1;
   }
 
   /// Weighted performance score from 0.0 to 1.0 for today's counts.
@@ -85,10 +76,8 @@ class PrayerAnalyticsCalculator {
     switch (period) {
       case PrayerAnalyticsPeriod.weekly:
         for (var i = 0; i < 7; i++) {
-          final dayStart = rangeStart.add(Duration(days: i));
-          final dayEnd = dayStart
-              .add(const Duration(days: 1))
-              .subtract(const Duration(milliseconds: 1));
+          final dayStart = _addDays(rangeStart, i);
+          final dayEnd = endOfDay(dayStart);
           buckets.add(
             PrayerTrendBucket(
               start: dayStart,
@@ -100,12 +89,9 @@ class PrayerAnalyticsCalculator {
       case PrayerAnalyticsPeriod.monthly:
         var cursor = rangeStart;
         while (cursor.isBefore(rangeEnd) || cursor.isSameDate(rangeEnd)) {
-          final bucketEnd =
-              cursor.add(const Duration(days: 6)).isBefore(rangeEnd)
-              ? cursor
-                    .add(const Duration(days: 6))
-                    .add(const Duration(days: 1))
-                    .subtract(const Duration(milliseconds: 1))
+          final lastDay = _addDays(cursor, 6);
+          final bucketEnd = lastDay.isBefore(rangeEnd)
+              ? endOfDay(lastDay)
               : rangeEnd;
           buckets.add(
             PrayerTrendBucket(
@@ -154,10 +140,9 @@ class PrayerAnalyticsCalculator {
       final bucket = buckets[i];
       final bucketCompletions = completions
           .where(
-            (c) => completionCalendarDay(
-              c.completionTime,
-              location,
-            ).isBetween(bucket.start, bucket.end),
+            (c) =>
+                dateFromCalendarDayKey(recordedDayKey(c, location))
+                    .isBetween(bucket.start, bucket.end),
           )
           .toList();
       buckets[i] = PrayerTrendBucket(
@@ -169,32 +154,6 @@ class PrayerAnalyticsCalculator {
     }
 
     return buckets;
-  }
-
-  /// Updates a single weekly bucket after a completion change on [date].
-  static List<PrayerTrendBucket> updateTrendBucketForDate({
-    required List<PrayerTrendBucket> buckets,
-    required DateTime date,
-    required List<PrayerCompletion> completions,
-    required Location location,
-  }) {
-    final bucketIndex = buckets.indexWhere(
-      (bucket) => date.isBetween(bucket.start, bucket.end),
-    );
-    if (bucketIndex == -1) return buckets;
-
-    final bucket = buckets[bucketIndex];
-    final dayCompletions = completions
-        .where((c) => c.completionTime.isSameCalendarDay(date, location))
-        .toList();
-    final updated = [...buckets];
-    updated[bucketIndex] = PrayerTrendBucket(
-      start: bucket.start,
-      end: bucket.end,
-      statusCounts: countDedupedStatuses(dayCompletions, location),
-      prayer: bucket.prayer,
-    );
-    return updated;
   }
 
   /// Calculates the completion percentage for a period.
@@ -241,13 +200,7 @@ class PrayerAnalyticsCalculator {
   }) {
     if (firstRecordedDate == null) return 0;
 
-    final firstDay = DateTime(
-      firstRecordedDate.year,
-      firstRecordedDate.month,
-      firstRecordedDate.day,
-    );
-    final today = DateTime(now.year, now.month, now.day);
-    final daysSinceFirst = today.difference(firstDay).inDays + 1;
+    final daysSinceFirst = _daysBetween(firstRecordedDate, now) + 1;
     final periodDays = calendarDaysInPeriod(period, now);
 
     final effectiveDays = math.min(periodDays, daysSinceFirst);
@@ -276,7 +229,7 @@ class PrayerAnalyticsCalculator {
     for (final day in completedDays) {
       if (previousDay == null) {
         currentStreak = 1;
-      } else if (_isSameDate(day, previousDay.add(const Duration(days: 1)))) {
+      } else if (_daysBetween(previousDay, day) == 1) {
         currentStreak++;
       } else {
         if (currentStreak > bestStreak) {
@@ -293,13 +246,7 @@ class PrayerAnalyticsCalculator {
 
     var activeStreak = 0;
     if (previousDay != null) {
-      final todayNormalized = DateTime(today.year, today.month, today.day);
-      final lastDayNormalized = DateTime(
-        previousDay.year,
-        previousDay.month,
-        previousDay.day,
-      );
-      final daysDiff = todayNormalized.difference(lastDayNormalized).inDays;
+      final daysDiff = _daysBetween(previousDay, today);
 
       if (daysDiff >= 0 && daysDiff <= 1) {
         activeStreak = currentStreak;
@@ -354,7 +301,16 @@ class PrayerAnalyticsCalculator {
     return value;
   }
 
-  static bool _isSameDate(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
+  /// Last millisecond of [day]'s calendar day.
+  static DateTime endOfDay(DateTime day) =>
+      _addDays(day, 1).subtract(const Duration(milliseconds: 1));
+
+  static DateTime _addDays(DateTime day, int days) =>
+      DateTime(day.year, day.month, day.day + days);
+
+  static int _daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 }

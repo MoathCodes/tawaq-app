@@ -62,12 +62,21 @@ abstract final class HijriFormat {
       date,
       languageCode,
       adjustmentDays: adjustmentDays,
-    ).toFormat(pattern);
+    ).toFormat(
+      _resolveLocale(languageCode) == 'ar'
+          ? pattern.replaceFirst(
+              'MMMM',
+              _arabicMonths[_month(date, adjustmentDays) - 1],
+            )
+          : pattern,
+    );
   }
 
   /// Name of Hijri [month] (1-12).
   static String monthName(int month, String languageCode) {
-    HijriDate.setLocal(_resolveLocale(languageCode));
+    final locale = _resolveLocale(languageCode);
+    if (locale == 'ar') return _arabicMonths[month - 1];
+    HijriDate.setLocal(locale);
     return HijriDate().getMonths()[month]!;
   }
 
@@ -112,6 +121,25 @@ abstract final class HijriFormat {
       pattern: 'dd',
     );
   }
+
+  static int _month(DateTime date, int adjustmentDays) =>
+      resolve(date, adjustmentDays: adjustmentDays).hMonth;
+
+  /// The month names as they are written. hijri_date misspells three of them.
+  static const _arabicMonths = [
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة',
+  ];
 
   static String _resolveLocale(String languageCode) {
     final code = languageCode.split('_').first;

@@ -17,13 +17,21 @@ import 'package:tawaq/theme/theme.dart';
 /// Direction and distance to the Kaaba from the saved location.
 class QiblaScreen extends ConsumerWidget {
   /// Creates a [QiblaScreen].
-  const new({required this.onBack, required this.onSetLocation, super.key});
+  const new({
+    required this.onBack,
+    required this.onSetLocation,
+    required this.onSetMethod,
+    super.key,
+  });
 
   /// Returns to the Prayer screen.
   final VoidCallback onBack;
 
   /// Opens the location settings.
   final VoidCallback onSetLocation;
+
+  /// Opens the calculation method.
+  final VoidCallback onSetMethod;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,6 +46,7 @@ class QiblaScreen extends ConsumerWidget {
       subtitle: name == null ? null : resolveLocationDisplayName(l10n, name),
       onBack: onBack,
       onSetLocation: onSetLocation,
+      onSetMethod: onSetMethod,
       child: switch (qibla) {
         null => const FSkeletonizer(child: SizedBox.expand()),
         QiblaDirection(isAtKaaba: true) => Center(

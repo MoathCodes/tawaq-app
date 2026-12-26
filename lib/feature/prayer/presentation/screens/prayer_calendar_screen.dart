@@ -24,13 +24,21 @@ import 'package:tawaq/theme/theme.dart';
 /// Prayer times of a whole month, with the details of any day on it.
 class PrayerCalendarScreen extends ConsumerWidget {
   /// Creates a [PrayerCalendarScreen].
-  const new({required this.onBack, required this.onSetLocation, super.key});
+  const new({
+    required this.onBack,
+    required this.onSetLocation,
+    required this.onSetMethod,
+    super.key,
+  });
 
   /// Returns to the Prayer screen.
   final VoidCallback onBack;
 
   /// Opens the location settings.
   final VoidCallback onSetLocation;
+
+  /// Opens the calculation method.
+  final VoidCallback onSetMethod;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,6 +65,7 @@ class PrayerCalendarScreen extends ConsumerWidget {
       subtitle: subtitle,
       onBack: onBack,
       onSetLocation: onSetLocation,
+      onSetMethod: onSetMethod,
       shortcuts: {
         const SingleActivator(LogicalKeyboardKey.pageUp): () =>
             controller().shift(-1),

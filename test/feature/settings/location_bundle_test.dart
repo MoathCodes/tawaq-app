@@ -16,7 +16,7 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
-import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 class _MockLocationService extends Mock implements LocationService {}
@@ -48,6 +48,73 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(Coordinates(0, 0));
+  });
+
+  test('a false UTC saved by an earlier version asks for a timezone', () async {
+    final storage = Storage<String, String>.inMemory();
+    final earlier = _container(
+      storage: storage,
+      timezoneLookup: () async => tz.getLocation('Etc/UTC'),
+    );
+    await earlier.read(prayerSettingsProvider.future);
+    await earlier
+        .read(prayerSettingsProvider.notifier)
+        .applyLocationBundle(coordinates: Coordinates(24.7, 46.7));
+    await earlier.read(prayerSettingsProvider.notifier).flush();
+    earlier.dispose();
+
+    Future<bool> isReadyWhen(Object lookupError) async {
+      final container = _container(
+        storage: storage,
+        timezoneLookup: () async => throw lookupError,
+      );
+      addTearDown(container.dispose);
+      return (await container.read(
+        prayerSettingsProvider.future,
+      )).isLocationReady;
+    }
+
+    // Any other failure keeps the last verified zone.
+    expect(await isReadyWhen(StateError('no answer')), isTrue);
+    expect(
+      await isReadyWhen(const FalseUtcTimezone('UTC', Duration(hours: 3))),
+      isFalse,
+    );
+  });
+
+  test('manual mode keeps asking until a timezone is chosen', () async {
+    final storage = Storage<String, String>.inMemory();
+    Object? lookupError;
+    final container = _container(
+      storage: storage,
+      timezoneLookup: () async {
+        if (lookupError case final error?) throw error;
+        return tz.getLocation('Etc/UTC');
+      },
+    );
+    addTearDown(container.dispose);
+    await container.read(prayerSettingsProvider.future);
+    final notifier = container.read(prayerSettingsProvider.notifier);
+    await notifier.applyLocationBundle(coordinates: Coordinates(51.5, -0.1));
+    PrayerSettings settings() =>
+        container.read(prayerSettingsProvider).requireValue;
+    expect(settings().isLocationReady, isTrue);
+
+    // The clocks change while the app is open, which exposes the false UTC.
+    lookupError = const FalseUtcTimezone('UTC', Duration(hours: 1));
+    await expectLater(
+      notifier.refreshSystemTimezone(),
+      throwsA(isA<FalseUtcTimezone>()),
+    );
+    expect(settings().timezoneResolved, isFalse);
+
+    notifier.useManualTimezone();
+    expect(settings().useSystemTimezone, isFalse);
+    expect(settings().timezoneResolved, isFalse);
+
+    await notifier.setSystemTimezone(tz.getLocation('Europe/London'));
+    expect(settings().isLocationReady, isTrue);
+    expect(settings().useSystemTimezone, isFalse);
   });
 
   group('applyLocationBundle', () {

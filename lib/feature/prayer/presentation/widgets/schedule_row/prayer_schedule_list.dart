@@ -92,7 +92,7 @@ class PrayerScheduleList extends ConsumerWidget {
         },
       ),
       scrollControl: FLineCalendarScrollControl.managed(
-        start: todayDate.subtract(const Duration(days: 6)),
+        start: DateTime(todayDate.year, todayDate.month, todayDate.day - 6),
         end: todayDate,
       ),
       builder: (context, data, _) => _HijriLineCalendarItem(

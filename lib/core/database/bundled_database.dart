@@ -39,7 +39,8 @@ Directory? bundledAssetsDirectory({String? executable, String? os}) {
 /// makes a read-only install location (`/usr`, a Flatpak, an app bundle) work.
 /// The small page cache suits single-row lookups by key.
 Database openImmutableDatabase(String path) {
-  final uri = Uri.file(p.absolute(path)).replace(queryParameters: {'immutable': '1'});
+  final uri = Uri.file(p.absolute(path))
+      .replace(queryParameters: {'immutable': '1'});
   final database = sqlite3.open(
     uri.toString(),
     uri: true,

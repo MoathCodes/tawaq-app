@@ -31,22 +31,22 @@ Widget buildCalculationMethodSelector(
           if (value != null) {
             await ref
                 .read(prayerSettingsProvider.notifier)
-                .update(
-                  (settings) => settings.copyWith(method: value),
-                );
+                .update((settings) => settings.copyWith(method: value));
           }
         },
       ),
       format: (method) => method.getLocaleName(l10n),
       filter: (query) async {
-        return query.isEmpty
-            ? CalculationMethod.values
-            : CalculationMethod.values.where(
-                (method) => method
-                    .getLocaleName(l10n)
-                    .toLowerCase()
-                    .contains(query.toLowerCase()),
-              );
+        // The empty "Other" preset has no angles, so it cannot be chosen.
+        // Custom angles are set on top of any preset.
+        return CalculationMethod.values.where(
+          (method) =>
+              method is! OtherCalculationMethod &&
+              method
+                  .getLocaleName(l10n)
+                  .toLowerCase()
+                  .contains(query.toLowerCase()),
+        );
       },
       contentBuilder: (_, _, data) => data
           .map(

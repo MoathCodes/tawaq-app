@@ -174,4 +174,15 @@ abstract class PrayerSettings with _$PrayerSettings {
   bool get isLocationReady =>
       timezoneResolved &&
       !(coordinates.latitude == 0 && coordinates.longitude == 0);
+
+  /// Whether [method] can produce prayer times. A profile saved with the empty
+  /// "Other" preset cannot, and no other method is assumed in its place.
+  bool get isMethodReady {
+    try {
+      method.validate();
+      return true;
+    } on ArgumentError {
+      return false;
+    }
+  }
 }

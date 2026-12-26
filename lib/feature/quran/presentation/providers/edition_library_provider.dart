@@ -29,7 +29,10 @@ EditionStore editionStore(Ref ref) {
 EditionDownloader editionDownloader(Ref ref) {
   final client = http.Client();
   ref.onDispose(client.close);
-  return EditionDownloader(client: client, store: ref.watch(editionStoreProvider));
+  return EditionDownloader(
+    client: client,
+    store: ref.watch(editionStoreProvider),
+  );
 }
 
 /// What is happening to one edition right now.
@@ -164,10 +167,8 @@ class EditionLibrary extends _$EditionLibrary {
     final installed = await ref.read(editionStoreProvider).installed();
     _setTransfer(id, null);
     _update(
-      (s) => s.copyWith(
-        installed: installed,
-        updates: {...s.updates}..remove(id),
-      ),
+      (s) =>
+          s.copyWith(installed: installed, updates: {...s.updates}..remove(id)),
     );
   }
 

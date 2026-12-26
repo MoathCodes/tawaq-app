@@ -132,9 +132,10 @@ class HiveBoxManager {
     _searchIndexOpenCompleter = Completer<Box<String>>();
 
     try {
-      _searchIndexBox = await Hive.openBox<String>(
+      _searchIndexBox = await _openComplete(
         'search_index',
-        path: _hivePath,
+        6236,
+        () => Hive.openBox<String>('search_index', path: _hivePath),
       );
       _searchIndexOpenCompleter!.complete(_searchIndexBox!);
       return _searchIndexBox!;
@@ -282,13 +283,30 @@ class HiveBoxManager {
       await _copyBoxesFromAssets();
 
       // Open core boxes (search_index opens on demand via [ensureSearchIndexBoxOpen])
-      _surahsBox = await Hive.openBox<Surah>('surahs', path: _hivePath);
-      _ayahsBox = await Hive.openLazyBox<Ayah>('ayahs', path: _hivePath);
-      _juzsBox = await Hive.openBox<Juz>('juzs', path: _hivePath);
-      _hizbsBox = await Hive.openBox<Hizb>('hizbs', path: _hivePath);
-      _pageLayoutsBox = await Hive.openBox<PageLayouts>(
+      _surahsBox = await _openComplete(
+        'surahs',
+        114,
+        () => Hive.openBox<Surah>('surahs', path: _hivePath),
+      );
+      _ayahsBox = await _openComplete(
+        'ayahs',
+        6236,
+        () => Hive.openLazyBox<Ayah>('ayahs', path: _hivePath),
+      );
+      _juzsBox = await _openComplete(
+        'juzs',
+        30,
+        () => Hive.openBox<Juz>('juzs', path: _hivePath),
+      );
+      _hizbsBox = await _openComplete(
+        'hizbs',
+        60,
+        () => Hive.openBox<Hizb>('hizbs', path: _hivePath),
+      );
+      _pageLayoutsBox = await _openComplete(
         'pagelayouts',
-        path: _hivePath,
+        6236,
+        () => Hive.openBox<PageLayouts>('pagelayouts', path: _hivePath),
       );
       _metadataBox = await Hive.openBox<String>('metadata', path: _hivePath);
 
@@ -425,6 +443,33 @@ class HiveBoxManager {
     if (needsUpdate || !localManifestFile.existsSync()) {
       await localManifestFile.writeAsString(json.encode(localManifest));
     }
+  }
+
+  /// Opens a bundled box and restores it from assets unless it holds all
+  /// [length] records.
+  ///
+  /// Hive answers a damaged file by dropping everything after the damage and
+  /// opening what is left, which would silently show a Quran with missing
+  /// verses.
+  Future<B> _openComplete<B extends BoxBase<dynamic>>(
+    String name,
+    int length,
+    Future<B> Function() open,
+  ) async {
+    try {
+      final box = await open();
+      if (box.length == length || kIsWeb) return box;
+      debugPrint('$name.hive holds ${box.length} of $length, restoring it');
+      await box.close();
+    } on Object catch (error) {
+      debugPrint('$name.hive could not be opened, restoring it: $error');
+    }
+    await _copyBoxFromAssets(name);
+    final box = await open();
+    if (box.length == length) return box;
+    final found = box.length;
+    await box.close();
+    throw StateError('$name.hive holds $found of $length records');
   }
 
   /// Copies a single box file from assets.

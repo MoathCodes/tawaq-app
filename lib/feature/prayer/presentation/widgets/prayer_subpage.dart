@@ -8,7 +8,7 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_location_setup_alert.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Frame of a page opened from the Prayer screen: a way back, a title, the
@@ -19,6 +19,7 @@ class PrayerSubpage extends ConsumerWidget {
     required this.title,
     required this.onBack,
     required this.onSetLocation,
+    required this.onSetMethod,
     required this.child,
     this.subtitle,
     this.trailing,
@@ -38,25 +39,28 @@ class PrayerSubpage extends ConsumerWidget {
   /// Opens the location settings.
   final VoidCallback onSetLocation;
 
+  /// Opens the calculation method.
+  final VoidCallback onSetMethod;
+
   /// Actions at the end of the title row.
   final Widget? trailing;
 
   /// Extra page-level keys.
   final Map<SingleActivator, VoidCallback> shortcuts;
 
-  /// Page content, shown once a location is set.
+  /// Page content, shown once the settings it needs are chosen.
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = context.l10n;
-    final needsLocation = ref.watch(prayerLocationSetupNeededProvider);
+    final setup = ref.watch(prayerSetupNeededProvider);
 
     return _PageKeys(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): onBack,
-        if (!needsLocation) ...shortcuts,
+        if (setup == null) ...shortcuts,
       },
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -110,19 +114,23 @@ class PrayerSubpage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    if (!needsLocation) ?trailing,
+                    if (setup == null) ?trailing,
                   ],
                 ),
                 Expanded(
-                  child: needsLocation
-                      ? Center(
+                  child: setup == null
+                      ? child
+                      : Center(
                           child: SingleChildScrollView(
-                            child: PrayerLocationSetupAlert(
-                              onSetLocation: onSetLocation,
+                            child: PrayerSetupAlert(
+                              step: setup,
+                              onOpenSettings: switch (setup) {
+                                PrayerSetupStep.location => onSetLocation,
+                                PrayerSetupStep.method => onSetMethod,
+                              },
                             ),
                           ),
-                        )
-                      : child,
+                        ),
                 ),
               ],
             ),

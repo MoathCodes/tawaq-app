@@ -19,7 +19,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provi
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calendar_day_detail.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calendar_table.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_location_setup_alert.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:timezone/timezone.dart';
 
@@ -345,7 +345,7 @@ void main() {
           settings: PrayerSettings.defaultSettings(),
           size: _narrow,
         );
-        expect(find.byType(PrayerLocationSetupAlert), findsOneWidget);
+        expect(find.byType(PrayerSetupAlert), findsOneWidget);
         expect(_exportButton, findsNothing);
         await tester.tap(find.text('Open setup'));
         await tester.pumpAndSettle();

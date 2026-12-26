@@ -530,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expandPanel => 'Expand panel';
 
   @override
-  String get fajr => 'Fajir';
+  String get fajr => 'Fajr';
 
   @override
   String get fajrAngleLabel => 'Fajr Angle (°)';
@@ -951,15 +951,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidCoordinatesTitle => 'Invalid Coordinates';
 
   @override
-  String get invalidParametersDescription => 'Please check your input values.';
+  String get invalidParametersDescription =>
+      'Check your values. The Fajr and Isha angles must be above 0 and at most 30 degrees, and the Isha interval cannot be negative.';
 
   @override
   String get invalidParametersTitle => 'Invalid Parameters';
-
-  @override
-  String invalidParametersWithError(String message, String error) {
-    return '$message $error';
-  }
 
   @override
   String get iqamah => 'Iqamah';
@@ -1519,6 +1515,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerLocationRequiredTitle => 'Set your location';
+
+  @override
+  String get prayerMethodRequiredSubtitle =>
+      'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.';
+
+  @override
+  String get prayerMethodRequiredTitle => 'Choose a calculation method';
 
   @override
   String get prayerSettingsSubtitle =>
@@ -2462,13 +2465,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tafsir => 'Tafsir';
-
-  @override
-  String get tafsirAlMuyassar => 'Tafsir Al-Muyassar';
-
-  @override
-  String get tafsirTextMayBeIncomplete =>
-      'This commentary may be cut off in the source text.';
 
   @override
   String get tehran => 'Tehran';

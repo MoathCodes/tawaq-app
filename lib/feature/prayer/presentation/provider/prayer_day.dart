@@ -20,20 +20,34 @@ part 'prayer_day.g.dart';
 
 /// Synchronous prayer settings safe for time math and completions.
 ///
-/// Returns hydrated settings when location is ready. Null until then.
+/// Returns hydrated settings when the location and calculation method are ready.
+/// Null until then.
 @Riverpod(keepAlive: true)
 PrayerSettings? effectivePrayerSettings(Ref ref) {
   final current = ref.watch(prayerSettingsProvider).value;
-  if (current != null && current.isLocationReady) return current;
-  return null;
+  if (current == null || !current.isLocationReady || !current.isMethodReady) {
+    return null;
+  }
+  return current;
 }
 
-/// Whether settings have loaded but coordinates are still unset (0,0 sentinel).
+/// What the user must still choose before prayer times can be calculated.
+enum PrayerSetupStep {
+  /// Coordinates or timezone are unset.
+  location,
+
+  /// The saved calculation method has no usable angles.
+  method,
+}
+
+/// The missing setup step once settings have loaded, or null when none is.
 @Riverpod(keepAlive: true)
-bool prayerLocationSetupNeeded(Ref ref) {
+PrayerSetupStep? prayerSetupNeeded(Ref ref) {
   final settings = ref.watch(prayerSettingsProvider);
-  if (settings.isLoading) return false;
-  return ref.watch(effectivePrayerSettingsProvider) == null;
+  if (settings.isLoading) return null;
+  final value = settings.value;
+  if (value == null || !value.isLocationReady) return PrayerSetupStep.location;
+  return value.isMethodReady ? null : PrayerSetupStep.method;
 }
 
 /// Narrow projection of persisted prayer settings used for time math.

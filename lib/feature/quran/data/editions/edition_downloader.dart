@@ -152,7 +152,8 @@ class EditionDownloader {
       };
       final byKey = {
         for (final raw in json['files']! as List<Object?>)
-          (raw! as Map<String, Object?>)['dataset']: raw as Map<String, Object?>,
+          (raw! as Map<String, Object?>)['dataset']:
+              raw as Map<String, Object?>,
       };
       for (final edition in editions) {
         final key = edition.sourceKey!;

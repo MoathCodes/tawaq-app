@@ -28,7 +28,7 @@ import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 
 /// The entry point of the application.
 Future<void> main() async {
@@ -37,6 +37,7 @@ Future<void> main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
+  logUncaughtErrors();
   LicenseRegistry.addLicense(() async* {
     for (final family in [
       'IBM_Plex_Sans_Arabic',

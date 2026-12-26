@@ -166,7 +166,7 @@ void main() {
       expect(
         lines[7],
         startsWith(
-          'Fri 6 Mar (17 Ramadan): Fajir '
+          'Fri 6 Mar (17 Ramadan): Fajr '
           '${DateFormat.Hm('en').format(sixth.timeOf(Prayer.fajr)!)}, ',
         ),
       );

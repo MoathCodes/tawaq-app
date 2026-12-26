@@ -25,6 +25,21 @@ void main() {
       expect(day, isNot(contains('10')));
     });
 
+    test('writes the Arabic month names correctly', () {
+      // hijri_date itself says ربيع الاول, جمادى الأول and جمادى الثاني.
+      expect(HijriFormat.monthName(3, 'ar'), 'ربيع الأول');
+      expect(HijriFormat.monthName(5, 'ar'), 'جمادى الأولى');
+      expect(HijriFormat.monthName(6, 'ar'), 'جمادى الآخرة');
+      expect(
+        HijriFormat.formatDate(
+          DateTime(2026, 12, 1),
+          'ar',
+          adjustmentDays: 0,
+        ),
+        contains('جمادى الآخرة'),
+      );
+    });
+
     test('falls back to English for unsupported locales', () {
       expect(
         () => HijriFormat.fromGregorian(

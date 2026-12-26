@@ -258,9 +258,7 @@ class _EditionRow extends ConsumerWidget {
       children: [
         Text(
           edition.label(isArabic: isArabic),
-          style: theme.typography.body.sm.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w600),
         ),
         Text(details, style: muted),
         if (library.withdrawn.contains(edition.id))
@@ -348,10 +346,7 @@ class _EditionRow extends ConsumerWidget {
             size: .sm,
             variant: .ghost,
             onPress: () => unawaited(_delete(context, ref)),
-            child: Icon(
-              FLucideIcons.trash2,
-              semanticLabel: l10n.editionDelete,
-            ),
+            child: Icon(FLucideIcons.trash2, semanticLabel: l10n.editionDelete),
           ),
       ],
     );
