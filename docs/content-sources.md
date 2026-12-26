@@ -40,9 +40,9 @@ Permission to include these texts:
 - **Hisn al-Muslim:** allowed. The author of HisnElmoslem_App answered on
   2026-03-28 that Tawaq may use the app's databases
   ([discussion 57](https://github.com/muslimpack/HisnElmoslem_App/discussions/57)).
-- **Ruqyah:** not asked yet. It has the same author as HisnElmoslem_App, but it
-  is a separate repository that the answer above does not name. Ask before the
-  next public release.
+- **Ruqyah:** allowed by its GPL-3.0 license, which asks that the license text and
+  a note of our changes travel with the data. Both are in
+  `packages/hisn_elmoslem/LICENSE`, which Flutter puts in every build.
 
 How the texts are handled:
 

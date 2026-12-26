@@ -218,7 +218,7 @@
           "publisher": "muslimpack",
           "source": "https://github.com/muslimpack/Ruqayyah",
           "source_version": "commit 86a4b1096f75f85007ee7497682f507962ed4bd8, 2026-11-20",
-          "terms": "GPL-3.0 (the publishing repository). Its reach over the religious texts is not settled."
+          "terms": "GPL-3.0. License text and change note: packages/hisn_elmoslem/LICENSE"
         }
       ],
       "sha256": "1ac78d85a3791b3d05f0aaa2cb10a24c9d5ee1421c7aa2063fd50048e41ec6b0"
