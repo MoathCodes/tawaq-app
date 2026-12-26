@@ -38,9 +38,7 @@ void main() {
     },
   );
 
-  test('released files come from Shorebird builds, so they accept patches', () {
-    // A release publishes the files of an action=build run. Windows testers get
-    // plain Flutter builds from the beta jobs instead.
+  test('candidate builds do not require a Shorebird login', () {
     for (final platform in ['linux', 'windows', 'macos']) {
       final steps = (jobs[platform] as YamlMap)['steps'] as YamlList;
       final candidate = steps.cast<YamlMap>().singleWhere(
@@ -49,7 +47,7 @@ void main() {
       expect(candidate['if'] as String, contains("action == 'build'"));
       expect(
         candidate['run'] as String,
-        startsWith('shorebird release $platform --dry-run'),
+        startsWith('flutter build $platform --release'),
       );
     }
   });

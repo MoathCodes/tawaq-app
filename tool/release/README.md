@@ -9,6 +9,10 @@ share a gate, a tag filter or a permission.
 Run `fvm exec bash tool/checks.sh all` before building a candidate. The workflow
 uses that same script. Run the desktop workflow with `action=build` first: it
 builds and packages artifacts without publishing a Shorebird release or patch.
+These are plain Flutter builds and need no Shorebird login. A release publishes
+these exact files, so an installed release cannot receive Shorebird patches until
+the `Candidate build` steps use `shorebird release <platform> --dry-run` with
+`SHOREBIRD_TOKEN`. Decide this before the first stable release.
 Single-platform builds are for investigation; publication requires Linux x64,
 Windows x64, and macOS arm64/x64 together.
 

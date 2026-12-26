@@ -180,7 +180,7 @@ jobs:
       # Flutter Build (Manual 'build')
       - name: Candidate build (no upload)
         if: matrix.architecture == 'arm64' && github.event.inputs.action == 'build'
-        run: shorebird release macos --dry-run --flutter-version 3.47.5 --build-number ${{ env.BUILD_NUMBER }}
+        run: flutter build macos --release --build-number ${{ env.BUILD_NUMBER }}
 
       - name: Flutter build (Intel)
         if: matrix.architecture == 'x64' && github.event.inputs.action != 'patch'
@@ -298,7 +298,7 @@ jobs:
       # Flutter Build (Manual 'build')
       - name: Candidate build (no upload)
         if: github.event.inputs.action == 'build'
-        run: shorebird release windows --dry-run --flutter-version 3.47.5 --build-number ${{ env.BUILD_NUMBER }}
+        run: flutter build windows --release --build-number ${{ env.BUILD_NUMBER }}
 
       # Packaging (Inno Setup EXE) - Only for release or build (not patch)
       - name: Install Inno Setup
@@ -397,7 +397,7 @@ jobs:
       # Flutter Build (Manual 'build')
       - name: Candidate build (no upload)
         if: github.event.inputs.action == 'build'
-        run: shorebird release linux --dry-run --flutter-version 3.47.5 --build-number ${{ env.BUILD_NUMBER }}
+        run: flutter build linux --release --build-number ${{ env.BUILD_NUMBER }}
 
       # Packaging (.deb, .rpm, .pkg.tar.zst, portable ZIP) - Only for release or build (not patch)
       - name: Package Linux installers and portable ZIP
