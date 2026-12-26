@@ -40,12 +40,19 @@ class ShellSidebar extends HookConsumerWidget {
         ? Duration.zero
         : theme.durations.normal;
     final isTablet = isLessThan(context, FBreakpoint.lg);
-    final isCollapsed = ref.watch(
-      sidebarSettingsProvider.select((s) => s.value ?? isTablet),
+    // A window that turns narrow folds the sidebar until it is wide again or the
+    // user opens it. Only the user's own choice is saved.
+    final wasTablet = usePrevious(isTablet);
+    final autoFolded = useMemoized(
+      () => ValueNotifier(wasTablet != null && isTablet),
+      [isTablet],
     );
-    final wasTablet = useRef<bool?>(null);
-    // Set while a narrow window, not the user, is what collapsed the sidebar.
-    final autoCollapsed = useRef(false);
+    useListenable(autoFolded);
+    final isCollapsed =
+        ref.watch(
+          sidebarSettingsProvider.select((s) => s.value ?? isTablet),
+        ) ||
+        autoFolded.value;
 
     useListenable(router.routeInformationProvider);
     final location = router.routeInformationProvider.value.uri.path;
@@ -64,26 +71,8 @@ class ShellSidebar extends HookConsumerWidget {
       return null;
     }, [isCollapsed, duration]);
 
-    useEffect(() {
-      final previous = wasTablet.value;
-      wasTablet.value = isTablet;
-      if (previous == null || previous == isTablet) return null;
-      final collapse = isTablet && !isCollapsed;
-      final restore = !isTablet && autoCollapsed.value;
-      if (collapse || restore) {
-        autoCollapsed.value = collapse;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!context.mounted) return;
-          ref
-              .read(sidebarSettingsProvider.notifier)
-              .setCollapsed(collapsed: collapse);
-        });
-      }
-      return null;
-    }, [isTablet]);
-
     void toggle() {
-      autoCollapsed.value = false;
+      autoFolded.value = false;
       WidgetsBinding.instance.addPostFrameCallback(
         (_) async => ref
             .read(sidebarSettingsProvider.notifier)

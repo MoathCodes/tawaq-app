@@ -213,6 +213,13 @@ void main() {
 
           await resize(1200, sidebar: 232);
           await resize(800, sidebar: 72);
+          // Quitting now must not save a choice the user never made.
+          expect(container.read(sidebarSettingsProvider).value, isFalse);
+          await resize(1200, sidebar: 232);
+          await resize(800, sidebar: 72);
+          await tester.tap(find.byKey(const ValueKey('sidebar-toggle')));
+          await tester.pumpAndSettle();
+          expect(tester.getSize(find.byType(ShellSidebar)).width, 232);
           await resize(1200, sidebar: 232);
           settings.setCollapsed(collapsed: true);
           await tester.pumpAndSettle();
