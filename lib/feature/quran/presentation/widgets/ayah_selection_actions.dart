@@ -23,6 +23,11 @@ import 'package:tawaq/feature/quran/presentation/widgets/share/ayah_share_dialog
 import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
 
+/// Makes a click in the play menu count as inside the popover around it.
+///
+/// Otherwise that popover closes and takes the menu's action with it.
+const ayahActionsTapGroup = ValueKey('ayah-actions');
+
 const _actionButtonShortcuts = <ShortcutActivator, Intent>{
   SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
   SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
@@ -266,6 +271,7 @@ class _AyahActions {
       PopoverFocus(
         builder: (focus) => FPopoverMenu(
           focusNode: focus,
+          groupId: ayahActionsTapGroup,
           menuBuilder: (_, popover, _) => [
             FItemGroup(
               children: [
@@ -379,7 +385,7 @@ class _AyahActions {
     if (selected == null) {
       await showReciterDialog(context, intent: intent);
       if (!context.mounted) return null;
-      selected = ref.read(selectedRecitationProvider).value;
+      selected = await ref.read(selectedRecitationProvider.future);
     }
     if (selected == null) return null;
     return (reciter: selected.reciter, moshaf: selected.moshaf);

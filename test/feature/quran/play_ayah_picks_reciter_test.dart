@@ -1,0 +1,147 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
+import 'package:tawaq/feature/quran/domain/models/reciter.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/l10n/app_localizations_delegates.dart';
+import 'package:tawaq/theme/app_theme_builder.dart';
+import 'package:tawaq/theme/theme_model.dart';
+
+class _Mushaf extends Mock implements MushafReaderController {}
+
+class _Selected extends QuranSelectedAyahId {
+  @override
+  int? build() => 2;
+}
+
+class _Settings extends RecitationSettingsNotifier {
+  @override
+  Future<RecitationSettings> build() async => const RecitationSettings();
+}
+
+const _moshaf = Moshaf(
+  id: 1,
+  name: 'Hafs',
+  server: 'https://example.com/',
+  surahList: [1],
+  surahTotal: 1,
+  timingReadId: 1,
+);
+const _reciter = Reciter(id: 1, name: 'Reciter', moshaf: [_moshaf]);
+
+class _Player extends RecitationController {
+  final played = <int>[];
+
+  @override
+  RecitationState build() => const RecitationState();
+
+  @override
+  Future<bool> playRange({
+    required Reciter reciter,
+    required Moshaf moshaf,
+    required int surah,
+    required int startAyah,
+    required int endAyah,
+  }) async {
+    played.add(startAyah);
+    return true;
+  }
+}
+
+void main() {
+  testWidgets('an ayah plays from the actions popover after its reciter '
+      'is chosen', (tester) async {
+    tester.view.physicalSize = const Size(900, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final player = _Player();
+    SelectedRecitation? selected;
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          recitationControllerProvider.overrideWith(() => player),
+          recitationSettingsProvider.overrideWith(_Settings.new),
+          recitersProvider.overrideWith((ref) async => const [_reciter]),
+          selectedRecitationProvider.overrideWith((ref) async => selected),
+          quranMushafControllerProvider.overrideWithValue(_Mushaf()),
+          quranSelectedAyahIdProvider.overrideWith(_Selected.new),
+          quranSelectedAyahProvider.overrideWithValue(
+            AsyncData(
+              Ayah(
+                ayahId: 2,
+                juz: 1,
+                page: 1,
+                surahNumber: 1,
+                numberInSurah: 2,
+                text: '',
+                textPlain: '',
+              ),
+            ),
+          ),
+        ],
+        child: FTheme(
+          data: buildAppTheme(
+            palette: AppPalette.neutral,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
+          child: FToaster(
+            child: MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Builder(
+                builder: (context) {
+                  container = ProviderScope.containerOf(context);
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: FPopover(
+                      groupId: ayahActionsTapGroup,
+                      popoverBuilder: (_, _) => const SizedBox(
+                        width: 440,
+                        child: AyahSelectionActionsBar(),
+                      ),
+                      builder: (_, popover, _) => GestureDetector(
+                        onTap: popover.show,
+                        child: const Text('Open'),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play this ayah'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(FDialog), findsOneWidget);
+    expect(player.played, isEmpty);
+
+    selected = (reciter: _reciter, moshaf: _moshaf);
+    container.invalidate(selectedRecitationProvider);
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(player.played, [2]);
+    expect(tester.takeException(), isNull);
+  });
+}

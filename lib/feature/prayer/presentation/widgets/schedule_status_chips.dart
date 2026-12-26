@@ -222,6 +222,8 @@ class _LoggedStatus extends StatelessWidget {
                 FItem(
                   prefix: Icon(option.getIcon()),
                   title: Text(option.getLocaleName(l10n)),
+                  semanticsChecked: option == status,
+                  semanticsInMutuallyExclusiveGroup: true,
                   suffix: option == status
                       ? const Icon(FLucideIcons.check)
                       : null,

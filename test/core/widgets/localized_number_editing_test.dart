@@ -6,8 +6,8 @@ import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 
 void main() {
-  for (final (locale, shown) in [('ar', '١٨٫٥'), ('en', '18.5')]) {
-    testWidgets('a number typed in either digits is kept as 18.5 ($locale)', (
+  for (final (locale, shown) in [('ar', '-١٨٫٥'), ('en', '-18.5')]) {
+    testWidgets('a number typed in either digits is kept as -18.5 ($locale)', (
       tester,
     ) async {
       final controller = LocalizedNumberController(text: '7');
@@ -22,7 +22,7 @@ void main() {
               controller: controller,
               inputFormatters: [
                 const WesternDigitsFormatter(),
-                FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+                FilteringTextInputFormatter.allow(RegExp('[0-9.-]')),
               ],
             ),
           ),
@@ -30,12 +30,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      for (final typed in ['18.5', '١٨٫٥', '۱۸٫۵']) {
+      for (final typed in ['-18.5', '-١٨٫٥', '\u2212۱۸٫۵']) {
         await tester.enterText(find.byType(TextField), '7');
         await tester.enterText(find.byType(TextField), typed);
         await tester.pump();
 
-        expect(controller.text, '18.5');
+        expect(controller.text, '-18.5');
         final field = tester.state<EditableTextState>(
           find.byType(EditableText),
         );

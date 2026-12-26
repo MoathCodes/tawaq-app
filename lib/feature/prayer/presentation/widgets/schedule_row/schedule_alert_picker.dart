@@ -184,6 +184,8 @@ class ScheduleAlertPicker extends StatelessWidget {
                     option.hint(l10n, alertKind: alertKind),
                     maxLines: 2,
                   ),
+                  semanticsChecked: option == mode,
+                  semanticsInMutuallyExclusiveGroup: true,
                   suffix: option == mode
                       ? const Icon(FLucideIcons.check)
                       : null,

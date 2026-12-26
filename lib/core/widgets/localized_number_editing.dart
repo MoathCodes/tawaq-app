@@ -26,7 +26,7 @@ class LocalizedNumberController extends TextEditingController {
   }
 }
 
-/// Lets Arabic and Persian digits be typed or pasted into a number field.
+/// Lets Arabic and Persian digits, and the minus sign U+2212, be typed or pasted into a number field.
 ///
 /// Goes before any formatter that allows only 0 to 9.
 class WesternDigitsFormatter extends TextInputFormatter {
@@ -38,7 +38,9 @@ class WesternDigitsFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final text = westernDigits(newValue.text).replaceAll('٫', '.');
+    final text = westernDigits(newValue.text)
+        .replaceAll('٫', '.')
+        .replaceAll('\u2212', '-');
     return text == newValue.text
         ? newValue
         : newValue.copyWith(text: text, composing: TextRange.empty);

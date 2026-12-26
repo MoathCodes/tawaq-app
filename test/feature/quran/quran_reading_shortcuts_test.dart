@@ -55,7 +55,7 @@ void main() {
     );
   });
   tearDown(() => container.dispose());
-  Widget host(Widget child) => UncontrolledProviderScope(
+  Widget host(Widget child, {VoidCallback? onEscape}) => UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
       home: FTheme(
@@ -67,7 +67,7 @@ void main() {
         ),
         child: Scaffold(
           body: DesktopSelectionArea(
-            child: QuranReadingShortcuts(child: child),
+            child: QuranReadingShortcuts(onEscape: onEscape, child: child),
           ),
         ),
       ),
@@ -112,6 +112,19 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     verify(() => controller.animateToPage(12)).called(1);
+  });
+  testWidgets('Escape closes what floats over the reader', (tester) async {
+    var closed = 0;
+    await tester.pumpWidget(host(const SizedBox(), onEscape: () => closed++));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, 1);
+
+    // Nothing is open: Escape stays free for others.
+    await tester.pumpWidget(host(const SizedBox()));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, 1);
   });
   testWidgets('readonly prose keeps Up and Down for ayah selection', (
     tester,

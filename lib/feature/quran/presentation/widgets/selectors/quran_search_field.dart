@@ -128,7 +128,7 @@ class QuranSearchField extends HookConsumerWidget {
       );
       return result.kind == QuranSearchKind.ayah
           ? l10n.surahAyahInfo(name, result.number)
-          : '${result.number}. $name';
+          : '${localizedDigits(l10n, '${result.number}')}. $name';
     }
 
     void submit() {

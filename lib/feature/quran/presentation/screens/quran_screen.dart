@@ -70,6 +70,9 @@ class QuranScreen extends HookConsumerWidget {
     );
 
     return QuranReadingShortcuts(
+      onEscape: selectedAyahId != null && compactStudyOpen.value
+          ? () => compactStudyOpen.value = false
+          : null,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final useSplit = quranStudyUsesSplit(
