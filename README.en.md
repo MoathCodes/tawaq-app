@@ -45,12 +45,12 @@ Tawaq has no server of its own, no accounts and no tracking. This is everything 
 
 | Service | When | What it receives |
 | --- | --- | --- |
-| [OpenStreetMap](https://wiki.osmfoundation.org/wiki/Privacy_Policy) | You search for a place, turn on device location, or open the map | The search text, your position rounded to about 1 km to name your city, or the part of the map you look at |
+| [OpenStreetMap](https://wiki.osmfoundation.org/wiki/Privacy_Policy) | You search for a place, open Advanced location options, or start or return to Tawaq with device location on | The search text, your position rounded to about 1 km to name your city, or the part of the map you look at |
 | [Dorar](https://dorar.net/) | You search for a hadith or open its explanation | The search text and filters |
 | [MP3Quran](https://www.mp3quran.net/) | You open the reciter list, play or download a recitation | The reciter and surah |
 | Shorebird | Tawaq starts, in stable releases | The app version, the computer type and a random installation ID, to look for small updates |
 
-You can type your coordinates to set prayer times without contacting any service.
+The coordinate fields sit next to the map in Advanced location options, so the map also loads the area around coordinates that you type.
 
 ## Download and install
 

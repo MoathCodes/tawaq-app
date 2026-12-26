@@ -31,14 +31,21 @@ class PlaceLookup {
 
   final _answers = <Uri, Object?>{};
   Future<void> _turn = Future.value();
+  Completer<void>? _search;
 
   /// Places that match [query], best match first.
+  ///
+  /// A new search gives up the one before it, which nobody waits for any more.
   Future<List<Place>> search(String query, {required String languages}) async {
+    if (_search case final earlier? when !earlier.isCompleted) {
+      earlier.complete();
+    }
+    final givenUp = _search = Completer<void>();
     final answer = await _ask('search', {
       'q': query,
       'limit': '10',
       'accept-language': languages,
-    });
+    }, givenUp: givenUp.future);
     if (answer is! List) throw _failure;
     return [for (final item in answer) ?_place(item)];
   }
@@ -63,18 +70,36 @@ class PlaceLookup {
     LocationFailureCode.placeLookupFailed,
   );
 
-  Future<Object?> _ask(String path, Map<String, String> parameters) async {
+  Future<Object?> _ask(
+    String path,
+    Map<String, String> parameters, {
+    Future<void>? givenUp,
+  }) async {
     final uri = Uri.https(_host, path, {...parameters, 'format': 'jsonv2'});
     if (_answers.containsKey(uri)) return _answers[uri];
 
     final previous = _turn;
     final done = Completer<void>();
     _turn = done.future;
+    var skipped = false;
+    unawaited(givenUp?.then((_) => skipped = true));
     await previous;
+    if (skipped) {
+      done.complete();
+      throw _failure;
+    }
     try {
-      final response = await _client
-          .get(uri, headers: {'User-Agent': 'Tawaq (me.moathdev.tawaq)'})
-          .timeout(timeout);
+      final stop = Completer<void>();
+      unawaited(givenUp?.then((_) => stop.complete()));
+      final request = http.AbortableRequest(
+        'GET',
+        uri,
+        abortTrigger: stop.future,
+      )..headers['User-Agent'] = 'Tawaq (me.moathdev.tawaq)';
+      final response = await Future.any([
+        _client.send(request).then(http.Response.fromStream),
+        stop.future.then<http.Response>((_) => throw _failure),
+      ]).timeout(timeout);
       if (response.statusCode != 200) throw _failure;
       return _answers[uri] = jsonDecode(utf8.decode(response.bodyBytes));
     } on TimeoutException {

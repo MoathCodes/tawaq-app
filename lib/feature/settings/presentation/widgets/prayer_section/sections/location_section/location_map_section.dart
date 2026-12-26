@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
@@ -291,13 +292,24 @@ class LocationMapContainer extends HookConsumerWidget {
                               // The map's licence requires this credit.
                               Align(
                                 alignment: Alignment.bottomLeft,
-                                child: ColoredBox(
-                                  color: colors.background,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(2),
-                                    child: Text(
-                                      '© OpenStreetMap',
-                                      style: context.theme.typography.body.xs,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => unawaited(
+                                    ref.read(externalLinkLauncherProvider)(
+                                      Uri.https(
+                                        'www.openstreetmap.org',
+                                        'copyright',
+                                      ),
+                                    ),
+                                  ),
+                                  child: ColoredBox(
+                                    color: colors.background,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(2),
+                                      child: Text(
+                                        '© OpenStreetMap',
+                                        style: context.theme.typography.body.xs,
+                                      ),
                                     ),
                                   ),
                                 ),

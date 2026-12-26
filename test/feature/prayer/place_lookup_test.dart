@@ -101,6 +101,33 @@ void main() {
     expect(await places.search('Makkah', languages: 'en'), hasLength(1));
   });
 
+  test('a new search does not wait for the one it replaces', () async {
+    final asked = <String?>[];
+    final places = PlaceLookup(
+      interval: Duration.zero,
+      client: MockClient((request) {
+        asked.add(request.url.queryParameters['q']);
+        return asked.length == 1
+            ? Completer<http.Response>().future
+            : Future.value(_json([_makkah]));
+      }),
+    );
+    final first = expectLater(
+      places.search('Mak', languages: 'en'),
+      isLookupFailure,
+    );
+    await Future<void>.delayed(Duration.zero);
+    final second = expectLater(
+      places.search('Makk', languages: 'en'),
+      isLookupFailure,
+    );
+    expect(await places.search('Makkah', languages: 'en'), hasLength(1));
+    await first;
+    await second;
+    // The one in the middle was given up before its turn.
+    expect(asked, ['Mak', 'Makkah']);
+  });
+
   test('requests wait for each other', () async {
     final times = <Duration>[];
     final clock = Stopwatch()..start();
@@ -112,7 +139,7 @@ void main() {
       }),
     );
     await Future.wait([
-      places.search('a', languages: 'en'),
+      places.cityAt(Coordinates(1, 1), languages: 'en'),
       places.search('b', languages: 'en'),
     ]);
     expect(
