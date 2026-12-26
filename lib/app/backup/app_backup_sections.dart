@@ -7,7 +7,6 @@ import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:tawaq/app/backup/box_backup_section.dart';
 import 'package:tawaq/app/backup/settings_backup_sections.dart';
 import 'package:tawaq/feature/backup/domain/backup_section.dart';
-import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/data/models/hadith_favorite.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
@@ -134,7 +133,6 @@ List<BackupSection> buildAppBackupSections({
         _ => jsonEncode(value),
       },
       decode: (_, json) => json! as String,
-      merge: mergeHadithFavorites,
       refresh: () => reload(hadithFavoritesStoreProvider),
     ),
   ];
@@ -245,31 +243,4 @@ BackupItems mergeKhatmahs(BackupItems current, BackupItems incoming) {
     hasActive = hasActive || active;
   }
   return merged;
-}
-
-/// Adds missing saved hadiths, newest first, up to the number the app keeps.
-///
-/// Going over the limit would make the app delete the oldest on its own.
-BackupItems mergeHadithFavorites(BackupItems current, BackupItems incoming) {
-  final missing = incoming.entries
-      .where((entry) => !current.containsKey(entry.key))
-      .toList();
-  final room = HadithLocalDatabase.maxFavorites - current.length;
-  if (missing.length > room) {
-    missing.sort((a, b) => _savedAt(b.value).compareTo(_savedAt(a.value)));
-  }
-  return {
-    ...current,
-    for (final entry in missing.take(room < 0 ? 0 : room))
-      entry.key: entry.value,
-  };
-}
-
-String _savedAt(Object? stored) {
-  try {
-    final json = jsonDecode(stored! as String) as Map<String, dynamic>;
-    return json['savedAt'] as String? ?? '';
-  } on Object {
-    return '';
-  }
 }
