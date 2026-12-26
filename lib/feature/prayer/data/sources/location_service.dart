@@ -3,24 +3,26 @@ import 'dart:io';
 
 import 'package:geoclue/geoclue.dart';
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:free_map/free_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lat_lng_to_timezone/lat_lng_to_timezone.dart' as tz_mapper;
+import 'package:latlong2/latlong.dart';
 import 'package:logger/logger.dart';
+import 'package:tawaq/feature/prayer/data/sources/place_lookup.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
+import 'package:tawaq/feature/prayer/domain/models/place.dart';
 import 'package:timezone/timezone.dart';
 
 /// Service for location-related operations.
 class LocationService {
   /// Creates a [LocationService] instance.
-  new(this._log, this._service, this.languageCode);
+  new(this._log, this._places, this.languageCode);
 
   /// The logger instance.
   final Logger _log;
 
   /// The language code for localized results.
-  final String? languageCode;
-  final FmService _service;
+  final String languageCode;
+  final PlaceLookup _places;
 
   /// Checks the actual Linux service, rather than the plugin's stubbed flag.
   /// This does not request position or permission.
@@ -72,10 +74,11 @@ class LocationService {
           accuracy: .high,
           timeLimit: Duration(seconds: 20),
         ),
-      );
+        // The Linux version of the plugin ignores its own time limit.
+      ).timeout(const Duration(seconds: 25));
 
       final result = LatLng(position.latitude, position.longitude);
-      _log.i('[LocationService] Position obtained: $result');
+      _log.i('[LocationService] Position obtained');
       return result;
     } on TimeoutException {
       throw const LocationException(LocationFailureCode.timedOut);
@@ -110,57 +113,16 @@ class LocationService {
     }
   }
 
-  /// Returns place details for the given coordinates.
-  Future<FmData> getPlaceDetails(Coordinates coords) async {
-    try {
-      _log.i('[LocationService] Getting details for place: $coords');
-      final place = await _service.getAddress(
-        lat: coords.latitude,
-        lng: coords.longitude,
-      );
-      if (place == null) {
-        throw LocationException(
-          LocationFailureCode.noPlaceFound,
-          detail: '${coords.latitude}, ${coords.longitude}',
-        );
-      }
-      _log.i('[LocationService] Place details obtained: $place');
-      return place;
-    } catch (e, stackTrace) {
-      _log.e(
-        '[LocationService] Error getting place details',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+  /// The city at [coordinates], or null when it has no name.
+  Future<Place?> cityAt(Coordinates coordinates) =>
+      _places.cityAt(coordinates, languages: _languages);
 
   /// Searches for places matching the given query.
   ///
   /// Propagates failures so the UI can show an error toast instead of an
   /// empty-results state.
-  Future<List<FmData>> searchPlaces(String query) async {
-    try {
-      _log.i('[LocationService] Searching for: $query');
-      final results = await _service.search(
-        q: query,
-        p: FmSearchParams(
-          langs: [
-            'en',
-            if (languageCode != 'en' && languageCode != null) languageCode!,
-          ],
-        ),
-      );
-      _log.i('[LocationService] Found ${results.length} results');
-      return results;
-    } catch (e, stackTrace) {
-      _log.e(
-        '[LocationService] Error searching places',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+  Future<List<Place>> searchPlaces(String query) =>
+      _places.search(query.trim(), languages: _languages);
+
+  String get _languages => languageCode == 'en' ? 'en' : '$languageCode,en';
 }

@@ -1091,9 +1091,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not determine timezone from coordinates.';
 
   @override
-  String locationNoPlaceFound(String coordinates) {
-    return 'No place found at $coordinates.';
-  }
+  String get placeSearchFailed =>
+      'Could not search for places. Check your connection and try again.';
 
   @override
   String get locationPermissionDenied => 'Location permission was denied.';

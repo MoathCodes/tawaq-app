@@ -82,9 +82,7 @@ class QuranSearch {
         }
       }
     }
-    if ((kind != null && kind != QuranSearchKind.surah) || number != null) {
-      return results;
-    }
+    if (number != null || term.isEmpty) return results;
     // Named references, e.g. "Al-Baqarah 255" or "البقرة ٢٥٥".
     final named = RegExp(r'^(.+?)\s+(\d+)$').firstMatch(term);
     if (named != null) {
@@ -93,7 +91,8 @@ class QuranSearch {
         return await _ayah(surahs, matches.single.number, int.parse(named[2]!));
       }
     }
-    if (kind == QuranSearchKind.surah) return results;
+    // "حزب الله" and "سورة أنزلناها" are words of the Quran, not references.
+    if (kind == QuranSearchKind.surah && results.isNotEmpty) return results;
     if (query.length >= 2) {
       final ayahs = await controller.searchAyahs(input, maxResults: 20);
       results.addAll(

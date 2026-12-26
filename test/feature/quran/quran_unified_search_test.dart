@@ -175,6 +175,10 @@ void main() {
     'a word beginning with a division name still searches Quran text',
     () async {
       expect((await QuranSearch(controller).search('حزبهم')).single.ayah, ayah);
+      // Words of the Quran that start like a reference.
+      for (final words in ['حزب الله', 'جزء مقسوم', 'سورة أنزلناها']) {
+        expect((await QuranSearch(controller).search(words)).single.ayah, ayah);
+      }
       verify(() => repository.searchAyahs('حزبهم', maxResults: 20)).called(1);
     },
   );

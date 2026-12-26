@@ -1958,11 +1958,11 @@ abstract class AppLocalizations {
   /// **'Could not determine timezone from coordinates.'**
   String get locationCoordinatesLookupFailed;
 
-  /// No description provided for @locationNoPlaceFound.
+  /// No description provided for @placeSearchFailed.
   ///
   /// In en, this message translates to:
-  /// **'No place found at {coordinates}.'**
-  String locationNoPlaceFound(String coordinates);
+  /// **'Could not search for places. Check your connection and try again.'**
+  String get placeSearchFailed;
 
   /// No description provided for @locationPermissionDenied.
   ///

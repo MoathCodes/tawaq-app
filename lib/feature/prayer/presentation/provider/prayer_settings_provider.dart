@@ -12,7 +12,7 @@ import 'package:tawaq/core/utils/hijri_format.dart' show kMaxHijriAdjustmentDays
 import 'package:tawaq/core/utils/location_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
+import 'package:tawaq/feature/prayer/data/sources/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:timezone/timezone.dart';
 
@@ -235,12 +235,11 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
     int generation,
   ) async {
     try {
-      final details = await service.getPlaceDetails(coordinates);
+      final city = await service.cityAt(coordinates);
       if (!ref.mounted || generation != _locationGeneration) return;
-      final name = details.name;
-      if (name.isEmpty) return;
+      if (city == null) return;
       _commit(
-        (current) => current.copyWith(locationName: name),
+        (current) => current.copyWith(locationName: city.name),
         'Location name',
       );
     } on Object catch (error, stack) {

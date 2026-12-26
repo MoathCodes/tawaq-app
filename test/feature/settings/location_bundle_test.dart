@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
-import 'package:free_map/free_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
@@ -12,8 +12,9 @@ import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
+import 'package:tawaq/feature/prayer/domain/models/place.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/domain/services/location_service.dart';
+import 'package:tawaq/feature/prayer/data/sources/location_service.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -208,12 +209,12 @@ void main() {
       () async {
         final storage = Storage<String, String>.inMemory();
         final service = _MockLocationService();
-        final name = Completer<FmData>();
+        final name = Completer<Place?>();
         when(service.getCurrentPosition)
             .thenAnswer((_) async => const LatLng(24.471153, 39.6111216));
         when(() => service.getLocationFromCoordinatesOffline(any()))
             .thenReturn(tz.getLocation('Asia/Riyadh'));
-        when(() => service.getPlaceDetails(any()))
+        when(() => service.cityAt(any()))
             .thenAnswer((_) => name.future);
         final container = _container(
           storage: storage,
@@ -234,7 +235,11 @@ void main() {
           autoLocation: false,
         );
         name.complete(
-          FmData.fromJSON({'name': 'Old city', 'lat': '24.47', 'lon': '39.61'}),
+          Place(
+            name: 'Old city',
+            address: 'Old city',
+            coordinates: Coordinates(24.47, 39.61),
+          ),
         );
         await pumpEventQueue();
         final manual = container.read(prayerSettingsProvider).requireValue;
@@ -252,7 +257,7 @@ void main() {
             .thenAnswer((_) async => const LatLng(24.471153, 39.6111216));
         when(() => service.getLocationFromCoordinatesOffline(any()))
             .thenReturn(tz.getLocation('Asia/Riyadh'));
-        when(() => service.getPlaceDetails(any()))
+        when(() => service.cityAt(any()))
             .thenThrow(StateError('offline'));
         final container = _container(
           storage: Storage<String, String>.inMemory(),
