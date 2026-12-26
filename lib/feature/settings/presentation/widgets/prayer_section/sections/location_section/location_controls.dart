@@ -333,9 +333,13 @@ class TimezoneSelect extends HookConsumerWidget {
 
     Future<void> useDevice(bool value) async {
       if (settings == null || pending.value) return;
+      if (!value) {
+        ref.read(prayerSettingsProvider.notifier).useManualTimezone();
+        return;
+      }
       pending.value = true;
       try {
-        await _setTimezone(context, ref, value ? null : settings.location);
+        await _setTimezone(context, ref);
       } finally {
         if (context.mounted) pending.value = false;
       }

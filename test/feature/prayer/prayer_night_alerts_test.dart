@@ -166,6 +166,24 @@ void main() {
     expect(fired.where((e) => e.prayer == Prayer.isha), isEmpty);
   });
 
+  test('an isha iqamah that lands after fajr is not announced', () async {
+    final settings = settingsFor(
+      'Europe/London',
+      london,
+      const MuslimWorldLeague(),
+    );
+    final location = settings.location;
+    final fired = await _runScheduler(
+      settings: settings,
+      from: TZDateTime(location, 2026, 5, 27, 23),
+      to: TZDateTime(location, 2026, 5, 28, 2, 15),
+    );
+
+    expect(of(fired, PrayerAlertKind.adhan, Prayer.isha), hasLength(1));
+    expect(of(fired, PrayerAlertKind.adhan, Prayer.fajr), hasLength(1));
+    expect(of(fired, PrayerAlertKind.iqamah, Prayer.isha), isEmpty);
+  });
+
   test('fajr that falls before midnight fires once', () async {
     final settings = settingsFor(
       'Europe/Moscow',
@@ -211,13 +229,13 @@ void main() {
 
   group('daylight-saving days', () {
     // Computed just after midnight and cached, as the tray app does.
-    PrayerDayBundle bundleAtMidnight(int month, int day) =>
+    PrayerDayBundle bundleAtMidnight(int month, int day, {int fajr = 4}) =>
         computePrayerDayBundle(
           inputs: PrayerTimeInputs(
             method: const MuslimWorldLeague(),
             coordinates: london,
             location: getLocation('Europe/London'),
-            adhanAdjustments: const {Prayer.fajr: 4},
+            adhanAdjustments: {Prayer.fajr: fajr},
           ),
           anchorNow: TZDateTime(
             getLocation('Europe/London'),
@@ -260,6 +278,21 @@ void main() {
       )!;
       expect(glance.prayer, Prayer.isha);
       expect((glance.adhanTime.day, glance.adhanTime.hour), (26, 0));
+    });
+
+    test('the tray skips an isha that starts after fajr', () {
+      final location = getLocation('Europe/London');
+      for (final (day, hour) in [(21, 23), (22, 0)]) {
+        final glance = resolveNextAdhanGlance(
+          PrayerDaySnapshot(
+            now: TZDateTime(location, 2026, 6, day, hour, 5),
+            location: location,
+            bundle: bundleAtMidnight(6, day, fajr: 0),
+          ),
+        )!;
+        expect(glance.prayer, Prayer.fajr, reason: '$day June, $hour:05');
+        expect(glance.adhanTime.day, 22);
+      }
     });
 
     test('the fajr countdown accounts for the clock change', () {

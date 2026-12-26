@@ -330,7 +330,9 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
     (prayer: Prayer.dhuhr, adhanTime: timeline.dhuhrToday),
     (prayer: Prayer.asr, adhanTime: timeline.asrToday),
     (prayer: Prayer.maghrib, adhanTime: timeline.maghribToday),
-    (prayer: Prayer.isha, adhanTime: timeline.ishaToday),
+    // Under the middle-of-the-night rule isha can meet fajr, which then wins.
+    if (timeline.ishaToday.isBefore(timeline.fajrTomorrow))
+      (prayer: Prayer.isha, adhanTime: timeline.ishaToday),
     (prayer: Prayer.fajr, adhanTime: timeline.fajrTomorrow),
   ];
 

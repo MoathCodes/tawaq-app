@@ -103,15 +103,19 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       ref
           .read(loggerProvider)
           .w('Device timezone unavailable', error: error, stackTrace: stack);
-      final current = state.value ?? settings;
-      // An earlier version saved the false UTC as if it were detected.
-      return error is FalseUtcTimezone &&
-              current.useSystemTimezone &&
-              _utcNames.contains(current.location.name)
-          ? current.copyWith(timezoneResolved: false)
-          : current;
+      return _withoutFalseUtc(state.value ?? settings, error);
     }
   }
+
+  /// [current], asking for a timezone when [error] shows that its device zone
+  /// is a false UTC. An earlier version saved one as if it were detected, and a
+  /// London winter hides one until the clocks change.
+  PrayerSettings _withoutFalseUtc(PrayerSettings current, Object error) =>
+      error is FalseUtcTimezone &&
+          current.useSystemTimezone &&
+          _utcNames.contains(current.location.name)
+      ? current.copyWith(timezoneResolved: false)
+      : current;
 
   int _locationGeneration = 0;
   int _timezoneGeneration = 0;
@@ -242,7 +246,15 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       return;
     }
     final generation = ++_timezoneGeneration;
-    final location = await ref.read(deviceTimezoneLookupProvider)();
+    final Location location;
+    try {
+      location = await ref.read(deviceTimezoneLookupProvider)();
+    } on FalseUtcTimezone catch (error) {
+      if (ref.mounted && generation == _timezoneGeneration) {
+        _commit((s) => _withoutFalseUtc(s, error), 'False device timezone');
+      }
+      rethrow;
+    }
     if (!ref.mounted || generation != _timezoneGeneration) return;
     _commit(
       (s) => s.copyWith(
@@ -252,6 +264,13 @@ class PrayerSettingsNotifier extends _$PrayerSettingsNotifier {
       ),
       'Device timezone',
     );
+  }
+
+  /// Stops following the device and keeps the current timezone. One that was
+  /// never resolved stays unresolved until the user picks a timezone.
+  void useManualTimezone() {
+    ++_timezoneGeneration;
+    _commit((s) => s.copyWith(useSystemTimezone: false), 'Manual timezone');
   }
 
   /// Refreshes only device mode. Failures retain the last verified timezone.
