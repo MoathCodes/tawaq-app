@@ -22,7 +22,6 @@ import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_store.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
-import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';

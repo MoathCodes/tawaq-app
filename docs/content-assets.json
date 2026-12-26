@@ -9,7 +9,7 @@
       "source": "https://tafsir.net",
       "source_version": "2026-12-26",
       "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
-      "sha256": "9ddd59e921e6c4b7a83c5ebbce6eefc65ed5b8a9a82d23958296ff4b4217491d"
+      "sha256": "f9be04a456d2ccca9a570dde00f8d4ddcde608bddf48dde044c770d8b5f98a4f"
     },
     {
       "path": "assets/database/quran/baghawi.db",
@@ -54,7 +54,7 @@
       "source": "https://tafsir.net",
       "source_version": "2026-12-26",
       "terms": "CC BY 4.0. Credit the centre, link the licence, state changes.",
-      "sha256": "a52702f02c4c7843dadf1699bb20a917ca5e4eaab4768c7925cb1e52a16972c8"
+      "sha256": "3e3a35441fd73ee5999df512751af0d99b381c145e5c91a55135e0cdb38e0eef"
     },
     {
       "path": "assets/database/quran/indonesian.db",

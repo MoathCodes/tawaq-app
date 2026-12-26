@@ -35,7 +35,6 @@ class EditionLibraryScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final isArabic = context.isArabic;
     final shown = useState(kind);
     final query = useState('');
     final checking = useState(false);
