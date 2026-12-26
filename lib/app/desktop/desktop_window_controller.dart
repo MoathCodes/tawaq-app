@@ -1,3 +1,5 @@
+import 'dart:ui' show AppExitResponse;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/app/desktop/desktop_shutdown.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
@@ -89,4 +91,8 @@ class DesktopWindowController {
   Future<void> quit() async {
     await shutdownDesktop(_ref);
   }
+
+  /// Answers Cmd+Q and other quit requests of macOS.
+  Future<AppExitResponse> answerExitRequest() async =>
+      answerMacExitRequest(_ref);
 }
