@@ -46,6 +46,7 @@ PrayerTimeInputs? prayerTimeInputs(Ref ref) {
     coordinates: settings.coordinates,
     location: settings.location,
     adhanAdjustments: settings.adhanAdjustments,
+    hijriAdjustmentDays: settings.hijriAdjustmentDays,
   );
 }
 
