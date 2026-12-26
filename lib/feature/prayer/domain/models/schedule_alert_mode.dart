@@ -34,16 +34,16 @@ String scheduleAlertModeToJson(ScheduleAlertMode mode) => switch (mode) {
   ScheduleAlertMode.notifyOnly => 'notify_only',
 };
 
-/// Parses a prayer → mode map from JSON.
+/// Parses a prayer → mode map from JSON, skipping prayers this version lacks.
 Map<Prayer, ScheduleAlertMode> prayerAlertModesFromJson(
   Map<String, dynamic> json,
 ) {
-  return json.map(
-    (key, value) => MapEntry(
-      Prayer.values.firstWhere((e) => e.name == key),
-      scheduleAlertModeFromJson(value),
-    ),
-  );
+  final prayers = Prayer.values.asNameMap();
+  return {
+    for (final MapEntry(:key, :value) in json.entries)
+      if (prayers[key] case final prayer?)
+        prayer: scheduleAlertModeFromJson(value),
+  };
 }
 
 /// Converts a prayer → mode map to JSON.

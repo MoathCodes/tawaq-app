@@ -34,9 +34,6 @@ class HadithLocalDatabase {
   static const _savedAtKey = 'savedAt';
   static const _hadithKey = 'hadith';
 
-  /// Soft cap for persisted favorites (oldest by [savedAt] pruned first).
-  static const maxFavorites = 500;
-
   final Box<String, dynamic> _favoritesBox;
   final Box<int, HadithRecentSearch> _recentsBox;
 
@@ -47,7 +44,6 @@ class HadithLocalDatabase {
       _hadithKey: hadith.toJson(),
     };
     await _favoritesBox.put(key, jsonEncode(envelope));
-    await _pruneFavorites();
   }
 
   /// Stores a recent-search query.
@@ -107,32 +103,15 @@ class HadithLocalDatabase {
   }
 
   /// Returns saved entries with their original durable keys and recovery state.
-  Future<List<SavedHadithEntry>> getFavoriteEntries() async {
-    await _pruneFavorites();
-    return _readFavoriteEntries();
-  }
+  Future<List<SavedHadithEntry>> getFavoriteEntries() => _readFavoriteEntries();
 
   /// Returns readable favorites, retaining unreadable values on disk.
   Future<List<DetailedHadith>> getAllFavorites() async {
-    await _pruneFavorites();
     final entries = await _readFavoriteEntries();
     return entries
         .map((entry) => entry.hadith)
         .whereType<DetailedHadith>()
         .toList(growable: false);
-  }
-
-  /// Drops oldest favorites beyond [max] by [savedAt] (oldest first).
-  Future<void> _pruneFavorites({int max = maxFavorites}) async {
-    final entries = (await _readFavoriteEntries())
-        .where((entry) => !entry.richContentUnavailable)
-        .toList();
-    if (entries.length <= max) return;
-
-    entries.sort((a, b) => a.savedAt.compareTo(b.savedAt));
-    final overflow = entries.length - max;
-    final keysToDelete = entries.take(overflow).map((e) => e.key).toList();
-    await _favoritesBox.deleteAll(keysToDelete);
   }
 
   Future<List<SavedHadithEntry>> _readFavoriteEntries() async {

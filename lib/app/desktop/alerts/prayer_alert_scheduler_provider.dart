@@ -136,10 +136,8 @@ void prayerAlertScheduler(Ref ref) {
                 '${t.windowEnd != null ? '(cutoff ${t.windowEnd})' : ''}',
           )
           .join(', ');
-      final coords = prayerSettings.coordinates;
       log.i(
-        'prayerAlertScheduler: targets day=$dayKey now=$now '
-        'coords=(${coords.latitude},${coords.longitude}) :: $summary',
+        'prayerAlertScheduler: targets day=$dayKey now=$now :: $summary',
       );
     }
 
