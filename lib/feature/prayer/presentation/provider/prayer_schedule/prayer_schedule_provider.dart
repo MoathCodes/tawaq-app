@@ -59,7 +59,7 @@ List<PrayerScheduleRow> _buildRows({
   );
 
   final rows = <PrayerScheduleRow>[];
-  for (final prayer in kObligatoryPrayers) {
+  for (final prayer in Prayer.obligatoryPrayers) {
     // Bundle times are already adjustment-baked by computePrayerDayBundle.
     final prayerTime = times.getTimesForPrayer(prayer, location);
     rows.add(
