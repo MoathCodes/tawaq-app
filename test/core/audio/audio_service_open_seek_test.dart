@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:tawaq/core/audio/audio_lease.dart';
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
@@ -26,11 +27,10 @@ void main() {
       final seekCalls = <Duration>[];
       var openCompleted = false;
 
-      when(() => handles.player.open(any(), play: any(named: 'play'))).thenAnswer(
-        (_) async {
-          openCompleted = true;
-        },
-      );
+      when(() => handles.player.open(any(), play: any(named: 'play')))
+          .thenAnswer((_) async {
+            openCompleted = true;
+          });
       when(
         () => handles.player.seek(
           any(),
@@ -70,11 +70,10 @@ void main() {
 
     test('skips seek when start is zero', () async {
       final handles = buildFakeAudioPlayer();
-      when(() => handles.player.open(any(), play: any(named: 'play'))).thenAnswer(
-        (_) async {
-          handles.seekCompleted.add(null);
-        },
-      );
+      when(() => handles.player.open(any(), play: any(named: 'play')))
+          .thenAnswer((_) async {
+            handles.seekCompleted.add(null);
+          });
       final service = TawaqAudioService(player: handles.player);
       addTearDown(() async {
         await handles.dispose();
@@ -83,11 +82,7 @@ void main() {
 
       await service.acquire(owner: 'test');
 
-      await service.openAndSeekTo(
-        _track,
-        fadeIn: Duration.zero,
-        owner: 'test',
-      );
+      await service.openAndSeekTo(_track, fadeIn: Duration.zero, owner: 'test');
 
       verifyNever(
         () => handles.player.seek(
@@ -102,7 +97,9 @@ void main() {
 
   test('a track started during a fade-out is not stopped by it', () async {
     final handles = buildFakeAudioPlayer(
-      initialState: const PlayerState(playWhenReady: true),
+      initialState: const PlayerState(
+        playback: mpv.PlaybackState(playWhenReady: true),
+      ),
     );
     final service = TawaqAudioService(player: handles.player);
     addTearDown(() async {
@@ -131,10 +128,7 @@ void main() {
         await service.dispose();
       });
 
-      final ok = await service.seek(
-        const Duration(seconds: 10),
-        owner: 'test',
-      );
+      final ok = await service.seek(const Duration(seconds: 10), owner: 'test');
 
       expect(ok, isFalse);
       verifyNever(
@@ -166,10 +160,7 @@ void main() {
       await service.acquire(owner: 'test');
       await service.play(_track, fadeIn: Duration.zero, owner: 'test');
 
-      final ok = await service.seek(
-        const Duration(seconds: 15),
-        owner: 'test',
-      );
+      final ok = await service.seek(const Duration(seconds: 15), owner: 'test');
 
       expect(ok, isTrue);
       verify(
@@ -183,11 +174,10 @@ void main() {
 
     test('deleteResumeConfig called before openAndSeekTo load', () async {
       final handles = buildFakeAudioPlayer();
-      when(() => handles.player.open(any(), play: any(named: 'play'))).thenAnswer(
-        (_) async {
-          handles.seekCompleted.add(null);
-        },
-      );
+      when(() => handles.player.open(any(), play: any(named: 'play')))
+          .thenAnswer((_) async {
+            handles.seekCompleted.add(null);
+          });
       final service = TawaqAudioService(player: handles.player);
       addTearDown(() async {
         await handles.dispose();
@@ -195,13 +185,10 @@ void main() {
       });
 
       await service.acquire(owner: 'test');
-      await service.openAndSeekTo(
-        _track,
-        fadeIn: Duration.zero,
-        owner: 'test',
-      );
+      await service.openAndSeekTo(_track, fadeIn: Duration.zero, owner: 'test');
       verify(
-        () => handles.player.deleteResumeConfig(filename: any(named: 'filename')),
+        () =>
+            handles.player.deleteResumeConfig(filename: any(named: 'filename')),
       ).called(1);
     });
 
@@ -219,10 +206,7 @@ void main() {
 
       expect(service.state, isA<PlaybackIdle>());
 
-      final ok = await service.seek(
-        const Duration(seconds: 5),
-        owner: 'test',
-      );
+      final ok = await service.seek(const Duration(seconds: 5), owner: 'test');
 
       expect(ok, isFalse);
       verifyNever(
@@ -312,11 +296,11 @@ void main() {
   group('lease keepAlive during playback', () {
     test('position ticks refresh lease past watchdog deadline', () {
       FakeAsync().run((fa) {
-        final registry = AudioLeaseRegistry(
-          
-        );
+        final registry = AudioLeaseRegistry();
         final handles = buildFakeAudioPlayer(
-          initialState: const PlayerState(playWhenReady: true),
+          initialState: const PlayerState(
+            playback: mpv.PlaybackState(playWhenReady: true),
+          ),
         );
         final service = TawaqAudioService(
           player: handles.player,

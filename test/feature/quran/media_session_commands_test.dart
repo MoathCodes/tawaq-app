@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:tawaq/core/audio/audio_lease.dart';
 import 'package:tawaq/core/audio/audio_player_provider.dart';
 import 'package:tawaq/core/audio/audio_service.dart';
@@ -95,7 +96,7 @@ void main() {
   void setPlayWhenReady(bool value) {
     setFakePlayerState(
       handles.player,
-      PlayerState(playWhenReady: value),
+      PlayerState(playback: mpv.PlaybackState(playWhenReady: value)),
     );
   }
 
@@ -228,10 +229,7 @@ void main() {
       expect(recitation.calls, isEmpty);
 
       // Package already resumed but app still idle → play path may toggle.
-      notifier.state = const RecitationState(
-        active: true,
-        surah: 1,
-      );
+      notifier.state = const RecitationState(active: true, surah: 1);
       setPlayWhenReady(true);
       router.dispatch(MediaSessionCommand.playPause);
       await Future<void>.delayed(Duration.zero);
@@ -295,10 +293,10 @@ void main() {
           ..dispatch(const MediaSessionCommand.seekBy(Duration(seconds: -15)));
 
         await Future<void>.delayed(Duration.zero);
-        expect(
-          recitation.calls,
-          [_RecitationCall.next, _RecitationCall.previous],
-        );
+        expect(recitation.calls, [
+          _RecitationCall.next,
+          _RecitationCall.previous,
+        ]);
       },
     );
 

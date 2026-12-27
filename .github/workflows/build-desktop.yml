@@ -161,7 +161,7 @@ jobs:
         run: |
           BUILD_NAME="$(sed -n "s/^version: *\([^+]*\).*/\1/p" pubspec.yaml | head -n1)"
           shorebird release macos \
-            --flutter-version 3.47.5 \
+            --flutter-version 3.50.4 \
             --build-name "$BUILD_NAME" \
             --build-number "$BUILD_NUMBER"
         env:
@@ -282,7 +282,7 @@ jobs:
         run: |
           BUILD_NAME="$(sed -n "s/^version: *\([^+]*\).*/\1/p" pubspec.yaml | head -n1)"
           shorebird release windows \
-            --flutter-version 3.47.5 \
+            --flutter-version 3.50.4 \
             --build-name "$BUILD_NAME" \
             --build-number "$BUILD_NUMBER"
         env:
@@ -384,7 +384,7 @@ jobs:
         run: |
           BUILD_NAME="$(sed -n "s/^version: *\([^+]*\).*/\1/p" pubspec.yaml | head -n1)"
           shorebird release linux \
-            --flutter-version 3.47.5 \
+            --flutter-version 3.50.4 \
             --build-name "$BUILD_NAME" \
             --build-number "$BUILD_NUMBER"
         env:

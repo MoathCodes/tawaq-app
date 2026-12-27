@@ -4,7 +4,8 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
@@ -223,9 +224,11 @@ void main() {
     setFakePlayerState(
       handles.player,
       const PlayerState(
-        playWhenReady: true,
-        position: Duration(seconds: 42),
-        duration: Duration(minutes: 1),
+        playback: mpv.PlaybackState(
+          playWhenReady: true,
+          position: Duration(seconds: 42),
+          duration: Duration(minutes: 1),
+        ),
       ),
     );
     handles.playWhenReady.add(true);
