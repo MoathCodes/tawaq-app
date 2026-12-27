@@ -14,6 +14,8 @@ import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
+import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/main.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
@@ -42,6 +44,16 @@ class _ReadyPrayerSettings extends PrayerSettingsNotifier {
 class _PendingSidebar extends SidebarSettingsNotifier {
   @override
   Future<bool> build() => Completer<bool>().future;
+}
+
+class _PendingLocale extends LocaleNotifier {
+  @override
+  Future<String> build() => Completer<String>().future;
+}
+
+class _PendingTheme extends ThemeNotifier {
+  @override
+  Future<ThemePrefs> build() => Completer<ThemePrefs>().future;
 }
 
 class _EnglishLocale extends LocaleNotifier {
@@ -107,38 +119,45 @@ void main() {
     },
   );
 
-  testWidgets('the app waits for the saved sidebar width', (tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          settingsStorageProvider.overrideWith(
-            (ref) async => Storage<String, String>.inMemory(),
-          ),
-          localeProvider.overrideWith(_EnglishLocale.new),
-          appBootstrapReadyProvider.overrideWith((ref) async {}),
-          onboardingStateProvider.overrideWith(_ReadyOnboarding.new),
-          prayerSettingsProvider.overrideWith(_ReadyPrayerSettings.new),
-          prayerHistoryReadyProvider.overrideWith((ref) async {}),
-          sidebarSettingsProvider.overrideWith(_PendingSidebar.new),
-          appThemeDataProvider.overrideWithValue(
-            buildAppTheme(
-              palette: AppPalette.manuscript,
-              themeMode: ThemeMode.light,
-              touch: false,
-              textScale: 1,
+  for (final waiting in ['language', 'theme', 'sidebar width']) {
+    testWidgets('the app waits for the saved $waiting', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsStorageProvider.overrideWith(
+              (ref) async => Storage<String, String>.inMemory(),
             ),
-          ),
-        ],
-        child: const AppBootstrap(),
-      ),
-    );
-    for (var frame = 0; frame < 5; frame++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(find.byType(FCircularProgress), findsOneWidget);
-    expect(find.byType(TawaqApp), findsNothing);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+            localeProvider.overrideWith(
+              waiting == 'language' ? _PendingLocale.new : _EnglishLocale.new,
+            ),
+            if (waiting == 'theme')
+              themeProvider.overrideWith(_PendingTheme.new),
+            appBootstrapReadyProvider.overrideWith((ref) async {}),
+            onboardingStateProvider.overrideWith(_ReadyOnboarding.new),
+            prayerSettingsProvider.overrideWith(_ReadyPrayerSettings.new),
+            prayerHistoryReadyProvider.overrideWith((ref) async {}),
+            if (waiting == 'sidebar width')
+              sidebarSettingsProvider.overrideWith(_PendingSidebar.new),
+            appThemeDataProvider.overrideWithValue(
+              buildAppTheme(
+                palette: AppPalette.manuscript,
+                themeMode: ThemeMode.light,
+                touch: false,
+                textScale: 1,
+              ),
+            ),
+          ],
+          child: const AppBootstrap(),
+        ),
+      );
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.byType(FCircularProgress), findsOneWidget);
+      expect(find.byType(TawaqApp), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
 
   testWidgets('bootstrap leaves accessibility ownership with the platform', (
     tester,

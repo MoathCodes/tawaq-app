@@ -75,10 +75,15 @@ class AppBootstrap extends ConsumerWidget {
     // decides onboarding vs /prayer during the loading gap (hot restart).
     final onboarding = ref.watch(onboardingStateProvider);
     final prayer = ref.watch(prayerSettingsProvider);
-    // The saved sidebar width too, or the sidebar opens wide and then folds.
-    final sidebarLoading = ref.watch(
-      sidebarSettingsProvider.select((s) => s.isLoading && !s.hasValue),
-    );
+    // The saved language, theme and sidebar width too, or the first screen
+    // shows in English and then flips to Arabic, or folds its sidebar.
+    final appearanceLoading = [
+      ref.watch(localeProvider.select((s) => s.isLoading && !s.hasValue)),
+      ref.watch(themeProvider.select((s) => s.isLoading && !s.hasValue)),
+      ref.watch(
+        sidebarSettingsProvider.select((s) => s.isLoading && !s.hasValue),
+      ),
+    ].contains(true);
     final themeapp = ref.watch(appThemeDataProvider);
     final materialTheme = buildAppMaterialTheme(
       themeapp,
@@ -176,7 +181,7 @@ class AppBootstrap extends ConsumerWidget {
             },
           );
         }
-        if (onboarding.isLoading || !prayer.hasValue || sidebarLoading) {
+        if (onboarding.isLoading || !prayer.hasValue || appearanceLoading) {
           return splash();
         }
         final history = ref.watch(prayerHistoryReadyProvider);
