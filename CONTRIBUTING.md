@@ -24,7 +24,7 @@ fvm flutter test
 
 - Keep changes focused on the agreed issue.
 - Run `fvm flutter analyze` and `fvm flutter test`.
-- Run `fvm dart run build_runner build` after app-level Riverpod, Freezed, route, Hive, or asset changes. Use `fvm exec bash tool/codegen.sh` when changing generated models in `packages/mushaf_reader` or after a fresh clone.
+- Run `fvm dart run build_runner build` after app-level Riverpod, Freezed, route, Hive, or asset changes. Use `fvm exec bash tool/codegen.sh` after a fresh clone.
 - Test Arabic and English layouts when changing visible UI.
 - Add or update tests for behavioural changes.
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Generate code for path packages first, then the app.
+# Generate the app's code.
 #
-# Root .gitignore ignores *.g.dart / *.freezed.dart, so vendored packages ship
-# without generated sources and must be built before the app can compile.
+# Root .gitignore ignores *.g.dart / *.freezed.dart, so a fresh clone cannot
+# compile before this has run.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,13 +12,6 @@ echo "==> initialize pinned submodules"
 git submodule sync --recursive
 git submodule update --init --recursive --depth 1
 
-echo "==> codegen packages/mushaf_reader"
-(
-  cd packages/mushaf_reader
-  flutter pub get --enforce-lockfile
-  dart run build_runner build
-)
-
-echo "==> codegen (app)"
+echo "==> codegen"
 flutter pub get --enforce-lockfile
 dart run build_runner build

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
@@ -33,7 +35,10 @@ class QuranScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(quranScreenSettingsProvider);
     final checkpoint = settings.value?.lastPageNumber;
-    final resolvedPage = (page ?? checkpoint)?.clamp(1, 604);
+    final resolvedPage = (page ?? checkpoint)?.clamp(
+      1,
+      MushafConstants.pageCount,
+    );
 
     useEffect(() {
       if (resolvedPage == null || page == resolvedPage) return null;
@@ -59,15 +64,20 @@ class QuranScreen extends HookConsumerWidget {
       return null;
     }, [selectedAyahId]);
     final readerKey = useMemoized(GlobalKey.new);
-    final mushafPane = QuranMushafPane(
-      key: readerKey,
-      onPageChanged: (nextPage) {
-        ref
-            .read(quranScreenSettingsProvider.notifier)
-            .setLastPageNumber(nextPage);
-        if (page != nextPage) onPageChanged?.call(nextPage);
-      },
-    );
+    // Page 1 would show for a moment before the saved page is known.
+    final findingPage =
+        page == null && settings.isLoading && !settings.hasValue;
+    final mushafPane = findingPage
+        ? const Center(child: FCircularProgress.loader())
+        : QuranMushafPane(
+            key: readerKey,
+            onPageChanged: (nextPage) {
+              ref
+                  .read(quranScreenSettingsProvider.notifier)
+                  .setLastPageNumber(nextPage);
+              if (page != nextPage) onPageChanged?.call(nextPage);
+            },
+          );
 
     return QuranReadingShortcuts(
       onEscape: selectedAyahId != null && compactStudyOpen.value

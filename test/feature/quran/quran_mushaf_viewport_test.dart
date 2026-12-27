@@ -28,9 +28,6 @@ class _TestQuranScreenSettings extends QuranScreenSettingsNotifier {
 
 class _MushafViewportTestRepo implements IQuranRepository {
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -94,7 +91,6 @@ class _MushafViewportTestRepo implements IQuranRepository {
     return QuranPage(
       pageNumber: page,
       glyphText: '',
-      lines: const [],
       surahs: const [],
       juzNumber: 1,
     );
@@ -190,7 +186,7 @@ void main() {
   }
 
   group('QuranMushafPane double-page guard', () {
-    testWidgets('publishes page only after scroll settlement', (tester) async {
+    testWidgets('publishes the page the reader settled on', (tester) async {
       int? publishedPage;
       await tester.pumpWidget(
         wrap(
@@ -201,31 +197,8 @@ void main() {
       await tester.pump();
 
       final reader = tester.widget<MushafReader>(find.byType(MushafReader));
-      reader.onPageChanged?.call(
-        MushafPageInfo(
-          pageNumber: 2,
-          juzNumber: 1,
-          surahNumbers: const [2],
-          surahNames: const [''],
-          firstAyahId: 8,
-          lastAyahId: 12,
-          ayahIds: const [8, 9, 10, 11, 12],
-        ),
-      );
-
-      expect(publishedPage, isNull);
-      ScrollEndNotification(
-        metrics: FixedScrollMetrics(
-          minScrollExtent: 0,
-          maxScrollExtent: 603,
-          pixels: 1,
-          viewportDimension: 1,
-          axisDirection: AxisDirection.left,
-          devicePixelRatio: 1,
-        ),
-        context: tester.element(find.byType(MushafReader)),
-      ).dispatch(tester.element(find.byType(MushafReader)));
-
+      // The reader calls this once a page turn has come to rest.
+      reader.onPageSettled!(2);
       expect(publishedPage, 2);
     });
 

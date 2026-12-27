@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the adhkar collections Tawaq shows beside Hisn al-Muslim.
 
-Usage: python3 -I tool/content/build_adhkar_collections.py --sources DIR
+Usage: python3 -I tool/content/build_adhkar_collections.py --sources DIR \
+    --spelled-quran MUSHAF_READER/assets/jsons/quran_hafs.json
 
 DIR holds the collected data and the publishers' own files:
   quran_duas.json, sunnah_duas.json          al-Qahtani, enc.islamhouse.com book 1170
@@ -23,7 +24,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / 'packages/hisn_elmoslem/assets/database'
 OUTPUT = PACKAGE / 'collections.db'
-SPELLED_QURAN = ROOT / 'packages/mushaf_reader/assets/jsons/quran_hafs.json'
 
 # Item ids are the chapter id times 1000 plus the number in the source, so an
 # item keeps its id when the file is built again. Hisn's own ids stay below.
@@ -67,14 +67,14 @@ def repeats(text):
 
 
 class Quran:
-    def __init__(self):
+    def __init__(self, spelled):
         uthmani = sqlite3.connect(
             f'file:{PACKAGE / "quran.ar.uthmani.v2.db"}?mode=ro&immutable=1',
             uri=True)
         self.words = {(s, a): t.split(' ') for s, a, t in
                       uthmani.execute('SELECT sura, ayah, text FROM arabic_text')}
         self.spelled = {(row['sura_no'], row['aya_no']): row['aya_text_emlaey']
-                        for row in json.loads(SPELLED_QURAN.read_text())}
+                        for row in json.loads(spelled.read_text())}
 
     def search(self, ranges):
         return plain(' '.join(self.spelled[s, a]
@@ -212,12 +212,15 @@ def ruqyah(quran, items):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', type=Path, required=True)
-    sources = parser.parse_args().sources
+    parser.add_argument('--spelled-quran', type=Path, required=True,
+                        help='assets/jsons/quran_hafs.json in a clone of mushaf_reader')
+    options = parser.parse_args()
+    sources = options.sources
 
     def load(name):
         return json.loads((sources / name).read_text())
 
-    quran = Quran()
+    quran = Quran(options.spelled_quran)
     paragraphs = {row['id']: row['original_text'].strip()
                   for row in load('raw/islamhouse/b1170_1.json')['data']}
     ruqyah_items = numbered(load('ruqyah.json'), range(1, 193), key='id')

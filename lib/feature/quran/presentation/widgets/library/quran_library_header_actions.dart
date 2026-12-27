@@ -56,13 +56,12 @@ class _PageBookmarkButton extends ConsumerWidget {
         final l10n = context.l10n;
         final page = pageToBookmark(controller, bookmarks);
         final (first, second) = controller.currentPagesInfo;
-        final spread = controller.pagesPerViewport == 2;
         final onPage =
             bookmarks[QuranBookmark.keyFor(QuranBookmarkKind.page, page)];
         final ayat = [
           for (final id in {
             ...?first?.ayahIds,
-            if (spread) ...?second?.ayahIds,
+            ...?second?.ayahIds,
           })
             ?bookmarks[QuranBookmark.keyFor(QuranBookmarkKind.ayah, id)],
         ];

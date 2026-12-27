@@ -35,9 +35,9 @@ void main() {
       storagePaths.quran.path,
       p.join(storagePaths.root.path, 'content', 'quran'),
     );
-    await MushafReaderLibrary.ensureInitialized(
-      storageDirectory: storagePaths.quran,
-    );
+    await MushafReaderLibrary.ensureInitialized();
+    // The reader keeps nothing on disk.
+    expect(storagePaths.quran.existsSync(), isFalse);
     await Hive.initFlutter(storagePaths.hive.path);
     Hive.registerAdapters();
     final box = await Hive.openBox<QuranNote>('round-trip');

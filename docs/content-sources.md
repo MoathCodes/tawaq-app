@@ -11,8 +11,8 @@ Bundled source text has not been changed by the launch-readiness work.
 | Reciter catalog, recordings and ayah timing | [MP3Quran](https://www.mp3quran.net), runtime API metadata and exact reciter/moshaf IDs |
 | Hisn al-Muslim | `packages/hisn_elmoslem`; [HisnElmoslem_App](https://github.com/muslimpack/HisnElmoslem_App), commit 2883fbe of 2026-11-17. Six corrected texts and the full commentary came with it |
 | Other adhkar collections | See [Adhkar collections](#adhkar-collections) |
-| Mushaf data and glyph preparation | `packages/mushaf_reader/assets/hive/manifest.json` and its data generator; package README records Wahy and quran_library as implementation resources |
-| QCF4 fonts | [King Fahd Quran Printing Complex](https://qurancomplex.gov.sa); separate source terms, as recorded in the package LICENSE |
+| Mushaf data and glyph preparation | The pinned [`mushaf_reader`](https://github.com/MoathCodes/mushaf_reader) package and its data generator; the package README records its sources |
+| QCF4 fonts | [King Fahd Quran Printing Complex](https://qurancomplex.gov.sa); separate source terms, as recorded in `FONTS.md` of `mushaf_reader` |
 | Adhan recordings | [Athan-MP3](https://github.com/abodehq/Athan-MP3), as recorded in README.en.md |
 | Interface fonts | IBM Plex Sans Arabic and Noto families; bundled SIL Open Font License files |
 

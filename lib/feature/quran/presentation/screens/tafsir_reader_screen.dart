@@ -56,7 +56,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final initialId = Ayah.globalIdFor(surah: sura, ayahInSurah: aya) ?? 1;
+    final initialId = AyahReference(surah: sura, ayah: aya).id ?? 1;
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
@@ -78,7 +78,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
     final ayahNumber = ayah?.numberInSurah ?? aya;
 
     Future<void> goTo(int surah, int number) async {
-      final id = Ayah.globalIdFor(surah: surah, ayahInSurah: number);
+      final id = AyahReference(surah: surah, ayah: number).id;
       if (id == null) return;
       final target = await ref.read(quranMushafControllerProvider).getAyah(id);
       if (context.mounted) await jumpToQuranAyah(ref, target);

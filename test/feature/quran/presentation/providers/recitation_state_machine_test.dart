@@ -3,6 +3,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_state_machine.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
@@ -1991,9 +1992,6 @@ class _IntentMushafRepo implements IQuranRepository {
   };
 
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -2057,7 +2055,6 @@ class _IntentMushafRepo implements IQuranRepository {
     return QuranPage(
       pageNumber: page,
       glyphText: '',
-      lines: const [],
       surahs: const [],
       juzNumber: 1,
     );

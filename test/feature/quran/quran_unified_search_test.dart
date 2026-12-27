@@ -15,7 +15,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/feature/quran/presentation/models/quran_search.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
@@ -24,6 +23,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_s
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study_mode_layout.dart';
@@ -45,6 +45,15 @@ class _Settings extends QuranScreenSettingsNotifier {
   @override
   Future<QuranScreenState> build() async =>
       QuranScreenState.initial().copyWith(sidePanelCollapsed: false);
+}
+
+/// Settings that are still being read from the disk.
+class _LateSettings extends QuranScreenSettingsNotifier {
+  _LateSettings(this.saved);
+  final Future<QuranScreenState> saved;
+
+  @override
+  Future<QuranScreenState> build() => saved;
 }
 
 void main() {
@@ -111,7 +120,6 @@ void main() {
       (call) async => QuranPage(
         pageNumber: call.positionalArguments.single as int,
         glyphText: '',
-        lines: [],
         surahs: [
           SurahBlock(
             surahNumber: 2,
@@ -130,17 +138,18 @@ void main() {
     addTearDown(controller.dispose);
   });
   test('a number preserves the distinction between navigation types', () async {
-    final found = await QuranSearch(controller).search('٢');
+    final found = await controller.search('٢');
     expect(found.map((r) => r.kind), [
       QuranSearchKind.surah,
       QuranSearchKind.juz,
       QuranSearchKind.hizb,
+      QuranSearchKind.page,
     ]);
   });
   test(
     'English and Arabic explicit divisions are bounded and distinct',
     () async {
-      final search = QuranSearch(controller);
+      final search = controller;
       for (final term in ['juz 3', 'جزء ٣', 'الجزء 3']) {
         final result = await search.search(term);
         expect(result.single.kind, QuranSearchKind.juz);
@@ -156,7 +165,7 @@ void main() {
   );
   test('numeric and named references resolve the actual source ayah', () async {
     for (final query in ['2:255', '٢:٢٥٥', 'Al-Baqarah 255', 'البقرة ٢٥٥']) {
-      final found = await QuranSearch(controller).search(query);
+      final found = await controller.search(query);
       expect(found.single.ayah, ayah, reason: query);
     }
   });
@@ -165,7 +174,7 @@ void main() {
     () async {
       for (final name in ['Al Baqara', 'baqarah', 'albaqara']) {
         expect(
-          (await QuranSearch(controller).search('surah $name')).single.surah,
+          (await controller.search('surah $name')).single.surah,
           surah,
         );
       }
@@ -174,38 +183,57 @@ void main() {
   test(
     'a word beginning with a division name still searches Quran text',
     () async {
-      expect((await QuranSearch(controller).search('حزبهم')).single.ayah, ayah);
+      expect((await controller.search('حزبهم')).single.ayah, ayah);
       // Words of the Quran that start like a reference.
       for (final words in ['حزب الله', 'جزء مقسوم', 'سورة أنزلناها']) {
-        expect((await QuranSearch(controller).search(words)).single.ayah, ayah);
+        expect((await controller.search(words)).single.ayah, ayah);
       }
       verify(() => repository.searchAyahs('حزبهم', maxResults: 20)).called(1);
     },
   );
   test('name and source-text search keep source content unchanged', () async {
     expect(
-      (await QuranSearch(controller).search('سورة البقرة')).single.surah,
+      (await controller.search('سورة البقرة')).single.surah,
       surah,
     );
-    final found = await QuranSearch(controller).search('الله');
+    final found = await controller.search('الله');
     expect(found.single.ayah!.uthmaniText, ayah.uthmaniText);
     verify(() => repository.searchAyahs('الله', maxResults: 20)).called(1);
   });
 
   test('division results carry their sourced opening ayah', () async {
     for (final query in ['juz 21', 'hizb 21']) {
-      final result = (await QuranSearch(controller).search(query)).single;
+      final result = (await controller.search(query)).single;
       expect(result.ayah, same(ayah));
       expect(result.surah, same(surah));
       expect(result.number, 21);
     }
   });
 
-  Future<ProviderContainer> mount(WidgetTester tester, Widget child) async {
+  void emptyPages() =>
+      when(() => repository.getPage(any())).thenAnswer((call) async {
+        final page = call.positionalArguments.single as int;
+        return QuranPage(
+          pageNumber: page,
+          glyphText: '',
+          surahs: const [],
+          juzNumber: page < 22 ? 1 : 2,
+        );
+      });
+
+  Future<ProviderContainer> mount(
+    WidgetTester tester,
+    Widget child, {
+    Future<QuranScreenState>? lateSettings,
+  }) async {
     final container = ProviderContainer(
       overrides: [
         quranMushafControllerProvider.overrideWithValue(controller),
-        quranScreenSettingsProvider.overrideWith(_Settings.new),
+        quranScreenSettingsProvider.overrideWith(
+          lateSettings == null
+              ? _Settings.new
+              : () => _LateSettings(lateSettings),
+        ),
         editionLibraryProvider.overrideWith(FakeEditionLibrary.new),
         quranNotesStoreProvider.overrideWith(_Notes.new),
         tafsirForAyahProvider(
@@ -221,7 +249,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await container.read(quranScreenSettingsProvider.future);
+    if (lateSettings == null) {
+      await container.read(quranScreenSettingsProvider.future);
+    }
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -240,7 +270,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (lateSettings == null) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
     return container;
   }
 
@@ -286,6 +320,56 @@ void main() {
       expect(controller.currentPage, 42);
       expect(container.read(quranSelectedAyahIdProvider), 262);
       expect(find.text(ayah.uthmaniText!), findsNothing);
+    },
+    semanticsEnabled: false,
+  );
+  testWidgets(
+    'a page number finds the page and opens it',
+    (tester) async {
+      final container = await mount(
+        tester,
+        const Padding(padding: EdgeInsets.all(20), child: QuranSearchField()),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'page 50');
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text('Pages'), findsOneWidget);
+      await tester.tap(find.text('Page 50'));
+      await tester.pumpAndSettle();
+      expect(controller.currentPage, 50);
+      expect(container.read(quranSelectedAyahIdProvider), isNull);
+      expect(find.text('Pages'), findsNothing);
+    },
+    semanticsEnabled: false,
+  );
+  test('with two pages the second one says which juz is open', () async {
+    emptyPages();
+    controller
+      ..pagesPerViewport = 2
+      ..jumpToPage(22);
+    await controller.loadCurrentPageInfo();
+    expect(controller.currentPages, (21, 22));
+    expect(controller.lastPageInfo?.juzNumber, 2);
+    controller
+      ..pagesPerViewport = 1
+      ..jumpToPage(21);
+    await controller.loadCurrentPageInfo();
+    expect(controller.lastPageInfo?.juzNumber, 1);
+  });
+  testWidgets(
+    'no page shows before the saved page is known',
+    (tester) async {
+      emptyPages();
+      final saved = Completer<QuranScreenState>();
+      await mount(tester, const QuranScreen(), lateSettings: saved.future);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MushafReader), findsNothing);
+      saved.complete(QuranScreenState.initial().copyWith(lastPageNumber: 444));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MushafReader), findsOneWidget);
+      expect(controller.currentPage, 444);
     },
     semanticsEnabled: false,
   );
@@ -583,7 +667,6 @@ void main() {
         QuranPage(
           pageNumber: 42,
           glyphText: '',
-          lines: [],
           juzNumber: 1,
           surahs: [
             SurahBlock(

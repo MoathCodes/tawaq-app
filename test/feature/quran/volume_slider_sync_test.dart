@@ -109,7 +109,8 @@ void main() {
       expect(previews, hasLength(1));
       expect(previews.first, greaterThanOrEqualTo(0));
       expect(previews.first, lessThan(80));
-      expect(commits, hasLength(1));
+      // This click is too quick for the slider to be rebuilt in between.
+      expect(commits, previews);
     });
 
     testWidgets('disabled slider does not emit previews or commits',

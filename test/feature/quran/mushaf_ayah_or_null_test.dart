@@ -45,9 +45,6 @@ class _AnNamlRepo implements IQuranRepository {
   };
 
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -124,7 +121,6 @@ class _AnNamlRepo implements IQuranRepository {
   Future<QuranPage> getPage(int page) async => QuranPage(
     pageNumber: page,
     glyphText: '',
-    lines: const [],
     surahs: const [],
     juzNumber: 1,
   );

@@ -94,7 +94,6 @@ Widget _app({
     (invocation) async => QuranPage(
       pageNumber: invocation.positionalArguments.single as int,
       glyphText: '',
-      lines: const [],
       surahs: const [],
       juzNumber: 1,
     ),

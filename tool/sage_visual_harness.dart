@@ -44,9 +44,7 @@ Future<void> main() async {
   );
   await output.create(recursive: true);
   final data = await Directory('${output.path}/data').create(recursive: true);
-  await MushafReaderLibrary.ensureInitialized(
-    storageDirectory: Directory('${data.path}/quran'),
-  );
+  await MushafReaderLibrary.ensureInitialized();
   final container = ProviderContainer(
     overrides: [
       hiveCoreInitProvider.overrideWith((ref) async {

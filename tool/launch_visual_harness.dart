@@ -146,9 +146,7 @@ Future<void> captureMain() async {
   );
   await output.create(recursive: true);
   final data = await Directory('${output.path}/data').create(recursive: true);
-  await MushafReaderLibrary.ensureInitialized(
-    storageDirectory: Directory('${data.path}/quran'),
-  );
+  await MushafReaderLibrary.ensureInitialized();
   final container = ProviderContainer(
     retry: const bool.fromEnvironment('HADITH_REVIEW') ? (_, _) => null : null,
     overrides: [

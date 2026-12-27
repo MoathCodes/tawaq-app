@@ -40,7 +40,7 @@ class QuranScreenSettingsNotifier extends _$QuranScreenSettingsNotifier {
 
   /// Persists the restore-only page checkpoint.
   void setLastPageNumber(int page) => _commit(
-    (s) => s.copyWith(lastPageNumber: page.clamp(1, 604)),
+    (s) => s.copyWith(lastPageNumber: page.clamp(1, MushafConstants.pageCount)),
     'Last Quran page',
   );
 

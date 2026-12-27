@@ -48,9 +48,6 @@ class _TestQuranNotesStore extends QuranNotesStore {
 
 class _StudyPanelTestRepo implements IQuranRepository {
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -113,7 +110,6 @@ class _StudyPanelTestRepo implements IQuranRepository {
   Future<QuranPage> getPage(int page) async => QuranPage(
     pageNumber: page,
     glyphText: '',
-    lines: const [],
     surahs: const [],
     juzNumber: 1,
   );
