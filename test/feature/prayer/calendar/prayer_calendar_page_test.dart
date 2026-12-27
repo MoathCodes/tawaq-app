@@ -74,31 +74,27 @@ void main() {
   group('routes', () {
     test('are typed sub-routes of the Prayer screen', () {
       expect(const PrayerCalendarRoute().location, '/prayer/calendar');
-      expect(const QiblaRoute().location, '/prayer/qibla');
       final router = GoRouter(routes: $appRoutes);
       addTearDown(router.dispose);
-      for (final path in ['/prayer/calendar', '/prayer/qibla']) {
-        final match = router.configuration.findMatch(Uri.parse(path));
-        expect(match.isError, isFalse, reason: path);
-        expect(match.uri.path, path);
-      }
+      final match = router.configuration.findMatch(
+        Uri.parse('/prayer/calendar'),
+      );
+      expect(match.isError, isFalse);
+      expect(match.uri.path, '/prayer/calendar');
     });
 
     test('keep Prayer selected in the sidebar, and only Prayer', () {
       const prayer = PrayerRoute();
       expect(prayer.containsLocation('/prayer'), isTrue);
       expect(prayer.containsLocation('/prayer/calendar'), isTrue);
-      expect(prayer.containsLocation('/prayer/qibla'), isTrue);
       expect(prayer.containsLocation('/prayers'), isFalse);
-      expect(const QuranRoute().containsLocation('/prayer/qibla'), isFalse);
+      expect(const QuranRoute().containsLocation('/prayer/calendar'), isFalse);
       expect(prayer.containsLocation(null), isFalse);
     });
 
     for (final (button, path) in [
       ('prayer-open-calendar', '/prayer/calendar'),
-      ('prayer-open-qibla', '/prayer/qibla'),
       ('prayer-sidebar-calendar', '/prayer/calendar'),
-      ('prayer-sidebar-qibla', '/prayer/qibla'),
     ]) {
       testWidgets('$button opens $path, and leaves by the button or Escape', (
         tester,
@@ -340,24 +336,22 @@ void main() {
     testWidgets('no location asks for one and opens its settings', (
       tester,
     ) async {
-      for (final path in ['/prayer/calendar', '/prayer/qibla']) {
-        final page = await PrayerPageHarness.pump(
-          tester,
-          path: path,
-          settings: PrayerSettings.defaultSettings(),
-          size: _narrow,
-        );
-        expect(find.byType(PrayerSetupAlert), findsOneWidget);
-        expect(_exportButton, findsNothing);
-        await tester.tap(find.text('Open setup'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('/settings'), findsOneWidget);
-        page.router.pop();
-        await tester.pumpAndSettle();
-        await press(tester, LogicalKeyboardKey.escape);
-        expect(page.path, '/prayer');
-        await tester.pumpWidget(const SizedBox());
-      }
+      final page = await PrayerPageHarness.pump(
+        tester,
+        path: '/prayer/calendar',
+        settings: PrayerSettings.defaultSettings(),
+        size: _narrow,
+      );
+      expect(find.byType(PrayerSetupAlert), findsOneWidget);
+      expect(_exportButton, findsNothing);
+      await tester.tap(find.text('Open setup'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('/settings'), findsOneWidget);
+      page.router.pop();
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.escape);
+      expect(page.path, '/prayer');
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('polar days open without times', (tester) async {
@@ -474,26 +468,5 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
     });
-  });
-
-  group('Qibla', () {
-    for (final (language, degrees) in [('en', '243.8°'), ('ar', '٢٤٣٫٨°')]) {
-      for (final size in [_wide, _narrow]) {
-        testWidgets('$language at ${size.width.round()}', (tester) async {
-          final l10n = lookupAppLocalizations(Locale(language));
-          await PrayerPageHarness.pump(
-            tester,
-            path: '/prayer/qibla',
-            language: language,
-            size: size,
-          );
-          expect(tester.takeException(), isNull);
-          expect(find.text(degrees), findsOneWidget);
-          expect(find.text(l10n.qiblaSouthWest), findsOneWidget);
-          expect(find.text(l10n.qiblaTrueNorthTitle), findsOneWidget);
-          expect(find.text(l10n.qiblaSunTitle), findsOneWidget);
-        });
-      }
-    }
   });
 }

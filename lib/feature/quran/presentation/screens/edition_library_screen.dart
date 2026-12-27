@@ -12,6 +12,7 @@ import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
@@ -150,6 +151,7 @@ class EditionLibraryScreen extends HookConsumerWidget {
                 ],
               ),
               FTextField(
+                contextMenuBuilder: TextMenu.field,
                 control: .managed(
                   onChange: (value) => query.value = value.text,
                 ),

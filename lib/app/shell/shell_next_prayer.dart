@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
@@ -91,6 +92,6 @@ class ShellNextPrayer extends ConsumerWidget {
       ),
     );
     if (expanded) return card;
-    return FTooltip(tipBuilder: (_, _) => Text(label), child: card);
+    return AppTooltip(tipBuilder: (_, _) => Text(label), child: card);
   }
 }

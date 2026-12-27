@@ -4,7 +4,9 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
@@ -82,6 +84,7 @@ class _BookmarkEditor extends HookConsumerWidget {
         spacing: AppSpacing.lg,
         children: [
           FTextField(
+            contextMenuBuilder: TextMenu.field,
             control: FTextFieldControl.managed(controller: label),
             label: Text(l10n.quranBookmarkLabelField),
             hint: l10n.quranBookmarkLabelHint,
@@ -137,7 +140,7 @@ class _ColorChoice extends StatelessWidget {
     final theme = context.theme;
     final name = color.localizedName(context.l10n);
     final resolved = color.resolve(theme);
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(name),
       child: FTappable(
         semanticsLabel: name,

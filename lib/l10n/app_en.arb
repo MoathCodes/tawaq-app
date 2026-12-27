@@ -1868,57 +1868,6 @@
   "hijriAdjustmentDecrease": "Move the Hijri date back one day",
   "hijriAdjustmentIncrease": "Move the Hijri date forward one day",
   "hijriAdjustmentIshaNote": "With the Umm al-Qura method, the later Ramadan Isha follows this date too.",
-  "qiblaOpen": "Qibla",
-  "qiblaTitle": "Qibla direction",
-  "qiblaDegrees": "{degrees}°",
-  "@qiblaDegrees": {
-    "placeholders": {
-      "degrees": {
-        "type": "String"
-      }
-    }
-  },
-  "qiblaFromTrueNorth": "clockwise from true north",
-  "qiblaDistance": "{distance} km to the Kaaba",
-  "@qiblaDistance": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      }
-    }
-  },
-  "qiblaTrueNorthTitle": "This is not a magnetic compass",
-  "qiblaTrueNorthNote": "The bearing is measured from true north, the direction of the North Pole on a map. A magnetic compass points to magnetic north, which can differ by several degrees where you are.",
-  "qiblaSunTitle": "Find it with the sun today",
-  "qiblaSunTowards": "The sun is in the direction of the Qibla. Face the sun.",
-  "qiblaSunOpposite": "The sun is directly opposite the Qibla. Turn your back to it and your shadow points to the Qibla.",
-  "qiblaSunNone": "The sun does not line up with the Qibla in daylight today.",
-  "qiblaSunSafety": "Never look straight at the sun. Use the shadow of an upright object.",
-  "qiblaAtKaaba": "You are at the Kaaba",
-  "qiblaAtKaabaHint": "Your saved location is too close to the Kaaba for a bearing to help.",
-  "qiblaDialLabel": "Qibla dial. North is at the top. The Qibla is {degrees} degrees, {direction}.",
-  "@qiblaDialLabel": {
-    "placeholders": {
-      "degrees": {
-        "type": "String"
-      },
-      "direction": {
-        "type": "String"
-      }
-    }
-  },
-  "qiblaNorth": "north",
-  "qiblaNorthEast": "north-east",
-  "qiblaEast": "east",
-  "qiblaSouthEast": "south-east",
-  "qiblaSouth": "south",
-  "qiblaSouthWest": "south-west",
-  "qiblaWest": "west",
-  "qiblaNorthWest": "north-west",
-  "qiblaNorthShort": "N",
-  "qiblaEastShort": "E",
-  "qiblaSouthShort": "S",
-  "qiblaWestShort": "W",
   "editionOnThisComputer": "On this computer",
   "hadithBukhari": "Sahih al-Bukhari {number}",
   "@hadithBukhari": {

@@ -9,7 +9,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_tools_row.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_calendar_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_schedule_list.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -110,7 +110,6 @@ class PrayerScreen extends ConsumerWidget {
     this.onSetLocation,
     this.onSetMethod,
     this.onOpenCalendar,
-    this.onOpenQibla,
     super.key,
   });
 
@@ -122,9 +121,6 @@ class PrayerScreen extends ConsumerWidget {
 
   /// Opens the prayer times calendar, supplied by the app router.
   final VoidCallback? onOpenCalendar;
-
-  /// Opens the Qibla page, supplied by the app router.
-  final VoidCallback? onOpenQibla;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -169,13 +165,10 @@ class PrayerScreen extends ConsumerWidget {
                 notice: gap == null
                     ? null
                     : _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
-                // Wider windows list both pages in the sidebar.
+                // Wider windows list the calendar in the sidebar.
                 tools: isAtLeast(context, FBreakpoint.sm)
                     ? null
-                    : PrayerToolsRow(
-                        onOpenCalendar: onOpenCalendar,
-                        onOpenQibla: onOpenQibla,
-                      ),
+                    : PrayerCalendarButton(onPress: onOpenCalendar),
               );
             },
           ),

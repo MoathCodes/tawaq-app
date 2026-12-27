@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
@@ -103,7 +104,7 @@ class PrayerIqamahSettings extends HookConsumerWidget {
 
     final saveButton = showSaveButton
         ? NonSelectable(
-            child: FTooltip(
+            child: AppTooltip(
               tipBuilder: (ctx, ctrl) => Text(l10n.save),
               child: FButton(
                 variant: unsavedPrayers.isEmpty ? .outline : .primary,

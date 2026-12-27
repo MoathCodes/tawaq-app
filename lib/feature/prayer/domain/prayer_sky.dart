@@ -37,7 +37,7 @@ class PrayerSky {
     return isNight ? _night(snapshot) : _day(snapshot);
   }
 
-  static const _pathSteps = 72;
+  static const _pathSteps = 240;
 
   /// Whether the path is the night's rather than the sun's.
   final bool isNight;

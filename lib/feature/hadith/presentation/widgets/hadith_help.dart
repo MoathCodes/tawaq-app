@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 
 /// Brief task help, reachable through focus, hover and touch.
 class HadithHelpLabel extends StatelessWidget {
@@ -17,7 +18,7 @@ class HadithHelpLabel extends StatelessWidget {
           ),
         ),
       ),
-      FTooltip(
+      AppTooltip(
         tipBuilder: (_, _) => ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 280),
           child: Text(help),

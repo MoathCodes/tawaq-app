@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/core/widgets/whole_number_field.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
@@ -91,6 +92,7 @@ class _OwnDhikrEditor extends HookConsumerWidget {
       int maxLines = 3,
       bool autofocus = false,
     }) => FTextField.multiline(
+      contextMenuBuilder: TextMenu.field,
       control: FTextFieldControl.managed(controller: controller),
       label: Text(label),
       hint: hint,

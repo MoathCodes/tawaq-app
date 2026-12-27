@@ -11,9 +11,11 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -146,6 +148,8 @@ class NotesBrowser extends HookConsumerWidget {
     }
 
     return notesAsync.when(
+      // Saving a note reloads the list; keep it on screen meanwhile.
+      skipLoadingOnReload: true,
       loading: () => const Center(child: FCircularProgress()),
       error: (_, _) => ErrorStatePanel(
         message: l10n.reflectionsLoadFailed,
@@ -259,6 +263,7 @@ class NotesBrowser extends HookConsumerWidget {
                     borderRadius: theme.radii.md,
                   ),
                   child: FTextField(
+                    contextMenuBuilder: TextMenu.field,
                     control: FTextFieldControl.managed(
                       controller: searchController,
                       onChange: (value) {
@@ -507,7 +512,7 @@ class _NoteCard extends HookConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
-                child: FTooltip(
+                child: AppTooltip(
                   tipBuilder: (_, _) => Text(l10n.deleteReflection),
                   child: FButton.icon(
                     variant: .ghost,

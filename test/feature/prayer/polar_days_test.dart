@@ -144,7 +144,7 @@ void main() {
       await show(
         tester,
         container,
-        PrayerScreen(onOpenCalendar: () => opened++, onOpenQibla: () {}),
+        PrayerScreen(onOpenCalendar: () => opened++),
       );
       expect(find.text(title), findsOneWidget);
       expect(find.byType(PrayerHeroHeader), findsNothing);

@@ -10,6 +10,7 @@ import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
@@ -174,6 +175,7 @@ class FortressBrowseSidebar extends HookConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   FTextField(
+                    contextMenuBuilder: TextMenu.field,
                     focusNode: searchFocusNode,
                     hint: isFavoritesTab
                         ? l10n.fortressFilterChaptersHint

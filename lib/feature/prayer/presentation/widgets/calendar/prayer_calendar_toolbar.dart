@@ -6,6 +6,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
@@ -13,6 +14,7 @@ import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart'
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provider.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Page turning, the month picker and the choice of calendar.
@@ -38,7 +40,7 @@ class PrayerCalendarToolbar extends ConsumerWidget {
         MergedActionSemantics(
           label: label,
           enabled: press != null,
-          child: FTooltip(
+          child: AppTooltip(
             tipBuilder: (_, _) => Text('$label ($key)'),
             child: FButton.icon(
               variant: .outline,
@@ -170,7 +172,7 @@ class _MonthPicker extends HookConsumerWidget {
           ref.read(prayerCalendarControllerProvider.notifier).open(month);
         },
       ),
-      builder: (context, popover, _) => FTooltip(
+      builder: (context, popover, _) => AppTooltip(
         tipBuilder: (_, _) => Text(labels.l10n.prayerCalendarChooseMonth),
         child: FButton(
           key: const ValueKey('prayer-calendar-month'),
@@ -248,6 +250,7 @@ class _MonthGrid extends HookWidget {
                   child: Semantics(
                     label: l10n.prayerCalendarYear,
                     child: FTextField(
+                      contextMenuBuilder: TextMenu.field,
                       key: const ValueKey('prayer-calendar-year'),
                       control: .managed(controller: controller),
                       textAlign: TextAlign.center,

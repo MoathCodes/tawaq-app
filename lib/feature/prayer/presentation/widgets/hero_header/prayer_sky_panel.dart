@@ -150,6 +150,11 @@ class PrayerSkyPainter extends CustomPainter {
   static const _inset = 28.0;
   static const _headroom = 30.0;
 
+  /// The furthest the path goes under the horizon.
+  static const _drop = 7.0;
+
+  static double _tanh(double x) => 1 - 2 / (math.exp(2 * x) + 1);
+
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
@@ -167,14 +172,20 @@ class PrayerSkyPainter extends CustomPainter {
         ]),
     );
 
-    // Height of the path in pixels above the horizon, and a shallower drop
-    // below it so Fajr and Isha stay inside the panel.
+    // Height of the path in pixels above the horizon. It meets the horizon at
+    // a flat angle and levels off just under it, so the line has no corner and
+    // Fajr and Isha stay clear of their names.
     final rise = horizon - _headroom;
+    double lift(double height) {
+      final eased = rise * math.pow(height.abs(), 1.4);
+      return height >= 0 ? eased : -_drop * _tanh(eased / _drop);
+    }
+
     Offset place(Offset point) {
       final dx = textDirection == TextDirection.rtl ? 1 - point.dx : point.dx;
       return Offset(
         _inset + dx * (size.width - _inset * 2),
-        horizon - point.dy * (point.dy >= 0 ? rise : 14),
+        horizon - lift(point.dy),
       );
     }
 

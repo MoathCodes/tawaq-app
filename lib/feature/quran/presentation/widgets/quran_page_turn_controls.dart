@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_reading_shortcuts.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -97,7 +98,7 @@ class _PageArrow extends StatelessWidget {
                 : theme.durations.fast,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
-              child: FTooltip(
+              child: AppTooltip(
                 tipBuilder: (_, _) => Text(label),
                 child: FTappable(
                   semanticsLabel: label,
