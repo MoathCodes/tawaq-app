@@ -49,6 +49,10 @@ class AnimationEntry extends StatefulWidget {
 class _AnimationEntryState extends State<AnimationEntry> {
   bool _finished = false;
 
+  /// Keeps the child's state when the finished animation is taken off, or
+  /// anything the child plays on opening would start again.
+  final _childKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -66,16 +70,15 @@ class _AnimationEntryState extends State<AnimationEntry> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.animateOnce && _finished) {
-      return widget.child;
-    }
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
+    if (widget.animateOnce && _finished) return child;
 
     final skipMotion = !widget.forceAnimation &&
         context.accessibility.motion != FAccessibilityMotion.all;
     return skipMotion
-        ? widget.child
+        ? child
         : RepaintBoundary(
-            child: widget.child
+            child: child
                 .animate(delay: widget.delay)
                 .fadeIn(duration: 280.ms, curve: Curves.easeOut)
                 .moveY(
