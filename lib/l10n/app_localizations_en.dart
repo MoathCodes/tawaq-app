@@ -781,6 +781,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithCopied => 'Hadith copied';
 
   @override
+  String get hadithInauthenticCopied => 'Text copied with its ruling';
+
+  @override
   String get hadithDegreeAll => 'All degrees';
 
   @override
@@ -845,6 +848,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithResetFilters => 'Reset filters';
+
+  @override
+  String hadithResultsOnPage(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString results on this page',
+      one: '1 result on this page',
+    );
+    return '$_temp0';
+  }
 
   @override
   String hadithResultsCount(int count) {
@@ -2910,6 +2928,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hadithSourceRefused =>
       'Dorar refused the request. Try again later, or open Dorar in your browser.';
+
+  @override
+  String get hadithInauthentic => 'Not authentic';
+
+  @override
+  String get hadithInauthenticHint =>
+      'Widespread sayings that Dorar lists as not authentic, with the ruling on each.';
+
+  @override
+  String get hadithInauthenticRuling => 'Dorar’s ruling';
+
+  @override
+  String get hadithInauthenticHasAlternative =>
+      'Dorar gives an authentic hadith instead';
+
+  @override
+  String get hadithInauthenticAlternatives => 'The authentic hadith instead';
+
+  @override
+  String get hadithOpenOnDorar => 'Open on Dorar';
+
+  @override
+  String get hadithReferences => 'References';
+
+  @override
+  String get hadithReferencesSearch => 'Search by title or name';
+
+  @override
+  String get hadithEditions => 'Hadith books';
+
+  @override
+  String get hadithEditionsHint =>
+      'The printed editions that Dorar’s page and hadith numbers refer to.';
+
+  @override
+  String get hadithExplanationSources => 'Explanation books';
+
+  @override
+  String get hadithExplanationSourcesHint =>
+      'The books Dorar’s explanations are drawn from.';
+
+  @override
+  String get hadithReferenceScholars => 'Scholars';
+
+  @override
+  String get hadithScholarBiographiesHint =>
+      'Short biographies of the scholars whose rulings Dorar cites.';
+
+  @override
+  String get hadithBookAuthor => 'Author';
+
+  @override
+  String get hadithBookEditor => 'Editor';
+
+  @override
+  String get hadithBookPublisher => 'Publisher';
+
+  @override
+  String get hadithBookEdition => 'Edition';
+
+  @override
+  String get hadithBookYear => 'Year';
 
   @override
   String get hadithRichContentUnavailable =>

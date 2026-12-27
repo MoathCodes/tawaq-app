@@ -512,8 +512,9 @@ TextSpan _highlight(String source, String query, FColors colors) {
             colors.primary.withValues(alpha: 0.18),
             colors.card,
           ),
+          // No other weight: a match can end inside a word, and a second
+          // font would break the joining of its Arabic letters.
           color: colors.foreground,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

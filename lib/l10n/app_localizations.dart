@@ -1394,6 +1394,12 @@ abstract class AppLocalizations {
   /// **'Hadith copied'**
   String get hadithCopied;
 
+  /// No description provided for @hadithInauthenticCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied with its ruling'**
+  String get hadithInauthenticCopied;
+
   /// No description provided for @hadithDegreeAll.
   ///
   /// In en, this message translates to:
@@ -1513,6 +1519,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset filters'**
   String get hadithResetFilters;
+
+  /// No description provided for @hadithResultsOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 result on this page} other {{count} results on this page}}'**
+  String hadithResultsOnPage(int count);
 
   /// No description provided for @hadithResultsCount.
   ///
@@ -4787,6 +4799,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dorar refused the request. Try again later, or open Dorar in your browser.'**
   String get hadithSourceRefused;
+
+  /// No description provided for @hadithInauthentic.
+  ///
+  /// In en, this message translates to:
+  /// **'Not authentic'**
+  String get hadithInauthentic;
+
+  /// No description provided for @hadithInauthenticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Widespread sayings that Dorar lists as not authentic, with the ruling on each.'**
+  String get hadithInauthenticHint;
+
+  /// No description provided for @hadithInauthenticRuling.
+  ///
+  /// In en, this message translates to:
+  /// **'Dorar’s ruling'**
+  String get hadithInauthenticRuling;
+
+  /// No description provided for @hadithInauthenticHasAlternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Dorar gives an authentic hadith instead'**
+  String get hadithInauthenticHasAlternative;
+
+  /// No description provided for @hadithInauthenticAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'The authentic hadith instead'**
+  String get hadithInauthenticAlternatives;
+
+  /// No description provided for @hadithOpenOnDorar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on Dorar'**
+  String get hadithOpenOnDorar;
+
+  /// No description provided for @hadithReferences.
+  ///
+  /// In en, this message translates to:
+  /// **'References'**
+  String get hadithReferences;
+
+  /// No description provided for @hadithReferencesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title or name'**
+  String get hadithReferencesSearch;
+
+  /// No description provided for @hadithEditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Hadith books'**
+  String get hadithEditions;
+
+  /// No description provided for @hadithEditionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The printed editions that Dorar’s page and hadith numbers refer to.'**
+  String get hadithEditionsHint;
+
+  /// No description provided for @hadithExplanationSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation books'**
+  String get hadithExplanationSources;
+
+  /// No description provided for @hadithExplanationSourcesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The books Dorar’s explanations are drawn from.'**
+  String get hadithExplanationSourcesHint;
+
+  /// No description provided for @hadithReferenceScholars.
+  ///
+  /// In en, this message translates to:
+  /// **'Scholars'**
+  String get hadithReferenceScholars;
+
+  /// No description provided for @hadithScholarBiographiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short biographies of the scholars whose rulings Dorar cites.'**
+  String get hadithScholarBiographiesHint;
+
+  /// No description provided for @hadithBookAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get hadithBookAuthor;
+
+  /// No description provided for @hadithBookEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get hadithBookEditor;
+
+  /// No description provided for @hadithBookPublisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Publisher'**
+  String get hadithBookPublisher;
+
+  /// No description provided for @hadithBookEdition.
+  ///
+  /// In en, this message translates to:
+  /// **'Edition'**
+  String get hadithBookEdition;
+
+  /// No description provided for @hadithBookYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get hadithBookYear;
 
   /// No description provided for @hadithRichContentUnavailable.
   ///
