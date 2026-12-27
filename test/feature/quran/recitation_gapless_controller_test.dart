@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/audio/audio_lease.dart';
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
 
 class _MockTawaqAudioService extends Mock implements TawaqAudioService {}

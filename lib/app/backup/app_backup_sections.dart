@@ -28,9 +28,7 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provi
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:timezone/timezone.dart';
 
-/// Every Hive box the app itself opens, with what a backup does about it.
-///
-/// `packages/mushaf_reader` opens further boxes. They hold bundled Quran text.
+/// Every Hive box the app opens, with what a backup does about it.
 const kHiveBoxesInBackup = <String, String>{
   'riverpod_persist': 'Included: settings and Fortress favourites.',
   'prayer_completions': 'Included: prayer history.',

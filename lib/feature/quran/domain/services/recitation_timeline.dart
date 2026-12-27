@@ -1,5 +1,5 @@
-import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 
 /// Wraps per-ayah timing data for the currently loaded surah and selection.
 ///

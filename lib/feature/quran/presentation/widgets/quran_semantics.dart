@@ -5,7 +5,8 @@ import 'package:tawaq/l10n/app_localizations.dart';
 /// Accessibility helpers for the Quran feature.
 ///
 /// Prefer forui form widget `label` and `enabled` first; use these helpers for
-/// mushaf surfaces, merged chips, and controls that need explicit names.
+/// merged chips and controls that need explicit names. `mushaf_reader` describes
+/// its own pages.
 abstract final class QuranSemantics {
   /// Strips the placeholder digit from localized field templates.
   static String fieldNameFromTemplate(
@@ -22,31 +23,11 @@ abstract final class QuranSemantics {
   static String surahFieldName(AppLocalizations l10n) =>
       fieldNameFromTemplate(l10n.surahNameDefault(1));
 
-  /// Localized "Juz" field name (without number).
-  static String juzFieldName(AppLocalizations l10n) =>
-      fieldNameFromTemplate(l10n.juzLabel(1));
-
-  /// Localized "Hizb" field name (without number).
-  static String hizbFieldName(AppLocalizations l10n) =>
-      fieldNameFromTemplate(l10n.hizbLabel(1));
-
   /// Marks [child] as a page/section heading.
   static Widget sectionHeader({
     required String label,
     required Widget child,
   }) => SemanticsWrappers.sectionHeader(label: label, child: child);
-
-  /// Mushaf / page canvas: one announced region, no per-glyph semantics.
-  static Widget mushafReadingRegion({
-    required String label,
-    required Widget child,
-  }) {
-    return Semantics(
-      label: label,
-      container: true,
-      child: ExcludeSemantics(child: child),
-    );
-  }
 
   /// Landmark region (e.g. study panel) without hiding descendant controls.
   static Widget landmark({

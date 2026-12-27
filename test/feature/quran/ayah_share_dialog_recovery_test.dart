@@ -108,7 +108,6 @@ void main() {
         QuranPage(
           pageNumber: 1,
           glyphText: '',
-          lines: const [],
           surahs: [
             SurahBlock(
               surahNumber: 1,

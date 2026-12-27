@@ -240,9 +240,7 @@ void main() {
       messenger.setMockMethodCallHandler(channel, null);
       await directory.delete(recursive: true);
     });
-    await MushafReaderLibrary.ensureInitialized(
-      storageDirectory: Directory('${directory.path}/reader'),
-    );
+    await MushafReaderLibrary.ensureInitialized();
     controller = MushafReaderController();
     await controller.ensureReady();
     final ayah = await controller.getAyahBySurah(2, 255);

@@ -6,11 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:logger/logger.dart';
-import 'package:mushaf_reader/mushaf_reader.dart' show AyahTiming, SurahTiming;
 import 'package:tawaq/feature/quran/data/repository/recitation_repository.dart';
 import 'package:tawaq/feature/quran/data/sources/mp3quran_api.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 
 const saved = Reciter(
   id: 7,

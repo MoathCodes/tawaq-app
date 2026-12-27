@@ -70,8 +70,8 @@ Future<void> convertQuranpediaDump({
     for (final match in RegExp(r'\d+').allMatches(value))
       int.parse(match.group(0)!),
   ];
-  final before = Ayah.globalIdFor(surah: sura, ayahInSurah: 1)! - 1;
-  final count = AyahIdResolver.ayahsPerSurah[sura - 1];
+  final before = AyahReference(surah: sura, ayah: 1).id! - 1;
+  final count = MushafConstants.ayahsInSurah(sura);
   final List<int> local;
   if (numbers.contains(before + aya) &&
       numbers.every((n) => n > before && n <= before + count)) {

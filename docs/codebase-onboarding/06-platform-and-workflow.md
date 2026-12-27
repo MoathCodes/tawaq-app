@@ -21,13 +21,11 @@ fvm flutter gen-l10n
 fvm dart run build_runner build
 ```
 
-For a fresh clone, a change to `packages/mushaf_reader` generated models, or a full regeneration:
+For a fresh clone or a full regeneration:
 
 ```bash
 fvm exec bash tool/codegen.sh
 ```
-
-The script regenerates `mushaf_reader` before the root package.
 
 On Linux machines with a small or quota-limited `/tmp`, use the repository runner.
 It invokes the pinned FVM SDK with compiler temporary files on the home disk:

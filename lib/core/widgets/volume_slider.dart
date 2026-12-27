@@ -68,7 +68,9 @@ class PersistedVolumeSlider extends HookWidget {
           onPreview(next);
         },
       ),
-      onEnd: (value) => onCommit(value.max * 100),
+      // A quick click ends before the slider is rebuilt, and its own value is
+      // then still the old one.
+      onEnd: (_) => onCommit(volumeState.value),
     );
     final l10n = AppLocalizations.of(context);
     final percent = (normalizedVolume * 100).round();

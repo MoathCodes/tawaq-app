@@ -29,7 +29,13 @@ void main() {
     () => file(paths.contentDatabases, 'Quraan_IK.db.version.json'),
     () => file(paths.fortress, 'corpus-abc-ready/hisn_elmoslem.db'),
   ];
+  final quranCopies = <File Function()>[
+    () => file(paths.quran, 'ayahs.hive'),
+    () => file(paths.quran, 'ayahs.lock'),
+    () => file(paths.quran, 'manifest.json'),
+  ];
   final kept = <File Function()>[
+    () => file(paths.quran, 'something_else.hive'),
     () => file(paths.dorar, 'cache.db'),
     () => file(paths.editions, 'mujahid.db'),
     () => file(paths.hive, 'quran_ayah_notes.hive'),
@@ -37,7 +43,7 @@ void main() {
   ];
 
   Future<void> writeAll() async {
-    for (final entry in [...copies, ...kept]) {
+    for (final entry in [...copies, ...quranCopies, ...kept]) {
       await entry().create(recursive: true);
     }
   }
@@ -47,7 +53,7 @@ void main() {
 
     await deleteUnusedDatabaseCopies(paths, assetsRoot: sandbox);
 
-    for (final entry in copies) {
+    for (final entry in [...copies, ...quranCopies]) {
       expect(entry().existsSync(), isFalse, reason: entry().path);
     }
     for (final entry in kept) {
@@ -64,6 +70,10 @@ void main() {
 
     for (final entry in copies) {
       expect(entry().existsSync(), isTrue, reason: entry().path);
+    }
+    // The Quran is read from memory on every platform.
+    for (final entry in quranCopies) {
+      expect(entry().existsSync(), isFalse, reason: entry().path);
     }
   });
 }

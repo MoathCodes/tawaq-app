@@ -4542,13 +4542,13 @@ abstract class AppLocalizations {
   /// No description provided for @quranUnifiedSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Surah, juz, hizb, or ayah…'**
+  /// **'Surah, juz, hizb, page, or ayah…'**
   String get quranUnifiedSearchHint;
 
   /// No description provided for @quranUnifiedSearchHelp.
   ///
   /// In en, this message translates to:
-  /// **'Search a name or Quran text. Try “juz 3”, “hizb 7”, or “2:255”.'**
+  /// **'Search a name or Quran text. Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.'**
   String get quranUnifiedSearchHelp;
 
   /// No description provided for @quranSearchSurahs.
@@ -4568,6 +4568,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hizb'**
   String get quranSearchHizbs;
+
+  /// No description provided for @quranSearchPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get quranSearchPages;
 
   /// No description provided for @quranSearchAyahs.
   ///

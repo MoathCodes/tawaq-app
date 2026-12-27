@@ -270,9 +270,7 @@ class _RangeRepeatDialog extends HookConsumerWidget {
         selectedAyah: selectedAyah,
         ayahCount: (surah) =>
             mushaf.getSurahSync(surah)?.ayahCount ??
-            (surah >= 1 && surah <= AyahIdResolver.ayahsPerSurah.length
-                ? AyahIdResolver.ayahsPerSurah[surah - 1]
-                : 1),
+            _ayahCount(surah),
       );
 
       return (
@@ -735,9 +733,7 @@ _useRangePresetResolver({
 
   int surahAyahCount(int surah) =>
       mushaf.getSurahSync(surah)?.ayahCount ??
-      (surah >= 1 && surah <= AyahIdResolver.ayahsPerSurah.length
-          ? AyahIdResolver.ayahsPerSurah[surah - 1]
-          : 1);
+      _ayahCount(surah);
 
   void clampFromAyahToSurah() {
     final max = surahAyahCount(fromSurah.value);
@@ -988,3 +984,8 @@ class _RepeatStepper extends StatelessWidget {
     );
   }
 }
+
+/// The Hafs count, for a surah whose details are not loaded yet.
+int _ayahCount(int surah) => surah >= 1 && surah <= MushafConstants.surahCount
+    ? MushafConstants.ayahsInSurah(surah)
+    : 1;

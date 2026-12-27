@@ -24,28 +24,24 @@ import 'package:tawaq/theme/theme_model.dart';
 
 /// Reader double over a Quran where page N holds ayah N of surah 1 or 2.
 class FakeReader extends Mock implements MushafReaderController {
-  new() {
-    jumpToPage(1);
-  }
-
   @override
-  final MushafPageNotifier page = MushafPageNotifier();
+  late final MushafPageListenable page = _pages;
+  final _pages = _FakePages();
   @override
-  int pagesPerViewport = 1;
+  int get pagesPerViewport => _pages.pagesPerViewport;
+  @override
+  set pagesPerViewport(int value) => _pages.pagesPerViewport = value;
   @override
   int get currentPage => page.currentPage;
   @override
-  (int, int) get currentPages => page.currentPages;
+  (int, int?) get currentPages => page.currentPages;
   @override
   MushafPageInfo? get currentPageInfo => page.currentPageInfo;
   @override
   (MushafPageInfo?, MushafPageInfo?) get currentPagesInfo =>
       page.currentPagesInfo;
   @override
-  void jumpToPage(int pageNumber) => page
-    ..setCurrentPage(pageNumber)
-    ..setPageInfo(info: info(pageNumber), nextInfo: info(pageNumber + 1))
-    ..notifyPageChanged();
+  void jumpToPage(int pageNumber) => _pages.show(pageNumber);
   @override
   Future<void> jumpToAyah(int ayahId, {bool select = false}) async =>
       jumpToPage(ayahId);
@@ -102,6 +98,26 @@ class FakeReader extends Mock implements MushafReaderController {
     text: 'نص الآية $id',
     textPlain: 'نص الآية $id',
   );
+}
+
+class _FakePages extends ChangeNotifier implements MushafPageListenable {
+  @override
+  int currentPage = 1;
+  @override
+  int pagesPerViewport = 1;
+  int? get _second => pagesPerViewport == 2 ? currentPage + 1 : null;
+  @override
+  (int, int?) get currentPages => (currentPage, _second);
+  @override
+  MushafPageInfo get currentPageInfo => FakeReader.info(currentPage);
+  @override
+  (MushafPageInfo?, MushafPageInfo?) get currentPagesInfo =>
+      (currentPageInfo, _second == null ? null : FakeReader.info(_second!));
+
+  void show(int page) {
+    currentPage = page;
+    notifyListeners();
+  }
 }
 
 /// Bookmarks in memory. [fail] stands in for a full disk.

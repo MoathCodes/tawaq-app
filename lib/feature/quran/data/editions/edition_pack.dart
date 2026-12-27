@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:tawaq/core/database/bundled_database.dart';
 
@@ -8,7 +9,7 @@ import 'package:tawaq/core/database/bundled_database.dart';
 const editionPackSchema = 1;
 
 /// Ayat in the Hafs count, which every edition here follows.
-const quranAyahCount = 6236;
+const quranAyahCount = MushafConstants.ayahCount;
 
 /// One passage of an edition, covering one ayah or a run of them.
 class EditionPassage {

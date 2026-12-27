@@ -8,13 +8,13 @@ import 'package:tawaq/core/layout/split_pane_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_mushaf_style.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_page_turn_controls.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Stable mushaf subtree shared across reading layouts.
@@ -37,28 +37,6 @@ class QuranMushafPane extends HookConsumerWidget {
       ),
     );
     final wantsDoubleSpread = layout == QuranReadingLayout.doublePage;
-    final l10n = context.l10n;
-    final pendingPage = useRef<int?>(null);
-
-    void publishPendingPage() {
-      final page = pendingPage.value;
-      if (page == null) return;
-      pendingPage.value = null;
-      onPageChanged?.call(page);
-    }
-
-    void queuePage(int page) {
-      pendingPage.value = page;
-      // Programmatic jumpToPage can complete without a user drag. Defer one
-      // frame so PageController has updated its scrolling flag first.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted || !controller.pageController.hasClients) return;
-        if (!controller.pageController.position.isScrollingNotifier.value) {
-          publishPendingPage();
-        }
-      });
-    }
-
     // Bridge package session zoom (pinch / Ctrl+scroll / Ctrl+±) into the
     // persisted mushafZoom. Null means "cleared to style boost" — ignore so
     // didUpdateWidget resets after persist do not loop.
@@ -106,12 +84,8 @@ class QuranMushafPane extends HookConsumerWidget {
           pageLoadingWidget: const FCircularProgress.loader(),
           style: style,
           onAyahTap: onAyahTapped,
-          onPageChanged: pagesPerViewport == 2
-              ? null
-              : (info) => queuePage(info.pageNumber),
-          onSpreadChanged: pagesPerViewport == 2
-              ? (info) => queuePage(info.$1.pageNumber)
-              : null,
+          onPageSettled: onPageChanged,
+          errorBuilder: (_, _, retry) => mushafLoadError(context, retry),
         );
 
         final mushaf = AppShortcutScope(
@@ -124,9 +98,15 @@ class QuranMushafPane extends HookConsumerWidget {
             // Package CallbackShortcuts usually win when the reader is focused;
             // these handlers keep the cheatsheet live and cover edge cases.
             AppShortcut.quranZoomIn: () =>
-                controller.nudgeReadingBoost(0.04, scale: style.scale),
+                controller.nudgeReadingBoost(
+                  MushafScale.readingBoostStep,
+                  scale: style.scale,
+                ),
             AppShortcut.quranZoomOut: () =>
-                controller.nudgeReadingBoost(-0.04, scale: style.scale),
+                controller.nudgeReadingBoost(
+                  -MushafScale.readingBoostStep,
+                  scale: style.scale,
+                ),
             AppShortcut.quranZoomReset: () {
               debouncedZoomCommit.cancel();
               pendingZoom.value = null;
@@ -136,36 +116,9 @@ class QuranMushafPane extends HookConsumerWidget {
               controller.resetSessionReadingBoost();
             },
           },
-          child: MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.noScaling),
-            // Only the a11y label needs page notifies — keep the reader stack
-            // as ListenableBuilder.child so page changes do not rebuild it.
-            child: ListenableBuilder(
-              listenable: controller.page,
-              builder: (context, child) {
-                final info = controller.currentPageInfo;
-                final pageNumber = info?.pageNumber ?? controller.currentPage;
-                final juzNumber = info?.juzNumber ?? 1;
-                final label =
-                    '${l10n.quran}, ${l10n.pageJuzInfo(pageNumber, juzNumber)}';
-
-                return QuranSemantics.mushafReadingRegion(
-                  label: label,
-                  child: child!,
-                );
-              },
-              child: QuranPageTurnControls(
-                controller: controller,
-                child: NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    publishPendingPage();
-                    return false;
-                  },
-                  child: NonSelectable(child: reader),
-                ),
-              ),
-            ),
+          child: QuranPageTurnControls(
+            controller: controller,
+            child: NonSelectable(child: reader),
           ),
         );
 
@@ -198,3 +151,14 @@ class QuranMushafPane extends HookConsumerWidget {
     );
   }
 }
+
+/// Tawaq's look for Quran pages that could not be loaded.
+Widget mushafLoadError(BuildContext context, VoidCallback retry) => Center(
+  child: SingleChildScrollView(
+    child: ErrorStatePanel(
+      message: context.l10n.sharePageLoadFailed,
+      retryLabel: context.l10n.retryAction,
+      onRetry: retry,
+    ),
+  ),
+);

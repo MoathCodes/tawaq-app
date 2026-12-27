@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
@@ -12,7 +13,6 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
-import 'package:tawaq/feature/quran/presentation/models/quran_search.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -28,7 +28,6 @@ class QuranSearchField extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final controller = ref.watch(quranMushafControllerProvider);
-    final search = useMemoized(() => QuranSearch(controller), [controller]);
     final text = useTextEditingController();
     final focus = useFocusNode();
     final query = useState('');
@@ -62,7 +61,7 @@ class QuranSearchField extends HookConsumerWidget {
       results.value = const AsyncLoading();
       final timer = Timer(kQuranSearchDebounce, () async {
         try {
-          final found = await search.search(query.value);
+          final found = await controller.search(query.value);
           if (cancelled) return;
           resultKeys.value = List.generate(found.length, (_) => GlobalKey());
           results.value = AsyncData(found);
@@ -74,7 +73,7 @@ class QuranSearchField extends HookConsumerWidget {
         cancelled = true;
         timer.cancel();
       };
-    }, [search, query.value, retry.value]);
+    }, [controller, query.value, retry.value]);
 
     void open() {
       focus.requestFocus();
@@ -94,6 +93,8 @@ class QuranSearchField extends HookConsumerWidget {
             await controller.jumpToJuz(result.number);
           case QuranSearchKind.hizb:
             await controller.jumpToHizb(result.number);
+          case QuranSearchKind.page:
+            controller.jumpToPage(result.number);
           case QuranSearchKind.ayah:
             await jumpToQuranAyah(ref, result.ayah!);
         }
@@ -112,6 +113,7 @@ class QuranSearchField extends HookConsumerWidget {
       QuranSearchKind.surah => l10n.quranSearchSurahs,
       QuranSearchKind.juz => l10n.quranSearchJuzs,
       QuranSearchKind.hizb => l10n.quranSearchHizbs,
+      QuranSearchKind.page => l10n.quranSearchPages,
       QuranSearchKind.ayah => l10n.quranSearchAyahs,
     };
     String title(QuranSearchResult result) {
@@ -120,6 +122,9 @@ class QuranSearchField extends HookConsumerWidget {
       }
       if (result.kind == QuranSearchKind.hizb) {
         return l10n.hizbLabel(result.number);
+      }
+      if (result.kind == QuranSearchKind.page) {
+        return l10n.pageLabel(result.number);
       }
       final name = AyahReferenceLogic.surahName(
         result.surah,

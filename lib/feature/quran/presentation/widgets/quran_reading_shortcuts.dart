@@ -11,16 +11,16 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
-import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_dialog.dart';
 
-/// Turns [delta] pages, or spreads when two pages are shown.
+/// Turns one page, or one spread when two pages are shown. A positive [delta]
+/// goes forward.
 void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
-  controller.animateToPage(
-    controller.currentPage + delta * controller.pagesPerViewport,
-  ),
+  delta > 0
+      ? controller.nextPage(animate: true)
+      : controller.previousPage(animate: true),
 );
 
 /// One reading scope for the header, Mushaf, and study pane. Editable fields
@@ -46,11 +46,7 @@ class QuranReadingShortcuts extends HookConsumerWidget {
       if (selecting.value) return;
       selecting.value = true;
       try {
-        await navigateStudyAyah(
-          ref: ref,
-          currentAyahId: ref.read(quranSelectedAyahIdProvider),
-          delta: delta,
-        );
+        await navigateStudyAyah(ref: ref, delta: delta);
       } on Object {
         if (context.mounted) {
           showFToast(
@@ -82,12 +78,16 @@ class QuranReadingShortcuts extends HookConsumerWidget {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;
-        final rootFocused = primary == FocusManager.instance.rootScope;
         // Desktop focus can fall back to the root after traversal or an
-        // overlay closes. This current route still owns the reading keys.
-        if (!focus.hasFocus && !rootFocused) return KeyEventResult.ignored;
+        // overlay closes, and to the route after a search result is chosen.
+        // This current route still owns the reading keys.
+        final nothingFocused =
+            primary == FocusManager.instance.rootScope ||
+            primary == focus.enclosingScope;
+        if (!focus.hasFocus && !nothingFocused) return KeyEventResult.ignored;
         // Portal controls have their own scope and arrow-key navigation.
-        if (!rootFocused && primary?.enclosingScope != focus.enclosingScope) {
+        if (!nothingFocused &&
+            primary?.enclosingScope != focus.enclosingScope) {
           return KeyEventResult.ignored;
         }
         final editable = primary?.context

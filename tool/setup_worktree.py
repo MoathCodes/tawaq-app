@@ -79,7 +79,6 @@ def main():
         print('==> restore matching generated sources', flush=True)
         with tarfile.open(archive) as bundle:
             bundle.extractall(ROOT, filter='data')
-        run('flutter', 'pub', 'get', '--enforce-lockfile', cwd=ROOT / 'packages/mushaf_reader')
         run('flutter', 'pub', 'get', '--enforce-lockfile')
     else:
         print('==> no matching cache; generate sources', flush=True)

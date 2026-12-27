@@ -52,15 +52,6 @@ if [[ "$scope" != packages ]]; then
   python3 -m unittest discover -s tool/release -p 'test_*.py'
 fi
 if [[ "$scope" != app ]]; then
-  stage "mushaf_reader"
-  (
-    cd packages/mushaf_reader
-    flutter pub get --enforce-lockfile
-    dart run build_runner build
-    (cd example && flutter pub get && dart run slang)
-    flutter analyze --no-fatal-infos
-    flutter test
-  )
   stage "hisn_elmoslem"
   (
     cd packages/hisn_elmoslem
