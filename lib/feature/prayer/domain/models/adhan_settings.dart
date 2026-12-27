@@ -234,7 +234,7 @@ abstract class AdhanSettings with _$AdhanSettings {
   factory defaults() {
     return AdhanSettings(
       adhanModes: {
-        for (final p in obligatoryAlertPrayers) p: ScheduleAlertMode.sound,
+        for (final p in Prayer.obligatoryPrayers) p: ScheduleAlertMode.sound,
       },
       sunnahModes: {
         for (final p in sunnahAlertPrayers) p: ScheduleAlertMode.notifyOnly,

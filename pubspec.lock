@@ -15,7 +15,7 @@ packages:
       path: "packages/adhan_dart"
       relative: true
     source: path
-    version: "1.1.2"
+    version: "1.2.0"
   analysis_server_plugin:
     dependency: transitive
     description:
