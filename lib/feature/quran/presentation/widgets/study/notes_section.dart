@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -80,6 +81,7 @@ class NotesSection extends HookConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         FTextField(
+          contextMenuBuilder: TextMenu.field,
           control: FTextFieldControl.managed(
             controller: controller,
             onChange: (value) {

@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
@@ -79,7 +80,7 @@ class PrayerSubpage extends ConsumerWidget {
                   children: [
                     MergedActionSemantics(
                       label: l10n.back,
-                      child: FTooltip(
+                      child: AppTooltip(
                         tipBuilder: (_, _) => Text('${l10n.back} (Esc)'),
                         child: FButton.icon(
                           variant: .ghost,

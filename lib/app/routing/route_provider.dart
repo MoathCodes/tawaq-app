@@ -25,7 +25,6 @@ import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_calendar_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
-import 'package:tawaq/feature/prayer/presentation/screens/qibla_screen.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
 import 'package:tawaq/feature/quran/presentation/screens/edition_library_screen.dart';
@@ -59,7 +58,6 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
       path: '/prayer',
       routes: [
         TypedGoRoute<PrayerCalendarRoute>(path: 'calendar'),
-        TypedGoRoute<QiblaRoute>(path: 'qibla'),
       ],
     ),
     TypedGoRoute<QuranRoute>(path: '/quran'),
@@ -153,7 +151,6 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
           const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
               .push<void>(context),
       onOpenCalendar: () => const PrayerCalendarRoute().go(context),
-      onOpenQibla: () => const QiblaRoute().go(context),
     );
   }
 }
@@ -170,30 +167,6 @@ class PrayerCalendarRoute extends GoRouteData with $PrayerCalendarRoute {
     return NoTransitionPage<void>(
       key: state.pageKey,
       child: PrayerCalendarScreen(
-        onBack: () => const PrayerRoute().go(context),
-        onSetLocation: () =>
-            const SettingsRoute(tab: kSettingsLocationTabKey)
-                .push<void>(context),
-        onSetMethod: () =>
-            const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
-                .push<void>(context),
-      ),
-    );
-  }
-}
-
-/// Route for the Qibla page, opened from the prayer screen.
-@immutable
-class QiblaRoute extends GoRouteData with $QiblaRoute {
-  /// Creates the Qibla route.
-  const new();
-
-  @override
-  /// Shows the Qibla without a transition, like the other destinations.
-  Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return NoTransitionPage<void>(
-      key: state.pageKey,
-      child: QiblaScreen(
         onBack: () => const PrayerRoute().go(context),
         onSetLocation: () =>
             const SettingsRoute(tab: kSettingsLocationTabKey)

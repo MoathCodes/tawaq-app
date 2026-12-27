@@ -1,6 +1,6 @@
-import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_indicator.dart';
 
 /// Wraps [child] with a Forui tooltip that shows the shortcut key combo on hover.
@@ -59,7 +59,7 @@ class ShortcutTooltip extends StatelessWidget {
       indicator = ShortcutIndicator.tokens(tokens: hintTokens ?? const []);
     }
 
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (context, controller) => indicator,
       child: child,
     );

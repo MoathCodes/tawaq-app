@@ -11,6 +11,7 @@ import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/accordion_chevron.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_locale_extensions.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -418,6 +419,7 @@ class _AdvancedFilters extends HookConsumerWidget {
           help: context.l10n.hadithExcludeHelp,
         ),
         FTextField(
+          contextMenuBuilder: TextMenu.field,
           key: const ValueKey('hadith-exclude'),
           focusNode: ui.excludeFocus,
           autofocus: ui.lastFocused == ui.excludeFocus,
@@ -432,6 +434,7 @@ class _AdvancedFilters extends HookConsumerWidget {
             children: [
               Expanded(
                 child: FTextField(
+                  contextMenuBuilder: TextMenu.field,
                   control: .managed(
                     controller: field,
                     onChange: (_) => commit(),

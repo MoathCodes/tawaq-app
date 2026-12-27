@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/presentation/extensions/ayah_reference_formatter.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
@@ -185,7 +186,7 @@ class AyahBookmarkButton extends ConsumerWidget {
     final label = bookmark == null
         ? l10n.quranBookmarkAdd
         : l10n.quranBookmarkRemove;
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(label),
       child: FButton.icon(
         variant: variant,

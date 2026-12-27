@@ -1,4 +1,4 @@
-/// Pictures of the prayer calendar and Qibla pages with the bundled fonts.
+/// Pictures of the prayer calendar page with the bundled fonts.
 ///
 /// Run from the repository root with:
 ///
@@ -31,7 +31,6 @@ import '../test/feature/prayer/calendar/prayer_page_harness.dart';
 const _wide = Size(1600, 1000);
 const _narrow = Size(900, 760);
 const _calendar = '/prayer/calendar';
-const _qibla = '/prayer/qibla';
 
 void main() {
   final folder = Platform.environment['SHOTS'] ?? '/tmp/prayer-shots';
@@ -115,19 +114,6 @@ void main() {
           select: 20261227,
         ),
       );
-      shot(
-        'qibla-$language-$mode-1600',
-        path: _qibla,
-        language: language,
-        dark: dark,
-      );
-      shot(
-        'qibla-$language-$mode-900',
-        path: _qibla,
-        language: language,
-        dark: dark,
-        size: _narrow,
-      );
     }
     shot(
       'calendar-$language-hijri-dhul-hijjah',
@@ -182,7 +168,6 @@ void main() {
         size: size,
         prayerPage: (context) => PrayerScreen(
           onOpenCalendar: () => const PrayerCalendarRoute().go(context),
-          onOpenQibla: () => const QiblaRoute().go(context),
         ),
       );
     }
@@ -232,5 +217,4 @@ void main() {
     settings: PrayerSettings.defaultSettings,
     size: _narrow,
   );
-  shot('qibla-en-large-text-900', path: _qibla, size: _narrow, textScale: 1.4);
 }

@@ -8,6 +8,7 @@ import 'package:tawaq/app/shell/shell_next_prayer.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
@@ -336,7 +337,7 @@ class _SidebarItem extends StatelessWidget {
         listenable: expansion,
         builder: (context, _) => expansion.value > 0
             ? row
-            : FTooltip(
+            : AppTooltip(
                 tipAnchor: AlignmentDirectional.centerStart.resolve(
                   Directionality.of(context),
                 ),
@@ -351,7 +352,7 @@ class _SidebarItem extends StatelessWidget {
   }
 }
 
-/// The prayer calendar and the Qibla sit beneath Prayer times while it is open.
+/// The prayer calendar sits beneath Prayer times while it is open.
 class _PrayerItems extends StatelessWidget {
   const new({
     required this.location,
@@ -387,15 +388,6 @@ class _PrayerItems extends StatelessWidget {
           label: l10n.prayerCalendarOpen,
           selected: location == const PrayerCalendarRoute().location,
           onPress: () => const PrayerCalendarRoute().go(context),
-          expansion: expansion,
-          child: true,
-        ),
-        _SidebarItem(
-          key: const ValueKey('prayer-sidebar-qibla'),
-          icon: FLucideIcons.compass,
-          label: l10n.qiblaOpen,
-          selected: location == const QiblaRoute().location,
-          onPress: () => const QiblaRoute().go(context),
           expansion: expansion,
           child: true,
         ),

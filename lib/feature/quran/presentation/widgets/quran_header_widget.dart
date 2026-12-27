@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -192,7 +193,7 @@ class _HeaderAction extends StatelessWidget {
         child: Text(text),
       );
     }
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(label),
       child: Semantics(
         label: label,
@@ -306,7 +307,7 @@ class _LayoutTabLabel extends StatelessWidget {
     );
 
     if (!showLabel) {
-      return FTooltip(
+      return AppTooltip(
         tipBuilder: (_, _) => Text(label, semanticsLabel: label),
         child: icon,
       );

@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// One bordered control that holds a number between its step buttons.
@@ -54,7 +55,7 @@ class NumericStepButton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => FTooltip(
+  Widget build(BuildContext context) => AppTooltip(
     tipBuilder: (_, _) => Text(label),
     child: FButton.icon(
       variant: .ghost,

@@ -9,6 +9,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
@@ -119,15 +120,18 @@ class HadithResultsColumn extends HookConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, index) => HadithResultCard(
-              key: ValueKey('record:${hadithStableKey(items[index])}'),
-              focusNode: nodeFor(hadithStableKey(items[index])),
-              hadith: items[index],
-              query: session.isSearchMode
-                  ? (session.committedQuery ?? session.query)
-                  : '',
-              resultOrdinal: index + 1,
-              onSelect: () => select(items[index]),
+            // A card opens the hadith, whose text can be selected there.
+            itemBuilder: (_, index) => NonSelectable(
+              child: HadithResultCard(
+                key: ValueKey('record:${hadithStableKey(items[index])}'),
+                focusNode: nodeFor(hadithStableKey(items[index])),
+                hadith: items[index],
+                query: session.isSearchMode
+                    ? (session.committedQuery ?? session.query)
+                    : '',
+                resultOrdinal: index + 1,
+                onSelect: () => select(items[index]),
+              ),
             ),
           );
     Widget saved(Map<String, SavedHadithEntry> entries) => entries.isEmpty
@@ -291,15 +295,17 @@ class HadithResultsColumn extends HookConsumerWidget {
           ),
         if (session.context is SearchCollection ||
             session.context is CategoryCollection)
-          const _ResultTools(),
+          const NonSelectable(child: _ResultTools()),
         if (session.context is SavedCollection &&
             (ref.watch(hadithFavoritesStoreProvider).value?.isNotEmpty ??
                 false))
-          Text(
-            localizedDigits(
-              l10n,
-              l10n.hadithResultsCount(
-                ref.watch(hadithFavoritesStoreProvider).value?.length ?? 0,
+          NonSelectable(
+            child: Text(
+              localizedDigits(
+                l10n,
+                l10n.hadithResultsCount(
+                  ref.watch(hadithFavoritesStoreProvider).value?.length ?? 0,
+                ),
               ),
             ),
           ),
@@ -533,14 +539,16 @@ class _Pager extends ConsumerWidget {
             ignoring: session.searchBusy,
             child: Opacity(
               opacity: session.searchBusy ? .5 : 1,
-              child: PageNumbers(
-                pages: pages,
-                page: session.page,
-                onChange: (page) {
-                  if (!session.searchBusy) {
-                    unawaited(controller.goToPage(page));
-                  }
-                },
+              child: NonSelectable(
+                child: PageNumbers(
+                  pages: pages,
+                  page: session.page,
+                  onChange: (page) {
+                    if (!session.searchBusy) {
+                      unawaited(controller.goToPage(page));
+                    }
+                  },
+                ),
               ),
             ),
           ),
@@ -557,7 +565,9 @@ class _Pager extends ConsumerWidget {
               : null,
           child: const Icon(FLucideIcons.chevronLeft),
         ),
-        Text(localizedDigits(context.l10n, '${session.page}')),
+        NonSelectable(
+          child: Text(localizedDigits(context.l10n, '${session.page}')),
+        ),
         FButton.icon(
           variant: .outline,
           semanticsTooltip: context.l10n.next,

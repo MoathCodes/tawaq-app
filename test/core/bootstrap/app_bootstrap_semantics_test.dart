@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/experimental/persist.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
+import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/feature/onboarding/data/models/onboarding_state.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
@@ -35,6 +37,11 @@ class _ReadyOnboarding extends OnboardingStateNotifier {
 class _ReadyPrayerSettings extends PrayerSettingsNotifier {
   @override
   Future<PrayerSettings> build() async => PrayerSettings.defaultSettings();
+}
+
+class _PendingSidebar extends SidebarSettingsNotifier {
+  @override
+  Future<bool> build() => Completer<bool>().future;
 }
 
 class _EnglishLocale extends LocaleNotifier {
@@ -99,6 +106,39 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('the app waits for the saved sidebar width', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsStorageProvider.overrideWith(
+            (ref) async => Storage<String, String>.inMemory(),
+          ),
+          localeProvider.overrideWith(_EnglishLocale.new),
+          appBootstrapReadyProvider.overrideWith((ref) async {}),
+          onboardingStateProvider.overrideWith(_ReadyOnboarding.new),
+          prayerSettingsProvider.overrideWith(_ReadyPrayerSettings.new),
+          prayerHistoryReadyProvider.overrideWith((ref) async {}),
+          sidebarSettingsProvider.overrideWith(_PendingSidebar.new),
+          appThemeDataProvider.overrideWithValue(
+            buildAppTheme(
+              palette: AppPalette.manuscript,
+              themeMode: ThemeMode.light,
+              touch: false,
+              textScale: 1,
+            ),
+          ),
+        ],
+        child: const AppBootstrap(),
+      ),
+    );
+    for (var frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.byType(FCircularProgress), findsOneWidget);
+    expect(find.byType(TawaqApp), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('bootstrap leaves accessibility ownership with the platform', (
     tester,

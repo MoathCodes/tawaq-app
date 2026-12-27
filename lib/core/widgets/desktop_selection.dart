@@ -1,8 +1,15 @@
 import 'package:flutter/rendering.dart'
-    show ClearSelectionEvent, Selectable, SelectedContent;
+    show
+        BoxHitTestResult,
+        ClearSelectionEvent,
+        RenderBox,
+        RenderMetaData,
+        Selectable,
+        SelectedContent;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/platform.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 
 /// Theme-aligned colors for standalone selectable text on desktop.
 ({Color selectionColor, Color cursorColor}) desktopTextSelectionColors(
@@ -153,7 +160,7 @@ class DesktopSelectionArea extends StatelessWidget {
 }
 
 /// Opts a subtree out of an ancestor [SelectionArea]
-/// (browser `user-select: none`).
+/// (browser `user-select: none`). A right-click on it opens no text menu.
 class NonSelectable extends StatelessWidget {
   /// Creates a non-selectable subtree.
   const new({required this.child, super.key});
@@ -163,7 +170,10 @@ class NonSelectable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SelectionContainer.disabled(child: child);
+    return MetaData(
+      metaData: NonSelectable,
+      child: SelectionContainer.disabled(child: child),
+    );
   }
 }
 
@@ -254,6 +264,22 @@ class _DesktopSelectionRegion extends StatefulWidget {
 class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
   final _focus = FocusNode(debugLabel: 'Desktop reading selection');
 
+  /// Whether the last press was on a control rather than on reading text.
+  bool _pressedControl = false;
+
+  void _onPointerDown(PointerDownEvent event) {
+    final hit = BoxHitTestResult();
+    (context.findRenderObject()! as RenderBox).hitTest(
+      hit,
+      position: event.localPosition,
+    );
+    _pressedControl = hit.path.any(
+      (entry) =>
+          entry.target is RenderMetaData &&
+          (entry.target as RenderMetaData).metaData == NonSelectable,
+    );
+  }
+
   @override
   void dispose() {
     _focus.dispose();
@@ -261,16 +287,26 @@ class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
   }
 
   @override
-  Widget build(BuildContext context) => SelectionArea(
-    focusNode: _focus,
-    child: Builder(
-      builder: (regionContext) => Actions(
-        actions: {
-          ExtendSelectionVerticallyToAdjacentLineIntent: _CaretSelectionAction(
-            regionContext,
-          ),
-        },
-        child: widget.child,
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: _onPointerDown,
+    child: SelectionArea(
+      focusNode: _focus,
+      contextMenuBuilder: (context, region) {
+        if (!_pressedControl) return TextMenu.reading(context, region);
+        // An empty menu still counts as open, and would take the next click.
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => region.hideToolbar(),
+        );
+        return const SizedBox.shrink();
+      },
+      child: Builder(
+        builder: (regionContext) => Actions(
+          actions: {
+            ExtendSelectionVerticallyToAdjacentLineIntent:
+                _CaretSelectionAction(regionContext),
+          },
+          child: widget.child,
+        ),
       ),
     ),
   );

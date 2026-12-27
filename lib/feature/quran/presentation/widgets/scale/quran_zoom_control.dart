@@ -4,6 +4,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -77,7 +78,7 @@ class QuranZoomControl extends HookConsumerWidget {
       ),
     );
 
-    final resetButton = FTooltip(
+    final resetButton = AppTooltip(
       tipBuilder: (_, _) => Text(l10n.quranZoomReset),
       child: QuranSemantics.labeledControl(
         name: l10n.quranZoomReset,

@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
@@ -80,6 +81,7 @@ class HadithTopics extends HookConsumerWidget {
               ),
             );
             final search = FTextField(
+              contextMenuBuilder: TextMenu.field,
               control: .managed(controller: query),
               hint: context.l10n.hadithTopicSearch,
               onSubmit: (value) {

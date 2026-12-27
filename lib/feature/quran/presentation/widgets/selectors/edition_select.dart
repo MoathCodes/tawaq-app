@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
@@ -126,7 +127,7 @@ class EditionSelect extends ConsumerWidget {
               ),
             ),
           ),
-          FTooltip(
+          AppTooltip(
             tipBuilder: (_, _) => Text(moreLabel),
             child: FButton.icon(
               variant: .secondary,

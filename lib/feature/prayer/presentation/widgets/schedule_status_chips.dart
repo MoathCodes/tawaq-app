@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
@@ -195,7 +196,7 @@ class _StatusChoice extends StatelessWidget {
       },
     );
     if (showLabel) return button;
-    return FTooltip(tipBuilder: (_, _) => Text(name), child: button);
+    return AppTooltip(tipBuilder: (_, _) => Text(name), child: button);
   }
 }
 

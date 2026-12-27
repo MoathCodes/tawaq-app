@@ -4,6 +4,7 @@ import 'package:tawaq/core/layout/persisted_horizontal_split_pane.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 
 /// Width of the slim peek tab shown in place of a collapsed side pane.
 const double _kPeekTabWidth = 22;
@@ -291,7 +292,7 @@ class _CollapseHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.theme.colors;
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(semanticLabel),
       childAnchor: sideOnLeft ? Alignment.centerRight : Alignment.centerLeft,
       tipAnchor: sideOnLeft ? Alignment.centerLeft : Alignment.centerRight,
@@ -342,7 +343,7 @@ class _PeekTab extends StatelessWidget {
     return SizedBox(
       width: _kPeekTabWidth,
       child: Align(
-        child: FTooltip(
+        child: AppTooltip(
           tipBuilder: (_, _) => Text(semanticLabel),
           childAnchor: innerOnLeft
               ? Alignment.centerLeft

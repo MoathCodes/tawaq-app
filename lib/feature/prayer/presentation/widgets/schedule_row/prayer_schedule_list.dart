@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
@@ -201,7 +202,7 @@ class _WeekDay extends ConsumerWidget {
       selected: selected,
       semanticsLabel:
           '${HijriFormat.accessibilityLabel(date, languageCode, adjustmentDays: hijriAdjustment)}, '
-          '${context.l10n.prayersLogged('$logged', '$total')}',
+          '${localizedDigits(context.l10n, context.l10n.prayersLogged('$logged', '$total'))}',
       excludeSemantics: true,
       onPress: () =>
           ref.read(scheduleSelectedDateProvider.notifier).select(date),

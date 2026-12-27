@@ -11,11 +11,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
 import 'package:tawaq/feature/prayer/presentation/location_display_name.dart';
 import 'package:tawaq/feature/prayer/domain/models/place.dart';
@@ -207,6 +209,7 @@ class PlaceSearchField extends HookConsumerWidget {
       popoverBuilder: (context, _) =>
           _PlaceSearchResults(state: searchState.value, onSelect: selectPlace),
       child: FTextField(
+        contextMenuBuilder: TextMenu.field,
         enabled: enabled,
         focusNode: focusNode,
         control: .managed(
@@ -235,7 +238,7 @@ class PlaceSearchField extends HookConsumerWidget {
               child: FCircularProgress(),
             );
           }
-          return FTooltip(
+          return AppTooltip(
             tipBuilder: (_, _) => Text(l10n.searchPlaceAction),
             child: SettingsSemantics.iconAction(
               label: l10n.searchPlaceAction,
@@ -522,6 +525,7 @@ class _CoordinateField extends HookConsumerWidget {
     }, [focusNode, controller, value, isLatitude]);
 
     return FTextField(
+      contextMenuBuilder: TextMenu.field,
       enabled: enabled,
       focusNode: focusNode,
       control: .managed(controller: controller),

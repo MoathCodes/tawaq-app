@@ -8,6 +8,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -70,6 +71,7 @@ class AyahSearchSelector extends HookConsumerWidget {
     return QuranSemantics.labeledControl(
       name: l10n.searchQuran,
       child: FAutocomplete<Ayah>.builder(
+        contextMenuBuilder: TextMenu.field,
         focusNode: effectiveFocusNode,
         hint: l10n.searchQuran,
         label: showLabel ? Text(l10n.searchQuran) : const SizedBox.shrink(),

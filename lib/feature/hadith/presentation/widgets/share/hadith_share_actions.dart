@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_text.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -32,7 +33,7 @@ class HadithShareActions extends StatelessWidget {
       required String label,
       required VoidCallback onPress,
     }) => iconsOnly
-        ? FTooltip(
+        ? AppTooltip(
             tipBuilder: (_, _) => Text(label),
             child: FButton.icon(
               variant: .ghost,

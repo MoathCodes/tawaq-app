@@ -22,6 +22,7 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/core/widgets/tawaq_scroll_behavior.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
@@ -74,6 +75,10 @@ class AppBootstrap extends ConsumerWidget {
     // decides onboarding vs /prayer during the loading gap (hot restart).
     final onboarding = ref.watch(onboardingStateProvider);
     final prayer = ref.watch(prayerSettingsProvider);
+    // The saved sidebar width too, or the sidebar opens wide and then folds.
+    final sidebarLoading = ref.watch(
+      sidebarSettingsProvider.select((s) => s.isLoading && !s.hasValue),
+    );
     final themeapp = ref.watch(appThemeDataProvider);
     final materialTheme = buildAppMaterialTheme(
       themeapp,
@@ -171,7 +176,9 @@ class AppBootstrap extends ConsumerWidget {
             },
           );
         }
-        if (onboarding.isLoading || !prayer.hasValue) return splash();
+        if (onboarding.isLoading || !prayer.hasValue || sidebarLoading) {
+          return splash();
+        }
         final history = ref.watch(prayerHistoryReadyProvider);
         if (history.isLoading) return splash();
         if (history.hasError) {

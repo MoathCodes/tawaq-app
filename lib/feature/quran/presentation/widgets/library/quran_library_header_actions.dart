@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -25,7 +26,7 @@ class QuranLibraryHeaderActions extends StatelessWidget {
     spacing: AppSpacing.sm,
     children: [
       const _PageBookmarkButton(),
-      FTooltip(
+      AppTooltip(
         tipBuilder: (context, _) =>
             Text(context.l10n.quranBookmarkLibraryTitle),
         child: FButton.icon(
@@ -71,7 +72,7 @@ class _PageBookmarkButton extends ConsumerWidget {
         final label = ayat.isEmpty
             ? action
             : '$action\n${l10n.quranBookmarkPageHasAyat(ayat.length)}';
-        return FTooltip(
+        return AppTooltip(
           tipBuilder: (_, _) => Text(label, textAlign: TextAlign.center),
           child: FButton.icon(
             variant: .ghost,
