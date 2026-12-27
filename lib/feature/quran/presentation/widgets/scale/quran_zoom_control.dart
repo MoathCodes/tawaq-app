@@ -105,9 +105,9 @@ class QuranZoomControl extends HookConsumerWidget {
           preview(kMushafZoomMin + value.max * _span);
         },
       ),
-      onEnd: (value) {
-        commit(kMushafZoomMin + value.max * _span);
-      },
+      // A quick click ends before the slider is rebuilt, and its own value is
+      // then still the old one.
+      onEnd: (_) => commit(zoomState.value),
       marks: [
         // Min is a tick only — the live % in the header is the reading value.
         const FSliderMark.mark(value: 0),
