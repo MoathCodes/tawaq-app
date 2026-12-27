@@ -1520,6 +1520,12 @@ abstract class AppLocalizations {
   /// **'Reset filters'**
   String get hadithResetFilters;
 
+  /// No description provided for @hadithResultsOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 result on this page} other {{count} results on this page}}'**
+  String hadithResultsOnPage(int count);
+
   /// No description provided for @hadithResultsCount.
   ///
   /// In en, this message translates to:

@@ -427,9 +427,13 @@ class _ResultTools extends ConsumerWidget {
                               ? l10n.hadithUpdating
                               : localizedDigits(
                                   l10n,
-                                  l10n.hadithResultsCount(
-                                    session.searchPage!.length,
-                                  ),
+                                  session.searchPage!.isPartial
+                                      ? l10n.hadithResultsOnPage(
+                                          session.searchPage!.length,
+                                        )
+                                      : l10n.hadithResultsCount(
+                                          session.searchPage!.length,
+                                        ),
                                 ),
                           style: context.theme.typography.body.sm.copyWith(
                             fontWeight: refreshing ? FontWeight.w600 : null,

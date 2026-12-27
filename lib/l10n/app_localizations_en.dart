@@ -850,6 +850,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithResetFilters => 'Reset filters';
 
   @override
+  String hadithResultsOnPage(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString results on this page',
+      one: '1 result on this page',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String hadithResultsCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

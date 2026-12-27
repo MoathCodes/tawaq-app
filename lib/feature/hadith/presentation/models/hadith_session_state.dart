@@ -93,6 +93,9 @@ sealed class HadithSearchPage {
     return pages == null || pages <= 0 ? null : pages;
   }
 
+  /// Whether [length] counts only a part of what was found.
+  bool get isPartial => page > 1 || hasNextPage;
+
   bool get hasNextPage =>
       metadata?.pagination?.hasNextPage ??
       metadata?.hasNextPage ??
