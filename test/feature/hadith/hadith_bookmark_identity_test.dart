@@ -43,6 +43,30 @@ void main() {
     verifyNoMoreInteractions(local);
   });
 
+  test('two rulings on one narration are saved apart', () async {
+    // تهذيب التهذيب 6/382 quotes two scholars on the same narration.
+    final other = record.copyWith(mohdith: 'another scholar', grade: 'other');
+    final local = _Local();
+    when(local.getFavoriteEntries).thenAnswer(
+      (_) async => [
+        SavedHadithEntry(
+          key: 'saved',
+          savedAt: DateTime(2020),
+          hadith: record,
+        ),
+      ],
+    );
+    when(() => local.addFavorite(other.recordKey, other))
+        .thenAnswer((_) async {});
+    await HadithRepository(
+      client: _Client(),
+      local: local,
+      log: Logger(),
+    ).toggleFavorite(other);
+    verify(() => local.addFavorite(other.recordKey, other)).called(1);
+    verifyNever(() => local.deleteFavorite(any()));
+  });
+
   test('a topic record saved with its listing dash is still the same one', () {
     final saved = DetailedHadith.fromJson({
       ...record.copyWith(hadithId: 'fixture').toJson(),
