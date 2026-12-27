@@ -136,6 +136,28 @@ void main() {
     },
   );
 
+  testWidgets('each ruling keeps the highlight Dorar gave that ruling', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        HadithRulingList(
+          _fixtureHadith('Fixture grade').copyWith(
+            explainGrade: 'Fixture summary',
+            verdictTone: VerdictTone.negative,
+          ),
+        ),
+        themeMode: ThemeMode.light,
+      ),
+    );
+    Finder inside(String tone, String text) => find.descendant(
+      of: find.byKey(ValueKey('hadith-ruling-$tone')),
+      matching: find.text(text),
+    );
+    expect(inside('unmarked', 'Fixture grade'), findsOneWidget);
+    expect(inside('negative', 'Fixture summary'), findsOneWidget);
+  });
+
   testWidgets('long source category remains reachable from compact card menu', (
     tester,
   ) async {

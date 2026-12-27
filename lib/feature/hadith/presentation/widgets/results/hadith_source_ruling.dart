@@ -2,7 +2,7 @@ import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Prominent source wording; the SDK's observed highlight owns semantic tone.
@@ -22,7 +22,7 @@ class HadithSourceRuling extends StatelessWidget {
   final bool fitContent;
   @override
   Widget build(BuildContext context) {
-    if (!hasHadithMetadata(hukm)) return const SizedBox.shrink();
+    if (!hasSourceValue(hukm)) return const SizedBox.shrink();
     final theme = context.theme;
     final dark = theme.colors.brightness == Brightness.dark;
     final saturation = HSLColor.fromColor(theme.colors.primary).saturation
@@ -123,3 +123,42 @@ class HadithSourceRuling extends StatelessWidget {
     );
   }
 }
+
+/// Every ruling Dorar supplied for a record, each with its own highlight.
+class HadithRulingList extends StatelessWidget {
+  const HadithRulingList(
+    this.hadith, {
+    this.fitContent = false,
+    this.fontSize,
+    super.key,
+  });
+  final HadithBase hadith;
+  final bool fitContent;
+  final double? fontSize;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: fitContent
+        ? CrossAxisAlignment.start
+        : CrossAxisAlignment.stretch,
+    spacing: AppSpacing.sm,
+    children: [
+      for (final ruling in hadith.rulings)
+        HadithSourceRuling(
+          hukm: ruling.text,
+          tone: ruling.tone,
+          label: hadithRulingLabel(ruling, context.l10n),
+          fitContent: fitContent,
+          fontSize: fontSize,
+        ),
+    ],
+  );
+}
+
+/// Names the source field a ruling came from.
+String hadithRulingLabel(SourceRuling ruling, AppLocalizations l10n) =>
+    switch (ruling.field) {
+      RulingField.grade => l10n.hadithScholarRuling,
+      RulingField.summary => l10n.hadithGradeExplanation,
+    };

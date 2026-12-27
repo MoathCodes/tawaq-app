@@ -1,6 +1,5 @@
 import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// Maximum characters included in narrator snippets for list semantics.
@@ -30,8 +29,8 @@ String hadithResultRowSemanticsLabel(
   final parts = <String>[
     if (resultOrdinal != null) l10n.hadithResultIdentity(resultOrdinal),
     l10n.hadithSourceCitation(hadith.book, hadith.numberOrPage),
-    if (hasHadithMetadata(hadith.rawi)) narrator,
-    hadithRulingText(hadith),
+    if (hasSourceValue(hadith.rawi)) narrator,
+    for (final ruling in hadith.rulings) ruling.text,
   ];
   if (isFavorite) {
     parts.add(l10n.bookmarks);

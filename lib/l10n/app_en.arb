@@ -337,7 +337,7 @@
       }
     }
   },
-  "hadithShareJudgmentRequired": "The source judgment stays visible for weak reports or warnings about their chain.",
+  "hadithShareJudgmentRequired": "The ruling stays on the image unless Dorar highlights it as acceptable.",
   "hadithGradeExplanation": "Grade explanation",
   "hadithMuhaddith": "Muhaddith",
   "hadithMoreActions": "More hadith actions",
@@ -1360,6 +1360,7 @@
   "hadithRequestTimedOut": "The source request timed out. Try again.",
   "hadithSourceRateLimited": "Dorar is limiting requests. Try again later.",
   "hadithSourceServerFailed": "Dorar could not complete the request. Try again later.",
+  "hadithSourceRefused": "Dorar refused the request. Try again later, or open Dorar in your browser.",
   "hadithRichContentUnavailable": "Saved text is available; its rich source content could not be recovered.",
   "hadithTargetRecords": "Hadith",
   "hadithTargetProse": "Explanations",

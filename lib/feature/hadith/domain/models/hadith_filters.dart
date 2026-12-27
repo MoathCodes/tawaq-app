@@ -43,6 +43,27 @@ abstract class HadithFilters with _$HadithFilters {
 
 /// Convenience helpers for working with hadith filters.
 extension HadithFiltersX on HadithFilters {
+  /// The request that searches for [query] with these filters.
+  HadithSearchParams toSearchParams(String query, {int page = 1}) =>
+      HadithSearchParams(
+        value: query,
+        page: page,
+        specialist: specialist,
+        exclude: exclude.trim().isEmpty ? null : exclude,
+        optionalPhrases: optionalPhrases
+            .where((phrase) => phrase.trim().isNotEmpty)
+            .toList(),
+        sort: sort,
+        searchMethod: searchMethod,
+        types: types,
+        degrees: degrees.isEmpty ? null : degrees,
+        scholarIds: scholars.map((choice) => ScholarId(choice.id)).toList(),
+        bookIds: books.map((choice) => BookId(choice.id)).toList(),
+        narratorChoiceIds: rawi
+            .map((choice) => NarratorChoiceId(choice.id))
+            .toList(),
+      );
+
   /// Returns the number of active filter criteria.
   int get activeCount {
     var count = 0;

@@ -10,6 +10,7 @@ void main() {
     book: 'book',
     numberOrPage: '10',
     grade: 'authentic',
+    verdictTone: VerdictTone.positive,
     takhrij: 'takhrij',
     hasSharhMetadata: true,
     hasUsulHadith: true,

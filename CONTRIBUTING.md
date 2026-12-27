@@ -4,10 +4,10 @@ Thanks for helping improve Tawaq. Please open an issue before starting substanti
 
 ## Set up the project
 
-Tawaq pins its Flutter SDK in `.fvmrc`. Install [FVM](https://fvm.app/documentation/getting-started/installation), then initialise the two git submodules and generate the project sources:
+Tawaq pins its Flutter SDK in `.fvmrc`. Install [FVM](https://fvm.app/documentation/getting-started/installation), then initialise the git submodule and generate the project sources:
 
 ```bash
-git submodule update --init -- packages/adhan_dart packages/dorar_hadith
+git submodule update --init -- packages/adhan_dart
 fvm install
 fvm exec bash tool/codegen.sh
 ```
