@@ -22,8 +22,8 @@ class FakeAudioStreamHandles {
       StreamController<bool>.broadcast();
   final StreamController<bool> completed = StreamController<bool>.broadcast();
   final StreamController<bool> eofReached = StreamController<bool>.broadcast();
-  final StreamController<MpvPlayerError> error =
-      StreamController<MpvPlayerError>.broadcast();
+  final StreamController<PlayerError> error =
+      StreamController<PlayerError>.broadcast();
   final StreamController<MpvFileEndedEvent> endFile =
       StreamController<MpvFileEndedEvent>.broadcast();
   final StreamController<bool> buffering = StreamController<bool>.broadcast();
@@ -73,40 +73,32 @@ FakeAudioStreamHandles buildFakeAudioPlayer({
   final handles = FakeAudioStreamHandles(player, stream);
 
   when(() => stream.playing).thenAnswer((_) => handles.playing.stream);
-  when(
-    () => stream.playWhenReady,
-  ).thenAnswer((_) => handles.playWhenReady.stream);
+  when(() => stream.playWhenReady)
+      .thenAnswer((_) => handles.playWhenReady.stream);
   when(() => stream.completed).thenAnswer((_) => handles.completed.stream);
   when(() => stream.eofReached).thenAnswer((_) => handles.eofReached.stream);
   when(() => stream.error).thenAnswer((_) => handles.error.stream);
   when(() => stream.endFile).thenAnswer((_) => handles.endFile.stream);
   when(() => stream.buffering).thenAnswer((_) => handles.buffering.stream);
-  when(
-    () => stream.pausedForCache,
-  ).thenAnswer((_) => handles.pausedForCache.stream);
-  when(
-    () => stream.audioOutputState,
-  ).thenAnswer((_) => handles.audioOutputState.stream);
-  when(
-    () => stream.seekCompleted,
-  ).thenAnswer((_) => handles.seekCompleted.stream);
+  when(() => stream.pausedForCache)
+      .thenAnswer((_) => handles.pausedForCache.stream);
+  when(() => stream.audioOutputState)
+      .thenAnswer((_) => handles.audioOutputState.stream);
+  when(() => stream.seekCompleted)
+      .thenAnswer((_) => handles.seekCompleted.stream);
   when(() => stream.position).thenAnswer((_) => handles.position.stream);
   when(() => stream.duration).thenAnswer((_) => handles.duration.stream);
-  when(
-    () => stream.remainingAbLoops,
-  ).thenAnswer((_) => handles.remainingAbLoops.stream);
-  when(
-    () => stream.demuxerCacheState,
-  ).thenAnswer((_) => handles.demuxerCacheState.stream);
+  when(() => stream.remainingAbLoops)
+      .thenAnswer((_) => handles.remainingAbLoops.stream);
+  when(() => stream.demuxerCacheState)
+      .thenAnswer((_) => handles.demuxerCacheState.stream);
   when(() => stream.playlist).thenAnswer((_) => handles.playlist.stream);
-  when(
-    () => stream.mediaSessionCommands,
-  ).thenAnswer((_) => handles.mediaSessionCommands.stream);
+  when(() => stream.mediaSessionCommands)
+      .thenAnswer((_) => handles.mediaSessionCommands.stream);
   when(() => player.stream).thenReturn(stream);
   when(() => player.state).thenReturn(initialState);
-  when(
-    () => player.open(any(), play: any(named: 'play')),
-  ).thenAnswer(noopAsync);
+  when(() => player.open(any(), play: any(named: 'play')))
+      .thenAnswer(noopAsync);
   when(
     () => player.openAll(
       any(),
@@ -129,15 +121,15 @@ FakeAudioStreamHandles buildFakeAudioPlayer({
   when(() => player.setAudioClientName(any())).thenAnswer(noopAsync);
   when(() => player.setDemuxer(any())).thenAnswer(noopAsync);
   when(() => player.setNetworkTimeout(any())).thenAnswer(noopAsync);
+  when(() => player.setNetworkRecovery(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopA(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopB(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopCount(any())).thenAnswer(noopAsync);
   when(() => player.setLoop(any())).thenAnswer(noopAsync);
   when(() => player.setGapless(any())).thenAnswer(noopAsync);
   when(() => player.setPrefetchPlaylist(any())).thenAnswer(noopAsync);
-  when(
-    () => player.deleteResumeConfig(filename: any(named: 'filename')),
-  ).thenAnswer(noopAsync);
+  when(() => player.deleteResumeConfig(filename: any(named: 'filename')))
+      .thenAnswer(noopAsync);
   when(player.dispose).thenAnswer(noopAsync);
 
   return handles;
@@ -156,4 +148,5 @@ void registerAudioServiceFallbacks() {
   registerFallbackValue(Loop.off);
   registerFallbackValue(const DemuxerSettings());
   registerFallbackValue(Gapless.weak);
+  registerFallbackValue(NetworkRecovery.off);
 }

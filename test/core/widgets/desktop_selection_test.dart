@@ -11,17 +11,23 @@ import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
 void main() {
+  // Before the tests: Flutter lays text out again after a font loads, which must
+  // not happen while a test closes its page.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final font = FontLoader('IBMPlexSansArabic')
+      ..addFont(
+        rootBundle.load(
+          'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Regular.ttf',
+        ),
+      );
+    await font.load();
+  });
+
   for (final rich in [false, true]) {
     testWidgets(
       'successive RTL ${rich ? 'rich' : 'plain'} drags replace the anchor',
       (tester) async {
-        final font = FontLoader('IBMPlexSansArabic')
-          ..addFont(
-            rootBundle.load(
-              'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Regular.ttf',
-            ),
-          );
-        await font.load();
         const text =
             'نص تجريبي لاختبار تحديد الكلمات العربية في السطر الأول ثم السطر التالي دون تعديل المصدر.';
         const style = TextStyle(

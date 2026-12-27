@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
 import 'package:tawaq/core/audio/audio_lease.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
@@ -116,6 +116,9 @@ class TawaqAudioService {
     unawaited(_player.setAudioClientName('Tawaq'));
     unawaited(_player.setDemuxer(_demuxerSettings));
     unawaited(_player.setNetworkTimeout(_networkTimeout));
+    // A failed track is reported here and retried by its owner. The player
+    // must not bring it back by itself afterwards.
+    unawaited(_player.setNetworkRecovery(NetworkRecovery.off));
     _subscriptions.addAll([
       // State is emitted only on real lifecycle transitions. Position/duration
       // ticks are intentionally NOT bridged here — UI that needs them watches
@@ -219,7 +222,7 @@ class TawaqAudioService {
   bool get hasActiveTrack => _activeTrack != null;
 
   /// Whether the user/play intent axis is set (stable across seeks/buffering).
-  bool get playWhenReady => _player.state.playWhenReady;
+  bool get playWhenReady => _player.state.playback.playWhenReady;
 
   /// Emits whenever [playWhenReady] changes.
   Stream<bool> get playWhenReadyStream => _player.stream.playWhenReady;
@@ -282,21 +285,17 @@ class TawaqAudioService {
       _emit(const PlaybackIdle());
       return;
     }
-    final position = _player.state.position;
-    final duration = _player.state.duration;
+    final position = _player.state.playback.position;
+    final duration = _player.state.playback.duration;
     _refreshLeaseKeepAlive();
     if (_trackCompleted) {
       _emit(
-        PlaybackCompleted(
-          track: track,
-          position: position,
-          duration: duration,
-        ),
+        PlaybackCompleted(track: track, position: position, duration: duration),
       );
       return;
     }
     _emit(
-      _player.state.playWhenReady
+      _player.state.playback.playWhenReady
           ? PlaybackPlaying(
               track: track,
               position: position,
@@ -396,8 +395,8 @@ class TawaqAudioService {
   void _onNaturalCompletion() {
     final track = _activeTrack;
     if (track == null || _trackCompleted) return;
-    final position = _player.state.position;
-    final duration = _player.state.duration;
+    final position = _player.state.playback.position;
+    final duration = _player.state.playback.duration;
     if (_isLikelyNetworkDrop(
       duration: duration,
       position: position,
@@ -443,17 +442,15 @@ class TawaqAudioService {
 
   Future<void> _refreshPublishedSession() async {
     if (_publishedMetadata == null || _activeTrack == null) return;
-    final current = _player.state.mediaSession;
+    final current = _player.state.settings.mediaSession;
     if (current == null) {
       await _player.setMediaSession(_buildMediaSession());
       return;
     }
-    final duration = _player.state.duration;
+    final duration = _player.state.playback.duration;
     final nextDuration = duration > Duration.zero ? duration : null;
     if (current.duration == nextDuration) return;
-    await _player.setMediaSession(
-      current.copyWith(duration: nextDuration),
-    );
+    await _player.setMediaSession(current.copyWith(duration: nextDuration));
   }
 
   Future<void> _ensureAppIconArtwork() async {
@@ -474,7 +471,7 @@ class TawaqAudioService {
 
   MediaSession _buildMediaSession() {
     final metadata = _publishedMetadata;
-    final duration = _player.state.duration;
+    final duration = _player.state.playback.duration;
     final artwork = _appIconArtwork == null
         ? MediaSessionArtwork.none
         : MediaSessionArtwork.custom(_appIconArtwork!);
@@ -493,7 +490,7 @@ class TawaqAudioService {
 
   /// Adhan/simple fallback when no [publishMediaSession] metadata is set.
   MediaSession _mediaSessionFor(AudioTrack track) {
-    final duration = _player.state.duration;
+    final duration = _player.state.playback.duration;
     return MediaSession(
       title: track.title,
       artist: track.subtitle ?? kMediaSessionAppName,
@@ -749,19 +746,13 @@ class TawaqAudioService {
   /// reloads (e.g. reciter switches).
   Future<bool> seek(Duration position, {String? owner}) async {
     if (_activeTrack == null) {
-      developer.log(
-        'seek reject reason=noTrack',
-        name: kRecitationSeekLogName,
-      );
+      developer.log('seek reject reason=noTrack', name: kRecitationSeekLogName);
       return false;
     }
 
     final effectiveOwner = owner ?? _leases.currentOwner;
     if (effectiveOwner == null) {
-      developer.log(
-        'seek reject reason=noOwner',
-        name: kRecitationSeekLogName,
-      );
+      developer.log('seek reject reason=noOwner', name: kRecitationSeekLogName);
       return false;
     }
 
