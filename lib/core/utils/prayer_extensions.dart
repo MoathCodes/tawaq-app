@@ -127,63 +127,13 @@ extension MethodLocaleExtension on CalculationMethod {
 
 /// Utilities for reading localized prayer times from [PrayerTimes].
 extension PrayerLocaleExtension on PrayerTimes {
-  /// Returns the [DateTime] of the currently active prayer in the [location].
-  DateTime getCurrentPrayerDateTime(Location location, DateTime now) {
-    return switch (currentPrayer(
-      time: TZDateTime.from(now, location),
-    )) {
-      Prayer.fajr => TZDateTime.from(fajr, location),
-      Prayer.sunrise => TZDateTime.from(sunrise, location),
-      Prayer.dhuhr => TZDateTime.from(dhuhr, location),
-      Prayer.asr => TZDateTime.from(asr, location),
-      Prayer.maghrib => TZDateTime.from(maghrib, location),
-      Prayer.isha => TZDateTime.from(isha, location),
-      Prayer.ishaBefore => TZDateTime.from(ishaBefore, location),
-      Prayer.fajrAfter => TZDateTime.from(fajrAfter, location),
-    };
-  }
-
-  /// Returns the [DateTime] of the next prayer in the given [location].
-  DateTime getNextPrayerDateTime(Location location, DateTime now) {
-    return switch (nextPrayer(
-      time: TZDateTime.from(now, location),
-    )) {
-      Prayer.fajr => TZDateTime.from(fajr, location),
-      Prayer.sunrise => TZDateTime.from(sunrise, location),
-      Prayer.dhuhr => TZDateTime.from(dhuhr, location),
-      Prayer.asr => TZDateTime.from(asr, location),
-      Prayer.maghrib => TZDateTime.from(maghrib, location),
-      Prayer.isha => TZDateTime.from(isha, location),
-      Prayer.ishaBefore => TZDateTime.from(ishaBefore, location),
-      Prayer.fajrAfter => TZDateTime.from(fajrAfter, location),
-    };
-  }
-
   /// Returns the localized [DateTime] for [prayer] in the supplied [location].
-  DateTime getTimesForPrayer(Prayer prayer, Location location) {
-    return switch (prayer) {
-      Prayer.fajr => TZDateTime.from(fajr, location),
-      Prayer.sunrise => TZDateTime.from(sunrise, location),
-      Prayer.dhuhr => TZDateTime.from(dhuhr, location),
-      Prayer.asr => TZDateTime.from(asr, location),
-      Prayer.maghrib => TZDateTime.from(maghrib, location),
-      Prayer.isha => TZDateTime.from(isha, location),
-      Prayer.ishaBefore => TZDateTime.from(ishaBefore, location),
-      Prayer.fajrAfter => TZDateTime.from(fajrAfter, location),
-    };
-  }
+  DateTime getTimesForPrayer(Prayer prayer, Location location) =>
+      TZDateTime.from(timeForPrayer(prayer), location);
 }
 
 /// Localized display names for [Prayer] values.
 extension PrayerLocaleNameExtension on Prayer {
-  /// Returns true if this prayer is one of the five obligatory prayers.
-  bool get isObligatory => switch (this) {
-    Prayer.sunrise => false,
-    Prayer.ishaBefore => false,
-    Prayer.fajrAfter => false,
-    _ => true,
-  };
-
   /// Returns the localized label for this prayer, including Friday handling
   /// for Jumu'ah.
   String getLocaleName(AppLocalizations locale, {DateTime? date}) {

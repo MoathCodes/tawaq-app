@@ -1,18 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:adhan_dart/adhan_dart.dart';
-// The solar position code is the same one behind the prayer times. adhan_dart
-// (vendored) does not export it, and a second copy could drift from it.
-// ignore: implementation_imports
-import 'package:adhan_dart/src/astronomical.dart';
-// See above.
-// ignore: implementation_imports
-import 'package:adhan_dart/src/solar_coordinates.dart';
 import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart';
-
-/// Position of the Kaaba, as used by [Qibla.qibla].
-final kKaabaCoordinates = Coordinates(21.4225241, 39.8261818);
 
 /// Mean Earth radius in kilometres.
 const _kEarthRadiusKm = 6371.0088;
@@ -57,7 +47,7 @@ class QiblaDirection {
   /// Computes the Qibla from [from].
   factory from(Coordinates from) => QiblaDirection._(
     bearing: Qibla.qibla(from),
-    distanceKm: greatCircleKm(from, kKaabaCoordinates),
+    distanceKm: greatCircleKm(from, Qibla.kaaba),
   );
 
   const new _({required this.bearing, required this.distanceKm});

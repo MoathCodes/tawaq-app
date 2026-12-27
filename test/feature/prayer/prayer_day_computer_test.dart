@@ -2,6 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/domain/services/prayer_day_computer.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
@@ -109,6 +110,35 @@ void main() {
       );
 
       expect(liveBundle.today.fajr, dateOnly.fajr);
+    });
+
+    test('a schedule keeps its calendar day in every prayer timezone', () {
+      // From UTC+14 to UTC-11, whatever timezone this computer is in.
+      for (final name in [
+        'Pacific/Kiritimati',
+        'Pacific/Auckland',
+        'Asia/Riyadh',
+        'America/Los_Angeles',
+        'Pacific/Pago_Pago',
+      ]) {
+        final location = getLocation(name);
+        final bundle = computePrayerDayBundle(
+          inputs: inputsFromSettings(
+            jeddahSettings.copyWith(location: location),
+          ),
+          anchorNow: TZDateTime(location, 2026, 6, 18, 1),
+        );
+        expect(
+          completionDayKey(bundle.today.date, location),
+          20260618,
+          reason: name,
+        );
+        expect(
+          completionDayKey(bundle.yesterday.date, location),
+          20260617,
+          reason: name,
+        );
+      }
     });
 
     test('bakes adhanAdjustments into timeline; sunnah stays raw', () {

@@ -4,18 +4,6 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_card_decision.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
 import 'package:timezone/timezone.dart';
 
-/// The five obligatory prayers used across schedule, analytics, and alerts.
-const List<Prayer> kObligatoryPrayers = [
-  Prayer.fajr,
-  Prayer.dhuhr,
-  Prayer.asr,
-  Prayer.maghrib,
-  Prayer.isha,
-];
-
-/// Obligatory prayers that can trigger adhan — alias for scheduler use.
-const List<Prayer> obligatoryAdhanPrayers = kObligatoryPrayers;
-
 /// Normalizes sunnah times that fall before their isha anchor to the next day.
 TZDateTime normalizeNightAfterIsha({
   required DateTime sunnahTime,
@@ -304,14 +292,14 @@ bool isScheduleRowCurrent({
 
 /// Next obligatory prayer after [currentPrayer] in the schedule list.
 Prayer? scheduleNextPrayer(Prayer currentPrayer) {
-  final currentIdx = kObligatoryPrayers.indexWhere(
+  final currentIdx = Prayer.obligatoryPrayers.indexWhere(
     (prayer) =>
         isScheduleRowCurrent(rowPrayer: prayer, currentPrayer: currentPrayer),
   );
-  if (currentIdx == -1 || currentIdx + 1 >= kObligatoryPrayers.length) {
+  if (currentIdx == -1 || currentIdx + 1 >= Prayer.obligatoryPrayers.length) {
     return null;
   }
-  return kObligatoryPrayers[currentIdx + 1];
+  return Prayer.obligatoryPrayers[currentIdx + 1];
 }
 
 /// Next upcoming obligatory adhan after [snapshot.now].
