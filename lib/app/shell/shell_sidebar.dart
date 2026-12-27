@@ -49,9 +49,7 @@ class ShellSidebar extends HookConsumerWidget {
     );
     useListenable(autoFolded);
     final isCollapsed =
-        ref.watch(
-          sidebarSettingsProvider.select((s) => s.value ?? isTablet),
-        ) ||
+        ref.watch(sidebarSettingsProvider.select((s) => s.value ?? isTablet)) ||
         autoFolded.value;
 
     useListenable(router.routeInformationProvider);
@@ -447,6 +445,24 @@ class _HadithItems extends ConsumerWidget {
               collection is TopicsCollection ||
               collection is CategoryCollection,
           onPress: controller.openTopics,
+          expansion: expansion,
+          child: true,
+        ),
+        _SidebarItem(
+          key: const ValueKey('hadith-sidebar-inauthentic'),
+          icon: FLucideIcons.triangleAlert,
+          label: l10n.hadithInauthentic,
+          selected: collection is InauthenticCollection,
+          onPress: () => controller.openInauthentic(),
+          expansion: expansion,
+          child: true,
+        ),
+        _SidebarItem(
+          key: const ValueKey('hadith-sidebar-references'),
+          icon: FLucideIcons.bookMarked,
+          label: l10n.hadithReferences,
+          selected: collection is ReferencesCollection,
+          onPress: controller.openReferences,
           expansion: expansion,
           child: true,
         ),

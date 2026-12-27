@@ -108,78 +108,81 @@ void main() {
       expect(await db.isFavorite('key-1'), isTrue);
     });
 
-    test('invalid enrichments recover exact scalars without writing originals', () async {
-      const source = 'saved — 😀 religious wording';
-      final hash = sha256.convert(utf8.encode('1\n$source')).toString();
-      for (final defect in ['hash', 'schema', 'range']) {
-        final raw = {
-          'savedAt': '2020-01-01T00:00:00.000',
-          'hadith': {
-            'hadith': source,
-            'rawi': 'saved narrator',
-            'mohdith': 'saved scholar',
-            'book': 'saved book',
-            'numberOrPage': 'raw locator',
-            'grade': 'saved ruling',
-            'content': {
-              'schemaVersion': defect == 'schema' ? 99 : 1,
-              'sourceHtml': '',
-              'sourceText': source,
-              'contentHash': defect == 'hash' ? 'invalid' : hash,
-              'blocks': [
-                {
-                  'kind': 'paragraph',
-                  'range': {
-                    'start': 0,
-                    'end': defect == 'range' ? 1000 : source.length,
+    test(
+      'invalid enrichments recover exact scalars without writing originals',
+      () async {
+        const source = 'saved — 😀 religious wording';
+        final hash = sha256.convert(utf8.encode('1\n$source')).toString();
+        for (final defect in ['hash', 'schema', 'range']) {
+          final raw = {
+            'savedAt': '2020-01-01T00:00:00.000',
+            'hadith': {
+              'hadith': source,
+              'rawi': 'saved narrator',
+              'mohdith': 'saved scholar',
+              'book': 'saved book',
+              'numberOrPage': 'raw locator',
+              'grade': 'saved ruling',
+              'content': {
+                'schemaVersion': defect == 'schema' ? 99 : 1,
+                'sourceHtml': '',
+                'sourceText': source,
+                'contentHash': defect == 'hash' ? 'invalid' : hash,
+                'blocks': [
+                  {
+                    'kind': 'paragraph',
+                    'range': {
+                      'start': 0,
+                      'end': defect == 'range' ? 1000 : source.length,
+                    },
                   },
-                },
-              ],
+                ],
+              },
             },
-          },
-        };
-        final original = jsonEncode(raw);
-        await favoritesBox.put('legacy-$defect', original);
-        for (var read = 0; read < 2; read++) {
-          final entries = await db.getFavoriteEntries();
-          final entry = entries.singleWhere(
-            (entry) => entry.key == 'legacy-$defect',
-          );
-          expect(entry.hadith!.hadith, source);
-          expect(entry.hadith!.content, isNull);
-          expect(entry.richContentUnavailable, isTrue);
-          expect(await favoritesBox.get('legacy-$defect'), original);
+          };
+          final original = jsonEncode(raw);
+          await favoritesBox.put('legacy-$defect', original);
+          for (var read = 0; read < 2; read++) {
+            final entries = await db.getFavoriteEntries();
+            final entry = entries.singleWhere(
+              (entry) => entry.key == 'legacy-$defect',
+            );
+            expect(entry.hadith!.hadith, source);
+            expect(entry.hadith!.content, isNull);
+            expect(entry.richContentUnavailable, isTrue);
+            expect(await favoritesBox.get('legacy-$defect'), original);
+          }
         }
-      }
-      for (var i = 0; i <= 500; i++) {
-        await db.addFavorite(
-          'neighbor-$i',
-          const DetailedHadith(
-            hadith: 'neighbor',
-            rawi: 'r',
-            mohdith: 'm',
-            book: 'b',
-            numberOrPage: '1',
-            grade: 'g',
-          ),
+        for (var i = 0; i <= 500; i++) {
+          await db.addFavorite(
+            'neighbor-$i',
+            const DetailedHadith(
+              hadith: 'neighbor',
+              rawi: 'r',
+              mohdith: 'm',
+              book: 'b',
+              numberOrPage: '1',
+              grade: 'g',
+            ),
+          );
+        }
+        final favoriteName = favoritesBox.name;
+        await favoritesBox.flushBox();
+        await favoritesBox.closeBox();
+        favoritesBox = Box<String, dynamic>(favoriteName);
+        final restarted = HadithLocalDatabase(
+          favoritesBox: favoritesBox,
+          recentsBox: recentsBox,
         );
-      }
-      final favoriteName = favoritesBox.name;
-      await favoritesBox.flushBox();
-      await favoritesBox.closeBox();
-      favoritesBox = Box<String, dynamic>(favoriteName);
-      final restarted = HadithLocalDatabase(
-        favoritesBox: favoritesBox,
-        recentsBox: recentsBox,
-      );
-      expect(
-        (await restarted.getFavoriteEntries()).where(
-          (entry) => entry.richContentUnavailable,
-        ),
-        hasLength(3),
-      );
-      expect(await favoritesBox.containsKey('neighbor-500'), isTrue);
-    });
+        expect(
+          (await restarted.getFavoriteEntries()).where(
+            (entry) => entry.richContentUnavailable,
+          ),
+          hasLength(3),
+        );
+        expect(await favoritesBox.containsKey('neighbor-500'), isTrue);
+      },
+    );
 
     test('legacy favorite JSON and Hive objects keep their wording and stored keys', () async {
       final favorite = HadithFavorite(

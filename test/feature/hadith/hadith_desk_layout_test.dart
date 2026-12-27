@@ -398,7 +398,11 @@ void main() {
           find.byKey(const ValueKey('hadith-filter-column')),
           findsNothing,
         );
-        expect(find.byIcon(FLucideIcons.slidersHorizontal), findsNothing);
+        // A topic has its own short filter menu, never the search panel.
+        expect(
+          find.byIcon(FLucideIcons.slidersHorizontal),
+          state.context is CategoryCollection ? findsOneWidget : findsNothing,
+        );
         if (state.context is! SearchCollection) {
           expect(find.byKey(const ValueKey('hadith-query')), findsNothing);
         }

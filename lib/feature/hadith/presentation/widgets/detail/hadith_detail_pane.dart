@@ -12,6 +12,7 @@ import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_scroll.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_sharh_text.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_source_dialogs.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
@@ -257,6 +258,13 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                 ),
               ),
             ),
+            if (hadith.webUri case final uri?)
+              FButton.icon(
+                variant: .ghost,
+                semanticsTooltip: l10n.hadithOpenOnDorar,
+                onPress: () => ref.read(externalLinkLauncherProvider)(uri),
+                child: const Icon(FLucideIcons.externalLink, size: 16),
+              ),
             if (entry != null)
               FButton.icon(
                 variant: .ghost,
@@ -295,6 +303,15 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                   label: l10n.hadithMuhaddith,
                   layout: HadithMetaFieldLayout.row,
                   value: hadith.mohdith,
+                  onPress: switch (hadith.mohdithId) {
+                    final id? when id.isNotEmpty =>
+                      () => showHadithScholarDialog(
+                        context,
+                        id: id,
+                        name: hadith.mohdith,
+                      ),
+                    _ => null,
+                  },
                 ),
                 HadithMetaField(
                   label: l10n.hadithSource,
@@ -303,6 +320,14 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                     hadith.book,
                     hadith.numberOrPage,
                   ),
+                  onPress: switch (hadith.bookId) {
+                    final id? when id.isNotEmpty => () => showHadithBookDialog(
+                      context,
+                      id: id,
+                      name: hadith.book,
+                    ),
+                    _ => null,
+                  },
                 ),
                 if (id == null) Text(l10n.hadithNoRemoteId),
                 if (sections.isNotEmpty)

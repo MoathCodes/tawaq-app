@@ -7,7 +7,14 @@ enum HadithSearchTarget { records, prose }
 
 enum HadithRequestInterruption { collectionChanged }
 
-enum HadithViewMode { search, bookmarks, topics, category }
+enum HadithViewMode {
+  search,
+  bookmarks,
+  topics,
+  category,
+  inauthentic,
+  references,
+}
 
 sealed class HadithCollectionContext {
   const HadithCollectionContext();
@@ -36,9 +43,24 @@ class HadithTopicStep {
 }
 
 class CategoryCollection extends HadithCollectionContext {
-  const CategoryCollection(this.category, {this.specialist = false});
+  const CategoryCollection(
+    this.category, {
+    this.filters = const HadithFilters(),
+  });
   final ThematicCategory category;
-  final bool specialist;
+
+  /// Dorar narrows a topic by type, degree, order and takhrij only.
+  final HadithFilters filters;
+}
+
+/// Dorar's list of widespread sayings that are not authentic.
+class InauthenticCollection extends HadithCollectionContext {
+  const InauthenticCollection();
+}
+
+/// The books and scholars Dorar relies on.
+class ReferencesCollection extends HadithCollectionContext {
+  const ReferencesCollection();
 }
 
 /// One committed response, with endpoint-specific paging semantics.
@@ -59,6 +81,8 @@ sealed class HadithSearchPage {
   final SearchMetadata? metadata;
   List<DetailedHadith> get results => const [];
   List<SharhSnippet> get snippets => const [];
+  List<InauthenticNarration> get narrations => const [];
+  int get length => results.length + snippets.length + narrations.length;
   HadithSearchTarget get target => this is HadithProsePage
       ? HadithSearchTarget.prose
       : HadithSearchTarget.records;
@@ -73,7 +97,7 @@ sealed class HadithSearchPage {
       metadata?.pagination?.hasNextPage ??
       metadata?.hasNextPage ??
       (reachablePages != null && page < reachablePages!);
-  bool get isEmpty => results.isEmpty && snippets.isEmpty;
+  bool get isEmpty => length == 0;
 }
 
 class HadithRecordPage extends HadithSearchPage {
@@ -106,6 +130,16 @@ class HadithProsePage extends HadithSearchPage {
   final List<SharhSnippet> snippets;
 }
 
+class HadithInauthenticPage extends HadithSearchPage {
+  const HadithInauthenticPage({
+    super.page = 1,
+    required this.narrations,
+    super.metadata,
+  }) : super._();
+  @override
+  final List<InauthenticNarration> narrations;
+}
+
 sealed class HadithReaderSelection {
   const HadithReaderSelection();
   String get key;
@@ -124,6 +158,15 @@ class ProseSelection extends HadithReaderSelection {
   final SharhId id;
   @override
   String get key => 'prose:${id.value}';
+}
+
+class InauthenticSelection extends HadithReaderSelection {
+  const InauthenticSelection(this.narration);
+  final InauthenticNarration narration;
+  @override
+  String get key => keyFor(narration);
+  static String keyFor(InauthenticNarration narration) =>
+      'inauthentic:${narration.id}';
 }
 
 class HadithReaderEntry {
@@ -173,7 +216,7 @@ class HadithSessionState {
   final int? emptyNextPage;
   HadithReaderEntry? get reader => readerTrail.lastOrNull;
   String? get selectedHadithKey => switch (readerTrail.firstOrNull?.selection) {
-    RecordSelection(:final key) => key,
+    RecordSelection(:final key) || InauthenticSelection(:final key) => key,
     _ => null,
   };
   String? get selectedSharhId => switch (reader?.selection) {
@@ -185,8 +228,24 @@ class HadithSessionState {
     SavedCollection() => HadithViewMode.bookmarks,
     TopicsCollection() => HadithViewMode.topics,
     CategoryCollection() => HadithViewMode.category,
+    InauthenticCollection() => HadithViewMode.inauthentic,
+    ReferencesCollection() => HadithViewMode.references,
   };
   bool get isSearchMode => context is SearchCollection;
+
+  /// Whether this collection is a paged list that Dorar serves.
+  bool get isPaged => switch (context) {
+    SearchCollection() ||
+    CategoryCollection() ||
+    InauthenticCollection() => true,
+    SavedCollection() || TopicsCollection() || ReferencesCollection() => false,
+  };
+
+  /// The filters that shape the current list. A topic has its own.
+  HadithFilters get activeFilters => switch (context) {
+    CategoryCollection(:final filters) => filters,
+    _ => filters,
+  };
 
   /// Whether there is anything to look for in the chosen target.
   bool get hasSearch => canSearchFor(query);

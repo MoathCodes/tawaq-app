@@ -167,7 +167,13 @@ void main() {
       (spans.first.recognizer! as TapGestureRecognizer).onTap!();
       await tester.pumpAndSettle();
       expect(find.text('source definition'), findsOneWidget);
-      expect(find.descendant(of: find.byType(ForuiDialogLayout), matching: find.byType(SelectionArea)), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(ForuiDialogLayout),
+          matching: find.byType(SelectionArea),
+        ),
+        findsOneWidget,
+      );
       (spans.last.recognizer! as TapGestureRecognizer).onTap!();
       await tester.pump();
       expect(opened, uri);

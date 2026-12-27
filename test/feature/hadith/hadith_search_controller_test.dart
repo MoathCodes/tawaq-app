@@ -526,28 +526,33 @@ void main() {
       },
     );
 
-    test('paging stops at the last page Dorar serves, not the total it displays', () async {
-      when(() => repository.searchDetailed(any())).thenAnswer(
-        (_) async => ApiResponse(
-          data: [_hadith('hit')],
-          metadata: const SearchMetadata(
-            totalPages: 10,
-            pagination: PageMetadata(
-              page: 1,
-              pageSize: 30,
-              displayedTotalPages: 90,
-              accessiblePageLimit: 10,
-              truncated: true,
+    test(
+      'paging stops at the last page Dorar serves, not the total it displays',
+      () async {
+        when(() => repository.searchDetailed(any())).thenAnswer(
+          (_) async => ApiResponse(
+            data: [_hadith('hit')],
+            metadata: const SearchMetadata(
+              totalPages: 10,
+              pagination: PageMetadata(
+                page: 1,
+                pageSize: 30,
+                displayedTotalPages: 90,
+                accessiblePageLimit: 10,
+                truncated: true,
+              ),
             ),
           ),
-        ),
-      );
-      final session = container.read(hadithSessionControllerProvider.notifier);
-      await session.setQuery('query');
-      expect(session.state.searchPage!.reachablePages, 10);
-      await session.goToPage(11);
-      verify(() => repository.searchDetailed(any())).called(1);
-    });
+        );
+        final session = container.read(
+          hadithSessionControllerProvider.notifier,
+        );
+        await session.setQuery('query');
+        expect(session.state.searchPage!.reachablePages, 10);
+        await session.goToPage(11);
+        verify(() => repository.searchDetailed(any())).called(1);
+      },
+    );
 
     test('setFilters commits the full selection set in one write', () async {
       when(() => repository.searchDetailed(any()))

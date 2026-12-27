@@ -25,6 +25,58 @@ class HadithCardFrame extends StatelessWidget {
   );
 }
 
+/// A card that opens in the reader, for collections other than hadith records.
+class HadithSelectableCard extends StatelessWidget {
+  const HadithSelectableCard({
+    required this.semanticsLabel,
+    required this.selected,
+    required this.onSelect,
+    required this.child,
+    this.focusNode,
+    super.key,
+  });
+  final String semanticsLabel;
+  final bool selected;
+  final VoidCallback onSelect;
+  final FocusNode? focusNode;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.theme.colors;
+    // Static: a card this wide must not shrink while it is pressed.
+    return FTappable.static(
+      focusNode: focusNode,
+      selected: selected,
+      semanticsLabel: semanticsLabel,
+      excludeSemantics: true,
+      onPress: onSelect,
+      builder: (context, states, _) {
+        final hovered = states.contains(FTappableVariant.hovered);
+        return FFocusedOutline(
+          focused: states.contains(FTappableVariant.primaryFocused),
+          child: HadithCardFrame(
+            surface: selected
+                ? Color.alphaBlend(
+                    colors.primary.withValues(alpha: .03),
+                    colors.card,
+                  )
+                : hovered
+                ? colors.secondary.withValues(alpha: .35)
+                : colors.card,
+            border: selected
+                ? colors.primary
+                : hovered
+                ? colors.mutedForeground
+                : context.theme.surfaces.hairline,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
 class HadithAttributionLayout extends StatelessWidget {
   const HadithAttributionLayout({
     required this.wide,
