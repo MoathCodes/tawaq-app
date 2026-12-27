@@ -1,5 +1,4 @@
 import 'package:dorar_hadith/dorar_hadith.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// Copy the complete source text and attribution independently of image options.
@@ -7,12 +6,14 @@ import 'package:tawaq/l10n/app_localizations.dart';
 String hadithShareText(DetailedHadith hadith, AppLocalizations l10n) {
   final lines = <String>[hadith.hadith, ''];
   void field(String label, String value) {
-    if (hasHadithMetadata(value)) lines.add('$label: $value');
+    if (hasSourceValue(value)) lines.add('$label: $value');
   }
 
-  for (final ruling in hadithSourceRulings(hadith)) {
+  for (final ruling in hadith.rulings) {
     field(
-      ruling.expanded ? l10n.hadithGradeExplanation : l10n.hadithGrade,
+      ruling.field == RulingField.summary
+          ? l10n.hadithGradeExplanation
+          : l10n.hadithGrade,
       ruling.text,
     );
   }

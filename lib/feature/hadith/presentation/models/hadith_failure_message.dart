@@ -9,6 +9,7 @@ String hadithFailureMessage(
 ) => switch (error) {
   HadithRequestInterruption.collectionChanged => l10n.hadithSearchInterrupted,
   DorarSubrequestException(:final cause) => hadithFailureMessage(cause, l10n),
+  DorarAccessDeniedException() => l10n.hadithSourceRefused,
   DorarParseException() => l10n.hadithSourceUnreadable,
   DorarTimeoutException() => l10n.hadithRequestTimedOut,
   DorarRateLimitException(:final resetAt) =>

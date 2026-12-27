@@ -424,7 +424,7 @@ class _AdvancedFilters extends HookConsumerWidget {
           focusNode: ui.excludeFocus,
           autofocus: ui.lastFocused == ui.excludeFocus,
           control: .managed(controller: ui.exclude, onChange: (_) => commit()),
-          maxLength: 500,
+          maxLength: Validators.maxSearchTextLength,
         ),
         const SizedBox(height: AppSpacing.sm),
         for (final (index, field) in ui.phrases.indexed)
@@ -442,7 +442,7 @@ class _AdvancedFilters extends HookConsumerWidget {
                   focusNode: ui.focusFor(field),
                   autofocus: ui.lastFocused == ui.focusFor(field),
                   hint: context.l10n.hadithOptionalPhrase,
-                  maxLength: 500,
+                  maxLength: Validators.maxSearchTextLength,
                 ),
               ),
               FButton.icon(
@@ -456,7 +456,7 @@ class _AdvancedFilters extends HookConsumerWidget {
               ),
             ],
           ),
-        if (ui.phrases.length < 4)
+        if (ui.phrases.length < Validators.maxOptionalPhrases)
           FButton(
             variant: .ghost,
             prefix: const Icon(FLucideIcons.plus, size: 16),

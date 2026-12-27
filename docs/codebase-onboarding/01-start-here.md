@@ -18,13 +18,13 @@ Tawaq is a Flutter app for prayer times, Quran reading and study, Hadith search,
 Flutter is pinned through FVM. Use its commands from the repository root.
 
 ```bash
-git submodule update --init -- packages/adhan_dart packages/dorar_hadith
+git submodule update --init -- packages/adhan_dart
 fvm install
 fvm exec bash tool/codegen.sh
 fvm flutter run
 ```
 
-Only `adhan_dart` and `dorar_hadith` are submodules; other local `packages/` dependencies are vendored.
+Only `adhan_dart` is a submodule; other local `packages/` dependencies are vendored.
 
 ## Repository map
 

@@ -85,13 +85,15 @@ class HadithTopics extends HookConsumerWidget {
               control: .managed(controller: query),
               hint: context.l10n.hadithTopicSearch,
               onSubmit: (value) {
-                if (value.trim().length <= 500) submitted.value = value.trim();
+                if (value.trim().length <= Validators.maxSearchTextLength)
+                  submitted.value = value.trim();
               },
               suffixBuilder: (_, _, _) => FButton.icon(
                 variant: .ghost,
                 semanticsTooltip: context.l10n.hadithSearchAction,
                 onPress: () {
-                  if (query.text.trim().length <= 500)
+                  if (query.text.trim().length <=
+                      Validators.maxSearchTextLength)
                     submitted.value = query.text.trim();
                 },
                 child: const Icon(FLucideIcons.search, size: 16),

@@ -1,5 +1,4 @@
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
 import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
@@ -8,8 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_text.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_scroll.dart';
@@ -40,7 +37,7 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
     useEffect(() {
       selectedSection.value = entry?.section;
       return null;
-    }, [hadithStableKey(hadith)]);
+    }, [hadith.recordKey]);
     var sectionReady = true;
     Widget load<T>({
       required AsyncValue<T> value,
@@ -57,15 +54,8 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
 
     // Old saved records may contain an unusable remote identifier. Keep their
     // sourced content readable without constructing an invalid endpoint.
-    HadithRecordId? recordId;
-    try {
-      if (hadith.hadithId case final value?) recordId = HadithRecordId(value);
-    } on ArgumentError {
-      /* Local reader remains available. */
-    }
-    final id = recordId?.value;
-    final explanation = hadith.explanationReference;
-    final explanationId = explanation?.id ?? hadith.sharhMetadata?.id;
+    final id = hadith.recordId;
+    final explanationId = hadith.explanationId;
     void retry(VoidCallback action) {
       controller.retryInitialization();
       action();
@@ -77,11 +67,8 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             if (showNarration)
-              Text(hadithDisplayText(record), textDirection: TextDirection.rtl),
-            HadithSourceRuling(
-              hukm: hadithRulingText(record),
-              tone: record.verdictTone,
-            ),
+              Text(record.hadith, textDirection: TextDirection.rtl),
+            HadithRulingList(record),
             HadithMetaField(label: l10n.hadithNarrator, value: record.rawi),
             HadithMetaField(label: l10n.hadithMuhaddith, value: record.mohdith),
             HadithMetaField(
@@ -99,18 +86,17 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
           id: 'explanation',
           label: l10n.hadithSharh,
           build: () => load<Sharh>(
-            value: ref.watch(hadithSharhProvider(SharhId(explanationId))),
-            onRetry: () => retry(
-              () => ref.invalidate(hadithSharhProvider(SharhId(explanationId))),
-            ),
+            value: ref.watch(hadithSharhProvider(explanationId)),
+            onRetry: () =>
+                retry(() => ref.invalidate(hadithSharhProvider(explanationId))),
             dataBuilder: (value) => HadithSharhContent(
               sharh: value,
-              origin: explanation,
+              origin: hadith.explanationReference,
               selectedHadith: hadith,
             ),
           ),
         ),
-      if (hasHadithMetadata(hadith.takhrij ?? ''))
+      if (hasSourceValue(hadith.takhrij))
         (
           id: 'takhrij',
           label: l10n.hadithTakhrij,
@@ -121,10 +107,8 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
           id: 'asbab',
           label: l10n.hadithAsbab,
           build: () => load<ApiResponse<AsbabResult>>(
-            value: ref.watch(hadithAsbabProvider(HadithRecordId(id))),
-            onRetry: () => retry(
-              () => ref.invalidate(hadithAsbabProvider(HadithRecordId(id))),
-            ),
+            value: ref.watch(hadithAsbabProvider(id)),
+            onRetry: () => retry(() => ref.invalidate(hadithAsbabProvider(id))),
             dataBuilder: (response) => response.data.narrations.isEmpty
                 ? const HadithSectionPlaceholder()
                 : Column(
@@ -163,17 +147,13 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                   ),
           ),
         ),
-      if (id != null &&
-          (hadith.hasUsulHadith ||
-              hadith.usulAvailability == Availability.advertised))
+      if (id != null && hadith.offersUsul)
         (
           id: 'usul',
           label: l10n.hadithUsulHadith,
           build: () => load<ApiResponse<UsulHadith>>(
-            value: ref.watch(hadithUsulProvider(HadithRecordId(id))),
-            onRetry: () => retry(
-              () => ref.invalidate(hadithUsulProvider(HadithRecordId(id))),
-            ),
+            value: ref.watch(hadithUsulProvider(id)),
+            onRetry: () => retry(() => ref.invalidate(hadithUsulProvider(id))),
             dataBuilder: (response) => response.data.sources.isEmpty
                 ? const HadithSectionPlaceholder()
                 : Column(
@@ -196,12 +176,9 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                 ? l10n.hadithSimilarHadith
                 : l10n.hadithAlternateHadithSahih,
             build: () => load<ApiResponse<RelatedHadithResult>>(
-              value: ref.watch(hadithRelatedProvider(HadithRecordId(id), kind)),
-              onRetry: () => retry(
-                () => ref.invalidate(
-                  hadithRelatedProvider(HadithRecordId(id), kind),
-                ),
-              ),
+              value: ref.watch(hadithRelatedProvider(id, kind)),
+              onRetry: () =>
+                  retry(() => ref.invalidate(hadithRelatedProvider(id, kind))),
               dataBuilder: (response) => response.data.related.isEmpty
                   ? const HadithSectionPlaceholder()
                   : Column(
@@ -229,9 +206,7 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
           s.id == 'takhrij' ||
           (s.id == 'asbab' &&
               hadith.asbabAvailability == Availability.advertised) ||
-          (s.id == 'usul' &&
-              (hadith.hasUsulHadith ||
-                  hadith.usulAvailability == Availability.advertised)) ||
+          (s.id == 'usul' && hadith.offersUsul) ||
           s.id == RelatedHadithKind.similar.name ||
           s.id == RelatedHadithKind.alternate.name,
     );
@@ -240,9 +215,7 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
         : index;
     final sectionBody = sections.isEmpty ? null : sections[active].build();
     final favorites = ref.watch(hadithFavoritesProvider).value ?? [];
-    final saved = favorites.any(
-      (r) => hadithStableKey(r) == hadithStableKey(hadith),
-    );
+    final saved = favorites.any((r) => r.recordKey == hadith.recordKey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -296,7 +269,7 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
         const FDivider(),
         Expanded(
           child: HadithReaderScroll(
-            key: ValueKey(hadithStableKey(hadith)),
+            key: ValueKey(hadith.recordKey),
             initialOffset: entry?.offset ?? 0,
             ready: sectionReady,
             onOffsetChanged: (offset) =>
@@ -306,16 +279,13 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
               spacing: AppSpacing.md,
               children: [
                 HadithReaderText(
-                  hadithDisplayText(hadith),
+                  hadith.hadith,
                   style: theme.typography.body.xl.copyWith(
                     fontSize: (theme.typography.body.xl.fontSize ?? 20) * 1.2,
                     height: 1.8,
                   ),
                 ),
-                HadithSourceRuling(
-                  hukm: hadithRulingText(hadith),
-                  tone: hadith.verdictTone,
-                ),
+                HadithRulingList(hadith),
                 HadithMetaField(
                   label: l10n.hadithNarrator,
                   value: hadith.rawi,
@@ -338,7 +308,7 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
                 if (sections.isNotEmpty)
                   FTabs(
                     key: ValueKey(
-                      '${hadithStableKey(hadith)}:${sections.map((s) => s.id).join(",")}',
+                      '${hadith.recordKey}:${sections.map((s) => s.id).join(",")}',
                     ),
                     scrollable: true,
                     expands: false,
@@ -504,9 +474,7 @@ class HadithProseDetailsPane extends ConsumerWidget {
               variant: .ghost,
               mainAxisSize: MainAxisSize.min,
               child: Text(context.l10n.hadithSource),
-              onPress: () => ref.read(externalLinkLauncherProvider)(
-                Uri.https('dorar.net', '/sharh/${id.value}'),
-              ),
+              onPress: () => ref.read(externalLinkLauncherProvider)(id.webUri),
             ),
             if (entry != null)
               FButton.icon(

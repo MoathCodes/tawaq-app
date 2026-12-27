@@ -1457,7 +1457,7 @@ abstract class AppLocalizations {
   /// No description provided for @hadithShareJudgmentRequired.
   ///
   /// In en, this message translates to:
-  /// **'The source judgment stays visible for weak reports or warnings about their chain.'**
+  /// **'The ruling stays on the image unless Dorar highlights it as acceptable.'**
   String get hadithShareJudgmentRequired;
 
   /// No description provided for @hadithGradeExplanation.
@@ -4781,6 +4781,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dorar could not complete the request. Try again later.'**
   String get hadithSourceServerFailed;
+
+  /// No description provided for @hadithSourceRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Dorar refused the request. Try again later, or open Dorar in your browser.'**
+  String get hadithSourceRefused;
 
   /// No description provided for @hadithRichContentUnavailable.
   ///

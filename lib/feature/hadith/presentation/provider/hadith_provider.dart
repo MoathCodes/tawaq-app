@@ -7,7 +7,6 @@ import 'package:tawaq/feature/hadith/data/repository/hadith_repository.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
 export 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 
 part 'hadith_provider.g.dart';
@@ -33,7 +32,7 @@ DetailedHadith? selectedHadith(Ref ref) {
   final records = session.context is SavedCollection
       ? ref.watch(hadithFavoritesProvider).value
       : session.results;
-  return records?.where((r) => hadithStableKey(r) == selection.key).firstOrNull;
+  return records?.where((r) => r.recordKey == selection.key).firstOrNull;
 }
 
 /// Owns requests, committed pages and reader navigation, never durable storage.
@@ -160,24 +159,8 @@ class HadithSessionController extends _$HadithSessionController {
         metadata: response.metadata,
       );
     }
-    final f = request.filters;
     final response = await repository.searchDetailed(
-      HadithSearchParams(
-        value: request.query,
-        page: page,
-        specialist: f.specialist,
-        exclude: f.exclude.trim().isEmpty ? null : f.exclude,
-        optionalPhrases: f.optionalPhrases
-            .where((p) => p.trim().isNotEmpty)
-            .toList(),
-        sort: f.sort,
-        searchMethod: f.searchMethod,
-        types: f.types,
-        degrees: f.degrees.isEmpty ? null : f.degrees,
-        scholarIds: f.scholars.map((e) => ScholarId(e.id)).toList(),
-        bookIds: f.books.map((e) => BookId(e.id)).toList(),
-        narratorChoiceIds: f.rawi.map((e) => NarratorChoiceId(e.id)).toList(),
-      ),
+      request.filters.toSearchParams(request.query, page: page),
     );
     return HadithSearchPage(
       page: page,
@@ -200,12 +183,7 @@ class HadithSessionController extends _$HadithSessionController {
             state.committedQuery == request.query) &&
         (state.searchPage == null ||
             state.searchPage!.target == request.target);
-    final hasPhrase =
-        request.target == HadithSearchTarget.records &&
-        request.filters.optionalPhrases.any((p) => p.trim().isNotEmpty);
-    if (request.context is SearchCollection &&
-        request.query.isEmpty &&
-        !hasPhrase) {
+    if (request.context is SearchCollection && !request.hasSearch) {
       state = request.copyWith(
         searchOutcome: const AsyncData(HadithSearchPage.empty),
         readerTrail: const [],
@@ -259,8 +237,6 @@ class HadithSessionController extends _$HadithSessionController {
         page == current.page ||
         page < 1 ||
         (current.reachablePages != null && page > current.reachablePages!) ||
-        (current is HadithRecordPage &&
-            page > SearchCapabilities.detailed.pageLimit!) ||
         state.emptyNextPage == page ||
         state.context is SavedCollection ||
         state.context is TopicsCollection)
@@ -392,9 +368,7 @@ class HadithSessionController extends _$HadithSessionController {
   Future<void> selectHadith(DetailedHadith hadith) async {
     state = state.copyWith(
       readerTrail: [
-        HadithReaderEntry(
-          RecordSelection(hadithStableKey(hadith), related: hadith),
-        ),
+        HadithReaderEntry(RecordSelection(hadith.recordKey, related: hadith)),
       ],
     );
   }
@@ -409,9 +383,7 @@ class HadithSessionController extends _$HadithSessionController {
     state = state.copyWith(
       readerTrail: [
         ...state.readerTrail,
-        HadithReaderEntry(
-          RecordSelection(hadithStableKey(hadith), related: hadith),
-        ),
+        HadithReaderEntry(RecordSelection(hadith.recordKey, related: hadith)),
       ],
     );
   }
@@ -477,7 +449,7 @@ class HadithSessionController extends _$HadithSessionController {
     final results = state.results;
     if (results.isEmpty) return;
     final index = results.indexWhere(
-      (r) => hadithStableKey(r) == state.selectedHadithKey,
+      (r) => r.recordKey == state.selectedHadithKey,
     );
     await selectHadith(
       results[index < 0
@@ -494,7 +466,7 @@ class HadithSessionController extends _$HadithSessionController {
       final key = selection.key;
       final entry = ref.read(hadithFavoritesStoreProvider).value?[key];
       if (entry?.hadith != null &&
-          hadithStableKey(entry!.hadith!) == hadithStableKey(hadith)) {
+          entry!.hadith!.recordKey == hadith.recordKey) {
         await removeSavedEntry(key);
         return;
       }

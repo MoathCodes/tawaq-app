@@ -816,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithShareJudgmentRequired =>
-      'The source judgment stays visible for weak reports or warnings about their chain.';
+      'The ruling stays on the image unless Dorar highlights it as acceptable.';
 
   @override
   String get hadithGradeExplanation => 'Grade explanation';
@@ -2906,6 +2906,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get hadithSourceServerFailed =>
       'Dorar could not complete the request. Try again later.';
+
+  @override
+  String get hadithSourceRefused =>
+      'Dorar refused the request. Try again later, or open Dorar in your browser.';
 
   @override
   String get hadithRichContentUnavailable =>

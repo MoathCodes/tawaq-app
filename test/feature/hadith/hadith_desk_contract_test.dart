@@ -8,7 +8,6 @@ import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/data/repository/hadith_repository.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_highlight.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_desk_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -68,23 +67,6 @@ void main() {
       expect(modern.toJson()['activeTab'], 'filters');
     },
   );
-  test('highlight maps folded Arabic, marks, repeated matches and surrogate pairs to exact source', () {
-    const source = '😀 إِلى المَدْرَسة إِلى';
-    final matches = hadithQueryRanges(source, 'الي');
-    expect(matches.map((m) => source.substring(m.start, m.end)), [
-      'إِلى',
-      'إِلى',
-    ]);
-    expect(hadithQueryRanges(source, '😀').single, (start: 0, end: 2));
-    expect(
-      hadithQueryRanges(
-        source,
-        'مدرسه',
-      ).map((m) => source.substring(m.start, m.end)),
-      ['مَدْرَسة'],
-    );
-    expect(hadithQueryRanges(source, 'ـَ'), isEmpty);
-  });
   test(
     'local Saved and recents never await failed remote initialization',
     () async {

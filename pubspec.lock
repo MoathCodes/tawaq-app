@@ -306,19 +306,21 @@ packages:
   dorar_hadith:
     dependency: "direct main"
     description:
-      name: dorar_hadith
-      sha256: "4b40a09f2a58fd39953abc332dd13c0a56cf349608dfa6687ed5abb1d1ed1deb"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.0"
+      path: "."
+      ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      resolved-ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      url: "https://github.com/MoathCodes/dorar_hadith.git"
+    source: git
+    version: "0.8.0"
   dorar_hadith_flutter:
     dependency: "direct main"
     description:
-      name: dorar_hadith_flutter
-      sha256: "722856aabcdbf1cdd84aeb9732d694c84095ae00fe23fb4287880eadce279345"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.0"
+      path: dorar_hadith_flutter
+      ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      resolved-ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      url: "https://github.com/MoathCodes/dorar_hadith.git"
+    source: git
+    version: "0.8.0"
   drift:
     dependency: transitive
     description:

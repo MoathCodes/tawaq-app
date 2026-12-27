@@ -136,11 +136,7 @@ class _HadithPageState extends ConsumerState<HadithPage> {
     final landing =
         session.isSearchMode &&
         ((session.context as SearchCollection).home ||
-            (session.query.isEmpty &&
-                session.searchPage?.isEmpty == true &&
-                session.filters.optionalPhrases.every(
-                  (p) => p.trim().isEmpty,
-                )));
+            (!session.hasSearch && session.searchPage?.isEmpty == true));
     return FSheets(
       child: Builder(
         builder: (sheetContext) => LayoutBuilder(
