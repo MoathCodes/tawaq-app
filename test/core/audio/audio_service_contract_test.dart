@@ -10,16 +10,16 @@ import 'package:tawaq/core/audio/audio_track.dart';
 import 'fake_audio_player.dart';
 
 AudioTrack get _track => AudioTrack.asset(
-      id: 't',
-      title: 'Track',
-      assetPath: 'assets/audio/adhan/default.mp3',
-    );
+  id: 't',
+  title: 'Track',
+  assetPath: 'assets/audio/adhan/default.mp3',
+);
 
 AudioTrack get _otherTrack => AudioTrack.asset(
-      id: 't2',
-      title: 'Other',
-      assetPath: 'assets/audio/adhan/other.mp3',
-    );
+  id: 't2',
+  title: 'Other',
+  assetPath: 'assets/audio/adhan/other.mp3',
+);
 
 void main() {
   setUpAll(registerAudioServiceFallbacks);
@@ -47,21 +47,14 @@ void main() {
         var stopDone = false;
         unawaited(
           service
-              .stop(
-                fadeOut: const Duration(milliseconds: 400),
-                owner: 'adhan',
-              )
+              .stop(fadeOut: const Duration(milliseconds: 400), owner: 'adhan')
               .then((_) => stopDone = true),
         );
         fa.flushMicrotasks();
 
         // Supersede the fade-out with a new play — cancel must settle stop().
         unawaited(
-          service.play(
-            _otherTrack,
-            fadeIn: Duration.zero,
-            owner: 'adhan',
-          ),
+          service.play(_otherTrack, fadeIn: Duration.zero, owner: 'adhan'),
         );
         fa
           ..flushMicrotasks()
@@ -103,42 +96,44 @@ void main() {
       verify(handles.player.play).called(1);
     });
 
-    test('null-owner and wrong-owner stop are no-ops while adhan holds',
-        () async {
-      final handles = buildFakeAudioPlayer();
-      final service = TawaqAudioService(player: handles.player);
-      addTearDown(() async {
-        await handles.dispose();
-        await service.dispose();
-      });
+    test(
+      'null-owner and wrong-owner stop are no-ops while adhan holds',
+      () async {
+        final handles = buildFakeAudioPlayer();
+        final service = TawaqAudioService(player: handles.player);
+        addTearDown(() async {
+          await handles.dispose();
+          await service.dispose();
+        });
 
-      await service.play(
-        _track,
-        fadeIn: Duration.zero,
-        owner: kAdhanLeaseOwner,
-      );
-      expect(service.currentLeaseOwner, kAdhanLeaseOwner);
-      expect(service.hasActiveTrack, isTrue);
-      clearInteractions(handles.player);
+        await service.play(
+          _track,
+          fadeIn: Duration.zero,
+          owner: kAdhanLeaseOwner,
+        );
+        expect(service.currentLeaseOwner, kAdhanLeaseOwner);
+        expect(service.hasActiveTrack, isTrue);
+        clearInteractions(handles.player);
 
-      // Omitted owner must not impersonate the current holder.
-      await service.stop();
-      expect(service.currentLeaseOwner, kAdhanLeaseOwner);
-      expect(service.hasActiveTrack, isTrue);
-      verifyNever(handles.player.stop);
+        // Omitted owner must not impersonate the current holder.
+        await service.stop();
+        expect(service.currentLeaseOwner, kAdhanLeaseOwner);
+        expect(service.hasActiveTrack, isTrue);
+        verifyNever(handles.player.stop);
 
-      // Recitation owner must not stop an in-flight adhan.
-      await service.stop(owner: kRecitationLeaseOwner);
-      expect(service.currentLeaseOwner, kAdhanLeaseOwner);
-      expect(service.hasActiveTrack, isTrue);
-      verifyNever(handles.player.stop);
+        // Recitation owner must not stop an in-flight adhan.
+        await service.stop(owner: kRecitationLeaseOwner);
+        expect(service.currentLeaseOwner, kAdhanLeaseOwner);
+        expect(service.hasActiveTrack, isTrue);
+        verifyNever(handles.player.stop);
 
-      // force still reclaims the engine.
-      await service.stop(force: true);
-      expect(service.currentLeaseOwner, isNull);
-      expect(service.hasActiveTrack, isFalse);
-      verify(handles.player.stop).called(1);
-    });
+        // force still reclaims the engine.
+        await service.stop(force: true);
+        expect(service.currentLeaseOwner, isNull);
+        expect(service.hasActiveTrack, isFalse);
+        verify(handles.player.stop).called(1);
+      },
+    );
 
     test('gated pause/resume reject omitted owner', () async {
       final handles = buildFakeAudioPlayer();
@@ -188,9 +183,8 @@ void main() {
       expect(service.hasActiveTrack, isTrue);
       // Prior session was unloaded via steal before the new open.
       verify(handles.player.stop).called(greaterThanOrEqualTo(1));
-      verify(
-        () => handles.player.open(any(), play: any(named: 'play')),
-      ).called(greaterThanOrEqualTo(2));
+      verify(() => handles.player.open(any(), play: any(named: 'play')))
+          .called(greaterThanOrEqualTo(2));
     });
 
     test('watchdog clears the engine after force-release', () {

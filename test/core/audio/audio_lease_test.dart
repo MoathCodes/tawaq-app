@@ -30,22 +30,24 @@ void main() {
       expect(registry.currentOwner, isNull);
     });
 
-    test('waiter queue does not miss a release that races the wait loop',
-        () async {
-      final registry = AudioLeaseRegistry();
-      addTearDown(registry.dispose);
+    test(
+      'waiter queue does not miss a release that races the wait loop',
+      () async {
+        final registry = AudioLeaseRegistry();
+        addTearDown(registry.dispose);
 
-      final lease1 = await registry.acquire(owner: 'recitation');
+        final lease1 = await registry.acquire(owner: 'recitation');
 
-      // Schedule release in the same event-loop turn as the contended acquire
-      // starts waiting — the old broadcast `.first` pattern could miss this.
-      final f2 = registry.acquire(owner: 'adhan');
-      lease1.release();
+        // Schedule release in the same event-loop turn as the contended acquire
+        // starts waiting — the old broadcast `.first` pattern could miss this.
+        final f2 = registry.acquire(owner: 'adhan');
+        lease1.release();
 
-      final lease2 = await f2.timeout(const Duration(seconds: 2));
-      expect(registry.currentOwner, 'adhan');
-      lease2.release();
-    });
+        final lease2 = await f2.timeout(const Duration(seconds: 2));
+        expect(registry.currentOwner, 'adhan');
+        lease2.release();
+      },
+    );
 
     test('force acquire steals from another owner without waiting', () async {
       final registry = AudioLeaseRegistry();
@@ -54,30 +56,31 @@ void main() {
       await registry.acquire(owner: 'recitation');
       expect(registry.currentOwner, 'recitation');
 
-      final adhanLease =
-          await registry.acquire(owner: 'adhan', force: true);
+      final adhanLease = await registry.acquire(owner: 'adhan', force: true);
       expect(registry.currentOwner, 'adhan');
 
       adhanLease.release();
       expect(registry.currentOwner, isNull);
     });
 
-    test('same-owner acquire renews one token; stale release is a no-op',
-        () async {
-      final registry = AudioLeaseRegistry();
-      addTearDown(registry.dispose);
+    test(
+      'same-owner acquire renews one token; stale release is a no-op',
+      () async {
+        final registry = AudioLeaseRegistry();
+        addTearDown(registry.dispose);
 
-      final stale = await registry.acquire(owner: 'recitation');
-      final current = await registry.acquire(owner: 'recitation');
-      expect(registry.currentOwner, 'recitation');
+        final stale = await registry.acquire(owner: 'recitation');
+        final current = await registry.acquire(owner: 'recitation');
+        expect(registry.currentOwner, 'recitation');
 
-      // Stale token must not clear the renewed hold.
-      stale.release();
-      expect(registry.currentOwner, 'recitation');
+        // Stale token must not clear the renewed hold.
+        stale.release();
+        expect(registry.currentOwner, 'recitation');
 
-      current.release();
-      expect(registry.currentOwner, isNull);
-    });
+        current.release();
+        expect(registry.currentOwner, isNull);
+      },
+    );
 
     test('same-owner reentrancy does not shorten the watchdog', () {
       FakeAsync().run((fa) {
@@ -188,31 +191,31 @@ void main() {
       });
     });
 
-    test('dispose during contended acquire throws rather than deadlocks',
-        () async {
-      final registry = AudioLeaseRegistry();
+    test(
+      'dispose during contended acquire throws rather than deadlocks',
+      () async {
+        final registry = AudioLeaseRegistry();
 
-      await registry.acquire(owner: 'recitation');
-      // A second acquire for a different owner blocks on the waiter queue.
-      Object? thrown;
-      // On rejection we need a placeholder lease matching the return type;
-      // produce one from a throwaway registry so the test never depends on
-      // the private AudioLease._ constructor.
-      final placeholder = AudioLeaseRegistry().acquire(owner: 'adhan');
-      final f2 = registry.acquire(owner: 'adhan').catchError(
-        (Object e) {
+        await registry.acquire(owner: 'recitation');
+        // A second acquire for a different owner blocks on the waiter queue.
+        Object? thrown;
+        // On rejection we need a placeholder lease matching the return type;
+        // produce one from a throwaway registry so the test never depends on
+        // the private AudioLease._ constructor.
+        final placeholder = AudioLeaseRegistry().acquire(owner: 'adhan');
+        final f2 = registry.acquire(owner: 'adhan').catchError((Object e) {
           thrown = e;
           return placeholder;
-        },
-      );
+        });
 
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(thrown, isNull); // still blocked
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(thrown, isNull); // still blocked
 
-      // Disposing mid-wait must not deadlock: the blocked acquire rejects.
-      await registry.dispose();
-      await f2;
-      expect(thrown, isA<StateError>());
-    });
+        // Disposing mid-wait must not deadlock: the blocked acquire rejects.
+        await registry.dispose();
+        await f2;
+        expect(thrown, isA<StateError>());
+      },
+    );
   });
 }

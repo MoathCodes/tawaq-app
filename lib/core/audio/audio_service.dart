@@ -116,9 +116,7 @@ class TawaqAudioService {
     unawaited(_player.setAudioClientName('Tawaq'));
     unawaited(_player.setDemuxer(_demuxerSettings));
     unawaited(_player.setNetworkTimeout(_networkTimeout));
-    // A failed track is reported here and retried by its owner. The player
-    // must not bring it back by itself afterwards.
-    unawaited(_player.setNetworkRecovery(NetworkRecovery.off));
+    unawaited(_reportNetworkErrorsAtOnce());
     _subscriptions.addAll([
       // State is emitted only on real lifecycle transitions. Position/duration
       // ticks are intentionally NOT bridged here — UI that needs them watches
@@ -1037,6 +1035,20 @@ class TawaqAudioService {
       _leases.releaseCurrent();
       _leaseOwnerController.add(null);
     }
+  }
+
+  /// A failed track is reported here and retried by its owner, so the player
+  /// must not bring it back by itself. Switching its recovery off adds an
+  /// FFmpeg option that retries every read first, which hides a lost
+  /// connection for almost a minute, so that option is taken out again.
+  Future<void> _reportNetworkErrorsAtOnce() async {
+    await _player.setNetworkRecovery(NetworkRecovery.off);
+    await _player.sendRawCommand([
+      'change-list',
+      'stream-lavf-o',
+      'remove',
+      'reconnect_on_network_error',
+    ]);
   }
 
   /// Watchdog path: clear engine state after the registry already released.

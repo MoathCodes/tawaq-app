@@ -53,11 +53,10 @@ void main() {
 
     test('openAndSeekTo clears A-B loop before load', () async {
       final handles = buildFakeAudioPlayer();
-      when(() => handles.player.open(any(), play: any(named: 'play'))).thenAnswer(
-        (_) async {
-          handles.seekCompleted.add(null);
-        },
-      );
+      when(() => handles.player.open(any(), play: any(named: 'play')))
+          .thenAnswer((_) async {
+            handles.seekCompleted.add(null);
+          });
       final service = TawaqAudioService(player: handles.player);
       addTearDown(() async {
         await handles.dispose();

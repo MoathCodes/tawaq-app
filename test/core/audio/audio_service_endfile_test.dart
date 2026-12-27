@@ -18,6 +18,26 @@ void main() {
   setUpAll(registerAudioServiceFallbacks);
 
   group('audio_service endFile + buffering', () {
+    test('a lost connection is reported without hidden retries', () async {
+      final handles = buildFakeAudioPlayer();
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await pumpEventQueue();
+
+      verifyInOrder([
+        () => handles.player.setNetworkRecovery(NetworkRecovery.off),
+        () => handles.player.sendRawCommand([
+          'change-list',
+          'stream-lavf-o',
+          'remove',
+          'reconnect_on_network_error',
+        ]),
+      ]);
+    });
+
     test('natural eof emits PlaybackCompleted without stop', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(

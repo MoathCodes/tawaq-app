@@ -122,6 +122,7 @@ FakeAudioStreamHandles buildFakeAudioPlayer({
   when(() => player.setDemuxer(any())).thenAnswer(noopAsync);
   when(() => player.setNetworkTimeout(any())).thenAnswer(noopAsync);
   when(() => player.setNetworkRecovery(any())).thenAnswer(noopAsync);
+  when(() => player.sendRawCommand(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopA(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopB(any())).thenAnswer(noopAsync);
   when(() => player.setAbLoopCount(any())).thenAnswer(noopAsync);
