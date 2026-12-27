@@ -1,8 +1,8 @@
 import 'dart:convert';
 
+import 'package:adhan_dart/adhan_dart.dart';
 import 'package:intl/intl.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
-import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 
 const _crlf = '\r\n';
@@ -118,7 +118,7 @@ String prayerCalendarIcs({
     'X-WR-CALNAME:${_icsText(title)}',
   ];
   for (final day in days) {
-    for (final prayer in kObligatoryPrayers) {
+    for (final prayer in Prayer.obligatoryPrayers) {
       final time = day.timeOf(prayer);
       if (time == null) continue;
       lines.addAll([

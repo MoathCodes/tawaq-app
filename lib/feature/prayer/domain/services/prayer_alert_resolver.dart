@@ -133,15 +133,15 @@ List<PrayerAlertTarget> scheduledPrayerAlertTargets({
     ),
   ]) {
     final prayerDayKey = completionDayKey(times.date, location);
-    for (var i = 0; i < obligatoryAlertPrayers.length; i++) {
-      final prayer = obligatoryAlertPrayers[i];
+    for (var i = 0; i < Prayer.obligatoryPrayers.length; i++) {
+      final prayer = Prayer.obligatoryPrayers[i];
       final scheduled = times.getTimesForPrayer(prayer, location);
       addAdhanAndIqamah(
         prayer: prayer,
         prayerDayKey: prayerDayKey,
         scheduled: scheduled,
-        nextAdhan: i + 1 < obligatoryAlertPrayers.length
-            ? times.getTimesForPrayer(obligatoryAlertPrayers[i + 1], location)
+        nextAdhan: i + 1 < Prayer.obligatoryPrayers.length
+            ? times.getTimesForPrayer(Prayer.obligatoryPrayers[i + 1], location)
             : nextFajr,
       );
     }

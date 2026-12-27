@@ -1,3 +1,4 @@
+import 'package:adhan_dart/adhan_dart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
@@ -140,7 +141,7 @@ class PrayerAnalysisSectionNotifier extends _$PrayerAnalysisSectionNotifier {
     Location location,
   ) {
     final statuses = mapPrayerStatuses(completions, location, dayKey);
-    return kObligatoryPrayers.every((prayer) {
+    return Prayer.obligatoryPrayers.every((prayer) {
       final status = statuses[prayer] ?? CompletionStatus.none;
       return status != CompletionStatus.none &&
           status != CompletionStatus.missed;

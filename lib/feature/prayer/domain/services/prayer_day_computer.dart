@@ -23,10 +23,16 @@ PrayerTimes computePrayerTimesForAnchor({
   Logger? log,
 }) {
   var times = PrayerTimes(
-    // adhan_dart reaches the neighbouring days by adding 24 hours. From noon
-    // that always lands on the next or previous calendar day, including around
-    // the 23 and 25 hour days of a clock change. From midnight it does not.
-    date: DateTime(anchor.year, anchor.month, anchor.day, 12),
+    // Noon where the prayers are, not on this computer: the day key of a
+    // schedule is read from this instant in the prayer timezone, and noon
+    // exists on every calendar day.
+    date: TZDateTime(
+      inputs.location,
+      anchor.year,
+      anchor.month,
+      anchor.day,
+      12,
+    ),
     coordinates: inputs.coordinates,
     calculationMethod: inputs.method,
     roundToMinutes: kPrayerTimesRoundToMinutes,
