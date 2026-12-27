@@ -169,6 +169,7 @@ void main() {
             children: [
               const Text('reading'),
               const NonSelectable(child: Text('control')),
+              const OwnContextMenu(child: Text('card with a menu')),
               FButton(onPress: _ignore, child: Text('button')),
             ],
           ),
@@ -187,7 +188,7 @@ void main() {
     await rightClick('reading');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    for (final control in ['control', 'button']) {
+    for (final control in ['control', 'card with a menu', 'button']) {
       await rightClick(control);
       expect(find.byType(TextMenu), findsNothing, reason: control);
     }

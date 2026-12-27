@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart'
         BoxHitTestResult,
         ClearSelectionEvent,
         RenderBox,
+        RenderMetaData,
         RenderParagraph,
         Selectable,
         SelectedContent;
@@ -174,6 +175,20 @@ class NonSelectable extends StatelessWidget {
   }
 }
 
+/// Marks a subtree that opens a right-click menu of its own, so the text menu
+/// does not open on top of it.
+class OwnContextMenu extends StatelessWidget {
+  /// Creates the marker around [child].
+  const new({required this.child, super.key});
+
+  /// The subtree inside the menu's region.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      MetaData(metaData: OwnContextMenu, child: child);
+}
+
 /// Keeps clipboard paragraph boundaries inside a shared selection region.
 /// Place around logical reading blocks, inside any surrounding scroll view.
 class DesktopSelectionDocument extends StatefulWidget {
@@ -271,10 +286,14 @@ class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
       hit,
       position: event.localPosition,
     );
-    _pressedText = hit.path
-        .map((entry) => entry.target)
-        .whereType<RenderParagraph>()
-        .any((paragraph) => paragraph.registrar != null);
+    final targets = hit.path.map((entry) => entry.target);
+    _pressedText =
+        targets.whereType<RenderParagraph>().any(
+          (paragraph) => paragraph.registrar != null,
+        ) &&
+        !targets.whereType<RenderMetaData>().any(
+          (marker) => marker.metaData == OwnContextMenu,
+        );
   }
 
   @override

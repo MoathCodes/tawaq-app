@@ -11,6 +11,7 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/context_menu_action.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -312,9 +313,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                           expandedContentId.value == dua.contentId;
 
                       return FContextMenu(
-                        // An open card has the text menu, and buttons for the
-                        // rest.
-                        secondaryPress: isExpanded ? false : null,
                         menuBuilder: (context, menuController, _) => [
                           FItemGroup(
                             children: [
@@ -362,23 +360,25 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                             ],
                           ),
                         ],
-                        child: FortressDuaPreviewCard(
-                          key: ValueKey(dua.contentId),
-                          index: index,
-                          dua: dua,
-                          isExpanded: isExpanded,
-                          actions: dua.isOwn
-                              ? OwnDhikrActions(
-                                  id: dua.contentId,
-                                  index: index,
-                                  total: duas.length,
-                                )
-                              : null,
-                          onToggleExpanded: () {
-                            expandedContentId.value = isExpanded
-                                ? null
-                                : dua.contentId;
-                          },
+                        child: OwnContextMenu(
+                          child: FortressDuaPreviewCard(
+                            key: ValueKey(dua.contentId),
+                            index: index,
+                            dua: dua,
+                            isExpanded: isExpanded,
+                            actions: dua.isOwn
+                                ? OwnDhikrActions(
+                                    id: dua.contentId,
+                                    index: index,
+                                    total: duas.length,
+                                  )
+                                : null,
+                            onToggleExpanded: () {
+                              expandedContentId.value = isExpanded
+                                  ? null
+                                  : dua.contentId;
+                            },
+                          ),
                         ),
                       );
                     }),
