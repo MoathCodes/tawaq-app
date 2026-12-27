@@ -78,12 +78,16 @@ class QuranReadingShortcuts extends HookConsumerWidget {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;
-        final rootFocused = primary == FocusManager.instance.rootScope;
         // Desktop focus can fall back to the root after traversal or an
-        // overlay closes. This current route still owns the reading keys.
-        if (!focus.hasFocus && !rootFocused) return KeyEventResult.ignored;
+        // overlay closes, and to the route after a search result is chosen.
+        // This current route still owns the reading keys.
+        final nothingFocused =
+            primary == FocusManager.instance.rootScope ||
+            primary == focus.enclosingScope;
+        if (!focus.hasFocus && !nothingFocused) return KeyEventResult.ignored;
         // Portal controls have their own scope and arrow-key navigation.
-        if (!rootFocused && primary?.enclosingScope != focus.enclosingScope) {
+        if (!nothingFocused &&
+            primary?.enclosingScope != focus.enclosingScope) {
           return KeyEventResult.ignored;
         }
         final editable = primary?.context

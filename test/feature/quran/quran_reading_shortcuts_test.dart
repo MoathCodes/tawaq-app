@@ -109,6 +109,20 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     verify(() => controller.nextPage(animate: true)).called(1);
   });
+  testWidgets('choosing a search result gives the keys back', (tester) async {
+    final search = FocusNode();
+    addTearDown(search.dispose);
+    await tester.pumpWidget(host(TextField(focusNode: search)));
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    verifyNever(() => controller.nextPage(animate: true));
+    // What the search box does once the result is open.
+    search.unfocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    verify(() => controller.nextPage(animate: true)).called(1);
+  });
   testWidgets('Escape closes what floats over the reader', (tester) async {
     var closed = 0;
     await tester.pumpWidget(host(const SizedBox(), onEscape: () => closed++));
