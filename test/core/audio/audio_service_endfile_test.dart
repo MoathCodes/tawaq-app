@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
@@ -17,11 +18,33 @@ void main() {
   setUpAll(registerAudioServiceFallbacks);
 
   group('audio_service endFile + buffering', () {
+    test('a lost connection is reported without hidden retries', () async {
+      final handles = buildFakeAudioPlayer();
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+      await pumpEventQueue();
+
+      verifyInOrder([
+        () => handles.player.setNetworkRecovery(NetworkRecovery.off),
+        () => handles.player.sendRawCommand([
+          'change-list',
+          'stream-lavf-o',
+          'remove',
+          'reconnect_on_network_error',
+        ]),
+      ]);
+    });
+
     test('natural eof emits PlaybackCompleted without stop', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -35,9 +58,11 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          position: Duration(minutes: 2),
-          duration: Duration(minutes: 2),
-          completed: true,
+          playback: mpv.PlaybackState(
+            position: Duration(minutes: 2),
+            duration: Duration(minutes: 2),
+            completed: true,
+          ),
         ),
       );
       handles.endFile.add(
@@ -52,8 +77,10 @@ void main() {
     test('network-drop eof emits PlaybackError', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 3),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 3),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -67,9 +94,11 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          playWhenReady: true,
-          position: Duration(seconds: 10),
-          duration: Duration(minutes: 3),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            position: Duration(seconds: 10),
+            duration: Duration(minutes: 3),
+          ),
         ),
       );
       handles.endFile.add(
@@ -87,9 +116,11 @@ void main() {
     test('a stream that stops early at keep-open eof is an error', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          position: Duration(seconds: 10),
-          duration: Duration(minutes: 3),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            position: Duration(seconds: 10),
+            duration: Duration(minutes: 3),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -106,7 +137,9 @@ void main() {
 
     test('a speaker that cannot be opened is an error', () async {
       final handles = buildFakeAudioPlayer(
-        initialState: const PlayerState(playWhenReady: true),
+        initialState: const PlayerState(
+          playback: mpv.PlaybackState(playWhenReady: true),
+        ),
       );
       final service = TawaqAudioService(player: handles.player);
       addTearDown(() async {
@@ -123,7 +156,9 @@ void main() {
 
     test('an error line in the mpv log does not end playback', () async {
       final handles = buildFakeAudioPlayer(
-        initialState: const PlayerState(playWhenReady: true),
+        initialState: const PlayerState(
+          playback: mpv.PlaybackState(playWhenReady: true),
+        ),
       );
       final service = TawaqAudioService(player: handles.player);
       addTearDown(() async {
@@ -133,7 +168,7 @@ void main() {
       await service.play(_track, fadeIn: Duration.zero, owner: 'test');
 
       handles.error.add(
-        const MpvLogError(
+        const LogError(
           prefix: 'ffmpeg',
           level: LogLevel.error,
           text: 'Header missing',
@@ -144,47 +179,56 @@ void main() {
       expect(service.hasActiveTrack, isTrue);
     });
 
-    test('file:// eof with inflated duration emits PlaybackCompleted', () async {
-      final fileTrack = AudioTrack.network(
-        id: 'cached',
-        title: 'Cached',
-        url: 'file:///tmp/surah.mp3',
-      );
-      final handles = buildFakeAudioPlayer(
-        initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 10),
-        ),
-      );
-      final service = TawaqAudioService(player: handles.player);
-      addTearDown(() async {
-        await handles.dispose();
-        await service.dispose();
-      });
+    test(
+      'file:// eof with inflated duration emits PlaybackCompleted',
+      () async {
+        final fileTrack = AudioTrack.network(
+          id: 'cached',
+          title: 'Cached',
+          url: 'file:///tmp/surah.mp3',
+        );
+        final handles = buildFakeAudioPlayer(
+          initialState: const PlayerState(
+            playback: mpv.PlaybackState(
+              playWhenReady: true,
+              duration: Duration(minutes: 10),
+            ),
+          ),
+        );
+        final service = TawaqAudioService(player: handles.player);
+        addTearDown(() async {
+          await handles.dispose();
+          await service.dispose();
+        });
 
-      await service.play(fileTrack, fadeIn: Duration.zero, owner: 'test');
+        await service.play(fileTrack, fadeIn: Duration.zero, owner: 'test');
 
-      setFakePlayerState(
-        handles.player,
-        const PlayerState(
-          position: Duration(minutes: 8),
-          duration: Duration(minutes: 10),
-          completed: true,
-        ),
-      );
-      handles.endFile.add(
-        const MpvFileEndedEvent(reason: MpvEndFileReason.eof, error: 0),
-      );
+        setFakePlayerState(
+          handles.player,
+          const PlayerState(
+            playback: mpv.PlaybackState(
+              position: Duration(minutes: 8),
+              duration: Duration(minutes: 10),
+              completed: true,
+            ),
+          ),
+        );
+        handles.endFile.add(
+          const MpvFileEndedEvent(reason: MpvEndFileReason.eof, error: 0),
+        );
 
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(service.state, isA<PlaybackCompleted>());
-    });
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(service.state, isA<PlaybackCompleted>());
+      },
+    );
 
     test('network eof near reported end emits PlaybackCompleted', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 3),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 3),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -198,9 +242,11 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          position: Duration(minutes: 2, seconds: 50),
-          duration: Duration(minutes: 3),
-          completed: true,
+          playback: mpv.PlaybackState(
+            position: Duration(minutes: 2, seconds: 50),
+            duration: Duration(minutes: 3),
+            completed: true,
+          ),
         ),
       );
       handles.endFile.add(
@@ -214,8 +260,10 @@ void main() {
     test('endFile.stop does not emit PlaybackError', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -239,8 +287,10 @@ void main() {
     test('endFile.redirect does not emit PlaybackError', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -264,8 +314,10 @@ void main() {
     test('endFile.error emits PlaybackError', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -291,8 +343,10 @@ void main() {
     test('mid-playback stall emits PlaybackBuffering', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -306,9 +360,11 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          playWhenReady: true,
-          position: Duration(seconds: 30),
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            position: Duration(seconds: 30),
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       handles.buffering.add(true);

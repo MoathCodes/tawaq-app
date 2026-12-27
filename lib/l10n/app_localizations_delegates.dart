@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
-/// App and Forui translations with standalone Material/Cupertino delegates.
+/// The app's, Forui's and the standalone Material and Cupertino translations.
 ///
-/// Flutter 3.47 gen-l10n still emits legacy framework delegates. Keep generated
-/// translations intact and use this list for Material UI app and test hosts.
+/// Use this instead of the generated list, which has neither Forui's
+/// translations nor the digits of the language.
 const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   _AppLocalizationsDelegate(),
   FLocalizations.delegate,

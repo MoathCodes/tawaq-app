@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:mpv_audio_kit/mpv_audio_kit.dart';
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
+import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
@@ -27,57 +28,69 @@ void main() {
   setUpAll(registerAudioServiceFallbacks);
 
   group('adhan media session identity', () {
-    test('play publishes appName and desktopEntry on first setMediaSession',
-        () async {
-      final handles = buildFakeAudioPlayer();
-      final service = TawaqAudioService(player: handles.player);
-      addTearDown(() async {
-        await handles.dispose();
-        await service.dispose();
-      });
+    test(
+      'play publishes appName and desktopEntry on first setMediaSession',
+      () async {
+        final handles = buildFakeAudioPlayer();
+        final service = TawaqAudioService(player: handles.player);
+        addTearDown(() async {
+          await handles.dispose();
+          await service.dispose();
+        });
 
-      await service.acquire(owner: 'adhan');
-      await service.play(_track, fadeIn: Duration.zero, owner: 'adhan');
+        await service.acquire(owner: 'adhan');
+        await service.play(_track, fadeIn: Duration.zero, owner: 'adhan');
 
-      final captured = verify(
-        () => handles.player.setMediaSession(captureAny()),
-      ).captured.first as MediaSession;
+        final captured =
+            verify(() => handles.player.setMediaSession(captureAny()))
+                    .captured
+                    .first
+                as MediaSession;
 
-      expect(captured.appName, kMediaSessionAppName);
-      expect(captured.desktopEntry, kMediaSessionDesktopEntry);
-      expect(captured.title, 'Embedded Title');
-      expect(captured.artist, 'Embedded Artist');
-    });
+        expect(captured.appName, kMediaSessionAppName);
+        expect(captured.desktopEntry, kMediaSessionDesktopEntry);
+        expect(captured.title, 'Embedded Title');
+        expect(captured.artist, 'Embedded Artist');
+      },
+    );
   });
 
   group('publishMediaSession', () {
-    test('publishes caller metadata with desktop entry and no auto nav', () async {
-      final handles = buildFakeAudioPlayer(
-        initialState: const PlayerState(
-          duration: Duration(minutes: 3),
-        ),
-      );
-      final service = TawaqAudioService(player: handles.player);
-      addTearDown(() async {
-        await handles.dispose();
-        await service.dispose();
-      });
+    test(
+      'publishes caller metadata with desktop entry and no auto nav',
+      () async {
+        final handles = buildFakeAudioPlayer(
+          initialState: const PlayerState(
+            playback: mpv.PlaybackState(duration: Duration(minutes: 3)),
+          ),
+        );
+        final service = TawaqAudioService(player: handles.player);
+        addTearDown(() async {
+          await handles.dispose();
+          await service.dispose();
+        });
 
-      await service.publishMediaSession(_metadata);
+        await service.publishMediaSession(_metadata);
 
-      final captured = verify(
-        () => handles.player.setMediaSession(captureAny()),
-      ).captured.single as MediaSession;
+        final captured =
+            verify(() => handles.player.setMediaSession(captureAny()))
+                    .captured
+                    .single
+                as MediaSession;
 
-      expect(captured.title, 'Al-Fatiha');
-      expect(captured.artist, 'Mishary Alafasy');
-      expect(captured.album, 'Audio by mp3quran.net');
-      expect(captured.appName, 'Tawaq');
-      expect(captured.desktopEntry, kMediaSessionDesktopEntry);
-      expect(captured.autoApplyPlaylistNavigation, isFalse);
-      expect(captured.duration, const Duration(minutes: 3));
-      expect(captured.artwork.toString(), startsWith('MediaSessionArtwork.custom'));
-    });
+        expect(captured.title, 'Al-Fatiha');
+        expect(captured.artist, 'Mishary Alafasy');
+        expect(captured.album, 'Audio by mp3quran.net');
+        expect(captured.appName, 'Tawaq');
+        expect(captured.desktopEntry, kMediaSessionDesktopEntry);
+        expect(captured.autoApplyPlaylistNavigation, isFalse);
+        expect(captured.duration, const Duration(minutes: 3));
+        expect(
+          captured.artwork.toString(),
+          startsWith('MediaSessionArtwork.custom'),
+        );
+      },
+    );
 
     test('play uses published metadata instead of file tags', () async {
       final handles = buildFakeAudioPlayer();
@@ -91,9 +104,11 @@ void main() {
       await service.publishMediaSession(_metadata);
       await service.play(_track, fadeIn: Duration.zero, owner: 'recitation');
 
-      final captured = verify(
-        () => handles.player.setMediaSession(captureAny()),
-      ).captured.last as MediaSession;
+      final captured =
+          verify(() => handles.player.setMediaSession(captureAny()))
+                  .captured
+                  .last
+              as MediaSession;
 
       expect(captured.title, 'Al-Fatiha');
       expect(captured.artist, 'Mishary Alafasy');
@@ -108,7 +123,7 @@ void main() {
       );
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          mediaSession: initialSession,
+          settings: PlayerSettings(mediaSession: initialSession),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -124,16 +139,18 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          mediaSession: initialSession,
-          duration: Duration(minutes: 4),
+          settings: PlayerSettings(mediaSession: initialSession),
+          playback: mpv.PlaybackState(duration: Duration(minutes: 4)),
         ),
       );
       handles.duration.add(const Duration(minutes: 4));
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      final captured = verify(
-        () => handles.player.setMediaSession(captureAny()),
-      ).captured.last as MediaSession;
+      final captured =
+          verify(() => handles.player.setMediaSession(captureAny()))
+                  .captured
+                  .last
+              as MediaSession;
 
       expect(captured.duration, const Duration(minutes: 4));
     });
@@ -194,8 +211,10 @@ void main() {
     test('completed stream emits PlaybackCompleted without stop', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -213,9 +232,11 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          completed: true,
-          duration: Duration(minutes: 2),
-          position: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            completed: true,
+            duration: Duration(minutes: 2),
+            position: Duration(minutes: 2),
+          ),
         ),
       );
       handles.completed.add(true);
@@ -231,8 +252,10 @@ void main() {
     test('playWhenReady stream updates paused state', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          playWhenReady: true,
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            playWhenReady: true,
+            duration: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -248,7 +271,7 @@ void main() {
       setFakePlayerState(
         handles.player,
         const PlayerState(
-          duration: Duration(minutes: 2),
+          playback: mpv.PlaybackState(duration: Duration(minutes: 2)),
         ),
       );
       handles.playWhenReady.add(false);
@@ -261,8 +284,10 @@ void main() {
     test('pauseAtEof keeps track loaded', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          duration: Duration(minutes: 2),
-          position: Duration(minutes: 2),
+          playback: mpv.PlaybackState(
+            duration: Duration(minutes: 2),
+            position: Duration(minutes: 2),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);
@@ -282,8 +307,10 @@ void main() {
     test('a seek after pauseAtEof leaves the end', () async {
       final handles = buildFakeAudioPlayer(
         initialState: const PlayerState(
-          duration: Duration(minutes: 2),
-          position: Duration(minutes: 1),
+          playback: mpv.PlaybackState(
+            duration: Duration(minutes: 2),
+            position: Duration(minutes: 1),
+          ),
         ),
       );
       final service = TawaqAudioService(player: handles.player);

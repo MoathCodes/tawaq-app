@@ -1,7 +1,7 @@
 # Flutter and dependency upgrade
 
-Tawaq uses Flutter 3.47.5 with its bundled Dart 3.13.4, Forui 0.27.3,
-and the latest mutually compatible hosted dependencies as of September 30, 2026.
+Tawaq uses Flutter 3.50.4 with its bundled Dart 3.14.4, Forui 0.28.1,
+and the latest mutually compatible hosted dependencies as of December 27, 2026.
 
 ## Compatibility
 
@@ -15,13 +15,23 @@ and the latest mutually compatible hosted dependencies as of September 30, 2026.
 - Regenerated Dorar models follow its existing generator configuration. Religious
   content, database schemas, and settings decoding were not edited.
 
-## Updates held by upstream constraints
+## Updates held back
 
-`free_map` 2.5.0 requires package_info_plus 8.3.1. Geolocator 14.1.1 requires
-geolocator_linux 0.2.6, which requires package_info_plus 10. These cannot share
-one dependency graph, so package_info_plus remains 8.3.1 and geolocator 14.0.2.
-No dependency overrides are used. `pub-outdated.txt` records the remaining
-transitive constraints; all direct development dependencies are current.
+- `window_manager` 0.5.2, `screen_retriever` 0.2.2 and `launch_at_startup` 0.5.1:
+  newer versions replace their native code with `package:nativeapi`. It registers
+  an app at login only from macOS 13, while Tawaq supports macOS 12. It also needs
+  a trial on Windows and macOS, and a new way to test that a closed window gets
+  no more calls.
+- `geolocator` 14.0.2 and `package_info_plus` 9.0.1: newer versions need `win32` 6,
+  which other packages do not accept yet.
+
+No dependency overrides are used. `pub-outdated.txt` lists the rest.
+
+## Audio player 0.4.8 to 0.9.6
+
+- The player can now bring back a stream by itself after the network drops.
+  Tawaq turns this off: it already reports the failure and offers a retry.
+- Server certificates are now checked.
 
 ## Generation
 
@@ -37,7 +47,7 @@ fvm exec bash tool/codegen.sh
 ## Validation
 
 App analysis passes with no errors or warnings; nonfatal lint information remains.
-All 1,068 app tests and the adhan_dart, dorar_hadith, dorar_hadith_flutter,
+All app tests and the adhan_dart, dorar_hadith, dorar_hadith_flutter,
 hisn_elmoslem, and mushaf_reader suites pass. Local package analysis passes;
 desktop_tray has no analyzer diagnostics. Linux debug app compilation passes.
 
@@ -51,6 +61,6 @@ Android, iOS, macOS, Windows, and release builds were not run on this Linux host
 ## Sources
 
 - [Flutter releases](https://docs.flutter.dev/install/archive)
-- [Forui 0.27.3](https://pub.dev/packages/forui/versions/0.27.3)
+- [Forui 0.28.1](https://pub.dev/packages/forui/versions/0.28.1)
 - [Standalone Material migration](https://pub.dev/packages/material_ui)
 - [desktop_tray](https://pub.dev/packages/desktop_tray/changelog)

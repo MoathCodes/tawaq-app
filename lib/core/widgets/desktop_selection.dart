@@ -328,7 +328,7 @@ class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
   );
 }
 
-// Flutter 3.47's vertical selection action casts EditableText's caret action to
+// Flutter's vertical selection action casts EditableText's caret action to
 // a concrete intent type. Forward through the common caret type so input keys
 // reach the editable action, while reading keys retain the region's behavior.
 class _CaretSelectionAction extends Action<DirectionalCaretMovementIntent> {
