@@ -65,11 +65,11 @@ dependencies:
   lat_lng_to_timezone: ^0.2.0
   material_ui: ^1.5.0
   logger: ^2.8.0
-  # Pinned to the 0.4.0 commit until it is on pub.dev. Then it is ^0.4.0.
+  # Pinned to the 0.4.1 commit until it is on pub.dev. Then it is ^0.4.1.
   mushaf_reader:
     git:
       url: https://github.com/MoathCodes/mushaf_reader.git
-      ref: d027bf9bbfbc46bfb43143eea4003e8b024997a1
+      ref: 3ba66723ef6225a0b4fe5efaed85832c7598ccd7
   riverpod_annotation: ^4.0.7
   skeletonizer: ^3.0.0
   sqlite3: ^3.6.0

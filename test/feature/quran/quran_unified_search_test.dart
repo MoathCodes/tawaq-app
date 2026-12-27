@@ -25,7 +25,6 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/selectors/juz_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study_mode_layout.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -344,20 +343,20 @@ void main() {
     },
     semanticsEnabled: false,
   );
-  testWidgets(
-    'with two pages the juz on the second page is the current one',
-    (tester) async {
-      emptyPages();
-      controller.pagesPerViewport = 2;
-      await mount(tester, const JuzSelector());
-      controller.jumpToPage(22);
-      await tester.pumpAndSettle();
-      expect(controller.currentPages, (21, 22));
-      expect(find.textContaining('Juz 2'), findsOneWidget);
-      expect(find.textContaining('Juz 1'), findsNothing);
-    },
-    semanticsEnabled: false,
-  );
+  test('with two pages the second one says which juz is open', () async {
+    emptyPages();
+    controller
+      ..pagesPerViewport = 2
+      ..jumpToPage(22);
+    await controller.loadCurrentPageInfo();
+    expect(controller.currentPages, (21, 22));
+    expect(controller.lastPageInfo?.juzNumber, 2);
+    controller
+      ..pagesPerViewport = 1
+      ..jumpToPage(21);
+    await controller.loadCurrentPageInfo();
+    expect(controller.lastPageInfo?.juzNumber, 1);
+  });
   testWidgets(
     'no page shows before the saved page is known',
     (tester) async {

@@ -23,14 +23,6 @@ abstract final class QuranSemantics {
   static String surahFieldName(AppLocalizations l10n) =>
       fieldNameFromTemplate(l10n.surahNameDefault(1));
 
-  /// Localized "Juz" field name (without number).
-  static String juzFieldName(AppLocalizations l10n) =>
-      fieldNameFromTemplate(l10n.juzLabel(1));
-
-  /// Localized "Hizb" field name (without number).
-  static String hizbFieldName(AppLocalizations l10n) =>
-      fieldNameFromTemplate(l10n.hizbLabel(1));
-
   /// Marks [child] as a page/section heading.
   static Widget sectionHeader({
     required String label,
