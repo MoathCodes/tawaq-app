@@ -44,6 +44,8 @@ Widget _window({
   ),
 );
 
+void _ignore() {}
+
 void main() {
   testWidgets('a tip over the top of the page is above the title bar', (
     tester,
@@ -162,11 +164,12 @@ void main() {
   testWidgets('right-clicking a control opens no text menu', (tester) async {
     await tester.pumpWidget(
       _window(
-        page: const DesktopSelectionArea(
+        page: DesktopSelectionArea(
           child: Column(
             children: [
-              Text('reading'),
-              NonSelectable(child: Text('control')),
+              const Text('reading'),
+              const NonSelectable(child: Text('control')),
+              FButton(onPress: _ignore, child: Text('button')),
             ],
           ),
         ),
@@ -184,8 +187,10 @@ void main() {
     await rightClick('reading');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    await rightClick('control');
-    expect(find.byType(TextMenu), findsNothing);
+    for (final control in ['control', 'button']) {
+      await rightClick(control);
+      expect(find.byType(TextMenu), findsNothing, reason: control);
+    }
     // Nothing is left open that the next click would have to close first.
     await rightClick('reading');
     expect(find.byType(TextMenu), findsOneWidget);

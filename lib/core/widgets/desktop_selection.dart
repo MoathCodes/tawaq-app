@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart'
         BoxHitTestResult,
         ClearSelectionEvent,
         RenderBox,
-        RenderMetaData,
+        RenderParagraph,
         Selectable,
         SelectedContent;
 import 'package:forui/forui.dart';
@@ -160,7 +160,7 @@ class DesktopSelectionArea extends StatelessWidget {
 }
 
 /// Opts a subtree out of an ancestor [SelectionArea]
-/// (browser `user-select: none`). A right-click on it opens no text menu.
+/// (browser `user-select: none`).
 class NonSelectable extends StatelessWidget {
   /// Creates a non-selectable subtree.
   const new({required this.child, super.key});
@@ -170,10 +170,7 @@ class NonSelectable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MetaData(
-      metaData: NonSelectable,
-      child: SelectionContainer.disabled(child: child),
-    );
+    return SelectionContainer.disabled(child: child);
   }
 }
 
@@ -264,8 +261,9 @@ class _DesktopSelectionRegion extends StatefulWidget {
 class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
   final _focus = FocusNode(debugLabel: 'Desktop reading selection');
 
-  /// Whether the last press was on a control rather than on reading text.
-  bool _pressedControl = false;
+  /// Whether the last press was on text that can be selected. Anywhere else,
+  /// such as on a button or a card, a right-click opens no text menu.
+  bool _pressedText = false;
 
   void _onPointerDown(PointerDownEvent event) {
     final hit = BoxHitTestResult();
@@ -273,11 +271,10 @@ class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
       hit,
       position: event.localPosition,
     );
-    _pressedControl = hit.path.any(
-      (entry) =>
-          entry.target is RenderMetaData &&
-          (entry.target as RenderMetaData).metaData == NonSelectable,
-    );
+    _pressedText = hit.path
+        .map((entry) => entry.target)
+        .whereType<RenderParagraph>()
+        .any((paragraph) => paragraph.registrar != null);
   }
 
   @override
@@ -292,7 +289,7 @@ class _DesktopSelectionRegionState extends State<_DesktopSelectionRegion> {
     child: SelectionArea(
       focusNode: _focus,
       contextMenuBuilder: (context, region) {
-        if (!_pressedControl) return TextMenu.reading(context, region);
+        if (_pressedText) return TextMenu.reading(context, region);
         // An empty menu still counts as open, and would take the next click.
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => region.hideToolbar(),

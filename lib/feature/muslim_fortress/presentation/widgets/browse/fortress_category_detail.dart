@@ -312,6 +312,9 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                           expandedContentId.value == dua.contentId;
 
                       return FContextMenu(
+                        // An open card has the text menu, and buttons for the
+                        // rest.
+                        secondaryPress: isExpanded ? false : null,
                         menuBuilder: (context, menuController, _) => [
                           FItemGroup(
                             children: [
