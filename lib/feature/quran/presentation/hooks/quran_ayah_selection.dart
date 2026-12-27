@@ -9,18 +9,6 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 
-/// Last global ayah id in the standard Mushaf (Al-Fatiha:1 … An-Nas:6).
-const kMaxQuranAyahId = 6236;
-
-/// Computes the next study-mode ayah id after applying [delta], or null if unchanged.
-int? nextStudyAyahId({required int? currentAyahId, required int delta}) {
-  if (currentAyahId == null) return null;
-
-  final newAyahId = (currentAyahId + delta).clamp(1, kMaxQuranAyahId);
-  if (newAyahId == currentAyahId) return null;
-  return newAyahId;
-}
-
 /// Keeps [MushafReaderController] highlight aligned with session selection.
 void useQuranAyahSelectionSync(WidgetRef ref, {int? page}) {
   final controller = ref.watch(quranMushafControllerProvider);
@@ -105,37 +93,20 @@ Future<bool> revealQuranStudy(WidgetRef ref) async {
 
 /// Moves study-mode ayah selection by [delta] (-1 / +1), or selects the first
 /// ayah on the current page when nothing is selected.
+///
+/// Does nothing when the reader moved on before the ayah was loaded.
 Future<void> navigateStudyAyah({
   required WidgetRef ref,
-  required int? currentAyahId,
   required int delta,
 }) async {
   final controller = ref.read(quranMushafControllerProvider);
-  final pageNumber = controller.currentPage;
-  bool unchanged() =>
-      ref.context.mounted &&
-      ref.read(quranSelectedAyahIdProvider) == currentAyahId &&
-      controller.currentPage == pageNumber;
-  if (currentAyahId == null) {
-    final page = await controller.getPage(pageNumber);
-    if (!unchanged()) return;
-    if (page.surahs.isEmpty) return;
-
-    final firstFragment = page.surahs.first.ayahs.firstOrNull;
-    if (firstFragment == null) return;
-
-    final ayah = await controller.getAyah(firstFragment.ayahId);
-    if (!unchanged()) return;
-    await jumpToQuranAyah(ref, ayah);
-    return;
-  }
-
-  final newAyahId = nextStudyAyahId(currentAyahId: currentAyahId, delta: delta);
-  if (newAyahId == null) return;
-
-  final ayah = await controller.getAyah(newAyahId);
-  if (!unchanged()) return;
-  await jumpToQuranAyah(ref, ayah);
+  final selected = ref.read(quranSelectedAyahIdProvider);
+  final ayah = await (delta > 0
+      ? controller.selectNextAyah()
+      : controller.selectPreviousAyah());
+  if (ayah == null || !ref.context.mounted) return;
+  if (ref.read(quranSelectedAyahIdProvider) != selected) return;
+  setQuranSelectedAyah(ref, ayah);
 }
 
 /// Study-panel ayah navigation state shared by the panel body and header.
@@ -150,9 +121,10 @@ useStudyAyahNavigation(WidgetRef ref) {
 
   return (
     currentAyahId: currentAyahId,
-    canGoNext: currentAyahId == null || currentAyahId < kMaxQuranAyahId,
+    canGoNext:
+        currentAyahId == null || currentAyahId < MushafConstants.ayahCount,
     canGoPrevious: currentAyahId == null || currentAyahId > 1,
     navigateAyah: (delta) =>
-        navigateStudyAyah(ref: ref, currentAyahId: currentAyahId, delta: delta),
+        navigateStudyAyah(ref: ref, delta: delta),
   );
 }

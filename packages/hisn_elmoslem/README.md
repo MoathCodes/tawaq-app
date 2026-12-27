@@ -647,7 +647,7 @@ packages/hisn_elmoslem/
 | Package | Role |
 |---|---|
 | `hisn_elmoslem` | This package — structured Hisn al-Muslim data |
-| `mushaf_reader` | Quranic ayah rendering in the Muslim Fortress UI |
+| [`mushaf_reader`](https://github.com/MoathCodes/mushaf_reader) | Quranic ayah rendering in the Muslim Fortress UI |
 
 ## License
 

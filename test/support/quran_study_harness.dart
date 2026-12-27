@@ -63,13 +63,13 @@ class _LoadedMushaf extends Fake implements IQuranRepository {
   final Map<int, Ayah> _ayat;
 
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
   Future<String> getBasmalah() async => '';
+
+  @override
+  String? getBasmalahSync() => null;
 
   @override
   Future<List<Juz>> getJuzs() async => const [];
@@ -87,7 +87,6 @@ class _LoadedMushaf extends Fake implements IQuranRepository {
   Future<QuranPage> getPage(int page) async => QuranPage(
     pageNumber: page,
     glyphText: '',
-    lines: const [],
     surahs: const [],
     juzNumber: 1,
   );
@@ -110,9 +109,7 @@ late _LoadedMushaf _mushaf;
 
 /// Reads the ayat these tests open. Call from `setUpAll`.
 Future<void> prepareMushafData() async {
-  final directory = await Directory.systemTemp.createTemp('tawaq-mushaf-');
-  addTearDown(() => directory.delete(recursive: true));
-  await MushafReaderLibrary.ensureInitialized(storageDirectory: directory);
+  await MushafReaderLibrary.ensureInitialized();
   final reader = MushafReaderController();
   _mushaf = _LoadedMushaf(await reader.getAllSurahs(), {
     // Al-Fatihah, and the longest ayah.

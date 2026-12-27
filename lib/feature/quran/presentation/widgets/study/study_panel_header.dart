@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -46,7 +47,7 @@ class StudyPanelHeader extends HookConsumerWidget {
     }();
 
     final atFirstAyah = navigation.currentAyahId == 1;
-    final atLastAyah = navigation.currentAyahId == kMaxQuranAyahId;
+    final atLastAyah = navigation.currentAyahId == MushafConstants.ayahCount;
     final contextLabelStyle = typography.body.md.copyWith(
       fontWeight: FontWeight.w600,
       height: 1.3,

@@ -38,9 +38,7 @@ Future<void> mushafInit(Ref ref) async {
     rethrow;
   }
   await initFileLogging();
-  await MushafReaderLibrary.ensureInitialized(
-    storageDirectory: storagePaths.quran,
-  );
+  await MushafReaderLibrary.ensureInitialized();
 }
 
 /// Repairs user data before anything reads it. The app layer supplies the work.

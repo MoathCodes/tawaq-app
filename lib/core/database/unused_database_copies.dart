@@ -22,6 +22,17 @@ const _retiredCopies = [
   'quran_zh.db',
 ];
 
+/// Quran data that versions up to December 2026 copied to `content/quran`.
+const _retiredQuranBoxes = [
+  'ayahs',
+  'hizbs',
+  'juzs',
+  'metadata',
+  'pagelayouts',
+  'search_index',
+  'surahs',
+];
+
 /// Deletes copies of bundled databases left by versions that made them.
 ///
 /// The databases are now read from the installed app, so a copy only takes
@@ -31,6 +42,13 @@ Future<void> deleteUnusedDatabaseCopies(
   AppStoragePaths paths, {
   Directory? assetsRoot,
 }) async {
+  for (final name in [
+    for (final box in _retiredQuranBoxes) ...['$box.hive', '$box.lock'],
+    'manifest.json',
+  ]) {
+    final file = File(p.join(paths.quran.path, name));
+    if (file.existsSync()) await file.delete();
+  }
   if ((assetsRoot ?? bundledAssetsDirectory()) == null) return;
   for (final name in _retiredCopies) {
     for (final suffix in const ['', '.version.json', '.staging']) {

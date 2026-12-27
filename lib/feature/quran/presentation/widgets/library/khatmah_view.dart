@@ -279,9 +279,7 @@ class _PortionCard extends ConsumerWidget {
     final readToday = plan.marks.isNotEmpty && portion == null;
 
     // Offer the page on screen as a stopping point. The user confirms it.
-    final onScreen = controller.pagesPerViewport == 2
-        ? controller.currentPages.$2
-        : controller.currentPage;
+    final onScreen = controller.currentPages.$2 ?? controller.currentPage;
     final offersPageOnScreen =
         onScreen > plan.readThrough &&
         onScreen <= plan.endPage &&

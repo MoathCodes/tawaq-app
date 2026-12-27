@@ -63,10 +63,8 @@ int pageToBookmark(
   MushafReaderController controller,
   Map<String, QuranBookmark> bookmarks,
 ) {
-  final page = controller.currentPage;
-  if (controller.pagesPerViewport != 2) return page;
-  final (first, second) = controller.currentPages;
-  return [page, first, second].firstWhere(
+  final (page, second) = controller.currentPages;
+  return [page, ?second].firstWhere(
     (page) => bookmarks.containsKey(
       QuranBookmark.keyFor(QuranBookmarkKind.page, page),
     ),

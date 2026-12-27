@@ -2787,11 +2787,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSearchAction => 'Clear search';
 
   @override
-  String get quranUnifiedSearchHint => 'Surah, juz, hizb, or ayah…';
+  String get quranUnifiedSearchHint => 'Surah, juz, hizb, page, or ayah…';
 
   @override
   String get quranUnifiedSearchHelp =>
-      'Search a name or Quran text. Try “juz 3”, “hizb 7”, or “2:255”.';
+      'Search a name or Quran text. Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.';
 
   @override
   String get quranSearchSurahs => 'Surahs';
@@ -2801,6 +2801,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranSearchHizbs => 'Hizb';
+
+  @override
+  String get quranSearchPages => 'Pages';
 
   @override
   String get quranSearchAyahs => 'Ayahs';

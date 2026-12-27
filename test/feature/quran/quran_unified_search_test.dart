@@ -15,7 +15,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/feature/quran/presentation/models/quran_search.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
@@ -111,7 +110,6 @@ void main() {
       (call) async => QuranPage(
         pageNumber: call.positionalArguments.single as int,
         glyphText: '',
-        lines: [],
         surahs: [
           SurahBlock(
             surahNumber: 2,
@@ -130,17 +128,18 @@ void main() {
     addTearDown(controller.dispose);
   });
   test('a number preserves the distinction between navigation types', () async {
-    final found = await QuranSearch(controller).search('٢');
+    final found = await controller.search('٢');
     expect(found.map((r) => r.kind), [
       QuranSearchKind.surah,
       QuranSearchKind.juz,
       QuranSearchKind.hizb,
+      QuranSearchKind.page,
     ]);
   });
   test(
     'English and Arabic explicit divisions are bounded and distinct',
     () async {
-      final search = QuranSearch(controller);
+      final search = controller;
       for (final term in ['juz 3', 'جزء ٣', 'الجزء 3']) {
         final result = await search.search(term);
         expect(result.single.kind, QuranSearchKind.juz);
@@ -156,7 +155,7 @@ void main() {
   );
   test('numeric and named references resolve the actual source ayah', () async {
     for (final query in ['2:255', '٢:٢٥٥', 'Al-Baqarah 255', 'البقرة ٢٥٥']) {
-      final found = await QuranSearch(controller).search(query);
+      final found = await controller.search(query);
       expect(found.single.ayah, ayah, reason: query);
     }
   });
@@ -165,7 +164,7 @@ void main() {
     () async {
       for (final name in ['Al Baqara', 'baqarah', 'albaqara']) {
         expect(
-          (await QuranSearch(controller).search('surah $name')).single.surah,
+          (await controller.search('surah $name')).single.surah,
           surah,
         );
       }
@@ -174,27 +173,27 @@ void main() {
   test(
     'a word beginning with a division name still searches Quran text',
     () async {
-      expect((await QuranSearch(controller).search('حزبهم')).single.ayah, ayah);
+      expect((await controller.search('حزبهم')).single.ayah, ayah);
       // Words of the Quran that start like a reference.
       for (final words in ['حزب الله', 'جزء مقسوم', 'سورة أنزلناها']) {
-        expect((await QuranSearch(controller).search(words)).single.ayah, ayah);
+        expect((await controller.search(words)).single.ayah, ayah);
       }
       verify(() => repository.searchAyahs('حزبهم', maxResults: 20)).called(1);
     },
   );
   test('name and source-text search keep source content unchanged', () async {
     expect(
-      (await QuranSearch(controller).search('سورة البقرة')).single.surah,
+      (await controller.search('سورة البقرة')).single.surah,
       surah,
     );
-    final found = await QuranSearch(controller).search('الله');
+    final found = await controller.search('الله');
     expect(found.single.ayah!.uthmaniText, ayah.uthmaniText);
     verify(() => repository.searchAyahs('الله', maxResults: 20)).called(1);
   });
 
   test('division results carry their sourced opening ayah', () async {
     for (final query in ['juz 21', 'hizb 21']) {
-      final result = (await QuranSearch(controller).search(query)).single;
+      final result = (await controller.search(query)).single;
       expect(result.ayah, same(ayah));
       expect(result.surah, same(surah));
       expect(result.number, 21);
@@ -286,6 +285,26 @@ void main() {
       expect(controller.currentPage, 42);
       expect(container.read(quranSelectedAyahIdProvider), 262);
       expect(find.text(ayah.uthmaniText!), findsNothing);
+    },
+    semanticsEnabled: false,
+  );
+  testWidgets(
+    'a page number finds the page and opens it',
+    (tester) async {
+      final container = await mount(
+        tester,
+        const Padding(padding: EdgeInsets.all(20), child: QuranSearchField()),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'page 50');
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.text('Pages'), findsOneWidget);
+      await tester.tap(find.text('Page 50'));
+      await tester.pumpAndSettle();
+      expect(controller.currentPage, 50);
+      expect(container.read(quranSelectedAyahIdProvider), isNull);
+      expect(find.text('Pages'), findsNothing);
     },
     semanticsEnabled: false,
   );
@@ -583,7 +602,6 @@ void main() {
         QuranPage(
           pageNumber: 42,
           glyphText: '',
-          lines: [],
           juzNumber: 1,
           surahs: [
             SurahBlock(

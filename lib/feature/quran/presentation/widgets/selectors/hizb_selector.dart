@@ -5,84 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
-import 'package:tawaq/feature/quran/domain/services/quran_search_query.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_division_ordinals.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_division_search_select.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
-
-/// Resolves the hizb (1–60) containing [ayahId] from denormalized bounds.
-int? hizbNumberForAyahId(MushafReaderController controller, int ayahId) {
-  for (var n = 1; n <= 60; n++) {
-    final bounds = controller.hizbAyahBounds(n);
-    if (bounds == null) continue;
-    if (ayahId >= bounds.startAyahId && ayahId <= bounds.endAyahId) {
-      return n;
-    }
-  }
-  return null;
-}
-
-/// Ranks [hizbs] by relevance to [query] (number, prefix, or starting surah name).
-Iterable<Hizb> searchHizbs({
-  required List<Hizb> hizbs,
-  required MushafReaderController controller,
-  required String query,
-  required bool isArabic,
-}) {
-  final normalized = normalizeQuranSearchQuery(query);
-  if (normalized.isEmpty) return hizbs;
-  final queryNum = int.tryParse(normalized);
-
-  final results = <(Hizb, int)>[];
-  for (final hizb in hizbs) {
-    var score = 0;
-    if (queryNum != null && hizb.number == queryNum) {
-      score = 100;
-    } else if (hizb.number.toString().startsWith(normalized)) {
-      score = 80;
-    } else if (normalizeQuranSearchQuery(
-      localizedHizbTitle(hizb.number, isArabic: isArabic),
-    ).contains(normalized)) {
-      score = 70;
-    } else {
-      final surahNumber = hizb.startSurahNumber;
-      if (surahNumber != null) {
-        final surah = controller.getSurahSync(surahNumber);
-        if (surah?.nameEnglish?.toLowerCase().startsWith(normalized) ?? false) {
-          score = 70;
-        } else if (surah?.nameArabicSimplified != null &&
-            normalizeQuranSearchQuery(surah!.nameArabicSimplified!)
-                .contains(normalized)) {
-          score = 70;
-        } else if (surah?.englishNameTranslation?.toLowerCase().startsWith(
-              normalized,
-            ) ??
-            false) {
-          score = 65;
-        }
-      }
-    }
-    if (score > 0) results.add((hizb, score));
-  }
-
-  results.sort((a, b) {
-    final scoreCompare = b.$2.compareTo(a.$2);
-    if (scoreCompare != 0) return scoreCompare;
-    return a.$1.number.compareTo(b.$1.number);
-  });
-
-  return results.map((e) => e.$1);
-}
 
 /// English closed/list label for a Hizb.
 String englishHizbLabel(int n) => 'Hizb $n';
 
 /// Locale-aware Hizb title (`الحزب {ordinal}` or `Hizb N`).
 String localizedHizbTitle(int n, {required bool isArabic}) {
-  return isArabic ? 'الحزب ${arabicHizbOrdinal(n)}' : englishHizbLabel(n);
+  return isArabic ? 'الحزب ${arabicOrdinal(n)}' : englishHizbLabel(n);
 }
 
 /// Title row for a Hizb list item or closed field preview.
@@ -177,7 +111,7 @@ class HizbSelector extends HookConsumerWidget {
             allHizbs.hasData;
 
         final currentHizbNumber = selectorReady && firstAyahId != null
-            ? hizbNumberForAyahId(controller, firstAyahId)
+            ? controller.hizbNumberForAyah(firstAyahId)
             : null;
 
         final selectedHizb = allHizbs.hasData && currentHizbNumber != null
@@ -202,10 +136,12 @@ class HizbSelector extends HookConsumerWidget {
           useQuranFont: isArabic,
           format: (v) => localizedHizbTitle(v.number, isArabic: isArabic),
           filter: (q) => searchHizbs(
-            hizbs: allHizbs.data ?? const [],
-            controller: controller,
-            query: q,
-            isArabic: isArabic,
+            allHizbs.data ?? const [],
+            q,
+            surahs: [
+              for (var n = 1; n <= MushafConstants.surahCount; n++)
+                ?controller.getSurahSync(n),
+            ],
           ),
           onChanged: (v) async {
             if (v != null) await controller.jumpToHizb(v.number);

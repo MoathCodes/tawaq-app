@@ -54,7 +54,6 @@ void main() {
       (call) async => QuranPage(
         pageNumber: call.positionalArguments.single as int,
         glyphText: '',
-        lines: const [],
         surahs: const [],
         juzNumber: 1,
       ),

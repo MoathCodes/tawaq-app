@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:logger/logger.dart';
-import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/utils/cancellation_token.dart';
 import 'package:tawaq/core/utils/lru_map.dart';
 import 'package:tawaq/feature/quran/data/sources/mp3quran_api.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_url_builder.dart';
 
 /// Coordinates the mp3quran API and the on-disk cache for recitation data.

@@ -1,142 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:mushaf_reader/src/data/hive/hive_adapters.dart';
-import 'package:path/path.dart' as p;
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
-
-class _BoundsTestRepo implements IQuranRepository {
-  new(this._juzs, this._hizbs, this._ayahs);
-
-  final Map<int, Juz> _juzs;
-  final Map<int, Hizb> _hizbs;
-  final Map<int, Ayah> _ayahs;
-
-  @override
-  void dispose() {}
-
-  @override
-  Future<void> ensureReady() async {}
-
-  @override
-  Future<List<Surah>> getAllSurahs() async => [];
-
-  @override
-  Future<Ayah> getAyah(int ayahId, [bool removeNewLines = true]) async {
-    final ayah = _ayahs[ayahId];
-    if (ayah == null) throw ArgumentError('missing $ayahId');
-    return ayah;
-  }
-
-  @override
-  Future<Ayah> getAyahBySurah(
-    int surah,
-    int ayahInSurah, [
-    bool removeNewLines = true,
-  ]) async {
-    final match = _ayahs.values.firstWhere(
-      (a) => a.surahNumber == surah && a.numberInSurah == ayahInSurah,
-    );
-    return match;
-  }
-
-  @override
-  Future<String> getBasmalah() async => '';
-
-  @override
-  String? getBasmalahSync() => null;
-
-  @override
-  Future<Juz> getJuz(int number) async => _juzs[number]!;
-
-  @override
-  Future<List<Juz>> getJuzs() async => _juzs.values.toList();
-
-  @override
-  Map<int, Juz> getJuzsSync() => _juzs;
-
-  @override
-  Future<int> getJuzStartPage(int juzNumber) async => 1;
-
-  @override
-  Juz? getJuzSync(int number) => _juzs[number];
-
-  @override
-  ({int startAyahId, int endAyahId})? juzAyahBounds(int juzNumber) {
-    final juz = _juzs[juzNumber];
-    final start = juz?.startAyahId;
-    final end = juz?.endAyahId;
-    if (start == null || end == null) return null;
-    return (startAyahId: start, endAyahId: end);
-  }
-
-  @override
-  Future<Hizb> getHizb(int number) async => _hizbs[number]!;
-
-  @override
-  Future<List<Hizb>> getHizbs() async => _hizbs.values.toList();
-
-  @override
-  Map<int, Hizb> getHizbsSync() => _hizbs;
-
-  @override
-  Future<int> getHizbStartPage(int hizbNumber) async => 1;
-
-  @override
-  Hizb? getHizbSync(int number) => _hizbs[number];
-
-  @override
-  ({int startAyahId, int endAyahId})? hizbAyahBounds(int hizbNumber) {
-    final hizb = _hizbs[hizbNumber];
-    final start = hizb?.startAyahId;
-    final end = hizb?.endAyahId;
-    if (start == null || end == null) return null;
-    return (startAyahId: start, endAyahId: end);
-  }
-
-  @override
-  Future<QuranPage> getPage(int page) async {
-    return QuranPage(
-      pageNumber: page,
-      glyphText: '',
-      lines: const [],
-      surahs: const [],
-      juzNumber: 1,
-    );
-  }
-
-  @override
-  QuranPage? peekCachedPage(int page) => null;
-
-  @override
-  Future<int> getPageForAyah(int ayahId) async => _ayahs[ayahId]!.page;
-
-  @override
-  Future<int> getStartPageForSurah(int surahNumber) async => 1;
-
-  @override
-  Future<Surah?> getSurah(int surahNumber) async => null;
-
-  @override
-  List<Surah> getSurahsSync() => [];
-
-  @override
-  Surah? getSurahSync(int number) => null;
-
-  @override
-  Future<List<Ayah>> searchAyahs(
-    String query, {
-    int? surahNumber,
-    int maxResults = 100,
-  }) async => [];
-
-  @override
-  Future<void> warmUpSearchIndex() async {}
-}
 
 Moshaf _surahs(List<int> surahs) => Moshaf(
   id: 1,
@@ -153,65 +19,17 @@ void main() {
     setUpAll(() async {
       TestWidgetsFlutterBinding.ensureInitialized();
 
-      var dir = Directory.current;
-      while (!File(p.join(dir.path, 'pubspec.yaml')).existsSync()) {
-        dir = dir.parent;
-      }
-      final hivePath = p.join(
-        dir.path,
-        'packages',
-        'mushaf_reader',
-        'assets',
-        'hive',
-      );
-      Hive.init(hivePath);
-      Hive
-        ..registerAdapter(JuzAdapter())
-        ..registerAdapter(HizbAdapter())
-        ..registerAdapter(AyahAdapter());
-
-      final juzsBox = await Hive.openBox<Juz>('juzs');
-      final hizbsBox = await Hive.openBox<Hizb>('hizbs');
-      final ayahsBox = await Hive.openLazyBox<Ayah>('ayahs');
-
-      final juzs = {for (final k in juzsBox.keys) k as int: juzsBox.get(k)!};
-      final hizbs = {for (final k in hizbsBox.keys) k as int: hizbsBox.get(k)!};
-      final ayahs = <int, Ayah>{};
-
-      Future<void> cacheAyah(int id) async {
-        ayahs[id] = (await ayahsBox.get(id))!;
-      }
-
-      final juz10 = juzs[10]!;
-      await cacheAyah(juz10.startAyahId!);
-      await cacheAyah(juz10.endAyahId!);
-
-      final anfal1 = ayahs[juz10.startAyahId!]!;
-      final hizbNum = anfal1.hizb!;
-      final hizbBounds = (
-        startAyahId: hizbs[hizbNum]!.startAyahId!,
-        endAyahId: hizbs[hizbNum]!.endAyahId!,
-      );
-      await cacheAyah(hizbBounds.startAyahId);
-      await cacheAyah(hizbBounds.endAyahId);
-
-      controller = MushafReaderController.withRepository(
-        repository: _BoundsTestRepo(juzs, hizbs, ayahs),
-      );
+      controller = MushafReaderController();
       await controller.ensureReady();
-
-      await juzsBox.close();
-      await hizbsBox.close();
-      await ayahsBox.close();
-      await Hive.close();
     });
+    tearDownAll(() => controller.dispose());
 
     test('juzNumberForAyah resolves from From endpoint', () async {
       final juz = await juzNumberForAyah(controller, 8, 41);
       expect(juz, 10);
     });
 
-    test('resolveJuzAyahRange uses hive endAyahId for juz 10', () async {
+    test('resolveJuzAyahRange ends at the last ayah of juz 10', () async {
       final range = await resolveJuzAyahRange(
         mushaf: controller,
         juzNumber: 10,
@@ -226,7 +44,7 @@ void main() {
       expect(hizb, 19);
     });
 
-    test('resolveHizbAyahRange uses hive endAyahId for hizb 19', () async {
+    test('resolveHizbAyahRange ends at the last ayah of hizb 19', () async {
       final range = await resolveHizbAyahRange(
         mushaf: controller,
         hizbNumber: 19,
@@ -392,9 +210,6 @@ class _SegmentTestRepo implements IQuranRepository {
   };
 
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -458,7 +273,6 @@ class _SegmentTestRepo implements IQuranRepository {
     return QuranPage(
       pageNumber: page,
       glyphText: '',
-      lines: const [],
       surahs: const [],
       juzNumber: 1,
     );

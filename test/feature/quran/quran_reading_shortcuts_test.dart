@@ -39,14 +39,10 @@ void main() {
   late ProviderContainer container;
   setUp(() {
     controller = _Controller();
-    when(() => controller.currentPage).thenReturn(10);
-    when(() => controller.pagesPerViewport).thenReturn(2);
-    when(() => controller.animateToPage(any())).thenAnswer((_) async {});
-    when(() => controller.getAyah(any())).thenAnswer(
-      (invocation) async => _ayah(invocation.positionalArguments.first as int),
-    );
-    when(() => controller.jumpToAyah(any(), select: true))
-        .thenAnswer((_) async {});
+    when(() => controller.nextPage(animate: true)).thenAnswer((_) async {});
+    when(() => controller.previousPage(animate: true)).thenAnswer((_) async {});
+    when(controller.selectNextAyah).thenAnswer((_) async => _ayah(11));
+    when(controller.selectPreviousAyah).thenAnswer((_) async => _ayah(10));
     container = ProviderContainer(
       overrides: [
         quranMushafControllerProvider.overrideWithValue(controller),
@@ -75,7 +71,7 @@ void main() {
   );
 
   testWidgets(
-    'arrows and Space turn a full spread even with a focused button',
+    'arrows and Space turn the page even with a focused button',
     (tester) async {
       final focus = FocusNode();
       addTearDown(focus.dispose);
@@ -96,8 +92,8 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
-      verify(() => controller.animateToPage(12)).called(2);
-      verify(() => controller.animateToPage(8)).called(1);
+      verify(() => controller.nextPage(animate: true)).called(2);
+      verify(() => controller.previousPage(animate: true)).called(1);
       expect(activated, 0);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(activated, 1);
@@ -111,7 +107,7 @@ void main() {
     FocusManager.instance.rootScope.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verify(() => controller.animateToPage(12)).called(1);
+    verify(() => controller.nextPage(animate: true)).called(1);
   });
   testWidgets('Escape closes what floats over the reader', (tester) async {
     var closed = 0;
@@ -156,8 +152,8 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    verifyNever(() => controller.animateToPage(any()));
-    verifyNever(() => controller.getAyah(any()));
+    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(controller.selectNextAyah);
     await tester.enterText(find.byType(TextField), 'Fixture search');
     expect(text.text, 'Fixture search');
     final portalFocus = FocusNode();
@@ -175,7 +171,7 @@ void main() {
     portalFocus.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    verifyNever(() => controller.animateToPage(any()));
+    verifyNever(() => controller.nextPage(animate: true));
   });
   testWidgets('drawer pauses reading shortcuts and disposal removes handler', (
     tester,
@@ -184,26 +180,24 @@ void main() {
     await tester.pump();
     container.read(recitationDrawerProvider.notifier).open();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verifyNever(() => controller.animateToPage(any()));
+    verifyNever(() => controller.nextPage(animate: true));
     container.read(recitationDrawerProvider.notifier).close();
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verifyNever(() => controller.animateToPage(any()));
+    verifyNever(() => controller.nextPage(animate: true));
     expect(tester.takeException(), isNull);
   });
-  testWidgets('late ayah load cannot overwrite a newer page or selection', (
+  testWidgets('late ayah load cannot overwrite a newer selection', (
     tester,
   ) async {
     final gate = Completer<Ayah>();
-    when(() => controller.getAyah(11)).thenAnswer((_) => gate.future);
+    when(controller.selectNextAyah).thenAnswer((_) => gate.future);
     await tester.pumpWidget(host(const SizedBox()));
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     container.read(quranSelectedAyahIdProvider.notifier).select(20);
-    when(() => controller.currentPage).thenReturn(12);
     gate.complete(_ayah(11));
     await tester.pump();
     expect(container.read(quranSelectedAyahIdProvider), 20);
-    verifyNever(() => controller.jumpToAyah(any(), select: true));
   });
 }

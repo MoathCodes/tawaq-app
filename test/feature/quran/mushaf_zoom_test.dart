@@ -78,14 +78,6 @@ void main() {
         availableHeight: availableHeight,
       );
       expect(pageScale, lessThanOrEqualTo(contain + 0.0001));
-      expect(
-        pageNeedsVerticalScroll(
-          scale: pageScale,
-          availableHeight: availableHeight,
-          scaleConfig: style.scale,
-        ),
-        isFalse,
-      );
     });
   });
 }

@@ -2,15 +2,16 @@
 // ignore_for_file: unnecessary_type_name_in_constructor
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 
 part 'quran_bookmark.freezed.dart';
 part 'quran_bookmark.g.dart';
 
 /// Last global ayah id in the Mushaf.
-const kLastQuranAyahId = 6236;
+const kLastQuranAyahId = MushafConstants.ayahCount;
 
 /// Last page of the Madani Mushaf.
-const kLastQuranPage = 604;
+const kLastQuranPage = MushafConstants.pageCount;
 
 /// Longest label a bookmark keeps.
 const kQuranBookmarkLabelMaxLength = 60;

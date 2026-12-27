@@ -5,12 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
-import 'package:tawaq/feature/quran/domain/services/quran_search_query.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_division_ordinals.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_division_search_select.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_glyph_text.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -20,24 +17,7 @@ String englishJuzLabel(int n) => 'Juz $n';
 
 /// Locale-aware Juz title for closed fields and search (not the glyph).
 String localizedJuzNumericLabel(int n, {required bool isArabic}) {
-  return isArabic ? 'الجزء ${arabicJuzOrdinal(n)}' : englishJuzLabel(n);
-}
-
-/// Filters juzs by number or the localized label shown in the picker.
-Iterable<Juz> searchJuzs(
-  List<Juz> juzs,
-  String query, {
-  required bool isArabic,
-}) {
-  final normalized = normalizeQuranSearchQuery(query);
-  if (normalized.isEmpty) return juzs;
-  return juzs.where(
-    (juz) =>
-        juz.number.toString().contains(normalized) ||
-        normalizeQuranSearchQuery(
-          localizedJuzNumericLabel(juz.number, isArabic: isArabic),
-        ).contains(normalized),
-  );
+  return isArabic ? 'الجزء ${arabicOrdinal(n)}' : englishJuzLabel(n);
 }
 
 /// Closed-field label for a Juz: AR glyph only; EN `Juz N`.
@@ -47,7 +27,7 @@ String juzClosedLabel({
   required bool isArabic,
 }) {
   if (isArabic) {
-    return glyph.isNotEmpty ? glyph : arabicJuzOrdinal(number);
+    return glyph.isNotEmpty ? glyph : arabicOrdinal(number);
   }
   return englishJuzLabel(number);
 }
@@ -76,7 +56,7 @@ Widget juzSelectTitle({
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        JuzNameText(juzGlyph, style: style, fontSize: 28),
+        _glyph(JuzWidget(number: number, textStyle: style, fontSize: 28)),
         const SizedBox(width: AppSpacing.sm),
         Text(englishJuzLabel(number), style: style),
       ],
@@ -84,6 +64,13 @@ Widget juzSelectTitle({
   }
   return Text(englishJuzLabel(number), style: style);
 }
+
+/// A name in the page font, made smaller where it would not fit.
+Widget _glyph(Widget name) => FittedBox(
+  fit: BoxFit.scaleDown,
+  alignment: AlignmentDirectional.centerStart,
+  child: name,
+);
 
 /// Subtitle row for a Juz list item (start surah reference).
 Widget juzSelectSubtitle({
@@ -107,7 +94,13 @@ Widget juzSelectSubtitle({
   if (isArabic) {
     final glyph = surah?.glyph;
     if (glyph != null && glyph.isNotEmpty) {
-      return SurahGlyphText(glyph, style: subtitleStyle, fontSize: 24);
+      return _glyph(
+        SurahNameWidget(
+          surahData: surah!,
+          textStyle: subtitleStyle,
+          fontSize: 24,
+        ),
+      );
     }
     final surahName = AyahReferenceLogic.surahName(
       surah,
@@ -179,8 +172,7 @@ class JuzSelector extends HookConsumerWidget {
           inlineLabel: inlineLabel,
           useQuranFont: isArabic,
           format: (v) => localizedJuzNumericLabel(v.number, isArabic: isArabic),
-          filter: (q) =>
-              searchJuzs(allJuzs.data ?? const [], q, isArabic: isArabic),
+          filter: (q) => searchJuzs(allJuzs.data ?? const [], q),
           onChanged: (v) async {
             if (v != null) await controller.jumpToJuz(v.number);
           },

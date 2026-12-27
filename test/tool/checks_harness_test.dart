@@ -19,13 +19,12 @@ if [[ "$FAIL_STAGE" == codegen ]]; then exit 77; fi
       await file.writeAsString(r'''#!/usr/bin/env bash
 stage="$(basename "$0") $*"
 if [[ "$FAIL_STAGE" == "$stage" ]]; then exit 77; fi
-if [[ "$FAIL_STAGE" == package && "$PWD" == */packages/mushaf_reader ]]; then exit 77; fi
+if [[ "$FAIL_STAGE" == package && "$PWD" == */packages/hisn_elmoslem ]]; then exit 77; fi
 exit 0
 ''');
       await Process.run('chmod', ['+x', file.path]);
     }
     for (final package in [
-      'mushaf_reader/example',
       'hisn_elmoslem',
       'adhan_dart',
       'desktop_tray',

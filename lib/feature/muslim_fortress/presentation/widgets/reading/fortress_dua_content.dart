@@ -383,7 +383,7 @@ class _FortressMushafPages extends ConsumerWidget {
           children: [
             for (var i = 0; i < pages.length; i++) ...[
               if (i > 0) const SizedBox(height: AppSpacing.lg),
-              QuranSemantics.mushafReadingRegion(
+              QuranSemantics.landmark(
                 label: context.l10n.pageLabel(pages[i]),
                 child: Center(
                   child: SizedBox(

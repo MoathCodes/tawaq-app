@@ -6,6 +6,7 @@ import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_settings.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -287,9 +288,6 @@ class _GoToRepo implements IQuranRepository {
   final List<(int surah, int ayah)> getAyahBySurahCalls = [];
 
   @override
-  void dispose() {}
-
-  @override
   Future<void> ensureReady() async {}
 
   @override
@@ -367,7 +365,6 @@ class _GoToRepo implements IQuranRepository {
   Future<QuranPage> getPage(int page) async => QuranPage(
     pageNumber: page,
     glyphText: '',
-    lines: const [],
     surahs: const [],
     juzNumber: 1,
   );

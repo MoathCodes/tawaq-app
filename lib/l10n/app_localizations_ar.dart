@@ -2862,11 +2862,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearSearchAction => 'مسح البحث';
 
   @override
-  String get quranUnifiedSearchHint => 'سورة، جزء، حزب، أو آية…';
+  String get quranUnifiedSearchHint => 'سورة، جزء، حزب، صفحة، أو آية…';
 
   @override
   String get quranUnifiedSearchHelp =>
-      'ابحث بالاسم أو بنص القرآن. جرّب «جزء ٣» أو «حزب ٧» أو «٢:٢٥٥».';
+      'ابحث بالاسم أو بنص القرآن. جرّب «جزء ٣» أو «حزب ٧» أو «صفحة ٥٠» أو «٢:٢٥٥».';
 
   @override
   String get quranSearchSurahs => 'السور';
@@ -2876,6 +2876,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranSearchHizbs => 'الأحزاب';
+
+  @override
+  String get quranSearchPages => 'الصفحات';
 
   @override
   String get quranSearchAyahs => 'الآيات';
