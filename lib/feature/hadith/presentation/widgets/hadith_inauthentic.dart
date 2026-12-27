@@ -5,9 +5,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_text.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
@@ -60,12 +60,14 @@ class HadithInauthenticCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
         children: [
-          Text(
-            narration.text,
-            maxLines: 5,
-            overflow: TextOverflow.ellipsis,
-            textDirection: TextDirection.rtl,
-            style: theme.typography.body.lg.copyWith(height: 1.9),
+          NonSelectable(
+            child: Text(
+              narration.text,
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.rtl,
+              style: theme.typography.body.lg.copyWith(height: 1.9),
+            ),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -154,11 +156,15 @@ class HadithInauthenticPane extends ConsumerWidget {
               children: [
                 // First, so nobody reads a long text before its ruling.
                 _InauthenticRuling(narration),
-                HadithReaderText(
-                  narration.text,
-                  style: theme.typography.body.xl.copyWith(
-                    fontSize: (theme.typography.body.xl.fontSize ?? 20) * 1.2,
-                    height: 1.8,
+                // Not selectable: a mouse copy would leave the ruling behind.
+                NonSelectable(
+                  child: Text(
+                    narration.text,
+                    textDirection: TextDirection.rtl,
+                    style: theme.typography.body.xl.copyWith(
+                      fontSize: (theme.typography.body.xl.fontSize ?? 20) * 1.2,
+                      height: 1.8,
+                    ),
                   ),
                 ),
                 if (narration.hasAuthenticAlternative) ...[
@@ -204,7 +210,7 @@ class HadithInauthenticPane extends ConsumerWidget {
   /// The ruling travels with the text, so a copy cannot pass as a hadith.
   Future<void> _copy(BuildContext context) async {
     final l10n = context.l10n;
-    var message = l10n.hadithCopied;
+    var message = l10n.hadithInauthenticCopied;
     try {
       await Clipboard.setData(
         ClipboardData(

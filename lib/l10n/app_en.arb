@@ -313,6 +313,7 @@
   "hadithClearAllRecents": "Clear all",
   "hadithCopyFailed": "Could not copy the text. Try again.",
   "hadithCopied": "Hadith copied",
+  "hadithInauthenticCopied": "Text copied with its ruling",
   "hadithDegreeAll": "All degrees",
   "hadithDegreeAuthenticChain": "Chains scholars ruled authentic",
   "hadithDegreeAuthenticHadith": "Hadiths scholars ruled authentic",

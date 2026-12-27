@@ -1394,6 +1394,12 @@ abstract class AppLocalizations {
   /// **'Hadith copied'**
   String get hadithCopied;
 
+  /// No description provided for @hadithInauthenticCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied with its ruling'**
+  String get hadithInauthenticCopied;
+
   /// No description provided for @hadithDegreeAll.
   ///
   /// In en, this message translates to:

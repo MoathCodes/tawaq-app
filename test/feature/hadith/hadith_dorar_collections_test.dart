@@ -139,7 +139,7 @@ void main() {
             reviewer: 'بدون',
             publisher: 'Fixture house',
             edition: 'First',
-            editionYear: '1422',
+            editionYear: 'بدون',
           ),
         ),
         externalLinkLauncherProvider.overrideWithValue((uri) async {
@@ -168,7 +168,8 @@ void main() {
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             builder: (_, child) => FToaster(child: child!),
-            home: const Scaffold(body: HadithPage()),
+            // The app's shell puts every page in a selection area.
+            home: const SelectionArea(child: Scaffold(body: HadithPage())),
           ),
         ),
       ),
@@ -222,9 +223,16 @@ void main() {
       find.descendant(of: pane, matching: find.text('Fixture record')),
       findsOneWidget,
     );
+    // In the list and in the reader, a mouse selection cannot reach the saying.
+    final sayings = find.text('Fixture saying 1');
+    expect(sayings, findsNWidgets(2));
+    for (final saying in sayings.evaluate()) {
+      expect(SelectionContainer.maybeOf(saying), isNull);
+    }
     await tester.tap(find.text(l10n.menuCopyText));
     await tester.pumpAndSettle();
     expect(copied, contains('Fixture ruling 1'));
+    expect(find.text(l10n.hadithInauthenticCopied), findsOneWidget);
     await tester.tap(find.text(l10n.hadithOpenOnDorar));
     expect(opened.single.path, '/fake-hadith/1');
 
@@ -319,7 +327,13 @@ void main() {
       for (final close in ['x', 'escape', 'outside']) {
         await tester.tap(find.text(link));
         await tester.pumpAndSettle();
-        expect(find.text(body), findsOneWidget, reason: '$link $close');
+        expect(
+          find.textContaining(body),
+          findsOneWidget,
+          reason: '$link $close',
+        );
+        // Dorar's word for "none" is never shown as a value.
+        expect(find.textContaining('بدون'), findsNothing);
         switch (close) {
           case 'x':
             await tester.tap(find.bySemanticsLabel(l10n.close));
@@ -329,7 +343,7 @@ void main() {
             await tester.tapAt(const Offset(5, 5));
         }
         await tester.pumpAndSettle();
-        expect(find.text(body), findsNothing, reason: '$link $close');
+        expect(find.textContaining(body), findsNothing, reason: '$link $close');
         expect(controller.state.reader, isNotNull, reason: '$link $close');
       }
     }

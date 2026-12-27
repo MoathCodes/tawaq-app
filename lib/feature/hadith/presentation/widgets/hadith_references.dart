@@ -271,13 +271,14 @@ class HadithEditionFields extends StatelessWidget {
         (l10n.hadithBookEditor, editor),
         (l10n.hadithBookPublisher, publisher),
         (l10n.hadithBookEdition, edition),
-        // Isolated right to left, so "1418هـ" keeps its order in English.
-        (l10n.hadithBookYear, '\u2067$year\u2069'),
+        (l10n.hadithBookYear, year),
       ])
-        if (value.trim() != _none)
+        if (hasSourceValue(value) && value.trim() != _none)
           HadithMetaField(
             label: label,
-            value: value,
+            // Isolated right to left, so "1418هـ" keeps its order in English.
+            // Only here: the marks would hide an empty value from the check.
+            value: '\u2067$value\u2069',
             layout: compact
                 ? HadithMetaFieldLayout.inline
                 : HadithMetaFieldLayout.row,

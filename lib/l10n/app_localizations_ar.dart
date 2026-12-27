@@ -789,6 +789,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithCopied => 'تم نسخ الحديث';
 
   @override
+  String get hadithInauthenticCopied => 'تم نسخ النص مع حكمه';
+
+  @override
   String get hadithDegreeAll => 'جميع الدرجات';
 
   @override

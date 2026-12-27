@@ -781,6 +781,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithCopied => 'Hadith copied';
 
   @override
+  String get hadithInauthenticCopied => 'Text copied with its ruling';
+
+  @override
   String get hadithDegreeAll => 'All degrees';
 
   @override

@@ -301,6 +301,7 @@
   "hadithClearAllRecents": "مسح الكل",
   "hadithCopyFailed": "تعذر نسخ النص. حاول مرة أخرى.",
   "hadithCopied": "تم نسخ الحديث",
+  "hadithInauthenticCopied": "تم نسخ النص مع حكمه",
   "hadithDegreeAll": "جميع الدرجات",
   "hadithDegreeAuthenticChain": "أحاديث حكم المحدثون على أسانيدها بالصحة، ونحو ذلك",
   "hadithDegreeAuthenticHadith": "أحاديث حكم المحدثون عليها بالصحة، ونحو ذلك",
