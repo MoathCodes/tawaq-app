@@ -83,6 +83,7 @@ class AdhanAlertController extends _$AdhanAlertController
     // Restore even when `!isShowing`: a partial `deliver` may have captured
     // snapshot/flags and morphed the window before state was assigned.
     await _restoreWindowArtifacts();
+    if (ref.mounted) ref.read(prayerAlertSessionStateProvider.notifier).clear();
   }
 
   /// Brings the app and active alert to the foreground.

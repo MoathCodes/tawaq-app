@@ -290,16 +290,19 @@ class PrayerAlertCoordinator {
     await _playbackSub?.cancel();
     _playbackSub = null;
 
-    for (final channel in _channels.reversed) {
-      try {
-        await channel.cancel();
-      } on Object catch (error, stack) {
-        _onError?.call(
-          'Channel ${channel.debugName} failed to cancel',
-          error,
-          stack,
-        );
-      }
+    // All at once: the card must not wait for the sound to fade out.
+    await Future.wait(_channels.map(_cancelChannel));
+  }
+
+  Future<void> _cancelChannel(PrayerAlertChannel channel) async {
+    try {
+      await channel.cancel();
+    } on Object catch (error, stack) {
+      _onError?.call(
+        'Channel ${channel.debugName} failed to cancel',
+        error,
+        stack,
+      );
     }
   }
 }
