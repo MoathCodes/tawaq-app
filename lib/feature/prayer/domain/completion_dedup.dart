@@ -1,7 +1,6 @@
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
-import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:timezone/timezone.dart';
 
 export 'package:tawaq/feature/prayer/domain/prayer_calendar.dart'
@@ -106,9 +105,10 @@ Map<Prayer, CompletionStatus> mapPrayerStatuses(
   int dayKey,
 ) {
   final statuses = {
-    for (final prayer in kObligatoryPrayers) prayer: CompletionStatus.none,
+    for (final prayer in Prayer.obligatoryPrayers)
+      prayer: CompletionStatus.none,
   };
-  for (final prayer in kObligatoryPrayers) {
+  for (final prayer in Prayer.obligatoryPrayers) {
     final canonical = pickCanonical(
       rows.where((row) => row.status != CompletionStatus.missed).toList(),
       prayer: prayer,

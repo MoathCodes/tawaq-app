@@ -5,7 +5,6 @@ import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
-import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
@@ -24,7 +23,7 @@ Future<bool> isDayFullyComplete(
     location,
     calendarDayKeyFromDate(date),
   );
-  return kObligatoryPrayers.every((prayer) {
+  return Prayer.obligatoryPrayers.every((prayer) {
     final status = statuses[prayer] ?? CompletionStatus.none;
     return status != CompletionStatus.none && status != CompletionStatus.missed;
   });

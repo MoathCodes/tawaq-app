@@ -32,7 +32,7 @@ void main() {
   }
 
   test('knows when the bearing is not useful', () {
-    expect(QiblaDirection.from(kKaabaCoordinates).isAtKaaba, isTrue);
+    expect(QiblaDirection.from(Qibla.kaaba).isAtKaaba, isTrue);
     // Masjid Quba in Madinah is far enough to need one.
     expect(
       QiblaDirection.from(Coordinates(24.4393, 39.6173)).isAtKaaba,
@@ -50,10 +50,7 @@ void main() {
   group('sun', () {
     test('stands over the Kaaba at the announced moment', () {
       // The yearly alignment announced from Makkah: 28 May, 12:18 local.
-      final sun = sunPositionAt(
-        DateTime.utc(2026, 5, 28, 9, 18),
-        kKaabaCoordinates,
-      );
+      final sun = sunPositionAt(DateTime.utc(2026, 5, 28, 9, 18), Qibla.kaaba);
       expect(sun.altitude, greaterThan(89.8));
     });
 
