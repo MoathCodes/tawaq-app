@@ -271,7 +271,8 @@ class HadithEditionFields extends StatelessWidget {
         (l10n.hadithBookEditor, editor),
         (l10n.hadithBookPublisher, publisher),
         (l10n.hadithBookEdition, edition),
-        (l10n.hadithBookYear, year),
+        // Isolated right to left, so "1418هـ" keeps its order in English.
+        (l10n.hadithBookYear, '\u2067$year\u2069'),
       ])
         if (value.trim() != _none)
           HadithMetaField(

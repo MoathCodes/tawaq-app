@@ -101,7 +101,11 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
         (
           id: 'takhrij',
           label: l10n.hadithTakhrij,
-          build: () => Text(hadith.takhrij!, textDirection: TextDirection.rtl),
+          build: () => SizedBox(
+            // Full width, so a short text starts at the right like a long one.
+            width: double.infinity,
+            child: Text(hadith.takhrij!, textDirection: TextDirection.rtl),
+          ),
         ),
       if (id != null && hadith.asbabAvailability == Availability.advertised)
         (
