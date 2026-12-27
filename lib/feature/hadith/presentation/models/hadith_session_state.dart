@@ -62,14 +62,11 @@ sealed class HadithSearchPage {
   HadithSearchTarget get target => this is HadithProsePage
       ? HadithSearchTarget.prose
       : HadithSearchTarget.records;
+
+  /// The package already stops this at the last page Dorar serves.
   int? get reachablePages {
-    final displayed =
-        metadata?.pagination?.displayedTotalPages ?? metadata?.totalPages;
-    if (displayed == null || displayed <= 0) return null;
-    final cap = this is HadithRecordPage
-        ? SearchCapabilities.detailed.pageLimit
-        : null;
-    return cap == null || displayed < cap ? displayed : cap;
+    final pages = metadata?.totalPages;
+    return pages == null || pages <= 0 ? null : pages;
   }
 
   bool get hasNextPage =>
@@ -190,6 +187,12 @@ class HadithSessionState {
     CategoryCollection() => HadithViewMode.category,
   };
   bool get isSearchMode => context is SearchCollection;
+
+  /// Whether there is anything to look for in the chosen target.
+  bool get hasSearch => canSearchFor(query);
+  bool canSearchFor(String text) => target == HadithSearchTarget.records
+      ? filters.toSearchParams(text).hasQuery
+      : text.trim().isNotEmpty;
   bool get searchBusy => searchOutcome.isLoading || isPaginating;
   HadithSearchPage? get searchPage =>
       searchOutcome.asData?.value ?? committedPage;
@@ -199,8 +202,6 @@ class HadithSessionState {
   bool get canGoNext =>
       searchPage?.hasNextPage == true &&
       emptyNextPage != page + 1 &&
-      (searchPage is! HadithRecordPage ||
-          page < SearchCapabilities.detailed.pageLimit!) &&
       (searchPage?.reachablePages == null ||
           page < searchPage!.reachablePages!);
   String? get hardSearchError => searchOutcome.hasError && searchPage == null

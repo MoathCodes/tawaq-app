@@ -81,12 +81,12 @@ Prefer an inspectable install? Download the matching ZIP from the releases page,
 
 ## For developers
 
-Install [FVM](https://fvm.app/documentation/getting-started/installation). After cloning the repository, initialise the submodules, install the project Flutter SDK, and generate code:
+Install [FVM](https://fvm.app/documentation/getting-started/installation). After cloning the repository, initialise the submodule, install the project Flutter SDK, and generate code:
 
 ```bash
 git clone https://github.com/MoathCodes/tawaq-app.git
 cd tawaq-app
-git submodule update --init -- packages/adhan_dart packages/dorar_hadith
+git submodule update --init -- packages/adhan_dart
 fvm install
 fvm exec bash tool/codegen.sh
 ```

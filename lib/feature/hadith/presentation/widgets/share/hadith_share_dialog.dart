@@ -11,7 +11,6 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
 import 'package:tawaq/core/widgets/share_card_drag_surface.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_share_include.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_card.dart';
@@ -47,12 +46,10 @@ class HadithShareDialog extends HookConsumerWidget {
     final l10n = context.l10n;
     final theme = context.theme;
     final boundaryKey = useMemoized(GlobalKey.new);
-    final sharhAvailable =
-        hadith.explanationReference != null || hadith.sharhMetadata != null;
-    final usulAvailable =
-        hadith.hadithId != null &&
-        (hadith.hasUsulHadith ||
-            hadith.usulAvailability == Availability.advertised);
+    final explanationId = hadith.explanationId;
+    final sharhAvailable = explanationId != null;
+    final recordId = hadith.offersUsul ? hadith.recordId : null;
+    final usulAvailable = recordId != null;
     final options = useState(
       HadithShareOptions.defaults().constrained(
         hadith: hadith,
@@ -65,18 +62,12 @@ class HadithShareDialog extends HookConsumerWidget {
 
     final sharhEnabled = options.value.contains(HadithShareInclude.sharh);
     final usulEnabled = options.value.contains(HadithShareInclude.usul);
-    final AsyncValue<Sharh?> sharhState = sharhEnabled && sharhAvailable
-        ? ref.watch(
-            hadithSharhProvider(
-              SharhId(
-                hadith.explanationReference?.id ?? hadith.sharhMetadata!.id,
-              ),
-            ),
-          )
+    final AsyncValue<Sharh?> sharhState = sharhEnabled && explanationId != null
+        ? ref.watch(hadithSharhProvider(explanationId))
         : const AsyncData<Sharh?>(null);
     final AsyncValue<ApiResponse<UsulHadith>?> usulState =
-        usulEnabled && usulAvailable
-        ? ref.watch(hadithUsulProvider(HadithRecordId(hadith.hadithId!)))
+        usulEnabled && recordId != null
+        ? ref.watch(hadithUsulProvider(recordId))
         : const AsyncData<ApiResponse<UsulHadith>?>(null);
 
     final sharh = sharhState.hasValue ? sharhState.value : null;
@@ -87,7 +78,7 @@ class HadithShareDialog extends HookConsumerWidget {
     final sharhFailed =
         sharhEnabled &&
         (sharhState.hasError ||
-            (sharhState.hasValue && !hasHadithMetadata(sharh?.sharhText)));
+            (sharhState.hasValue && !hasSourceValue(sharh?.sharhText)));
     final usulFailed =
         usulEnabled &&
         (usulState.hasError ||
@@ -154,21 +145,21 @@ class HadithShareDialog extends HookConsumerWidget {
       label: Text(l10n.shareIncludeInImage),
       control: .lifted(value: options.value.includes, onChange: update),
       children: [
-        if (hasHadithMetadata(hadith.rawi))
+        if (hasSourceValue(hadith.rawi))
           _tile(HadithShareInclude.narrator, l10n.hadithNarrator),
-        if (hasHadithMetadata(hadith.mohdith))
+        if (hasSourceValue(hadith.mohdith))
           _tile(HadithShareInclude.muhaddith, l10n.hadithMuhaddith),
-        if (hasHadithMetadata(hadith.book))
+        if (hasSourceValue(hadith.book))
           _tile(HadithShareInclude.source, l10n.hadithSource),
-        if (hasHadithMetadata(hadith.numberOrPage))
+        if (hasSourceValue(hadith.numberOrPage))
           _tile(HadithShareInclude.number, l10n.hadithNumberOrPage),
-        if (hadithSourceRulings(hadith).isNotEmpty)
+        if (hadith.rulings.isNotEmpty)
           FSelectTile(
             value: HadithShareInclude.grade,
             title: Text(l10n.hadithGradeExplanation),
             enabled: !judgmentRequired,
           ),
-        if (hasHadithMetadata(hadith.takhrij))
+        if (hasSourceValue(hadith.takhrij))
           _tile(HadithShareInclude.takhrij, l10n.hadithTakhrij),
         if (sharhAvailable) _tile(HadithShareInclude.sharh, l10n.hadithSharh),
         if (usulAvailable)
@@ -178,17 +169,11 @@ class HadithShareDialog extends HookConsumerWidget {
     );
 
     void retryDetails() {
-      if (sharhFailed) {
-        ref.invalidate(
-          hadithSharhProvider(
-            SharhId(
-              hadith.explanationReference?.id ?? hadith.sharhMetadata!.id,
-            ),
-          ),
-        );
+      if (sharhFailed && explanationId != null) {
+        ref.invalidate(hadithSharhProvider(explanationId));
       }
-      if (usulFailed) {
-        ref.invalidate(hadithUsulProvider(HadithRecordId(hadith.hadithId!)));
+      if (usulFailed && recordId != null) {
+        ref.invalidate(hadithUsulProvider(recordId));
       }
     }
 

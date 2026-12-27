@@ -325,7 +325,7 @@
       }
     }
   },
-  "hadithShareJudgmentRequired": "يبقى حكم المصدر ظاهرًا للروايات الضعيفة أو التي ورد تحذير بشأن إسنادها.",
+  "hadithShareJudgmentRequired": "يبقى الحكم ظاهرًا في الصورة، إلا إذا ميّزته الدرر بلون القبول.",
   "hadithGradeExplanation": "شرح الحكم",
   "hadithMuhaddith": "المحدث",
   "hadithMoreActions": "إجراءات الحديث الإضافية",
@@ -1316,6 +1316,7 @@
   "hadithRequestTimedOut": "انتهت مهلة طلب المصدر. حاول مرة أخرى.",
   "hadithSourceRateLimited": "تحدّ الدرر من الطلبات حاليًا. حاول لاحقًا.",
   "hadithSourceServerFailed": "لم تتمكن الدرر من إكمال الطلب. حاول لاحقًا.",
+  "hadithSourceRefused": "رفضت الدرر الطلب. حاول لاحقًا، أو افتح موقع الدرر في المتصفح.",
   "hadithRichContentUnavailable": "النص المحفوظ متاح، لكن تعذّر استعادة المحتوى المنسق من المصدر.",
   "hadithTargetRecords": "حديث",
   "hadithTargetProse": "شرح",

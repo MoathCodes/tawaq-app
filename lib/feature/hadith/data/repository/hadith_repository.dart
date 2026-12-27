@@ -5,7 +5,6 @@ import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/data/models/hadith_recent_search.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 
 part 'hadith_repository.g.dart';
 
@@ -85,10 +84,10 @@ class HadithRepository {
         .where(
           (entry) =>
               entry.hadith != null &&
-              hadithStableKey(entry.hadith!) == hadithStableKey(hadith),
+              entry.hadith!.recordKey == hadith.recordKey,
         )
         .firstOrNull;
-    await _local.addFavorite(existing?.key ?? hadithStableKey(hadith), hadith);
+    await _local.addFavorite(existing?.key ?? hadith.recordKey, hadith);
     return hadith;
   }
 
@@ -129,7 +128,7 @@ class HadithRepository {
   /// Searches the offline book choices.
   Future<List<ReferenceChoice>> searchBooks(String query) async =>
       (await (await _resolveClient()).searchBooks(query))
-          .map(_choice)
+          .map(ReferenceChoice.fromItem)
           .toList(growable: false);
 
   /// Searches explanation prose with the endpoint's own paging contract.
@@ -154,13 +153,13 @@ class HadithRepository {
   /// Searches scholars in the offline reference snapshot.
   Future<List<ReferenceChoice>> searchScholars(String query) async =>
       (await (await _resolveClient()).searchMohdith(query))
-          .map(_choice)
+          .map(ReferenceChoice.fromItem)
           .toList(growable: false);
 
   /// Searches rawi entries in the offline reference snapshot.
   Future<List<ReferenceChoice>> searchRawi(String query) async =>
       (await (await _resolveClient()).searchRawi(query))
-          .map(_choice)
+          .map(ReferenceChoice.fromItem)
           .toList(growable: false);
 
   Future<ApiResponse<List<DetailedHadith>>> browseCategory(
@@ -174,7 +173,7 @@ class HadithRepository {
         .where(
           (entry) =>
               entry.hadith != null &&
-              hadithStableKey(entry.hadith!) == hadithStableKey(hadith),
+              entry.hadith!.recordKey == hadith.recordKey,
         )
         .firstOrNull;
     if (existing != null) {
@@ -184,6 +183,3 @@ class HadithRepository {
     }
   }
 }
-
-ReferenceChoice _choice(ReferenceItem item) =>
-    ReferenceChoice(id: item.id, name: item.name);

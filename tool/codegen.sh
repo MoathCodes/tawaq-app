@@ -3,7 +3,6 @@
 #
 # Root .gitignore ignores *.g.dart / *.freezed.dart, so vendored packages ship
 # without generated sources and must be built before the app can compile.
-# dorar_hadith is skipped: it is a submodule that commits its own outputs.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

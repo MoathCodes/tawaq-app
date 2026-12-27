@@ -10,7 +10,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tawaq/feature/hadith/data/repository/hadith_repository.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -136,10 +135,10 @@ void main() {
       );
       session.clearSelection();
       await session.selectAdjacentResult(1);
-      expect(session.state.selectedHadithKey, hadithStableKey(results.first));
+      expect(session.state.selectedHadithKey, results.first.recordKey);
       session.clearSelection();
       await session.selectAdjacentResult(-1);
-      expect(session.state.selectedHadithKey, hadithStableKey(results.last));
+      expect(session.state.selectedHadithKey, results.last.recordKey);
     });
 
     test('immediate submit consumes the pending filter debounce', () async {
@@ -326,7 +325,7 @@ void main() {
       await session.selectHadith(selected);
       expect(
         container.read(hadithSessionControllerProvider).selectedHadithKey,
-        hadithStableKey(selected),
+        selected.recordKey,
       );
 
       session.state = session.state.copyWith(query: 'second');
@@ -334,7 +333,7 @@ void main() {
 
       expect(
         container.read(hadithSessionControllerProvider).selectedHadithKey,
-        hadithStableKey(selected),
+        selected.recordKey,
       );
     });
 
@@ -527,11 +526,12 @@ void main() {
       },
     );
 
-    test('detailed capabilities cap displayed totals at page ten', () async {
+    test('paging stops at the last page Dorar serves, not the total it displays', () async {
       when(() => repository.searchDetailed(any())).thenAnswer(
         (_) async => ApiResponse(
           data: [_hadith('hit')],
           metadata: const SearchMetadata(
+            totalPages: 10,
             pagination: PageMetadata(
               page: 1,
               pageSize: 30,

@@ -33,8 +33,14 @@ dependencies:
     path: packages/hisn_elmoslem
   adhan_dart:
     path: packages/adhan_dart
-  dorar_hadith: 0.7.0
-  dorar_hadith_flutter: 0.7.0
+  # Both are pinned to the 0.8.0 commit until it is on pub.dev. Then these
+  # become ^0.8.0 and dependency_overrides goes.
+  dorar_hadith: ^0.8.0
+  dorar_hadith_flutter:
+    git:
+      url: https://github.com/MoathCodes/dorar_hadith.git
+      ref: 2b72b46f79502e2e8d1913da7fe86cca5a086172
+      path: dorar_hadith_flutter
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
@@ -97,6 +103,12 @@ dependencies:
   marionette_material: ^1.1.0
   pub_semver: ^2.2.1
 
+
+dependency_overrides:
+  dorar_hadith:
+    git:
+      url: https://github.com/MoathCodes/dorar_hadith.git
+      ref: 2b72b46f79502e2e8d1913da7fe86cca5a086172
 
 dev_dependencies:
   yaml: ^3.1.4

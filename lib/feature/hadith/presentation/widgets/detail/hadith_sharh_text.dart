@@ -1,4 +1,3 @@
-import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
 import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:flutter/gestures.dart';
 import 'package:forui/forui.dart';
@@ -7,7 +6,6 @@ import 'package:material_ui/material_ui.dart' hide TextRange;
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
@@ -60,38 +58,25 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
         style: style,
         textDirection: TextDirection.rtl,
       );
-    final tokens = documentRenderTokens(
+    final paragraphs = <Widget>[];
+    for (final block in documentParagraphs(
       document,
       commentaryOnly: widget.commentaryOnly,
-    );
-    final paragraphs = <Widget>[];
-    for (final block in document.blocks) {
-      if (block.kind == BlockKind.separator) continue;
-      final raw = block.range.extract(document.sourceText);
-      final start = block.range.start + raw.length - raw.trimLeft().length;
-      final end = block.range.end - (raw.length - raw.trimRight().length);
-      if (end <= start) continue;
+    )) {
       final spans = <InlineSpan>[];
-      for (final token in tokens.where(
-        (t) =>
-            t.range.start >= block.range.start &&
-            t.range.end <= block.range.end,
-      )) {
-        if (token.range.start >= end || token.range.end <= start) continue;
-        final annotation = token.annotations
-            .where((a) => a.uri != null || a.definition != null)
-            .firstOrNull;
+      for (final token in block.tokens) {
         TapGestureRecognizer? recognizer;
-        if (annotation?.uri case final uri?) {
-          if (uri.scheme == 'https' || uri.scheme == 'http') {
-            recognizer = TapGestureRecognizer()
-              ..onTap = () async {
-                await ref.read(externalLinkLauncherProvider)(uri);
-              };
-            _recognizers.add(recognizer);
-          }
+        if (token.link case final uri?) {
+          recognizer = TapGestureRecognizer()
+            ..onTap = () async {
+              await ref.read(externalLinkLauncherProvider)(uri);
+            };
+          _recognizers.add(recognizer);
         }
-        if (annotation?.definition case final definition?) {
+        if (token.glossary case InlineAnnotation(
+          :final label,
+          :final definition?,
+        )) {
           recognizer = TapGestureRecognizer()
             ..onTap = () {
               showFDialog<void>(
@@ -101,7 +86,7 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
                   animation: animation,
                   builder: (context, dialogStyle) => ForuiDialogLayout(
                     style: dialogStyle,
-                    title: Text(annotation!.label ?? token.text),
+                    title: Text(label ?? token.text),
                     body: Text(definition),
                     actions: [
                       FButton(
@@ -117,10 +102,7 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
         }
         spans.add(
           TextSpan(
-            text: document.sourceText.substring(
-              token.range.start.clamp(start, end),
-              token.range.end.clamp(start, end),
-            ),
+            text: token.text,
             recognizer: recognizer,
             style: recognizer == null
                 ? null
@@ -131,7 +113,6 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
           ),
         );
       }
-      if (spans.isEmpty) continue;
       final paragraph = ScopedSelectableRichText(
         TextSpan(
           children: spans,
@@ -180,20 +161,6 @@ class HadithSharhContent extends StatelessWidget {
   final bool export;
   final bool commentaryOnly;
 
-  static bool sameRecord(DetailedHadith a, DetailedHadith b) {
-    final identified =
-        a.hadithId?.isNotEmpty == true && a.hadithId == b.hadithId;
-    return (identified ||
-            (hasHadithMetadata(a.book) && hasHadithMetadata(a.numberOrPage))) &&
-        a.hadith == b.hadith &&
-        a.rawi == b.rawi &&
-        a.mohdith == b.mohdith &&
-        a.book == b.book &&
-        a.numberOrPage == b.numberOrPage &&
-        a.grade == b.grade &&
-        a.explainGrade == b.explainGrade;
-  }
-
   Widget _record(BuildContext context, String label, DetailedHadith record) =>
       Container(
         padding: export
@@ -218,7 +185,7 @@ class HadithSharhContent extends StatelessWidget {
             ),
             if (!commentaryOnly)
               Text(
-                hadithDisplayText(record),
+                record.hadith,
                 textDirection: TextDirection.rtl,
                 style: context.theme.typography.body.md.copyWith(
                   height: 1.8,
@@ -246,9 +213,9 @@ class HadithSharhContent extends StatelessWidget {
               layout: HadithMetaFieldLayout.inline,
               fontSize: export ? 18 : null,
             ),
-            for (final ruling in hadithSourceRulings(record))
+            for (final ruling in record.rulings)
               HadithMetaField(
-                label: ruling.expanded
+                label: ruling.field == RulingField.summary
                     ? context.l10n.hadithGradeExplanation
                     : context.l10n.hadithGrade,
                 value: ruling.text,
@@ -262,18 +229,19 @@ class HadithSharhContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final headerVisible =
-        selectedHadith == null || !sameRecord(selectedHadith!, sharh.hadith);
+        selectedHadith == null ||
+        !selectedHadith!.hasSameContentAs(sharh.hadith);
     final embedded = sharh.embeddedHadith;
     final embeddedVisible =
         embedded != null &&
-        !sameRecord(sharh.hadith, embedded) &&
-        (selectedHadith == null || !sameRecord(selectedHadith!, embedded));
+        !sharh.hadith.hasSameContentAs(embedded) &&
+        (selectedHadith == null || !selectedHadith!.hasSameContentAs(embedded));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
       children: [
-        if (headerVisible && origin?.rawLabel.isNotEmpty == true)
-          Text(origin!.rawLabel.replaceFirst(RegExp(r'^\s*\|\s*'), '').trim()),
+        if (headerVisible && origin?.label.isNotEmpty == true)
+          Text(origin!.label),
         if (headerVisible)
           _record(context, context.l10n.hadithExplanationHeader, sharh.hadith),
         if (embeddedVisible)

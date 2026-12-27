@@ -160,33 +160,16 @@ class HadithLocalDatabase {
         final raw = envelope['hadith'] is Map
             ? envelope['hadith'] as Map
             : envelope;
-        const required = [
-          'hadith',
-          'rawi',
-          'mohdith',
-          'book',
-          'numberOrPage',
-          'grade',
-        ];
-        if (required.any((field) => raw[field] is! String)) return null;
-        final scalar = <String, dynamic>{
-          for (final field in required) field: raw[field],
-        };
-        for (final field in [
-          'hadithId',
-          'mohdithId',
-          'bookId',
-          'explainGrade',
-          'takhrij',
-        ]) {
-          if (raw[field] is String) scalar[field] = raw[field];
-        }
+        final hadith = DetailedHadith.recoverFromJson(
+          Map<String, dynamic>.from(raw),
+        );
+        if (hadith == null) return null;
         return SavedHadithEntry(
           key: key,
           savedAt:
               DateTime.tryParse('${envelope['savedAt']}') ??
               DateTime.fromMillisecondsSinceEpoch(0),
-          hadith: DetailedHadith.fromJson(scalar),
+          hadith: hadith,
           richContentUnavailable: true,
         );
       } catch (_) {

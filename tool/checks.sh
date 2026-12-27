@@ -52,26 +52,6 @@ if [[ "$scope" != packages ]]; then
   python3 -m unittest discover -s tool/release -p 'test_*.py'
 fi
 if [[ "$scope" != app ]]; then
-  stage "dorar_hadith"
-  (
-    cd packages/dorar_hadith
-    # Keep the pinned upstream checkout; isolate the remaining default-disk client-use fixture.
-    fixture_patch="../../tool/fixtures/dorar-test-storage.patch"
-    if ! git apply --reverse --check "$fixture_patch" 2>/dev/null; then
-      git apply --check "$fixture_patch"
-      git apply "$fixture_patch"
-    fi
-    dart pub get
-    dart analyze lib test
-    dart test
-  )
-  stage "dorar_hadith_flutter"
-  (
-    cd packages/dorar_hadith/dorar_hadith_flutter
-    flutter pub get
-    flutter analyze --no-fatal-infos
-    flutter test
-  )
   stage "mushaf_reader"
   (
     cd packages/mushaf_reader
