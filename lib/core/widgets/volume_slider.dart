@@ -66,6 +66,7 @@ class PersistedVolumeSlider extends HookWidget {
     final slider = FSlider(
       enabled: enabled,
       tooltipBuilder: (_, position) => Text(percentAt(position)),
+      semanticFormatterCallback: (value) => percentAt(value.max),
       semanticValueFormatterCallback: percentAt,
       control: FSliderControl.liftedContinuous(
         value: FSliderValue(max: normalizedVolume),

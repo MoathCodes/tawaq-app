@@ -66,10 +66,8 @@ class QuranZoomControl extends HookConsumerWidget {
       commit(kMushafZoomFitPage);
     }
 
-    String percent(double zoom) => localizedDigits(
-      l10n,
-      l10n.quranZoomPercent(mushafZoomPercent(zoom)),
-    );
+    String percent(double zoom) =>
+        localizedDigits(l10n, l10n.quranZoomPercent(mushafZoomPercent(zoom)));
     String percentAt(double position) =>
         percent(kMushafZoomMin + position * _span);
 
@@ -104,6 +102,7 @@ class QuranZoomControl extends HookConsumerWidget {
     final slider = FSlider(
       enabled: ready,
       tooltipBuilder: (_, position) => Text(percentAt(position)),
+      semanticFormatterCallback: (value) => percentAt(value.max),
       semanticValueFormatterCallback: percentAt,
       control: FSliderControl.liftedContinuous(
         value: FSliderValue(max: normalized),

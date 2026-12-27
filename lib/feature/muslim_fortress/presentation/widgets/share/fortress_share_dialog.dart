@@ -393,6 +393,8 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
           ),
       ],
     );
+    String percentAt(double position) =>
+        localizedDigits(l10n, '${(80 + position * 80).round()}%');
     final settings = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
@@ -447,11 +449,9 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
                 childPadding: .add(const EdgeInsets.symmetric(horizontal: 24)),
               ),
               enabled: !_busy,
-              tooltipBuilder: (_, value) => Text(
-                localizedDigits(l10n, '${(80 + value * 80).round()}%'),
-              ),
-              semanticValueFormatterCallback: (value) =>
-                  localizedDigits(l10n, '${(80 + value * 80).round()}%'),
+              tooltipBuilder: (_, position) => Text(percentAt(position)),
+              semanticFormatterCallback: (value) => percentAt(value.max),
+              semanticValueFormatterCallback: percentAt,
               control: .liftedContinuous(
                 value: FSliderValue(max: (_textScale - .8) / .8),
                 onChange: (value) {

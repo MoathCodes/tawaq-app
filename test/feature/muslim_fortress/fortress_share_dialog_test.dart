@@ -173,6 +173,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('160%'), findsWidgets);
       expect(
+        find.semantics.byPredicate((node) => node.value == '160%'),
+        findsOne,
+        reason: 'a screen reader hears the size the label shows',
+      );
+      expect(
         plan().pages.first.slices.first.style.fontSize,
         closeTo(before * 1.6, .001),
       );

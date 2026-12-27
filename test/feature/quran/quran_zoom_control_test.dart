@@ -57,6 +57,12 @@ void main() {
       double zoom() =>
           container.read(quranScreenSettingsProvider).requireValue.mushafZoom;
       expect(zoom(), kMushafZoomFitPage);
+      final label = tester.widget<Text>(find.textContaining('%')).data;
+      expect(
+        find.semantics.byPredicate((node) => node.value == label),
+        findsOne,
+        reason: 'a screen reader hears the size the label shows',
+      );
 
       final track = tester.getRect(find.byType(FSlider));
       final click = await tester.startGesture(
