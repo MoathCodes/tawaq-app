@@ -60,14 +60,12 @@ class HadithInauthenticCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.sm,
         children: [
-          NonSelectable(
-            child: Text(
-              narration.text,
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-              textDirection: TextDirection.rtl,
-              style: theme.typography.body.lg.copyWith(height: 1.9),
-            ),
+          Text(
+            narration.text,
+            maxLines: 5,
+            overflow: TextOverflow.ellipsis,
+            textDirection: TextDirection.rtl,
+            style: theme.typography.body.lg.copyWith(height: 1.9),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
