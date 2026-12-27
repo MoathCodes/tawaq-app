@@ -19,37 +19,18 @@ if [[ "$FAIL_STAGE" == codegen ]]; then exit 77; fi
       await file.writeAsString(r'''#!/usr/bin/env bash
 stage="$(basename "$0") $*"
 if [[ "$FAIL_STAGE" == "$stage" ]]; then exit 77; fi
-if [[ "$FAIL_STAGE" == package && "$PWD" == */packages/dorar_hadith ]]; then exit 77; fi
+if [[ "$FAIL_STAGE" == package && "$PWD" == */packages/mushaf_reader ]]; then exit 77; fi
 exit 0
 ''');
       await Process.run('chmod', ['+x', file.path]);
     }
     for (final package in [
-      'dorar_hadith/dorar_hadith_flutter',
       'mushaf_reader/example',
       'hisn_elmoslem',
       'adhan_dart',
       'desktop_tray',
     ]) {
       await Directory('${root.path}/packages/$package').create(recursive: true);
-    }
-    final fixtures = await Directory('${tool.path}/fixtures').create();
-    await File('tool/fixtures/dorar-test-storage.patch')
-        .copy('${fixtures.path}/dorar-test-storage.patch');
-    final dorar = '${root.path}/packages/dorar_hadith';
-    await Process.run('git', ['init', '--quiet'], workingDirectory: dorar);
-    for (final name in [
-      'dorar_client_test.dart',
-      'dorar_client_use_test.dart',
-    ]) {
-      final original = await Process.run('git', [
-        'show',
-        'HEAD:test/client/$name',
-      ], workingDirectory: 'packages/dorar_hadith');
-      expect(original.exitCode, 0, reason: '${original.stderr}');
-      final target = File('$dorar/test/client/$name');
-      await target.parent.create(recursive: true);
-      await target.writeAsString(original.stdout as String);
     }
     for (final stage in [
       'codegen',

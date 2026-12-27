@@ -83,12 +83,12 @@ curl -fsSL https://raw.githubusercontent.com/MoathCodes/tawaq-app/2d8d6dcc7e86ef
 
 ## للمطورين
 
-تحتاج إلى [FVM](https://fvm.app/documentation/getting-started/installation). بعد استنساخ المستودع، هيّئ الوحدات الفرعية ثم ثبّت نسخة Flutter المحددة وشغّل توليد الشفرة:
+تحتاج إلى [FVM](https://fvm.app/documentation/getting-started/installation). بعد استنساخ المستودع، هيّئ الوحدة الفرعية ثم ثبّت نسخة Flutter المحددة وشغّل توليد الشفرة:
 
 ```bash
 git clone https://github.com/MoathCodes/tawaq-app.git
 cd tawaq-app
-git submodule update --init -- packages/adhan_dart packages/dorar_hadith
+git submodule update --init -- packages/adhan_dart
 fvm install
 fvm exec bash tool/codegen.sh
 ```

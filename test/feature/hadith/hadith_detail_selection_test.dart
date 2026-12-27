@@ -9,7 +9,6 @@ import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_t
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -85,9 +84,7 @@ class _Session extends HadithSessionController {
   @override
   HadithSessionState build() => HadithSessionState(
     query: 'Fixture search',
-    readerTrail: [
-      HadithReaderEntry(RecordSelection(hadithStableKey(_original))),
-    ],
+    readerTrail: [HadithReaderEntry(RecordSelection(_original.recordKey))],
     searchOutcome: const AsyncData(HadithSearchPage(results: [_original])),
   );
 }
@@ -261,9 +258,7 @@ void main() {
       final first = _hadith(suffix: 'one');
       final replacement = _hadith(suffix: 'two');
 
-      await tester.pumpWidget(
-        _wrap(first, key: ValueKey(hadithStableKey(first))),
-      );
+      await tester.pumpWidget(_wrap(first, key: ValueKey(first.recordKey)));
       await tester.pumpAndSettle();
 
       final scrollFinder = find.byType(SingleChildScrollView);
@@ -275,9 +270,7 @@ void main() {
           .offset;
       expect(firstOffset, greaterThan(0));
 
-      await tester.pumpWidget(
-        _wrap(first, key: ValueKey(hadithStableKey(first))),
-      );
+      await tester.pumpWidget(_wrap(first, key: ValueKey(first.recordKey)));
       await tester.pumpAndSettle();
       expect(
         tester.widget<SingleChildScrollView>(scrollFinder).controller!.offset,
@@ -292,7 +285,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        _wrap(replacement, key: ValueKey(hadithStableKey(replacement))),
+        _wrap(replacement, key: ValueKey(replacement.recordKey)),
       );
       await tester.pumpAndSettle();
 
@@ -314,7 +307,7 @@ void main() {
       await tester.pumpWidget(
         _wrap(
           hadith,
-          key: ValueKey(hadithStableKey(hadith)),
+          key: ValueKey(hadith.recordKey),
           locale: const Locale('ar'),
         ),
       );

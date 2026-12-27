@@ -15,7 +15,6 @@ import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/page_numbers.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_failure_message.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -120,8 +119,8 @@ class HadithResultsColumn extends HookConsumerWidget {
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (_, index) => HadithResultCard(
-              key: ValueKey('record:${hadithStableKey(items[index])}'),
-              focusNode: nodeFor(hadithStableKey(items[index])),
+              key: ValueKey('record:${items[index].recordKey}'),
+              focusNode: nodeFor(items[index].recordKey),
               hadith: items[index],
               query: session.isSearchMode
                   ? (session.committedQuery ?? session.query)

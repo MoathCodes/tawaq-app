@@ -42,4 +42,18 @@ void main() {
     verify(() => local.getFavoriteEntries()).called(2);
     verifyNoMoreInteractions(local);
   });
+
+  test('a topic record saved with its listing dash is still the same one', () {
+    final saved = DetailedHadith.fromJson({
+      ...record.copyWith(hadithId: 'fixture').toJson(),
+      'hadith': '- saved wording - with a dash inside',
+      'provenance': {
+        'sourceUri': 'https://dorar.net/hadith-category/cat/1',
+        'endpoint': 'categoryBrowse',
+        'fetchedAt': '2026-01-01T00:00:00.000Z',
+      },
+    });
+    expect(saved.hadith, 'saved wording - with a dash inside');
+    expect(saved.recordKey, 'fixture');
+  });
 }

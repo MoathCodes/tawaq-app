@@ -10,10 +10,6 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_highlight.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
@@ -73,7 +69,7 @@ class HadithResultCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.theme.colors;
     final l10n = context.l10n;
-    final hadithKey = hadithStableKey(hadith);
+    final hadithKey = hadith.recordKey;
 
     // Select membership for this key only — avoids rebuilding every card on
     // unrelated favorite list identity changes when this entry is unchanged.
@@ -81,7 +77,7 @@ class HadithResultCard extends ConsumerWidget {
       hadithFavoritesProvider.select((async) {
         final list = async.asData?.value;
         if (list == null) return false;
-        return list.any((entry) => hadithStableKey(entry) == hadithKey);
+        return list.any((entry) => entry.recordKey == hadithKey);
       }),
     );
     final isFavoriteValue = isFavorite ?? favoriteFromProvider;
@@ -271,11 +267,7 @@ class _HadithResultCardBody extends HookWidget {
                           child: SizedBox(
                             width: double.infinity,
                             child: Text.rich(
-                              _highlight(
-                                hadithDisplayText(hadith),
-                                query,
-                                colors,
-                              ),
+                              _highlight(hadith.hadith, query, colors),
                               maxLines: effectiveMaxLines,
                               overflow: TextOverflow.ellipsis,
                               textDirection: TextDirection.rtl,
@@ -286,11 +278,7 @@ class _HadithResultCardBody extends HookWidget {
                           ),
                         ),
                         HadithDecorExcludeSemantics(
-                          child: HadithSourceRuling(
-                            hukm: hadithRulingText(hadith),
-                            tone: hadith.verdictTone,
-                            fitContent: true,
-                          ),
+                          child: HadithRulingList(hadith, fitContent: true),
                         ),
                         ExcludeSemantics(
                           child: LayoutBuilder(
@@ -385,14 +373,7 @@ class _HadithResultCardBody extends HookWidget {
                                                   .notifier,
                                             )
                                             .openCategory(
-                                              ThematicCategory(
-                                                id: category.id,
-                                                name: category.name,
-                                                uri: Uri.https(
-                                                  'dorar.net',
-                                                  '/hadith-category/cat/${category.id}',
-                                                ),
-                                              ),
+                                              category.toThematicCategory(),
                                             );
                                       },
                                     ),
@@ -438,10 +419,10 @@ class HadithDetailsAvailabilityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hasTakhrij = (hadith.takhrij ?? '').trim().isNotEmpty;
+    final hasTakhrij = hasSourceValue(hadith.takhrij);
 
     final chips = <Widget>[
-      if (hadith.explanationReference != null || hadith.hasSharhMetadata)
+      if (hadith.explanationId != null)
         HadithInfoMiniChip(
           icon: FLucideIcons.bookOpenText,
           text:
@@ -457,8 +438,7 @@ class HadithDetailsAvailabilityRow extends StatelessWidget {
           icon: FLucideIcons.messageSquareText,
           text: l10n.hadithAsbab,
         ),
-      if (hadith.hasUsulHadith ||
-          hadith.usulAvailability == Availability.advertised)
+      if (hadith.offersUsul)
         HadithInfoMiniChip(
           icon: FLucideIcons.sparkles,
           text: l10n.hadithUsulHadith,
@@ -517,7 +497,7 @@ class HadithInfoMiniChip extends StatelessWidget {
 }
 
 TextSpan _highlight(String source, String query, FColors colors) {
-  final ranges = hadithQueryRanges(source, query);
+  final ranges = findArabicMatches(source, query);
   if (ranges.isEmpty) return TextSpan(text: source);
   var offset = 0;
   final spans = <TextSpan>[];

@@ -828,7 +828,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithShareJudgmentRequired =>
-      'يبقى حكم المصدر ظاهرًا للروايات الضعيفة أو التي ورد تحذير بشأن إسنادها.';
+      'يبقى الحكم ظاهرًا في الصورة، إلا إذا ميّزته الدرر بلون القبول.';
 
   @override
   String get hadithGradeExplanation => 'شرح الحكم';
@@ -2977,6 +2977,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get hadithSourceServerFailed =>
       'لم تتمكن الدرر من إكمال الطلب. حاول لاحقًا.';
+
+  @override
+  String get hadithSourceRefused =>
+      'رفضت الدرر الطلب. حاول لاحقًا، أو افتح موقع الدرر في المتصفح.';
 
   @override
   String get hadithRichContentUnavailable =>

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dorar_hadith/dorar_hadith.dart' show Validators;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -35,17 +36,17 @@ class HadithSearchColumn extends HookConsumerWidget {
       return null;
     }, [session.query]);
     final l10n = context.l10n;
-    final canSearch =
-        query.text.trim().isNotEmpty ||
-        (session.target == HadithSearchTarget.records &&
-            session.filters.optionalPhrases.any((p) => p.trim().isNotEmpty));
+    final canSearch = session.canSearchFor(query.text);
     void submit() {
       if (!canSearch) return;
       invalid.value =
-          query.text.length > 500 ||
-          session.filters.exclude.length > 500 ||
-          session.filters.optionalPhrases.length > 4 ||
-          session.filters.optionalPhrases.any((p) => p.length > 500);
+          query.text.length > Validators.maxSearchTextLength ||
+          session.filters.exclude.length > Validators.maxSearchTextLength ||
+          session.filters.optionalPhrases.length >
+              Validators.maxOptionalPhrases ||
+          session.filters.optionalPhrases.any(
+            (phrase) => phrase.length > Validators.maxSearchTextLength,
+          );
       if (!invalid.value) unawaited(controller.setQuery(query.text));
     }
 

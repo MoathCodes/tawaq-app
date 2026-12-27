@@ -59,7 +59,7 @@ Existing application icons live at `assets/images/app_icon.png` and in the platf
 - `CONTEXT.md` defines established terminology for Quran recitation, prayer alerts, content sharing, and distribution.
 - Bundled Quran, Hisn al-Muslim, Adhan, Iqamah, and typography assets live under `assets/` and package-local data directories.
 - Prayer calculations use the in-repository `packages/adhan_dart` dependency.
-- Hadith search and reference data use Dorar and the in-repository `packages/dorar_hadith` dependencies.
+- Hadith search and reference data use Dorar through the `dorar_hadith` and `dorar_hadith_flutter` packages.
 - Online reciter and recitation data come from MP3Quran.
 - Hisn al-Muslim content comes from the in-repository `packages/hisn_elmoslem` dependency, sourced from HisnElmoslem_App.
 - Mushaf rendering uses assets from the King Fahd Complex for the Printing of the Holy Quran.

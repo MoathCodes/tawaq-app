@@ -1,5 +1,4 @@
 import 'package:dorar_hadith/dorar_hadith.dart';
-import 'package:tawaq/feature/hadith/domain/models/hadith_judgment.dart';
 
 enum HadithShareInclude {
   narrator,
@@ -38,32 +37,30 @@ class HadithShareOptions {
     required bool usulAvailable,
   }) {
     final next = {...includes};
-    if (!hasHadithMetadata(hadith.rawi)) {
+    if (!hasSourceValue(hadith.rawi)) {
       next.remove(HadithShareInclude.narrator);
     }
-    if (!hasHadithMetadata(hadith.mohdith)) {
+    if (!hasSourceValue(hadith.mohdith)) {
       next.remove(HadithShareInclude.muhaddith);
     }
-    if (!hasHadithMetadata(hadith.book)) next.remove(HadithShareInclude.source);
-    if (!hasHadithMetadata(hadith.numberOrPage)) {
+    if (!hasSourceValue(hadith.book)) next.remove(HadithShareInclude.source);
+    if (!hasSourceValue(hadith.numberOrPage)) {
       next.remove(HadithShareInclude.number);
     }
-    if (hadithSourceRulings(hadith).isEmpty)
-      next.remove(HadithShareInclude.grade);
-    if (!hasHadithMetadata(hadith.takhrij)) {
+    if (hadith.rulings.isEmpty) next.remove(HadithShareInclude.grade);
+    if (!hasSourceValue(hadith.takhrij)) {
       next.remove(HadithShareInclude.takhrij);
     }
-    if (requiresHadithJudgment(hadith) &&
-        hadithSourceRulings(hadith).isNotEmpty) {
-      next.add(HadithShareInclude.grade);
-    }
+    if (requiresHadithJudgment(hadith)) next.add(HadithShareInclude.grade);
     if (!sharhAvailable) next.remove(HadithShareInclude.sharh);
     if (!usulAvailable) next.remove(HadithShareInclude.usul);
     return HadithShareOptions(next);
   }
 }
 
-/// Check both source fields: the expanded ruling may qualify a short grade.
+/// A ruling may be left out only when Dorar highlights every one as positive.
+///
+/// The wording is never interpreted. An unmarked ruling stays, because the app
+/// cannot tell whether it is a warning.
 bool requiresHadithJudgment(DetailedHadith hadith) =>
-    hadith.verdictTone == VerdictTone.negative ||
-    hadithSourceJudgmentTone(hadith) != HadithJudgmentTone.neutral;
+    hadith.rulings.any((ruling) => ruling.tone != VerdictTone.positive);
