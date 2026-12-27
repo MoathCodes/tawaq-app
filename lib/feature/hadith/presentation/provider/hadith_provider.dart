@@ -132,15 +132,26 @@ class HadithSessionController extends _$HadithSessionController {
   Future<HadithSearchPage> _fetch(HadithSessionState request, int page) async {
     final repository = await ref.read(hadithRepositoryProvider.future);
     if (!ref.mounted) throw StateError('Session disposed');
+    if (request.context is InauthenticCollection) {
+      final response = await repository.browseInauthentic(page);
+      return HadithInauthenticPage(
+        page: page,
+        narrations: response.data,
+        metadata: response.metadata,
+      );
+    }
     if (request.context case CategoryCollection(
       :final category,
-      :final specialist,
+      :final filters,
     )) {
       final response = await repository.browseCategory(
         CategoryBrowseParams(
           categoryId: CategoryId(category.id),
           page: page,
-          specialist: specialist,
+          specialist: filters.specialist,
+          types: filters.types,
+          degrees: filters.degrees,
+          sort: filters.sort,
         ),
       );
       return HadithCategoryPage(
@@ -172,8 +183,7 @@ class HadithSessionController extends _$HadithSessionController {
   Future<void> search() async {
     _invalidate();
     final generation = _generation;
-    if (state.context is SavedCollection || state.context is TopicsCollection)
-      return;
+    if (!state.isPaged) return;
     final request = state.copyWith(
       context: state.isSearchMode ? const SearchCollection() : state.context,
       query: state.query.trim(),
@@ -238,8 +248,7 @@ class HadithSessionController extends _$HadithSessionController {
         page < 1 ||
         (current.reachablePages != null && page > current.reachablePages!) ||
         state.emptyNextPage == page ||
-        state.context is SavedCollection ||
-        state.context is TopicsCollection)
+        !state.isPaged)
       return;
     _invalidate();
     final generation = _generation;
@@ -294,6 +303,7 @@ class HadithSessionController extends _$HadithSessionController {
         : origin;
     state = state.copyWith(
       context: context,
+      topicPath: const [],
       origin: suspended,
       readerTrail: const [],
       resultsOffset: 0,
@@ -309,10 +319,7 @@ class HadithSessionController extends _$HadithSessionController {
     _enter(const SavedCollection());
   }
 
-  void openTopics() {
-    _enter(const TopicsCollection());
-    state = state.copyWith(topicPath: const []);
-  }
+  void openTopics() => _enter(const TopicsCollection());
 
   void navigateTopics(List<HadithTopicStep> path) {
     if (state.context is! TopicsCollection) _enter(const TopicsCollection());
@@ -335,14 +342,23 @@ class HadithSessionController extends _$HadithSessionController {
     );
   }
 
-  Future<void> setCategorySpecialist(bool specialist) async {
+  Future<void> setCategoryFilters(HadithFilters filters) async {
     if (state.context case CategoryCollection(:final category)) {
       state = state.copyWith(
-        context: CategoryCollection(category, specialist: specialist),
+        context: CategoryCollection(category, filters: filters),
       );
       await search();
     }
   }
+
+  /// Opens Dorar's list of widespread sayings that are not authentic.
+  Future<void> openInauthentic() async {
+    _enter(const InauthenticCollection());
+    await search();
+  }
+
+  /// Opens the books and scholars Dorar relies on.
+  void openReferences() => _enter(const ReferencesCollection());
 
   void returnToWorkspace() {
     _invalidate();
@@ -376,6 +392,12 @@ class HadithSessionController extends _$HadithSessionController {
   void selectSharh(SharhSnippet snippet) {
     state = state.copyWith(
       readerTrail: [HadithReaderEntry(ProseSelection(SharhId(snippet.id)))],
+    );
+  }
+
+  void selectInauthentic(InauthenticNarration narration) {
+    state = state.copyWith(
+      readerTrail: [HadithReaderEntry(InauthenticSelection(narration))],
     );
   }
 
@@ -424,6 +446,18 @@ class HadithSessionController extends _$HadithSessionController {
         snippets[index < 0
             ? (delta > 0 ? 0 : snippets.length - 1)
             : (index + delta).clamp(0, snippets.length - 1)],
+      );
+      return;
+    }
+    if (state.searchPage case HadithInauthenticPage(:final narrations)) {
+      if (narrations.isEmpty) return;
+      final index = narrations.indexWhere(
+        (n) => InauthenticSelection.keyFor(n) == state.selectedHadithKey,
+      );
+      selectInauthentic(
+        narrations[index < 0
+            ? (delta > 0 ? 0 : narrations.length - 1)
+            : (index + delta).clamp(0, narrations.length - 1)],
       );
       return;
     }
@@ -542,3 +576,43 @@ Future<ApiResponse<List<ThematicCategory>>> hadithTopicSearch(
   String query,
 ) async =>
     (await ref.watch(dorarClientProvider.future)).categories.search(query);
+
+/// The authentic hadiths Dorar offers in place of a widespread saying.
+@riverpod
+Future<ApiResponse<AuthenticAlternatives>> hadithInauthenticAlternatives(
+  Ref ref,
+  String id,
+) async =>
+    (await ref.watch(dorarClientProvider.future)).inauthentic
+        .getAlternatives(id);
+
+/// The printed editions that hadith page numbers refer to.
+///
+/// Kept with the two lists below: each is read from a page of up to 1.4 MB, so
+/// going back to a tab must not read it again.
+@Riverpod(keepAlive: true)
+Future<List<SourceEdition>> hadithEditions(Ref ref) async =>
+    (await (await ref.watch(
+      dorarClientProvider.future,
+    )).catalogue.getHadithEditions()).data;
+
+/// The books Dorar draws its explanations from.
+@Riverpod(keepAlive: true)
+Future<List<SourceEdition>> hadithExplanationSources(Ref ref) async =>
+    (await (await ref.watch(
+      dorarClientProvider.future,
+    )).catalogue.getExplanationSources()).data;
+
+/// Short biographies of the scholars whose rulings Dorar cites.
+@Riverpod(keepAlive: true)
+Future<List<ScholarBiography>> hadithScholarBiographies(Ref ref) async =>
+    (await (await ref.watch(
+      dorarClientProvider.future,
+    )).catalogue.getScholarBiographies()).data;
+
+@riverpod
+Future<MohdithInfo> hadithScholar(Ref ref, String id) async =>
+    (await ref.watch(dorarClientProvider.future)).mohdith.getById(id);
+@riverpod
+Future<BookInfo> hadithBook(Ref ref, String id) async =>
+    (await ref.watch(dorarClientProvider.future)).book.getById(id);

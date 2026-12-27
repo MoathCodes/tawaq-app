@@ -19,6 +19,7 @@ import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_p
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_form.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_desk_breadcrumbs.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_inauthentic.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_results_column.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_search_column.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_topics.dart';
@@ -414,6 +415,18 @@ class _CompactDeskNavigation extends ConsumerWidget {
         FLucideIcons.library,
       ),
       (
+        l10n.hadithInauthentic,
+        session.context is InauthenticCollection,
+        () => controller.openInauthentic(),
+        FLucideIcons.triangleAlert,
+      ),
+      (
+        l10n.hadithReferences,
+        session.context is ReferencesCollection,
+        controller.openReferences,
+        FLucideIcons.bookMarked,
+      ),
+      (
         l10n.bookmarks,
         session.context is SavedCollection,
         () => controller.openBookmarks(),
@@ -489,19 +502,27 @@ class _DeskReader extends ConsumerWidget {
                 const HadithDeskBreadcrumbs(reader: true),
                 const SizedBox(height: 10),
                 Expanded(
-                  child: selection is ProseSelection
-                      ? HadithProseDetailsPane(
-                          key: ValueKey(selection.key),
-                          id: selection.id,
-                          onClose: onClose,
-                        )
-                      : record == null
-                      ? const SizedBox.shrink()
-                      : HadithSelectedDetailsPane(
-                          key: ValueKey(selection!.key),
-                          hadith: record,
-                          onClose: onClose,
-                        ),
+                  child: switch (selection) {
+                    ProseSelection(:final id, :final key) =>
+                      HadithProseDetailsPane(
+                        key: ValueKey(key),
+                        id: id,
+                        onClose: onClose,
+                      ),
+                    InauthenticSelection(:final narration, :final key) =>
+                      HadithInauthenticPane(
+                        key: ValueKey(key),
+                        narration: narration,
+                        onClose: onClose,
+                      ),
+                    RecordSelection(:final key) when record != null =>
+                      HadithSelectedDetailsPane(
+                        key: ValueKey(key),
+                        hadith: record,
+                        onClose: onClose,
+                      ),
+                    _ => const SizedBox.shrink(),
+                  },
                 ),
               ],
             ),

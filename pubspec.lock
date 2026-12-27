@@ -315,8 +315,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
-      resolved-ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      ref: "5d36f8cc6ace141e261deae4deaf8a65bb0f44b1"
+      resolved-ref: "5d36f8cc6ace141e261deae4deaf8a65bb0f44b1"
       url: "https://github.com/MoathCodes/dorar_hadith.git"
     source: git
     version: "0.8.0"
@@ -324,8 +324,8 @@ packages:
     dependency: "direct main"
     description:
       path: dorar_hadith_flutter
-      ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
-      resolved-ref: "2b72b46f79502e2e8d1913da7fe86cca5a086172"
+      ref: "5d36f8cc6ace141e261deae4deaf8a65bb0f44b1"
+      resolved-ref: "5d36f8cc6ace141e261deae4deaf8a65bb0f44b1"
       url: "https://github.com/MoathCodes/dorar_hadith.git"
     source: git
     version: "0.8.0"

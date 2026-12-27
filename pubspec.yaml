@@ -39,7 +39,7 @@ dependencies:
   dorar_hadith_flutter:
     git:
       url: https://github.com/MoathCodes/dorar_hadith.git
-      ref: 2b72b46f79502e2e8d1913da7fe86cca5a086172
+      ref: 5d36f8cc6ace141e261deae4deaf8a65bb0f44b1
       path: dorar_hadith_flutter
   flutter:
     sdk: flutter
@@ -108,7 +108,7 @@ dependency_overrides:
   dorar_hadith:
     git:
       url: https://github.com/MoathCodes/dorar_hadith.git
-      ref: 2b72b46f79502e2e8d1913da7fe86cca5a086172
+      ref: 5d36f8cc6ace141e261deae4deaf8a65bb0f44b1
 
 dev_dependencies:
   yaml: ^3.1.4

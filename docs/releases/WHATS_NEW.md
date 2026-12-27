@@ -12,7 +12,7 @@
 - **القرآن:** يعرض البحث السور والأجزاء والأحزاب والآيات في مجموعات. وتظهر الصفحة كاملة في النافذة دون تمرير. ويتكرر النطاق كله حتى إن شمل أكثر من سورة، وتتوقف التلاوة عند انتهاء مؤقت النوم.
 - **العلامات والختمة:** ضع علامة على آية أو صفحة، وخطّط لختمة تعرف منها ورد كل يوم.
 - **التفاسير والترجمات:** 21 تفسيرًا و84 ترجمة، بعضها مع التطبيق والباقي للتحميل. ويمكن عرض تفسيرين جنبًا إلى جنب.
-- **الحديث:** مكتب دراسة جديد فيه الموضوعات والشروح والأحاديث المحفوظة، مع مشاركة الحديث صورةً.
+- **الحديث:** مكتب دراسة جديد فيه الموضوعات والشروح والأحاديث المحفوظة، مع مشاركة الحديث صورةً. ومعه قائمة الدرر السنية للأحاديث المنتشرة التي لا تصح، والبديل الصحيح حيث وُجد، وتراجم المحدثين، والطبعات المعتمدة.
 - **حصن المسلم:** قراءة مركزة مع عدّاد وشرح بجانب الذكر، ومشاركة الباب كاملًا صورًا أو ملف PDF. ومعه الآن أدعية القرآن والسنة، وأذكار ابن عثيمين، والرقية الشرعية، ومسبحة، وأذكارك التي تكتبها.
 - **الخصوصية:** يذهب البحث عن مدينتك إلى OpenStreetMap وحدها، بموقع مقرّب إلى نحو كيلومتر.
 - **النسخ الاحتياطي:** احفظ بياناتك في ملف واحد واستعدها على أي جهاز.
@@ -33,7 +33,7 @@
 - **Quran:** search groups surahs, juz, hizb and ayahs. A page fits the window without scrolling. A range repeats as a whole, also over several surahs, and the recitation stops when the sleep timer ends.
 - **Bookmarks and khatmah:** bookmark an ayah or a page, and plan a khatmah that shows each day's portion.
 - **Tafsirs and translations:** 21 tafsirs and 84 translations, some with the app and the rest to download. Two tafsirs can be read side by side.
-- **Hadith:** a new study desk with topics, explanations and saved hadiths. A hadith can be shared as an image.
+- **Hadith:** a new study desk with topics, explanations and saved hadiths. A hadith can be shared as an image. It also has Dorar's list of widespread sayings that are not authentic, with the authentic hadith instead where there is one, short biographies of the scholars, and the printed editions Dorar cites.
 - **Muslim Fortress:** focused reading with a counter and the commentary beside it. A whole chapter can be shared as images or a PDF. New beside it: duas from the Quran and Sunnah, the adhkar of Ibn Uthaymeen, the ruqyah, a tasbih counter, and adhkar you write yourself.
 - **Privacy:** a search for your city goes only to OpenStreetMap, with a position rounded to about one kilometre.
 - **Backup:** save your data in one file and restore it on any computer.
