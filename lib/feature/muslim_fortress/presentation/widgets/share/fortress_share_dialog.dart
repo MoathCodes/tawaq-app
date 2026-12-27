@@ -447,6 +447,9 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
                 childPadding: .add(const EdgeInsets.symmetric(horizontal: 24)),
               ),
               enabled: !_busy,
+              tooltipBuilder: (_, value) => Text(
+                localizedDigits(l10n, '${(80 + value * 80).round()}%'),
+              ),
               semanticValueFormatterCallback: (value) =>
                   localizedDigits(l10n, '${(80 + value * 80).round()}%'),
               control: .liftedContinuous(
