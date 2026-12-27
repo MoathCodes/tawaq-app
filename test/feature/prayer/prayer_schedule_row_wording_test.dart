@@ -89,7 +89,7 @@ void main() {
   });
 
   test('digits follow the interface language', () {
-    expect(localizedDigits(AppLocalizationsAr(), '80%'), '٨٠%');
+    expect(localizedDigits(AppLocalizationsAr(), '80%'), '٨٠٪');
     expect(localizedDigits(AppLocalizationsEn(), '80%'), '80%');
   });
 }

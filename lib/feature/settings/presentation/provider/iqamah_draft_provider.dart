@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
+import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 
 part 'iqamah_draft_provider.g.dart';
@@ -45,9 +46,7 @@ class IqamahDraft extends _$IqamahDraft {
     _initControllers(values);
 
     ref.listen<Map<Prayer, int>?>(
-      prayerSettingsProvider.select(
-        (s) => s.value?.iqamahSettings,
-      ),
+      prayerSettingsProvider.select((s) => s.value?.iqamahSettings),
       (previous, next) {
         if (next != null) {
           _syncFromProvider(previous, next);
@@ -102,9 +101,7 @@ class IqamahDraft extends _$IqamahDraft {
     showFToast(
       context: context,
       title: Text(l10n.iqamahSavedTitle),
-      description: Text(
-        l10n.iqamahSavedForPrayer(prayer.getLocaleName(l10n)),
-      ),
+      description: Text(l10n.iqamahSavedForPrayer(prayer.getLocaleName(l10n))),
     );
   }
 
@@ -149,7 +146,7 @@ class IqamahDraft extends _$IqamahDraft {
   void _initControllers(Map<Prayer, int>? values) {
     for (final prayer in kIqamahDraftPrayers) {
       final value = (values?[prayer] ?? 0).toString();
-      final controller = TextEditingController(text: value);
+      final controller = LocalizedNumberController(text: value);
       final focusNode = FocusNode();
       _controllers[prayer] = controller;
       _initialValues[prayer] = value;
@@ -181,10 +178,7 @@ class IqamahDraft extends _$IqamahDraft {
     state = IqamahDraftState(unsavedPrayers: next);
   }
 
-  void _syncFromProvider(
-    Map<Prayer, int>? previous,
-    Map<Prayer, int> next,
-  ) {
+  void _syncFromProvider(Map<Prayer, int>? previous, Map<Prayer, int> next) {
     for (final prayer in kIqamahDraftPrayers) {
       if (state.unsavedPrayers.contains(prayer)) continue;
 

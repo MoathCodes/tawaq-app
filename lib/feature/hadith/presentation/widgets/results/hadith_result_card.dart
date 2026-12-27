@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_display_text.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_highlight.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_identity.dart';
@@ -363,48 +364,58 @@ class _HadithResultCardBody extends HookWidget {
                 trailingAction: hadith.categories.isEmpty
                     ? null
                     : Consumer(
-                        builder: (context, ref, _) => FPopoverMenu(
-                          menu: [
-                            FItemGroup(
-                              children: [
-                                for (final category in hadith.categories)
-                                  FItem(
-                                    title: Text(category.name),
-                                    onPress: () => ref
-                                        .read(
-                                          hadithSessionControllerProvider
-                                              .notifier,
-                                        )
-                                        .openCategory(
-                                          ThematicCategory(
-                                            id: category.id,
-                                            name: category.name,
-                                            uri: Uri.https(
-                                              'dorar.net',
-                                              '/hadith-category/cat/${category.id}',
-                                            ),
-                                          ),
-                                        ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                          builder: (_, popover, _) => FlushEnd(
-                            child: FButton(
-                              variant: .ghost,
-                              size: .sm,
-                              mainAxisSize: MainAxisSize.min,
-                              onPress: popover.toggle,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
+                        builder: (context, ref, _) => PopoverFocus(
+                          builder: (focus) => FPopoverMenu(
+                            focusNode: focus,
+                            // Topic names are long and must read in full.
+                            style: const .delta(maxWidth: 420),
+                            menuAnchor: AlignmentDirectional.topEnd,
+                            childAnchor: AlignmentDirectional.bottomEnd,
+                            menuBuilder: (_, popover, _) => [
+                              FItemGroup(
                                 children: [
-                                  Text(l10n.hadithTopics),
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    FLucideIcons.chevronDown,
-                                    size: 12,
-                                  ),
+                                  for (final category in hadith.categories)
+                                    FItem(
+                                      title: Text(category.name),
+                                      onPress: () {
+                                        unawaited(popover.hide());
+                                        ref
+                                            .read(
+                                              hadithSessionControllerProvider
+                                                  .notifier,
+                                            )
+                                            .openCategory(
+                                              ThematicCategory(
+                                                id: category.id,
+                                                name: category.name,
+                                                uri: Uri.https(
+                                                  'dorar.net',
+                                                  '/hadith-category/cat/${category.id}',
+                                                ),
+                                              ),
+                                            );
+                                      },
+                                    ),
                                 ],
+                              ),
+                            ],
+                            builder: (_, popover, _) => FlushEnd(
+                              child: FButton(
+                                variant: .ghost,
+                                size: .sm,
+                                mainAxisSize: MainAxisSize.min,
+                                onPress: () => focus.toggle(popover),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(l10n.hadithTopics),
+                                    const SizedBox(width: 4),
+                                    const Icon(
+                                      FLucideIcons.chevronDown,
+                                      size: 12,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

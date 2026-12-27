@@ -785,6 +785,9 @@ class TawaqAudioService {
       'seek begin targetMs=${position.inMilliseconds} session=$_session',
       name: kRecitationSeekLogName,
     );
+    // A finished range paused before the end of its file, so mpv never reports
+    // leaving that end. A landing at the real end marks it completed again.
+    _trackCompleted = false;
     try {
       final seekLanding = _armSeekLanding();
       await _player.seek(position, exact: true);

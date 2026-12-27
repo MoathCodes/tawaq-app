@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -26,85 +27,88 @@ class QuranTextScalePopover extends ConsumerWidget {
       ),
     );
 
-    return FPopover(
-      popoverBuilder: (context, _) {
-        final popoverConstraints = dialogConstraints(
-          context,
-          preferredWidth: 420,
-          minWidth: 360,
-        );
+    return PopoverFocus(
+      builder: (focus) => FPopover(
+        focusNode: focus,
+        popoverBuilder: (context, _) {
+          final popoverConstraints = dialogConstraints(
+            context,
+            preferredWidth: 420,
+            minWidth: 360,
+          );
 
-        return ConstrainedBox(
-          constraints: popoverConstraints,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const QuranZoomControl(showHeader: true),
-                const SizedBox(height: AppSpacing.lg),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.secondary,
-                    borderRadius: theme.radii.md,
-                    border: Border.all(color: colors.border.faded(0.6)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.md,
+          return ConstrainedBox(
+            constraints: popoverConstraints,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const QuranZoomControl(showHeader: true),
+                  const SizedBox(height: AppSpacing.lg),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.secondary,
+                      borderRadius: theme.radii.md,
+                      border: Border.all(color: colors.border.faded(0.6)),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.sm,
-                      children: [
-                        Text(
-                          l10n.quranTextSizePreviewLabel,
-                          style: theme.typography.body.xs.copyWith(
-                            color: colors.mutedForeground,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        QuranSemantics.decorative(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.sm,
+                        children: [
                           Text(
-                            l10n.quranTextSizePreview,
-                            textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: FontFamily.uthmanicHafs,
-                              fontSize: mushafZoomPreviewFontSize(mushafZoom),
-                              color: colors.foreground,
-                              height: 1.7,
+                            l10n.quranTextSizePreviewLabel,
+                            style: theme.typography.body.xs.copyWith(
+                              color: colors.mutedForeground,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
-                        ),
-                      ],
+                          QuranSemantics.decorative(
+                            Text(
+                              l10n.quranTextSizePreview,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: FontFamily.uthmanicHafs,
+                                fontSize: mushafZoomPreviewFontSize(mushafZoom),
+                                color: colors.foreground,
+                                height: 1.7,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          );
+        },
+        semanticsLabel: l10n.quranTextSize,
+        builder: (_, controller, _) => QuranSemantics.labeledControl(
+          name: l10n.quranTextSize,
+          button: true,
+          excludeChild: true,
+          child: FButton.icon(
+            onPress: () => focus.toggle(controller),
+            child: QuranSemantics.decorative(const Icon(FLucideIcons.type)),
           ),
-        );
-      },
-      semanticsLabel: l10n.quranTextSize,
-      builder: (_, controller, _) => QuranSemantics.labeledControl(
-        name: l10n.quranTextSize,
-        button: true,
-        excludeChild: true,
-        child: FButton.icon(
-          onPress: controller.toggle,
-          child: QuranSemantics.decorative(const Icon(FLucideIcons.type)),
         ),
+        child: const SizedBox.shrink(),
       ),
-      child: const SizedBox.shrink(),
     );
   }
 }

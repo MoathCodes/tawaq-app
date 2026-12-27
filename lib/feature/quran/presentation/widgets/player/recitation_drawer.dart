@@ -239,7 +239,7 @@ class _DrawerPanel extends HookConsumerWidget {
       ),
     );
     final controller = ref.read(recitationControllerProvider.notifier);
-    final hasAyahTiming = controller.hasAyahTiming;
+    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
 
     final surahLeftSlot = leftSkipControl(
       isRtl: isRtl,

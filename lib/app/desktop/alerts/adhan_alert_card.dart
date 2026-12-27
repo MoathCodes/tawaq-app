@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/core/audio/audio_lease.dart';
@@ -11,6 +10,7 @@ import 'package:tawaq/core/audio/playback_state.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_alert_copy.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_alert_card.dart';
 
 /// Forui card shown during prayer alert presentation.
@@ -33,7 +33,7 @@ class AdhanAlertCard extends ConsumerWidget {
 
     final l10n = context.l10n;
     final prayerName = prayer.getLocaleName(l10n);
-    final timeLabel = DateFormat.Hm().format(scheduledTime);
+    final timeLabel = ref.watch(timeFormatterProvider).format(scheduledTime);
     final title = prayerAlertTitle(l10n, kind, prayerName);
     final audioSession = ref.watch(audioSessionProvider);
     // Only mirror progress while adhan owns the shared player — otherwise the

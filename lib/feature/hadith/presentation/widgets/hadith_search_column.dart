@@ -6,6 +6,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_form.dart';
@@ -67,41 +68,44 @@ class HadithSearchColumn extends HookConsumerWidget {
                 control: .managed(controller: query),
                 focusNode: focus,
                 hint: l10n.hadithSearchHint,
-                prefixBuilder: (_, _, _) => FPopoverMenu(
-                  menuBuilder: (_, popover, _) => [
-                    FItemGroup(
-                      children: [
-                        for (final target in HadithSearchTarget.values)
-                          FItem(
-                            title: Text(
-                              target == HadithSearchTarget.records
-                                  ? l10n.hadithSearchRecords
-                                  : l10n.hadithSearchProse,
+                prefixBuilder: (_, _, _) => PopoverFocus(
+                  builder: (focus) => FPopoverMenu(
+                    focusNode: focus,
+                    menuBuilder: (_, popover, _) => [
+                      FItemGroup(
+                        children: [
+                          for (final target in HadithSearchTarget.values)
+                            FItem(
+                              title: Text(
+                                target == HadithSearchTarget.records
+                                    ? l10n.hadithSearchRecords
+                                    : l10n.hadithSearchProse,
+                              ),
+                              onPress: () {
+                                popover.hide();
+                                unawaited(controller.setTarget(target));
+                              },
                             ),
-                            onPress: () {
-                              popover.hide();
-                              unawaited(controller.setTarget(target));
-                            },
-                          ),
-                      ],
-                    ),
-                  ],
-                  builder: (_, popover, _) => FButton(
-                    variant: .ghost,
-                    size: .sm,
-                    mainAxisSize: MainAxisSize.min,
-                    onPress: popover.toggle,
-                    child: Row(
+                        ],
+                      ),
+                    ],
+                    builder: (_, popover, _) => FButton(
+                      variant: .ghost,
+                      size: .sm,
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          session.target == HadithSearchTarget.records
-                              ? l10n.hadithTargetRecords
-                              : l10n.hadithTargetProse,
-                        ),
-                        const SizedBox(width: 4),
-                        const Icon(FLucideIcons.chevronDown, size: 12),
-                      ],
+                      onPress: () => focus.toggle(popover),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            session.target == HadithSearchTarget.records
+                                ? l10n.hadithTargetRecords
+                                : l10n.hadithTargetProse,
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(FLucideIcons.chevronDown, size: 12),
+                        ],
+                      ),
                     ),
                   ),
                 ),

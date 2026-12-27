@@ -26,15 +26,19 @@ void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
 /// One reading scope for the header, Mushaf, and study pane. Editable fields
 /// and separate dialog/popover focus scopes keep their own keyboard behavior.
 class QuranReadingShortcuts extends HookConsumerWidget {
-  const new({required this.child, super.key});
+  const new({required this.child, this.onEscape, super.key});
 
   final Widget child;
+
+  /// Closes what floats over the reader while the reader keeps the keyboard.
+  final VoidCallback? onEscape;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.watch(quranMushafControllerProvider);
     final selecting = useRef(false);
     final focus = useFocusNode(debugLabel: 'Quran reading');
+    final escape = useRef(onEscape)..value = onEscape;
 
     void movePage(int delta) => turnMushafPage(controller, delta);
 
@@ -90,6 +94,12 @@ class QuranReadingShortcuts extends HookConsumerWidget {
             ?.findAncestorWidgetOfExactType<EditableText>();
         if (editable != null && !editable.readOnly) {
           return KeyEventResult.ignored;
+        }
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
+          final close = escape.value;
+          if (close == null) return KeyEventResult.ignored;
+          close();
+          return KeyEventResult.handled;
         }
         for (final entry in handlers.entries) {
           if (entry.key.activators.any(

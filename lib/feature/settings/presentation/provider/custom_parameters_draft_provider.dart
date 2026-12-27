@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/domain/use_cases/calculation_method_form.dart';
 
@@ -59,12 +60,12 @@ class CustomParametersDraft extends _$CustomParametersDraft {
     final initial = ref.read(prayerSettingsProvider).value?.method;
     final values = calculationMethodFieldValues(initial);
 
-    _fajrAngle = TextEditingController(text: values.fajrAngle.toString());
-    _ishaAngle = TextEditingController(text: values.ishaAngle.toString());
-    _ishaInterval = TextEditingController(
+    _fajrAngle = LocalizedNumberController(text: values.fajrAngle.toString());
+    _ishaAngle = LocalizedNumberController(text: values.ishaAngle.toString());
+    _ishaInterval = LocalizedNumberController(
       text: values.ishaInterval?.toString() ?? '',
     );
-    _maghribAngle = TextEditingController(
+    _maghribAngle = LocalizedNumberController(
       text: values.maghribAngle?.toString() ?? '',
     );
     _madhab = FSelectController<Madhab>(value: values.madhab);
@@ -73,15 +74,13 @@ class CustomParametersDraft extends _$CustomParametersDraft {
     );
     _adjustments = {
       for (final prayer in Prayer.values)
-        prayer: TextEditingController(
+        prayer: LocalizedNumberController(
           text: (values.adjustments[prayer] ?? 0).toString(),
         ),
     };
 
     ref.listen<CalculationMethod?>(
-      prayerSettingsProvider.select(
-        (next) => next.value?.method,
-      ),
+      prayerSettingsProvider.select((next) => next.value?.method),
       (_, method) {
         if (method case final m?) {
           syncFrom(m);

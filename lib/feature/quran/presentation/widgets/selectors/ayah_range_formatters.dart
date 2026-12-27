@@ -14,20 +14,8 @@ String repeatCountLabel(AppLocalizations l10n, int count) {
 }
 
 /// Converts Hindu-Arabic numerals (٠-٩) to standard and strips non-digits.
-String normalizeAyahInput(String input) {
-  return input
-      .replaceAll('٠', '0')
-      .replaceAll('١', '1')
-      .replaceAll('٢', '2')
-      .replaceAll('٣', '3')
-      .replaceAll('٤', '4')
-      .replaceAll('٥', '5')
-      .replaceAll('٦', '6')
-      .replaceAll('٧', '7')
-      .replaceAll('٨', '8')
-      .replaceAll('٩', '9')
-      .replaceAll(RegExp('[^0-9]'), '');
-}
+String normalizeAyahInput(String input) =>
+    westernDigits(input).replaceAll(RegExp('[^0-9]'), '');
 
 /// Formats a global range for display in the player chrome.
 ///

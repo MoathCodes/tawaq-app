@@ -22,7 +22,7 @@ import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/calendar/focused_popover.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 
 /// Copies or saves the open month.
 class PrayerCalendarExportMenu extends ConsumerStatefulWidget {

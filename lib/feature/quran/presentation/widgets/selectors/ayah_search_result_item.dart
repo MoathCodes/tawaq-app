@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
@@ -61,7 +62,10 @@ FAutocompleteItem<Ayah> buildAyahSearchResultItem({
             ),
             child: SurahNameWithSuffix(
               surahName: surahName,
-              suffix: ' • ${l10n.ayahLabel} ${ayah.numberInSurah}',
+              suffix: localizedDigits(
+                l10n,
+                ' • ${l10n.ayahLabel} ${ayah.numberInSurah}',
+              ),
               style: typography.body.xs.copyWith(
                 color: colors.primary,
                 fontWeight: FontWeight.w600,

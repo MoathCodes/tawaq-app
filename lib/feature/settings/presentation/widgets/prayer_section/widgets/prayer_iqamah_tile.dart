@@ -8,6 +8,7 @@ import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
 import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
@@ -177,6 +178,7 @@ class _IqamahStepper extends HookConsumerWidget {
                     color: FVariants.all(Colors.transparent),
                   ),
                   inputFormatters: [
+                    const WesternDigitsFormatter(),
                     if (allowSigned)
                       FilteringTextInputFormatter.allow(RegExp(r'^-?[0-9]*$'))
                     else

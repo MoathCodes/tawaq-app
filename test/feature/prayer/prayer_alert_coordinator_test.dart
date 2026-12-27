@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:tawaq/app/desktop/adhan_alert_controller.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
@@ -37,6 +39,25 @@ class _FakeChannel implements PrayerAlertChannel {
     _active = false;
     cancelled++;
     log.add('cancel:$debugName');
+  }
+}
+
+/// Takes until [_faded] to stop, as the adhan sound does.
+class _FadingChannel implements PrayerAlertChannel {
+  new(this._faded);
+
+  final Future<void> _faded;
+  bool _active = false;
+
+  @override
+  String get debugName => 'sound';
+
+  @override
+  Future<void> deliver(PrayerAlertEvent event) async => _active = true;
+
+  @override
+  Future<void> cancel() async {
+    if (_active) await _faded;
   }
 }
 
@@ -87,13 +108,14 @@ PrayerAlertEvent _event({
   required bool playSound,
   PrayerAlertKind kind = PrayerAlertKind.adhan,
   Prayer prayer = Prayer.fajr,
+  bool showInApp = true,
 }) {
   return PrayerAlertEvent(
     kind: kind,
     prayer: prayer,
     scheduledTime: DateTime(2026, 6, 9, 5, 30),
     playSound: playSound,
-    showInApp: true,
+    showInApp: showInApp,
     showOsNotification: true,
     volume: 80,
     soundAssetPath: playSound ? 'assets/audio/adhan/x.mp3' : null,
@@ -237,6 +259,35 @@ void main() {
       await pumpEventQueue();
 
       expect(channel.cancelled, 1);
+    });
+
+    test('the card closes at once while the sound fades out', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final fade = Completer<void>();
+      final session = container.read(prayerAlertSessionStateProvider.notifier);
+      final alerts = PrayerAlertCoordinator(
+        channels: [
+          container.read(adhanAlertControllerProvider.notifier),
+          _FadingChannel(fade.future),
+        ],
+        playbackStream: playback.stream,
+        soundSafetyCap: const Duration(seconds: 5),
+        onSessionChanged: (event) =>
+            event == null ? session.clear() : session.start(event),
+      );
+      addTearDown(alerts.dispose);
+      await alerts.dispatch(_event(playSound: true, showInApp: false));
+      expect(container.read(prayerAlertSessionStateProvider), isNotNull);
+
+      final dismissed = alerts.dismiss();
+      await pumpEventQueue();
+      expect(container.read(prayerAlertSessionStateProvider), isNull);
+      expect(alerts.isActive, isTrue);
+
+      fade.complete();
+      await dismissed;
+      expect(alerts.isActive, isFalse);
     });
 
     test('dispose mid-alert tears down active channels', () async {

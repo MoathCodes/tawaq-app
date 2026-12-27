@@ -279,7 +279,7 @@ class _EditionRow extends ConsumerWidget {
       if (version != null) l10n.editionVersion(version),
       // What a download costs, or what deleting it gives back.
       if (!edition.isBundled || installed != null)
-        formatByteSize(installed?.bytes ?? edition.bytes),
+        formatByteSize(l10n, installed?.bytes ?? edition.bytes),
     ].join(' · ');
 
     final text = Column(

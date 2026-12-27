@@ -6,6 +6,7 @@ import 'package:tawaq/core/commentary/commentary_inline_spans.dart';
 import 'package:tawaq/core/commentary/commentary_text_styles.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
@@ -308,9 +309,12 @@ class _PlaceLine extends StatelessWidget {
             if (document.coversSeveralAyat)
               l10n.tafsirCoversAyat(document.firstAya!, document.lastAya!),
             if (page != null)
-              volume == null
-                  ? l10n.tafsirPrintedPage(page)
-                  : l10n.tafsirPrintedPlace(volume, page),
+              localizedDigits(
+                l10n,
+                volume == null
+                    ? l10n.tafsirPrintedPage(page)
+                    : l10n.tafsirPrintedPlace(volume, page),
+              ),
           ].join(' · '),
           style: theme.typography.body.xs.copyWith(
             color: theme.colors.mutedForeground,

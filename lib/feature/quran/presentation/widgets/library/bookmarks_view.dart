@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -159,7 +160,10 @@ class _BookmarkCard extends ConsumerWidget {
       fallbackName: '',
     );
     final pageText = l10n.pageLabel(page);
-    final ayahText = '${l10n.ayahLabel} ${ayah.numberInSurah}';
+    final ayahText = localizedDigits(
+      l10n,
+      '${l10n.ayahLabel} ${ayah.numberInSurah}',
+    );
     final place = isPage ? pageText : '$surah • $ayahText';
     final preview = ayahSearchPreviewText(ayah);
     final label = bookmark.label;

@@ -9,7 +9,7 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Full date for a calendar day, in the digits the rest of the app uses.
 String khatmahDateLabel(AppLocalizations l10n, DateTime day) {
-  final format = DateFormat.yMMMMd(l10n.localeName)..useNativeDigits = false;
+  final format = DateFormat.yMMMMd(l10n.localeName);
   return format.format(day);
 }
 

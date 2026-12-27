@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -7,6 +9,7 @@ import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
@@ -340,92 +343,96 @@ class _HeroStatusPopover extends ConsumerWidget {
       status: status,
     );
 
-    return FPopoverMenu(
-      menu: [
-        FItemGroup(
-          children: selectableCompletionStatuses
-              .where((v) => v != CompletionStatus.none)
-              .map(
-                (e) => FItem(
-                  title: Text(e.getLocaleName(l10n)),
-                  prefix: Icon(e.getIcon(), color: theme.colors.primary),
-                  onPress: () async {
-                    await ref
-                        .read(prayerCompletionActionsProvider.notifier)
-                        .setPrayerStatus(
-                          prayer: prayer,
-                          completionDay: completionDay,
-                          status: e,
-                        );
-                  },
-                ),
-              )
-              .toList(),
-        ),
-      ],
-      builder: (context, controller, _) {
-        final logged = status;
-        final isSet = logged != null && logged != CompletionStatus.none;
-        return MouseClick(
-          semanticsLabel: menuTriggerLabel,
-          onClick: controller.toggle,
-          child: AnimatedContainer(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : context.theme.durations.normal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: 6,
-            ),
-            decoration: BoxDecoration(
-              color: isSet
-                  ? surfaces.skyAccent
-                  : surfaces.skyInk.withValues(alpha: 0.14),
-              borderRadius: theme.radii.full,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isSet) ...[
-                  Icon(
-                    logged.getIcon(),
-                    color: surfaces.skyTop,
-                    size: theme.typography.body.md.fontSize,
+    return PopoverFocus(
+      builder: (focus) => FPopoverMenu(
+        focusNode: focus,
+        menuBuilder: (_, popover, _) => [
+          FItemGroup(
+            children: selectableCompletionStatuses
+                .where((v) => v != CompletionStatus.none)
+                .map(
+                  (e) => FItem(
+                    title: Text(e.getLocaleName(l10n)),
+                    prefix: Icon(e.getIcon(), color: theme.colors.primary),
+                    onPress: () async {
+                      unawaited(popover.hide());
+                      await ref
+                          .read(prayerCompletionActionsProvider.notifier)
+                          .setPrayerStatus(
+                            prayer: prayer,
+                            completionDay: completionDay,
+                            status: e,
+                          );
+                    },
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      logged.getLocaleName(l10n),
+                )
+                .toList(),
+          ),
+        ],
+        builder: (context, controller, _) {
+          final logged = status;
+          final isSet = logged != null && logged != CompletionStatus.none;
+          return MouseClick(
+            semanticsLabel: menuTriggerLabel,
+            onClick: () => focus.toggle(controller),
+            child: AnimatedContainer(
+              duration: reduceMotion(context)
+                  ? Duration.zero
+                  : context.theme.durations.normal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 6,
+              ),
+              decoration: BoxDecoration(
+                color: isSet
+                    ? surfaces.skyAccent
+                    : surfaces.skyInk.withValues(alpha: 0.14),
+                borderRadius: theme.radii.full,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isSet) ...[
+                    Icon(
+                      logged.getIcon(),
+                      color: surfaces.skyTop,
+                      size: theme.typography.body.md.fontSize,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        logged.getLocaleName(l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.body.sm.copyWith(
+                          color: surfaces.skyTop,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(
+                      FLucideIcons.chevronDown,
+                      color: surfaces.skyTop,
+                      size: theme.typography.body.sm.fontSize,
+                    ),
+                  ] else ...[
+                    Text(
+                      l10n.logPrayerStatus,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.sm.copyWith(
-                        color: surfaces.skyTop,
-                        fontWeight: FontWeight.w700,
+                        color: surfaces.skyInk,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(
-                    FLucideIcons.chevronDown,
-                    color: surfaces.skyTop,
-                    size: theme.typography.body.sm.fontSize,
-                  ),
-                ] else ...[
-                  Text(
-                    l10n.logPrayerStatus,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.sm.copyWith(
-                      color: surfaces.skyInk,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

@@ -12,7 +12,7 @@ import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/calendar/focused_popover.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Page turning, the month picker and the choice of calendar.

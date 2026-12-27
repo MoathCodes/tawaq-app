@@ -239,7 +239,8 @@
   "@fortressMoreFavoriteChapters": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -258,7 +259,8 @@
   "@fortressRemainingCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -280,7 +282,8 @@
   "@fortressSupplicationCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -288,7 +291,8 @@
   "@fortressSupplicationsInSection": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -347,7 +351,8 @@
   "@hadithResultsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -355,7 +360,8 @@
   "@hadithResultIdentity": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -402,7 +408,8 @@
   "@hizbLabel": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -464,7 +471,8 @@
   "@juzLabel": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -548,7 +556,8 @@
   "@noteTimeDaysAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -556,7 +565,8 @@
   "@noteTimeMonthsAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -565,7 +575,8 @@
   "@noteTimeWeeksAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -573,7 +584,8 @@
   "@noteTimeYearsAgo": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -648,10 +660,12 @@
   "@pageJuzInfo": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "juz": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -659,7 +673,8 @@
   "@pageLabel": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -730,7 +745,8 @@
   "@quranRangeRepeatChip": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -741,7 +757,8 @@
   "@quranRangeRepeatTimes": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -781,7 +798,8 @@
   "@quranRecitationOfflineDeleteConfirm": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "size": {
         "type": "String"
@@ -792,7 +810,8 @@
   "@quranRecitationOfflineDeleteFailed": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -803,7 +822,8 @@
   "@quranRecitationOfflineFileCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -818,7 +838,8 @@
   "@quranRecitationOfflineSelected": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -845,7 +866,8 @@
   "@quranRecitationPlaysRemaining": {
     "placeholders": {
       "remaining": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -853,10 +875,12 @@
   "@quranRecitationRepeatProgress": {
     "placeholders": {
       "current": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -870,10 +894,12 @@
   "@quranRecitationSelectionLoopProgress": {
     "placeholders": {
       "current": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -900,7 +926,8 @@
   "@quranReciterRiwayahCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -948,7 +975,8 @@
   "@quranZoomPercent": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -959,10 +987,12 @@
   "@reflectionsSummary": {
     "placeholders": {
       "noteCount": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "surahCount": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1088,7 +1118,8 @@
   "@shareRangeOnPage": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1109,7 +1140,8 @@
   "@shareVerseCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1164,7 +1196,8 @@
   "@streakInDays": {
     "placeholders": {
       "streak": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1189,7 +1222,8 @@
         "type": "String"
       },
       "ayahNumber": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1197,7 +1231,8 @@
   "@surahNameDefault": {
     "placeholders": {
       "number": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1253,10 +1288,12 @@
   "@onboardingStepCount": {
     "placeholders": {
       "current": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1342,10 +1379,12 @@
   "@fortressCountProgress": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "target": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1355,10 +1394,12 @@
   "@fortressChapterProgress": {
     "placeholders": {
       "completed": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1381,7 +1422,8 @@
   "@fortressExportSummary": {
     "placeholders": {
       "pages": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "format": {
         "type": "String"
@@ -1394,10 +1436,12 @@
   "@fortressPagePosition": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1419,10 +1463,12 @@
   "@fortressItemPosition": {
     "placeholders": {
       "item": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1438,7 +1484,8 @@
   "@fortressExportDetailFailed": {
     "placeholders": {
       "item": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "field": {
         "type": "String"
@@ -1568,7 +1615,8 @@
   "@editionDownloading": {
     "placeholders": {
       "percent": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1581,7 +1629,8 @@
   "@editionUpdatesFound": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1621,10 +1670,12 @@
   "@tafsirCoversAyat": {
     "placeholders": {
       "first": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "last": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1712,10 +1763,12 @@
   "@prayerCalendarHoursMinutesSpoken": {
     "placeholders": {
       "hours": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "minutes": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1871,7 +1924,8 @@
   "@quranBookmarkPageHasAyat": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1906,7 +1960,8 @@
   "@quranBookmarkCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1938,7 +1993,8 @@
   "@khatmahStartCurrentPage": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1947,7 +2003,8 @@
   "@khatmahPaceDays": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1962,10 +2019,12 @@
   "@khatmahPageRange": {
     "placeholders": {
       "from": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "to": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1973,7 +2032,8 @@
   "@khatmahSinglePage": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1992,7 +2052,8 @@
   "@khatmahSummaryDaily": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2000,10 +2061,12 @@
   "@khatmahSummaryDailyRange": {
     "placeholders": {
       "from": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "to": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2036,7 +2099,8 @@
   "@khatmahMarkThroughPage": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2044,7 +2108,8 @@
   "@khatmahOpenPage": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2053,10 +2118,12 @@
   "@khatmahProgress": {
     "placeholders": {
       "read": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       },
       "total": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2064,7 +2131,8 @@
   "@khatmahDaysLeft": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2076,7 +2144,8 @@
   "@khatmahBehind": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2084,7 +2153,8 @@
   "@khatmahAhead": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2100,7 +2170,8 @@
   "@khatmahRestartBody": {
     "placeholders": {
       "page": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2117,7 +2188,8 @@
   "@khatmahCompletedCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2326,7 +2398,8 @@
   "@fortressTasbihRounds": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -2334,7 +2407,8 @@
   "@fortressTasbihTotalOf": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   }

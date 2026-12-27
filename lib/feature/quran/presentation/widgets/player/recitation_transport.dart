@@ -133,7 +133,7 @@ class _TransportPill extends ConsumerWidget {
     final drawerOpen = ref.watch(recitationDrawerProvider);
     final controller = ref.read(recitationControllerProvider.notifier);
     final mushaf = ref.read(quranMushafControllerProvider);
-    final hasAyahTiming = controller.hasAyahTiming;
+    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
 
     final playback = chrome.playback;
     final isLoading = playback.isLoading;

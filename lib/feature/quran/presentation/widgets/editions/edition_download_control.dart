@@ -143,7 +143,7 @@ class EditionDownloadPrompt extends StatelessWidget {
         ),
         EditionDownloadControl(
           edition: edition,
-          label: l10n.editionDownloadSize(formatByteSize(edition.bytes)),
+          label: l10n.editionDownloadSize(formatByteSize(l10n, edition.bytes)),
         ),
       ],
     );

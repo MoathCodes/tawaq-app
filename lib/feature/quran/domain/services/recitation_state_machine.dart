@@ -1277,7 +1277,9 @@ RecitationTransition _onAudioPosition(
   }
 
   // Normal tick: update current ayah and highlight if it changed.
-  final currentAyah = timeline.ayahAt(event.position);
+  final currentAyah = timeline.ayahAt(
+    timeline.landedOn(state.currentAyah, event.position),
+  );
   final next = state.copyWith(
     position: event.position,
     currentAyah: currentAyah,

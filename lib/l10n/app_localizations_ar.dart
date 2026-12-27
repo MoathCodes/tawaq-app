@@ -145,12 +145,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adhanHoursAgo(int hours) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: 'قبل $hours ساعة',
-      many: 'قبل $hours ساعة',
-      few: 'قبل $hours ساعات',
+      other: 'قبل $hoursString ساعة',
+      many: 'قبل $hoursString ساعة',
+      few: 'قبل $hoursString ساعات',
       two: 'قبل ساعتين',
       one: 'قبل ساعة',
       zero: 'الآن',
@@ -160,12 +164,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adhanMinsAgo(int mins) {
+    final intl.NumberFormat minsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String minsString = minsNumberFormat.format(mins);
+
     String _temp0 = intl.Intl.pluralLogic(
       mins,
       locale: localeName,
-      other: 'قبل $mins دقيقة',
-      many: 'قبل $mins دقيقة',
-      few: 'قبل $mins دقائق',
+      other: 'قبل $minsString دقيقة',
+      many: 'قبل $minsString دقيقة',
+      few: 'قبل $minsString دقائق',
       two: 'قبل دقيقتين',
       one: 'قبل دقيقة',
       zero: 'الآن',
@@ -580,10 +589,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressMoreFavoriteChapters(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'إضافةً إلى $count أبواب أخرى…',
+      other: 'إضافةً إلى $countString أبواب أخرى…',
       one: 'إضافةً إلى باب آخر…',
     );
     return '$_temp0';
@@ -626,14 +639,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressRemainingCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'متبقي: $count',
-      many: 'متبقي: $count',
-      few: 'متبقي: $count',
-      two: 'متبقيان: 2',
-      one: 'متبقي: 1',
+      other: 'متبقي: $countString',
+      many: 'متبقي: $countString',
+      few: 'متبقي: $countString',
+      two: 'متبقيان: ٢',
+      one: 'متبقي: ١',
       zero: 'لا يتبقى شيء',
     );
     return '$_temp0';
@@ -683,12 +700,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressSupplicationCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ذكر',
-      many: '$count ذكراً',
-      few: '$count أذكار',
+      other: '$countString ذكر',
+      many: '$countString ذكراً',
+      few: '$countString أذكار',
       two: 'ذكران',
       one: 'ذكر واحد',
       zero: 'لا أذكار',
@@ -698,12 +719,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressSupplicationsInSection(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ذكر في هذا القسم',
-      many: '$count ذكراً في هذا القسم',
-      few: '$count أذكار في هذا القسم',
+      other: '$countString ذكر في هذا القسم',
+      many: '$countString ذكراً في هذا القسم',
+      few: '$countString أذكار في هذا القسم',
       two: 'ذكران في هذا القسم',
       one: 'ذكر واحد في هذا القسم',
       zero: 'لا أذكار في هذا القسم',
@@ -834,12 +859,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hadithResultsCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count نتائج',
-      many: '$count نتيجة',
-      few: '$count نتائج',
+      other: '$countString نتائج',
+      many: '$countString نتيجة',
+      few: '$countString نتائج',
       two: 'نتيجتان',
       one: 'نتيجة واحدة',
       zero: 'لا نتائج',
@@ -849,7 +878,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hadithResultIdentity(int number) {
-    return 'النتيجة $number';
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'النتيجة $numberString';
   }
 
   @override
@@ -926,7 +959,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String hizbLabel(int number) {
-    return 'الحزب $number';
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'الحزب $numberString';
   }
 
   @override
@@ -941,7 +978,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get invalidParametersDescription =>
-      'راجع القيم المدخلة. يجب أن تكون زاويتا الفجر والعشاء أكبر من 0 ولا تتجاوزا 30 درجة، وألا تكون مدة العشاء سالبة.';
+      'راجع القيم المدخلة. يجب أن تكون زاويتا الفجر والعشاء أكبر من ٠ ولا تتجاوزا ٣٠ درجة، وألا تكون مدة العشاء سالبة.';
 
   @override
   String get invalidParametersTitle => 'إعدادات غير صالحة';
@@ -990,12 +1027,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String iqamahSubtitleMessage(int iqamahMins) {
+    final intl.NumberFormat iqamahMinsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String iqamahMinsString = iqamahMinsNumberFormat.format(iqamahMins);
+
     String _temp0 = intl.Intl.pluralLogic(
       iqamahMins,
       locale: localeName,
-      other: '+$iqamahMins دقيقة',
-      many: '+$iqamahMins دقيقة',
-      few: '+$iqamahMins دقائق',
+      other: '+$iqamahMinsString دقيقة',
+      many: '+$iqamahMinsString دقيقة',
+      few: '+$iqamahMinsString دقائق',
       two: '+ دقيقتين',
       one: '+ دقيقة',
       zero: 'الآن',
@@ -1026,7 +1067,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String juzLabel(int number) {
-    return 'الجزء $number';
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'الجزء $numberString';
   }
 
   @override
@@ -1203,13 +1248,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noDataAvailable => 'لا توجد بيانات';
 
   @override
-  String get prayerAnalyticsPeriodLast7Days => 'آخر 7 أيام';
+  String get prayerAnalyticsPeriodLast7Days => 'آخر ٧ أيام';
 
   @override
-  String get prayerAnalyticsPeriodLast30Days => 'آخر 30 يومًا';
+  String get prayerAnalyticsPeriodLast30Days => 'آخر ٣٠ يومًا';
 
   @override
-  String get prayerAnalyticsPeriodLast365Days => 'آخر 365 يومًا';
+  String get prayerAnalyticsPeriodLast365Days => 'آخر ٣٦٥ يومًا';
 
   @override
   String get prayerAnalyticsNoRecords => 'لا توجد سجلات للصلاة في هذه الفترة';
@@ -1239,11 +1284,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noteTimeDaysAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'منذ $count يوماً',
-      few: 'منذ $count أيام',
+      other: 'منذ $countString يوماً',
+      few: 'منذ $countString أيام',
       two: 'منذ يومين',
       one: 'منذ يوم',
     );
@@ -1252,11 +1301,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noteTimeMonthsAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'منذ $count شهراً',
-      few: 'منذ $count أشهر',
+      other: 'منذ $countString شهراً',
+      few: 'منذ $countString أشهر',
       two: 'منذ شهرين',
       one: 'الشهر الماضي',
     );
@@ -1268,11 +1321,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noteTimeWeeksAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'منذ $count أسبوعاً',
-      few: 'منذ $count أسابيع',
+      other: 'منذ $countString أسبوعاً',
+      few: 'منذ $countString أسابيع',
       two: 'منذ أسبوعين',
       one: 'منذ أسبوع',
     );
@@ -1281,11 +1338,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String noteTimeYearsAgo(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'منذ $count عاماً',
-      few: 'منذ $count أعوام',
+      other: 'منذ $countString عاماً',
+      few: 'منذ $countString أعوام',
       two: 'منذ عامين',
       one: 'العام الماضي',
     );
@@ -1414,13 +1475,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onTime => 'في وقتها';
 
   @override
-  String get onTimePrayersLast30Days => 'الصلاة المنتظمة (لآخر 30 يومًا)';
+  String get onTimePrayersLast30Days => 'الصلاة المنتظمة (لآخر ٣٠ يومًا)';
 
   @override
-  String get onTimePrayersLast365Days => 'الصلاة المنتظمة (لآخر 365 يومًا)';
+  String get onTimePrayersLast365Days => 'الصلاة المنتظمة (لآخر ٣٦٥ يومًا)';
 
   @override
-  String get onTimePrayersLast7Days => 'الصلاة المنتظمة (لآخر 7 أيام)';
+  String get onTimePrayersLast7Days => 'الصلاة المنتظمة (لآخر ٧ أيام)';
 
   @override
   String get onTimePrayersToday => 'الصلاة المنتظمة (اليوم)';
@@ -1448,12 +1509,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pageJuzInfo(int page, int juz) {
-    return 'صفحة $page • الجزء $juz';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat juzNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String juzString = juzNumberFormat.format(juz);
+
+    return 'صفحة $pageString • الجزء $juzString';
   }
 
   @override
   String pageLabel(int page) {
-    return 'صفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'صفحة $pageString';
   }
 
   @override
@@ -1634,7 +1709,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRangeRepeatChip(int count) {
-    return '×$count';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '×$countString';
   }
 
   @override
@@ -1648,7 +1727,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRangeRepeatTimes(int count) {
-    return '$count مرات';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString مرات';
   }
 
   @override
@@ -1760,12 +1843,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationOfflineDeleteConfirm(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ستُحذف $count تلاوة ($size).',
-      many: 'ستُحذف $count تلاوة ($size).',
-      few: 'ستُحذف $count تلاوات ($size).',
+      other: 'ستُحذف $countString تلاوة ($size).',
+      many: 'ستُحذف $countString تلاوة ($size).',
+      few: 'ستُحذف $countString تلاوات ($size).',
       two: 'ستُحذف تلاوتان ($size).',
       one: 'ستُحذف تلاوة واحدة ($size).',
     );
@@ -1774,11 +1861,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationOfflineDeleteFailed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تعذر حذف $count تلاوة. ستبقى محددة لإعادة المحاولة.',
-      few: 'تعذر حذف $count تلاوات. ستبقى محددة لإعادة المحاولة.',
+      other: 'تعذر حذف $countString تلاوة. ستبقى محددة لإعادة المحاولة.',
+      few: 'تعذر حذف $countString تلاوات. ستبقى محددة لإعادة المحاولة.',
       two: 'تعذر حذف تلاوتين. ستبقيان محددتين لإعادة المحاولة.',
       one: 'تعذر حذف تلاوة واحدة. ستبقى محددة لإعادة المحاولة.',
     );
@@ -1797,12 +1888,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationOfflineFileCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ملف',
-      many: '$count ملفًا',
-      few: '$count ملفات',
+      other: '$countString ملف',
+      many: '$countString ملفًا',
+      few: '$countString ملفات',
       two: 'ملفان',
       one: 'ملف واحد',
       zero: 'لا ملفات',
@@ -1834,7 +1929,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationOfflineSelected(int count) {
-    return '$count محدد';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString محدد';
   }
 
   @override
@@ -1877,10 +1976,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationPlaysRemaining(int remaining) {
+    final intl.NumberFormat remainingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String remainingString = remainingNumberFormat.format(remaining);
+
     String _temp0 = intl.Intl.pluralLogic(
       remaining,
       locale: localeName,
-      other: '$remaining تشغيلات متبقية',
+      other: '$remainingString تشغيلات متبقية',
       two: 'تشغيلان متبقيان',
       one: 'تشغيل واحد متبقٍ',
     );
@@ -1889,7 +1992,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationRepeatProgress(int current, int total) {
-    return '$current من $total';
+    final intl.NumberFormat currentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String currentString = currentNumberFormat.format(current);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$currentString من $totalString';
   }
 
   @override
@@ -1912,7 +2022,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranRecitationSelectionLoopProgress(int current, int total) {
-    return 'تكرار $current من $total';
+    final intl.NumberFormat currentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String currentString = currentNumberFormat.format(current);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'تكرار $currentString من $totalString';
   }
 
   @override
@@ -1955,7 +2072,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranReciterRiwayahCount(int count) {
-    return '$count روايات';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString روايات';
   }
 
   @override
@@ -2019,7 +2140,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranZoomPercent(int percent) {
-    return '$percent٪';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString٪';
   }
 
   @override
@@ -2033,57 +2158,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String reflectionsSummary(int noteCount, int surahCount) {
+    final intl.NumberFormat noteCountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String noteCountString = noteCountNumberFormat.format(noteCount);
+    final intl.NumberFormat surahCountNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String surahCountString = surahCountNumberFormat.format(surahCount);
+
     String _temp0 = intl.Intl.pluralLogic(
       surahCount,
       locale: localeName,
-      other: '$surahCount سورة',
-      many: '$surahCount سورة',
-      few: '$surahCount سور',
+      other: '$surahCountString سورة',
+      many: '$surahCountString سورة',
+      few: '$surahCountString سور',
       two: 'سورتين',
       one: 'سورة واحدة',
     );
     String _temp1 = intl.Intl.pluralLogic(
       surahCount,
       locale: localeName,
-      other: '$surahCount سورة',
-      many: '$surahCount سورة',
-      few: '$surahCount سور',
+      other: '$surahCountString سورة',
+      many: '$surahCountString سورة',
+      few: '$surahCountString سور',
       two: 'سورتين',
       one: 'سورة واحدة',
     );
     String _temp2 = intl.Intl.pluralLogic(
       surahCount,
       locale: localeName,
-      other: '$surahCount سورة',
-      many: '$surahCount سورة',
-      few: '$surahCount سور',
+      other: '$surahCountString سورة',
+      many: '$surahCountString سورة',
+      few: '$surahCountString سور',
       two: 'سورتين',
       one: 'سورة واحدة',
     );
     String _temp3 = intl.Intl.pluralLogic(
       surahCount,
       locale: localeName,
-      other: '$surahCount سورة',
-      many: '$surahCount سورة',
-      few: '$surahCount سور',
+      other: '$surahCountString سورة',
+      many: '$surahCountString سورة',
+      few: '$surahCountString سور',
       two: 'سورتين',
       one: 'سورة واحدة',
     );
     String _temp4 = intl.Intl.pluralLogic(
       surahCount,
       locale: localeName,
-      other: '$surahCount سورة',
-      many: '$surahCount سورة',
-      few: '$surahCount سور',
+      other: '$surahCountString سورة',
+      many: '$surahCountString سورة',
+      few: '$surahCountString سور',
       two: 'سورتين',
       one: 'سورة واحدة',
     );
     String _temp5 = intl.Intl.pluralLogic(
       noteCount,
       locale: localeName,
-      other: '$noteCount خاطرة في $_temp0',
-      many: '$noteCount خاطرة في $_temp1',
-      few: '$noteCount خواطر في $_temp2',
+      other: '$noteCountString خاطرة في $_temp0',
+      many: '$noteCountString خاطرة في $_temp1',
+      few: '$noteCountString خواطر في $_temp2',
       two: 'خاطرتان في $_temp3',
       one: 'خاطرة واحدة في $_temp4',
       zero: 'لا خواطر',
@@ -2265,7 +2397,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shareRangeOnPage(int page) {
-    return 'النطاق في الصفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'النطاق في الصفحة $pageString';
   }
 
   @override
@@ -2281,12 +2418,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String shareVerseCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count آية',
-      many: '$count آية',
-      few: '$count آيات',
+      other: '$countString آية',
+      many: '$countString آية',
+      few: '$countString آيات',
       two: 'آيتان',
       one: 'آية واحدة',
     );
@@ -2451,15 +2592,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String streakInDays(int streak) {
+    final intl.NumberFormat streakNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String streakString = streakNumberFormat.format(streak);
+
     String _temp0 = intl.Intl.pluralLogic(
       streak,
       locale: localeName,
-      other: '$streak يومًا',
-      many: '$streak يومًا',
-      few: '$streak أيام',
+      other: '$streakString يومًا',
+      many: '$streakString يومًا',
+      few: '$streakString أيام',
       two: 'يومان',
       one: 'يوم واحد',
-      zero: '0 أيام',
+      zero: '٠ أيام',
     );
     return '$_temp0';
   }
@@ -2489,12 +2634,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String surahAyahInfo(String surahName, int ayahNumber) {
-    return '$surahName • الآية $ayahNumber';
+    final intl.NumberFormat ayahNumberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String ayahNumberString = ayahNumberNumberFormat.format(ayahNumber);
+
+    return '$surahName • الآية $ayahNumberString';
   }
 
   @override
   String surahNameDefault(int number) {
-    return 'سورة $number';
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+
+    return 'سورة $numberString';
   }
 
   @override
@@ -2570,7 +2723,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unlockToEditCoordinates => 'افتح القفل لتعديل الإحداثيات';
 
   @override
-  String get use24HourFormat => 'استخدام نظام 24 ساعة';
+  String get use24HourFormat => 'استخدام نظام ٢٤ ساعة';
 
   @override
   String get useDeviceLocation => 'استخدام موقع الجهاز';
@@ -2608,7 +2761,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String onboardingStepCount(int current, int total) {
-    return 'الخطوة $current من $total';
+    final intl.NumberFormat currentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String currentString = currentNumberFormat.format(current);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'الخطوة $currentString من $totalString';
   }
 
   @override
@@ -2872,7 +3032,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressCountProgress(int completed, int target) {
-    return '$completed من $target';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat targetNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String targetString = targetNumberFormat.format(target);
+
+    return '$completedString من $targetString';
   }
 
   @override
@@ -2883,7 +3050,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressChapterProgress(int completed, int total) {
-    return 'أتممت $completed من $total أذكار';
+    final intl.NumberFormat completedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String completedString = completedNumberFormat.format(completed);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'أتممت $completedString من $totalString أذكار';
   }
 
   @override
@@ -2933,7 +3107,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressExportSummary(int pages, String format) {
-    return '$pages صفحة · $format';
+    final intl.NumberFormat pagesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pagesString = pagesNumberFormat.format(pages);
+
+    return '$pagesString صفحة · $format';
   }
 
   @override
@@ -2944,7 +3122,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressPagePosition(int page, int total) {
-    return 'الصفحة $page من $total';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'الصفحة $pageString من $totalString';
   }
 
   @override
@@ -2995,7 +3181,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressItemPosition(int item, int total) {
-    return 'الذكر $item من $total';
+    final intl.NumberFormat itemNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String itemString = itemNumberFormat.format(item);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'الذكر $itemString من $totalString';
   }
 
   @override
@@ -3005,7 +3199,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressExportDetailFailed(int item, String field) {
-    return 'تعذّر تحميل $field للذكر $item. أعد المحاولة أو ألغِ اختيار هذا الحقل لاستبعاده.';
+    final intl.NumberFormat itemNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String itemString = itemNumberFormat.format(item);
+
+    return 'تعذّر تحميل $field للذكر $itemString. أعد المحاولة أو ألغِ اختيار هذا الحقل لاستبعاده.';
   }
 
   @override
@@ -3174,7 +3373,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String editionDownloading(int percent) {
-    return 'جارٍ التنزيل $percent٪';
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return 'جارٍ التنزيل $percentString٪';
   }
 
   @override
@@ -3194,12 +3397,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String editionUpdatesFound(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'يتوفر $count تحديث',
-      many: 'يتوفر $count تحديثًا',
-      few: 'تتوفر $count تحديثات',
+      other: 'يتوفر $countString تحديث',
+      many: 'يتوفر $countString تحديثًا',
+      few: 'تتوفر $countString تحديثات',
       two: 'يتوفر تحديثان',
       one: 'يتوفر تحديث واحد',
       zero: 'كل الكتب محدّثة',
@@ -3252,7 +3459,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String tafsirCoversAyat(int first, int last) {
-    return 'الآيات $first إلى $last';
+    final intl.NumberFormat firstNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String firstString = firstNumberFormat.format(first);
+    final intl.NumberFormat lastNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String lastString = lastNumberFormat.format(last);
+
+    return 'الآيات $firstString إلى $lastString';
   }
 
   @override
@@ -3356,19 +3571,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String prayerCalendarHoursMinutesSpoken(int hours, int minutes) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: '$hours ساعة',
-      few: '$hours ساعات',
+      other: '$hoursString ساعة',
+      few: '$hoursString ساعات',
       two: 'ساعتان',
       one: 'ساعة',
     );
     String _temp1 = intl.Intl.pluralLogic(
       minutes,
       locale: localeName,
-      other: 'و$minutes دقيقة',
-      few: 'و$minutes دقائق',
+      other: 'و$minutesString دقيقة',
+      few: 'و$minutesString دقائق',
       two: 'ودقيقتان',
       one: 'ودقيقة',
       zero: '',
@@ -3639,15 +3861,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranBookmarkPageHasAyat(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count آية معلَّمة في هذه الصفحة',
-      many: '$count آية معلَّمة في هذه الصفحة',
-      few: '$count آيات معلَّمة في هذه الصفحة',
+      other: '$countString آية معلَّمة في هذه الصفحة',
+      many: '$countString آية معلَّمة في هذه الصفحة',
+      few: '$countString آيات معلَّمة في هذه الصفحة',
       two: 'آيتان معلَّمتان في هذه الصفحة',
       one: 'آية معلَّمة في هذه الصفحة',
-      zero: '0 آية معلَّمة في هذه الصفحة',
+      zero: '٠ آية معلَّمة في هذه الصفحة',
     );
     return '$_temp0';
   }
@@ -3697,15 +3923,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String quranBookmarkCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count علامة',
-      many: '$count علامة',
-      few: '$count علامات',
+      other: '$countString علامة',
+      many: '$countString علامة',
+      few: '$countString علامات',
       two: 'علامتان',
       one: 'علامة واحدة',
-      zero: '0 علامة',
+      zero: '٠ علامة',
     );
     return '$_temp0';
   }
@@ -3768,7 +3998,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahStartCurrentPage(int page) {
-    return 'صفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'صفحة $pageString';
   }
 
   @override
@@ -3776,15 +4011,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahPaceDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count يومًا',
-      many: '$count يومًا',
-      few: '$count أيام',
+      other: '$countString يومًا',
+      many: '$countString يومًا',
+      few: '$countString أيام',
       two: 'يومان',
       one: 'يوم واحد',
-      zero: '0 يومًا',
+      zero: '٠ يومًا',
     );
     return '$_temp0';
   }
@@ -3812,12 +4051,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahPageRange(int from, int to) {
-    return 'الصفحات من $from إلى $to';
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+
+    return 'الصفحات من $fromString إلى $toString';
   }
 
   @override
   String khatmahSinglePage(int page) {
-    return 'الصفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'الصفحة $pageString';
   }
 
   @override
@@ -3827,22 +4080,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahSummaryDaily(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count صفحة كل يوم',
-      many: '$count صفحة كل يوم',
-      few: '$count صفحات كل يوم',
+      other: '$countString صفحة كل يوم',
+      many: '$countString صفحة كل يوم',
+      few: '$countString صفحات كل يوم',
       two: 'صفحتان كل يوم',
       one: 'صفحة كل يوم',
-      zero: '0 صفحة كل يوم',
+      zero: '٠ صفحة كل يوم',
     );
     return '$_temp0';
   }
 
   @override
   String khatmahSummaryDailyRange(int from, int to) {
-    return 'من $from إلى $to صفحة كل يوم';
+    final intl.NumberFormat fromNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String fromString = fromNumberFormat.format(from);
+    final intl.NumberFormat toNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String toString = toNumberFormat.format(to);
+
+    return 'من $fromString إلى $toString صفحة كل يوم';
   }
 
   @override
@@ -3875,12 +4141,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahMarkThroughPage(int page) {
-    return 'قرأتُ حتى الصفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'قرأتُ حتى الصفحة $pageString';
   }
 
   @override
   String khatmahOpenPage(int page) {
-    return 'فتح الصفحة $page';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'فتح الصفحة $pageString';
   }
 
   @override
@@ -3888,20 +4164,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahProgress(int read, int total) {
-    return 'قرأتَ $read من $total صفحة';
+    final intl.NumberFormat readNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String readString = readNumberFormat.format(read);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'قرأتَ $readString من $totalString صفحة';
   }
 
   @override
   String khatmahDaysLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'بقي $count يومًا',
-      many: 'بقي $count يومًا',
-      few: 'بقيت $count أيام',
+      other: 'بقي $countString يومًا',
+      many: 'بقي $countString يومًا',
+      few: 'بقيت $countString أيام',
       two: 'بقي يومان',
       one: 'بقي يوم واحد',
-      zero: '0 يومًا',
+      zero: '٠ يومًا',
     );
     return '$_temp0';
   }
@@ -3920,30 +4208,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahBehind(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'متأخّر بـ$count صفحة',
-      many: 'متأخّر بـ$count صفحة',
-      few: 'متأخّر بـ$count صفحات',
+      other: 'متأخّر بـ$countString صفحة',
+      many: 'متأخّر بـ$countString صفحة',
+      few: 'متأخّر بـ$countString صفحات',
       two: 'متأخّر بصفحتين',
       one: 'متأخّر بصفحة واحدة',
-      zero: '0 صفحة',
+      zero: '٠ صفحة',
     );
     return '$_temp0';
   }
 
   @override
   String khatmahAhead(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'متقدّم بـ$count صفحة',
-      many: 'متقدّم بـ$count صفحة',
-      few: 'متقدّم بـ$count صفحات',
+      other: 'متقدّم بـ$countString صفحة',
+      many: 'متقدّم بـ$countString صفحة',
+      few: 'متقدّم بـ$countString صفحات',
       two: 'متقدّم بصفحتين',
       one: 'متقدّم بصفحة واحدة',
-      zero: '0 صفحة',
+      zero: '٠ صفحة',
     );
     return '$_temp0';
   }
@@ -3976,7 +4272,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahRestartBody(int page) {
-    return 'تبدأ الخطة اليوم من الصفحة $page، ويُمحى ما أكّدتَه من القراءة.';
+    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String pageString = pageNumberFormat.format(page);
+
+    return 'تبدأ الخطة اليوم من الصفحة $pageString، ويُمحى ما أكّدتَه من القراءة.';
   }
 
   @override
@@ -4009,15 +4310,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String khatmahCompletedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ختمة مكتملة',
-      many: '$count ختمة مكتملة',
-      few: '$count ختمات مكتملة',
+      other: '$countString ختمة مكتملة',
+      many: '$countString ختمة مكتملة',
+      few: '$countString ختمات مكتملة',
       two: 'ختمتان مكتملتان',
       one: 'ختمة مكتملة واحدة',
-      zero: '0 ختمة مكتملة',
+      zero: '٠ ختمة مكتملة',
     );
     return '$_temp0';
   }
@@ -4458,11 +4763,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressTasbihRounds(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'اكتملت $count دورة',
-      few: 'اكتملت $count دورات',
+      other: 'اكتملت $countString دورة',
+      few: 'اكتملت $countString دورات',
       two: 'اكتملت دورتان',
       one: 'اكتملت دورة واحدة',
       zero: 'لم تكتمل دورة بعد',
@@ -4472,6 +4781,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String fortressTasbihTotalOf(int count) {
-    return 'المجموع: $count';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'المجموع: $countString';
   }
 }

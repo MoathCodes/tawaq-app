@@ -9,6 +9,7 @@ import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_desk_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -429,32 +430,35 @@ class _CompactDeskNavigation extends ConsumerWidget {
         builder: (_, constraints) => Row(
           children: [
             Expanded(
-              child: FPopoverMenu(
-                menuBuilder: (_, popover, _) => [
-                  FItemGroup(
-                    children: [
-                      for (final item in items)
-                        FItem(
-                          prefix: Icon(item.$4, size: 16),
-                          title: Text(item.$1),
-                          onPress: () {
-                            popover.hide();
-                            item.$3();
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-                builder: (_, popover, _) {
-                  final current = items.firstWhere((item) => item.$2);
-                  return FButton(
-                    variant: .ghost,
-                    prefix: Icon(current.$4, size: 16),
-                    suffix: const Icon(FLucideIcons.chevronDown, size: 14),
-                    onPress: popover.toggle,
-                    child: Text(current.$1),
-                  );
-                },
+              child: PopoverFocus(
+                builder: (focus) => FPopoverMenu(
+                  focusNode: focus,
+                  menuBuilder: (_, popover, _) => [
+                    FItemGroup(
+                      children: [
+                        for (final item in items)
+                          FItem(
+                            prefix: Icon(item.$4, size: 16),
+                            title: Text(item.$1),
+                            onPress: () {
+                              popover.hide();
+                              item.$3();
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                  builder: (_, popover, _) {
+                    final current = items.firstWhere((item) => item.$2);
+                    return FButton(
+                      variant: .ghost,
+                      prefix: Icon(current.$4, size: 16),
+                      suffix: const Icon(FLucideIcons.chevronDown, size: 14),
+                      onPress: () => focus.toggle(popover),
+                      child: Text(current.$1),
+                    );
+                  },
+                ),
               ),
             ),
           ],
