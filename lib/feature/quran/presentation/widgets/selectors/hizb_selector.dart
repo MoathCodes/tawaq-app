@@ -104,7 +104,7 @@ class HizbSelector extends HookConsumerWidget {
     return ListenableBuilder(
       listenable: controller.page,
       builder: (context, _) {
-        final firstAyahId = controller.currentPageInfo?.firstAyahId;
+        final firstAyahId = controller.lastPageInfo?.firstAyahId;
 
         final selectorReady =
             allHizbs.connectionState == ConnectionState.done &&

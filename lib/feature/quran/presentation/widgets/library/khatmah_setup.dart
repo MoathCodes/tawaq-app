@@ -35,8 +35,8 @@ class KhatmahSetup extends HookConsumerWidget {
 
     final start = useState(_Start.beginning);
     final pace = useState(_Pace.days30);
-    final juz = useState<int?>(controller.currentPageInfo?.juzNumber ?? 1);
-    final surah = useState(controller.currentPageInfo?.surahNumbers.first ?? 1);
+    final juz = useState<int?>(controller.lastPageInfo?.juzNumber ?? 1);
+    final surah = useState(controller.lastPageInfo?.surahNumbers.first ?? 1);
     final days = useState<int?>(90);
     final pages = useState<int?>(10);
     final starting = useState(false);

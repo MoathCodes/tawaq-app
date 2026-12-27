@@ -131,7 +131,7 @@ class SurahSelector extends HookConsumerWidget {
       listenable: controller.page,
       builder: (context, _) {
         final currentSurahNumber =
-            controller.currentPageInfo?.primarySurahNumber;
+            controller.lastPageInfo?.primarySurahNumber;
         final selectedSurah = allSurahs.hasData && currentSurahNumber != null
             ? allSurahs.data?.firstWhere(
                 (e) => e.number == currentSurahNumber,

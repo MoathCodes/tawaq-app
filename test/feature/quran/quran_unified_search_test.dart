@@ -23,7 +23,9 @@ import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_s
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/selectors/juz_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study_mode_layout.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -44,6 +46,15 @@ class _Settings extends QuranScreenSettingsNotifier {
   @override
   Future<QuranScreenState> build() async =>
       QuranScreenState.initial().copyWith(sidePanelCollapsed: false);
+}
+
+/// Settings that are still being read from the disk.
+class _LateSettings extends QuranScreenSettingsNotifier {
+  _LateSettings(this.saved);
+  final Future<QuranScreenState> saved;
+
+  @override
+  Future<QuranScreenState> build() => saved;
 }
 
 void main() {
@@ -200,11 +211,30 @@ void main() {
     }
   });
 
-  Future<ProviderContainer> mount(WidgetTester tester, Widget child) async {
+  void emptyPages() =>
+      when(() => repository.getPage(any())).thenAnswer((call) async {
+        final page = call.positionalArguments.single as int;
+        return QuranPage(
+          pageNumber: page,
+          glyphText: '',
+          surahs: const [],
+          juzNumber: page < 22 ? 1 : 2,
+        );
+      });
+
+  Future<ProviderContainer> mount(
+    WidgetTester tester,
+    Widget child, {
+    Future<QuranScreenState>? lateSettings,
+  }) async {
     final container = ProviderContainer(
       overrides: [
         quranMushafControllerProvider.overrideWithValue(controller),
-        quranScreenSettingsProvider.overrideWith(_Settings.new),
+        quranScreenSettingsProvider.overrideWith(
+          lateSettings == null
+              ? _Settings.new
+              : () => _LateSettings(lateSettings),
+        ),
         editionLibraryProvider.overrideWith(FakeEditionLibrary.new),
         quranNotesStoreProvider.overrideWith(_Notes.new),
         tafsirForAyahProvider(
@@ -220,7 +250,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    await container.read(quranScreenSettingsProvider.future);
+    if (lateSettings == null) {
+      await container.read(quranScreenSettingsProvider.future);
+    }
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -239,7 +271,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (lateSettings == null) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
     return container;
   }
 
@@ -305,6 +341,36 @@ void main() {
       expect(controller.currentPage, 50);
       expect(container.read(quranSelectedAyahIdProvider), isNull);
       expect(find.text('Pages'), findsNothing);
+    },
+    semanticsEnabled: false,
+  );
+  testWidgets(
+    'with two pages the juz on the second page is the current one',
+    (tester) async {
+      emptyPages();
+      controller.pagesPerViewport = 2;
+      await mount(tester, const JuzSelector());
+      controller.jumpToPage(22);
+      await tester.pumpAndSettle();
+      expect(controller.currentPages, (21, 22));
+      expect(find.textContaining('Juz 2'), findsOneWidget);
+      expect(find.textContaining('Juz 1'), findsNothing);
+    },
+    semanticsEnabled: false,
+  );
+  testWidgets(
+    'no page shows before the saved page is known',
+    (tester) async {
+      emptyPages();
+      final saved = Completer<QuranScreenState>();
+      await mount(tester, const QuranScreen(), lateSettings: saved.future);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MushafReader), findsNothing);
+      saved.complete(QuranScreenState.initial().copyWith(lastPageNumber: 444));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MushafReader), findsOneWidget);
+      expect(controller.currentPage, 444);
     },
     semanticsEnabled: false,
   );

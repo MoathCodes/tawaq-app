@@ -169,10 +169,8 @@ reviews:
     - path: "packages/**/*.dart"
       instructions: >-
         Treat each local package as an independent package with its own public API,
-        analysis, and tests. Respect package boundaries. Changes to generated models
-        in packages/mushaf_reader require the repository's full tool/codegen.sh flow.
-        adhan_dart and dorar_hadith are submodules; flag accidental vendored or
-        unrelated submodule changes.
+        analysis, and tests. Respect package boundaries. adhan_dart is a submodule;
+        flag accidental vendored or unrelated submodule changes.
 
     - path: "test/**/*.dart"
       instructions: |
@@ -193,9 +191,8 @@ reviews:
       instructions: >-
         Read actual constraints rather than assuming versions. Review dependency and
         SDK changes for compatibility across the app and local packages. Preserve
-        path dependencies and the documented desktop_tray fork. Code-generation
-        scripts must run mushaf_reader generation before root generation. Do not flag
-        a lockfile update when its declared dependency change requires it.
+        path dependencies and the documented desktop_tray fork. Do not flag a
+        lockfile update when its declared dependency change requires it.
 
   tools:
     github-checks:

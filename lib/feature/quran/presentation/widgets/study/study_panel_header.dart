@@ -25,7 +25,7 @@ class StudyPanelHeader extends HookConsumerWidget {
     final controller = ref.watch(quranMushafControllerProvider);
     useListenable(controller.page);
     final selectedAyah = ref.watch(quranSelectedAyahProvider).value;
-    final pageSurah = controller.currentPageInfo?.primarySurahNumber;
+    final pageSurah = controller.lastPageInfo?.primarySurahNumber;
     final surahNumber = selectedAyah?.surahNumber ?? pageSurah;
     final navigation = useStudyAyahNavigation(ref);
     final ayahNumber = selectedAyah?.numberInSurah;

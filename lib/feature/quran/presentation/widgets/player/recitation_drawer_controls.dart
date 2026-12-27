@@ -44,7 +44,7 @@ Future<void> _playPageSurah(
 ) async {
   final surah = ref
       .read(quranMushafControllerProvider)
-      .currentPageInfo
+      .lastPageInfo
       ?.primarySurahNumber;
   if (surah == null || !pick.moshaf.hasSurah(surah)) {
     await showRangeRepeatDialog(context);

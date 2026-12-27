@@ -143,7 +143,7 @@ class JuzSelector extends HookConsumerWidget {
     return ListenableBuilder(
       listenable: controller.page,
       builder: (context, _) {
-        final currentJuzNumber = controller.currentPageInfo?.juzNumber;
+        final currentJuzNumber = controller.lastPageInfo?.juzNumber;
         final selectedJuz = allJuzs.hasData && currentJuzNumber != null
             ? allJuzs.data?.firstWhere(
                 (e) => e.number == currentJuzNumber,
