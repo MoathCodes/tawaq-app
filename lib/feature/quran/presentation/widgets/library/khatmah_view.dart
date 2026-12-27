@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
@@ -566,7 +567,7 @@ class _CompletedKhatmahs extends ConsumerWidget {
                     ],
                   ),
                 ),
-                FTooltip(
+                AppTooltip(
                   tipBuilder: (_, _) => Text(l10n.khatmahRemoveCompleted),
                   child: FButton.icon(
                     variant: .ghost,

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/presentation/extensions/ayah_reference_formatter.dart';
@@ -325,7 +326,7 @@ class _AyahActions {
       shortcuts: _actionButtonShortcuts,
       child: Icon(icon, size: 18),
     );
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(label, semanticsLabel: label),
       child: QuranSemantics.labeledControl(
         name: label,

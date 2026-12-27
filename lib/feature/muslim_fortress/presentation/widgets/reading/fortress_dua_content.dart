@@ -7,6 +7,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
@@ -321,31 +322,34 @@ class _FortressThikrBody extends HookConsumerWidget {
                 style: fallbackStyle,
                 textAlign: textAlign,
               ),
-            HisnQuranLine(:final presentation) => switch (presentation) {
-              HisnQuranSingleAyah(:final range) => AyahWidget.fromSurahAyah(
-                key: ValueKey((dua.contentId, range, retry.value)),
-                surah: range.surah,
-                ayah: range.startAyah,
-                fontSize: ayahFontSize,
-                style: ayahStyle,
-                loadingWidget: loading,
-                errorWidget: error,
-              ),
-              HisnQuranMushafPages(:final pages) => _FortressMushafPages(
-                pages: pages,
-                controller: mushafController,
-                loadingWidget: loading,
-              ),
-              HisnQuranPassage(:final ranges) => _FortressQuranPassage(
-                key: ValueKey((dua.contentId, ranges, retry.value)),
-                ranges: ranges,
-                controller: mushafController,
-                fontSize: ayahFontSize,
-                textStyle: ayahStyle,
-                loadingWidget: loading,
-                errorWidget: error,
-              ),
-            },
+            // The Mushaf fonts draw code numbers, which copy as garbage.
+            HisnQuranLine(:final presentation) => NonSelectable(
+              child: switch (presentation) {
+                HisnQuranSingleAyah(:final range) => AyahWidget.fromSurahAyah(
+                  key: ValueKey((dua.contentId, range, retry.value)),
+                  surah: range.surah,
+                  ayah: range.startAyah,
+                  fontSize: ayahFontSize,
+                  style: ayahStyle,
+                  loadingWidget: loading,
+                  errorWidget: error,
+                ),
+                HisnQuranMushafPages(:final pages) => _FortressMushafPages(
+                  pages: pages,
+                  controller: mushafController,
+                  loadingWidget: loading,
+                ),
+                HisnQuranPassage(:final ranges) => _FortressQuranPassage(
+                  key: ValueKey((dua.contentId, ranges, retry.value)),
+                  ranges: ranges,
+                  controller: mushafController,
+                  fontSize: ayahFontSize,
+                  textStyle: ayahStyle,
+                  loadingWidget: loading,
+                  errorWidget: error,
+                ),
+              },
+            ),
             _ => const SizedBox.shrink(),
           },
           const SizedBox(height: AppSpacing.md),

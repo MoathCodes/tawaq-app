@@ -8,6 +8,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
@@ -86,6 +87,7 @@ class HadithReferences extends HookConsumerWidget {
           ],
         ),
         FTextField(
+          contextMenuBuilder: TextMenu.field,
           control: .managed(controller: search),
           hint: l10n.hadithReferencesSearch,
           clearable: (value) => value.text.isNotEmpty,

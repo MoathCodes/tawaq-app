@@ -225,7 +225,7 @@ class _DrawerHeader extends ConsumerWidget {
         children: [
           Expanded(child: identity),
           const SizedBox(width: AppSpacing.md),
-          FTooltip(
+          AppTooltip(
             tipBuilder: (_, _) => Text(l10n.quranRecitationGoToQuran),
             child: FButton.icon(
               variant: .ghost,
@@ -656,7 +656,7 @@ class _DrawerDownloadProgress extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.md),
-        FTooltip(
+        AppTooltip(
           tipBuilder: (_, _) => Text(l10n.quranRecitationCancel),
           child: MouseClick(
             onClick: () => unawaited(onCancel()),
@@ -847,7 +847,7 @@ class _DrawerActionsSection extends ConsumerWidget {
               PositionedDirectional(
                 top: AppSpacing.sm,
                 end: AppSpacing.sm,
-                child: FTooltip(
+                child: AppTooltip(
                   tipBuilder: (_, _) => Text(l10n.cancel),
                   child: FButton.icon(
                     variant: .ghost,
@@ -986,7 +986,7 @@ class _DrawerSettingsSection extends ConsumerWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: FTooltip(
+              child: AppTooltip(
                 tipBuilder: (_, _) => Text(description),
                 child: Text(label, style: theme.typography.body.sm),
               ),
@@ -1013,7 +1013,7 @@ class _DrawerSettingsSection extends ConsumerWidget {
           .read(recitationSettingsProvider.notifier)
           .setHighlightAyah(value: v),
       trailing: nonHafs
-          ? FTooltip(
+          ? AppTooltip(
               tipBuilder: (_, _) =>
                   Text(l10n.quranRecitationHighlightNonHafsWarning),
               child: Icon(

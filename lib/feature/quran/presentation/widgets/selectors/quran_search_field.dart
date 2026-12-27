@@ -10,6 +10,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -401,6 +402,7 @@ class QuranSearchField extends HookConsumerWidget {
             return KeyEventResult.ignored;
           },
           child: FTextField(
+            contextMenuBuilder: TextMenu.field,
             control: FTextFieldControl.managed(controller: text),
             focusNode: focus,
             hint: l10n.quranUnifiedSearchHint,

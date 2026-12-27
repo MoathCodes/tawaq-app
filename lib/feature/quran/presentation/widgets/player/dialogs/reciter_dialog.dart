@@ -8,7 +8,9 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
@@ -246,6 +248,7 @@ class _ReciterDialog extends HookConsumerWidget {
                 children: [
                   Expanded(
                     child: FTextField(
+                      contextMenuBuilder: TextMenu.field,
                       hint: l10n.quranReciterSearchHint,
                       control: FTextFieldControl.managed(
                         onChange: (value) => query.value = value.text,
@@ -406,7 +409,7 @@ class _ReciterMetaIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(message),
       child: Semantics(
         label: message,

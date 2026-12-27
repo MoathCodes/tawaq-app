@@ -8,6 +8,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/utils/reveal_folder.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/settings_rows.dart';
@@ -337,7 +338,7 @@ class _OfflineFilesDialog extends HookConsumerWidget {
         text.copyWith(fontWeight: FontWeight.w600),
       ),
     );
-    final delete = FTooltip(
+    final delete = AppTooltip(
       tipBuilder: (context, controller) =>
           Text(l10n.quranRecitationOfflineDelete),
       child: FButton.icon(

@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
@@ -144,7 +146,7 @@ class _IqamahStepper extends HookConsumerWidget {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: FTooltip(
+            child: AppTooltip(
               tipBuilder: (context, controller) => Text(l10n.resetToDefaults),
               child: _StepperIconButton(
                 semanticsTooltip: l10n.resetToDefaults,
@@ -167,6 +169,7 @@ class _IqamahStepper extends HookConsumerWidget {
               SizedBox(
                 width: 40,
                 child: FTextField(
+                  contextMenuBuilder: TextMenu.field,
                   enabled: enabled,
                   control: .managed(controller: controller),
                   focusNode: focusNode,

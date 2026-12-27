@@ -7,6 +7,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -139,6 +140,7 @@ class AyahInSurahSelect extends HookConsumerWidget {
           SizedBox(
             width: 44,
             child: FTextField(
+              contextMenuBuilder: TextMenu.field,
               control: FTextFieldControl.managed(controller: controller),
               focusNode: focusNode,
               size: FTextFieldSizeVariant.sm,

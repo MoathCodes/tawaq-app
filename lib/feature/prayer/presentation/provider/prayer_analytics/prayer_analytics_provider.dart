@@ -20,13 +20,19 @@ part 'prayer_analytics_provider.g.dart';
 @riverpod
 class PrayerAnalysisSectionNotifier extends _$PrayerAnalysisSectionNotifier {
   @override
-  FutureOr<PrayerAnalysisSectionData> build() async {
+  FutureOr<PrayerAnalysisSectionData> build() {
     ref.watch(prayerCalendarDayKeyProvider);
     final period =
         ref.watch(prayerAnalyticsSettingsProvider).value?.period ??
         PrayerAnalyticsPeriod.weekly;
-    final index = await ref.watch(prayerCompletionStoreProvider.future);
-    return _computeSection(period, index);
+    final store = ref.watch(prayerCompletionStoreProvider);
+    // Without a wait there is no loading state, which would flash on every log.
+    if (store case AsyncData(value: final index)) {
+      return _computeSection(period, index);
+    }
+    return ref
+        .watch(prayerCompletionStoreProvider.future)
+        .then((index) => _computeSection(period, index));
   }
 
   /// Retries failed history dependencies before rebuilding the analysis.

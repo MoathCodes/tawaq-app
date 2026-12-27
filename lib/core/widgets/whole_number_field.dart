@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/numeric_step_button.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 
 /// Whole number from 1 to [max]. Empty input reports null.
 class WholeNumberField extends HookWidget {
@@ -56,6 +57,7 @@ class WholeNumberField extends HookWidget {
           child: Semantics(
             label: label,
             child: FTextField(
+              contextMenuBuilder: TextMenu.field,
               control: FTextFieldControl.managed(
                 controller: controller,
                 onChange: (text) {

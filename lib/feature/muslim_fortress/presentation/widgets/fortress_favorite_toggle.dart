@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -36,7 +37,7 @@ class FortressFavoriteToggle extends ConsumerWidget {
           .read(fortressScreenSettingsProvider.notifier)
           .toggleFavorite(chapterId),
       semanticsLabel: l10n.fortressFavorites,
-      child: FTooltip(
+      child: AppTooltip(
         tipBuilder: (_, _) => Text(l10n.fortressFavorites),
         child: ExcludeSemantics(
           child: Padding(

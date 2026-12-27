@@ -5,10 +5,8 @@ import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
-import 'package:tawaq/feature/prayer/domain/qibla.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:timezone/timezone.dart';
 
 part 'prayer_calendar_provider.g.dart';
 
@@ -168,29 +166,4 @@ Future<List<PrayerCalendarDay>> prayerCalendarDays(Ref ref) async {
   if (month == null || inputs == null) return const [];
   await Future<void>.delayed(Duration.zero);
   return computePrayerCalendarMonth(inputs: inputs, month: month);
-}
-
-/// Direction and distance to the Kaaba from the saved location.
-@riverpod
-QiblaDirection? qiblaDirection(Ref ref) {
-  final coordinates = ref.watch(
-    prayerTimeInputsProvider.select((inputs) => inputs?.coordinates),
-  );
-  return coordinates == null ? null : QiblaDirection.from(coordinates);
-}
-
-/// Minutes today when the sun shows the Qibla. Null until today is known.
-@riverpod
-({Location location, List<QiblaSunMoment> moments})? qiblaSunToday(Ref ref) {
-  final inputs = ref.watch(prayerTimeInputsProvider);
-  final today = ref.watch(prayerCalendarTodayKeyProvider);
-  if (inputs == null || today == null) return null;
-  return (
-    location: inputs.location,
-    moments: qiblaSunMoments(
-      coordinates: inputs.coordinates,
-      day: dateFromCalendarDayKey(today),
-      location: inputs.location,
-    ),
-  );
 }

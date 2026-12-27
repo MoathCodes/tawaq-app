@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
@@ -264,7 +265,7 @@ class _BookmarkCard extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    FTooltip(
+                    AppTooltip(
                       tipBuilder: (_, _) => Text(l10n.quranBookmarkEdit),
                       child: FButton.icon(
                         variant: .ghost,
@@ -275,7 +276,7 @@ class _BookmarkCard extends ConsumerWidget {
                         child: const Icon(FLucideIcons.pencil, size: 16),
                       ),
                     ),
-                    FTooltip(
+                    AppTooltip(
                       tipBuilder: (_, _) => Text(l10n.quranBookmarkRemove),
                       child: FButton.icon(
                         variant: .ghost,

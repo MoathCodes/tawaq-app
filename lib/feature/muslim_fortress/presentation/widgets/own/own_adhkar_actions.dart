@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_dhikr_editor.dart';
@@ -101,7 +102,7 @@ class OwnDhikrActions extends ConsumerWidget {
     }
 
     Widget button(IconData icon, String label, VoidCallback? onPress) =>
-        FTooltip(
+        AppTooltip(
           tipBuilder: (_, _) => Text(label),
           child: FButton.icon(
             size: .sm,

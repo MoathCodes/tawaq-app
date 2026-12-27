@@ -24,7 +24,7 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/reminders/reminder_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_tools_row.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_calendar_button.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -135,10 +135,8 @@ class PrayerPageHarness {
               builder: (context, _) =>
                   prayerPage?.call(context) ??
                   Center(
-                    child: PrayerToolsRow(
-                      onOpenCalendar: () =>
-                          const PrayerCalendarRoute().go(context),
-                      onOpenQibla: () => const QiblaRoute().go(context),
+                    child: PrayerCalendarButton(
+                      onPress: () => const PrayerCalendarRoute().go(context),
                     ),
                   ),
               routes: [
@@ -146,11 +144,6 @@ class PrayerPageHarness {
                   path: 'calendar',
                   pageBuilder: (context, state) =>
                       const PrayerCalendarRoute().buildPage(context, state),
-                ),
-                GoRoute(
-                  path: 'qibla',
-                  pageBuilder: (context, state) =>
-                      const QiblaRoute().buildPage(context, state),
                 ),
               ],
             ),

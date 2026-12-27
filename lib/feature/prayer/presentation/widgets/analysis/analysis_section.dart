@@ -26,13 +26,9 @@ class AnalysisSection extends ConsumerWidget {
       data: (data) => data.isReady
           ? _AnalysisContent(sideBySide: sideBySide)
           : _AnalysisLoadingContent(sideBySide: sideBySide),
-      loading: () {
-        final previous = analysisState.asData?.value;
-        if (previous?.isReady ?? false) {
-          return _AnalysisContent(sideBySide: sideBySide);
-        }
-        return _AnalysisLoadingContent(sideBySide: sideBySide);
-      },
+      loading: () => analysisState.value?.isReady ?? false
+          ? _AnalysisContent(sideBySide: sideBySide)
+          : _AnalysisLoadingContent(sideBySide: sideBySide),
       error: (_, _) => StaticCard(
         child: ErrorStatePanel(
           message: context.l10n.prayerAnalyticsLoadFailed,

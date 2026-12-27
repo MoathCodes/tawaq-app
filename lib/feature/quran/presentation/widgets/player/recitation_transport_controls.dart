@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/tawaq_icons.dart';
@@ -39,7 +40,7 @@ class RecitationTransportIcon extends StatelessWidget {
       RecitationTransportDensity.expanded => 24.0,
     };
 
-    return FTooltip(
+    return AppTooltip(
       tipBuilder: (_, _) => Text(tooltip),
       child: MouseClick(
         semanticsTooltip: tooltip,
@@ -139,7 +140,7 @@ class RecitationPlayButton extends StatelessWidget {
         child: control,
       );
       if (tooltip == null) return loadingControl;
-      return FTooltip(
+      return AppTooltip(
         tipBuilder: (_, _) => Text(tooltipLabel),
         child: loadingControl,
       );
@@ -156,7 +157,7 @@ class RecitationPlayButton extends StatelessWidget {
     );
 
     if (tooltip == null) return tappable;
-    return FTooltip(tipBuilder: (_, _) => Text(tooltipLabel), child: tappable);
+    return AppTooltip(tipBuilder: (_, _) => Text(tooltipLabel), child: tappable);
   }
 }
 
