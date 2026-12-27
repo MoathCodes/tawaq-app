@@ -313,6 +313,7 @@
   "hadithClearAllRecents": "Clear all",
   "hadithCopyFailed": "Could not copy the text. Try again.",
   "hadithCopied": "Hadith copied",
+  "hadithInauthenticCopied": "Text copied with its ruling",
   "hadithDegreeAll": "All degrees",
   "hadithDegreeAuthenticChain": "Chains scholars ruled authentic",
   "hadithDegreeAuthenticHadith": "Hadiths scholars ruled authentic",
@@ -347,6 +348,15 @@
   "hadithOpenFilters": "Filters",
   "hadithRecentSearches": "Recent searches",
   "hadithResetFilters": "Reset filters",
+  "hadithResultsOnPage": "{count, plural, =1 {1 result on this page} other {{count} results on this page}}",
+  "@hadithResultsOnPage": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "hadithResultsCount": "{count, plural, =0 {No results} =1 {1 result} other {{count} results}}",
   "@hadithResultsCount": {
     "placeholders": {
@@ -1361,6 +1371,25 @@
   "hadithSourceRateLimited": "Dorar is limiting requests. Try again later.",
   "hadithSourceServerFailed": "Dorar could not complete the request. Try again later.",
   "hadithSourceRefused": "Dorar refused the request. Try again later, or open Dorar in your browser.",
+  "hadithInauthentic": "Not authentic",
+  "hadithInauthenticHint": "Widespread sayings that Dorar lists as not authentic, with the ruling on each.",
+  "hadithInauthenticRuling": "Dorar’s ruling",
+  "hadithInauthenticHasAlternative": "Dorar gives an authentic hadith instead",
+  "hadithInauthenticAlternatives": "The authentic hadith instead",
+  "hadithOpenOnDorar": "Open on Dorar",
+  "hadithReferences": "References",
+  "hadithReferencesSearch": "Search by title or name",
+  "hadithEditions": "Hadith books",
+  "hadithEditionsHint": "The printed editions that Dorar’s page and hadith numbers refer to.",
+  "hadithExplanationSources": "Explanation books",
+  "hadithExplanationSourcesHint": "The books Dorar’s explanations are drawn from.",
+  "hadithReferenceScholars": "Scholars",
+  "hadithScholarBiographiesHint": "Short biographies of the scholars whose rulings Dorar cites.",
+  "hadithBookAuthor": "Author",
+  "hadithBookEditor": "Editor",
+  "hadithBookPublisher": "Publisher",
+  "hadithBookEdition": "Edition",
+  "hadithBookYear": "Year",
   "hadithRichContentUnavailable": "Saved text is available; its rich source content could not be recovered.",
   "hadithTargetRecords": "Hadith",
   "hadithTargetProse": "Explanations",

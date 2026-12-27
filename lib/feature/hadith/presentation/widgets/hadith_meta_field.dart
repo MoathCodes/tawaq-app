@@ -24,6 +24,7 @@ class HadithMetaField extends StatelessWidget {
     required this.value,
     this.layout = HadithMetaFieldLayout.stacked,
     this.fontSize,
+    this.onPress,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class HadithMetaField extends StatelessWidget {
 
   /// Export size independent of screen typography.
   final double? fontSize;
+
+  /// Opens more about [value], from the [HadithMetaFieldLayout.row] layout.
+  final VoidCallback? onPress;
 
   @override
   Widget build(BuildContext context) {
@@ -79,10 +83,38 @@ class HadithMetaField extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: theme.typography.body.sm.copyWith(fontSize: fontSize),
+              child: Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: onPress == null
+                    ? Text(
+                        value,
+                        textAlign: TextAlign.end,
+                        style: theme.typography.body.sm.copyWith(
+                          fontSize: fontSize,
+                        ),
+                      )
+                    : FTappable(
+                        semanticsLabel: '$label: $value',
+                        excludeSemantics: true,
+                        onPress: onPress,
+                        builder: (_, states, _) => FFocusedOutline(
+                          focused: states.contains(
+                            FTappableVariant.primaryFocused,
+                          ),
+                          child: Text(
+                            value,
+                            textAlign: TextAlign.end,
+                            style: theme.typography.body.sm.copyWith(
+                              color: theme.colors.primary,
+                              decoration:
+                                  states.contains(FTappableVariant.hovered)
+                                  ? TextDecoration.underline
+                                  : null,
+                              decorationColor: theme.colors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
               ),
             ),
           ],

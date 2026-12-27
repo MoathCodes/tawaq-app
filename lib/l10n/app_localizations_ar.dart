@@ -789,6 +789,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithCopied => 'تم نسخ الحديث';
 
   @override
+  String get hadithInauthenticCopied => 'تم نسخ النص مع حكمه';
+
+  @override
   String get hadithDegreeAll => 'جميع الدرجات';
 
   @override
@@ -858,6 +861,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithResetFilters => 'إعادة ضبط الفلاتر';
 
   @override
+  String hadithResultsOnPage(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString نتيجة في هذه الصفحة',
+      many: '$countString نتيجة في هذه الصفحة',
+      few: '$countString نتائج في هذه الصفحة',
+      two: 'نتيجتان في هذه الصفحة',
+      one: 'نتيجة واحدة في هذه الصفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String hadithResultsCount(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -866,7 +887,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString نتائج',
+      other: '$countString نتيجة',
       many: '$countString نتيجة',
       few: '$countString نتائج',
       two: 'نتيجتان',
@@ -2981,6 +3002,67 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get hadithSourceRefused =>
       'رفضت الدرر الطلب. حاول لاحقًا، أو افتح موقع الدرر في المتصفح.';
+
+  @override
+  String get hadithInauthentic => 'أحاديث لا تصح';
+
+  @override
+  String get hadithInauthenticHint =>
+      'أحاديث منتشرة ذكرت الدرر السنية أنها لا تصح، مع حكم كل منها.';
+
+  @override
+  String get hadithInauthenticRuling => 'حكم الدرر السنية';
+
+  @override
+  String get hadithInauthenticHasAlternative => 'يوجد في الدرر حديث صحيح بديل';
+
+  @override
+  String get hadithInauthenticAlternatives => 'البديل الصحيح';
+
+  @override
+  String get hadithOpenOnDorar => 'فتح في موقع الدرر';
+
+  @override
+  String get hadithReferences => 'المراجع';
+
+  @override
+  String get hadithReferencesSearch => 'ابحث بالعنوان أو الاسم';
+
+  @override
+  String get hadithEditions => 'كتب الحديث';
+
+  @override
+  String get hadithEditionsHint =>
+      'الطبعات التي تشير إليها أرقام الصفحات والأحاديث في الدرر السنية.';
+
+  @override
+  String get hadithExplanationSources => 'كتب الشروح';
+
+  @override
+  String get hadithExplanationSourcesHint =>
+      'الكتب التي أخذت منها شروح الدرر السنية.';
+
+  @override
+  String get hadithReferenceScholars => 'المحدثون';
+
+  @override
+  String get hadithScholarBiographiesHint =>
+      'تراجم مختصرة للمحدثين الذين تنقل الدرر السنية أحكامهم.';
+
+  @override
+  String get hadithBookAuthor => 'المؤلف';
+
+  @override
+  String get hadithBookEditor => 'المحقق';
+
+  @override
+  String get hadithBookPublisher => 'الناشر';
+
+  @override
+  String get hadithBookEdition => 'الطبعة';
+
+  @override
+  String get hadithBookYear => 'سنة الطبع';
 
   @override
   String get hadithRichContentUnavailable =>

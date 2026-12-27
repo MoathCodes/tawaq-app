@@ -55,11 +55,11 @@ class HadithDeskBreadcrumbs extends ConsumerWidget {
               FBreadcrumbItem(
                 current: index == session.readerTrail.length - 1,
                 onPress: () => controller.returnToReader(index),
-                child: Text(
-                  entry.selection is ProseSelection
-                      ? context.l10n.hadithSharh
-                      : context.l10n.hadithTargetRecords,
-                ),
+                child: Text(switch (entry.selection) {
+                  ProseSelection() => context.l10n.hadithSharh,
+                  InauthenticSelection() => context.l10n.hadithInauthentic,
+                  RecordSelection() => context.l10n.hadithTargetRecords,
+                }),
               ),
         ],
       ),

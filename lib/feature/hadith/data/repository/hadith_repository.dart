@@ -166,6 +166,11 @@ class HadithRepository {
     CategoryBrowseParams params,
   ) async => (await _resolveClient()).categories.browse(params);
 
+  /// Loads one page of Dorar's widespread sayings that are not authentic.
+  Future<ApiResponse<List<InauthenticNarration>>> browseInauthentic(
+    int page,
+  ) async => (await _resolveClient()).inauthentic.browse(page: page);
+
   /// Toggles a detailed record using its existing stored key when present.
   Future<void> toggleFavorite(DetailedHadith hadith) async {
     final entries = await _local.getFavoriteEntries();
