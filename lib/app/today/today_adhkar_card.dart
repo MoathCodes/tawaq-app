@@ -142,25 +142,28 @@ class _Row extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: theme.radii.md,
               color: primary
-                  ? colors.primary.withValues(alpha: hovered ? 0.2 : 0.13)
+                  ? colors.primary.withValues(alpha: hovered ? 0.2 : 0.12)
                   : colors.foreground.withValues(alpha: hovered ? 0.08 : 0.04),
             ),
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                if (progress case final progress?)
-                  ProgressMark(
-                    value: progress,
-                    icon: icon,
-                    size: 28,
-                    emphasized: primary,
-                  )
-                else
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: primary ? colors.primary : colors.mutedForeground,
-                  ),
+                SizedBox.square(
+                  dimension: 28,
+                  child: switch (progress) {
+                    final progress? => ProgressMark(
+                      value: progress,
+                      icon: icon,
+                      size: 28,
+                      emphasized: primary,
+                    ),
+                    null => Icon(
+                      icon,
+                      size: 18,
+                      color: primary ? colors.primary : colors.mutedForeground,
+                    ),
+                  },
+                ),
                 Expanded(
                   child: Text(
                     label,

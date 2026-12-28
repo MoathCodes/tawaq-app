@@ -26,9 +26,8 @@ final _arrows = {
 /// goes forward.
 ///
 /// The pages change at once. The book turns the leaf over them.
-void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
-  delta > 0 ? controller.nextPage() : controller.previousPage(),
-);
+void turnMushafPage(MushafReaderController controller, int delta) =>
+    unawaited(delta > 0 ? controller.nextPage() : controller.previousPage());
 
 /// One reading scope for the header, Mushaf, and study pane. Editable fields
 /// and separate dialog/popover focus scopes keep their own keyboard behavior.
@@ -75,7 +74,6 @@ class QuranReadingShortcuts extends HookConsumerWidget {
       final handlers = <ShortcutDef, VoidCallback>{
         AppShortcut.quranPageNext: () => movePage(1),
         AppShortcut.quranPagePrev: () => movePage(-1),
-        AppShortcut.quranPageNextSpace: () => movePage(1),
         AppShortcut.quranAyahNext: () => unawaited(moveAyah(1)),
         AppShortcut.quranAyahPrev: () => unawaited(moveAyah(-1)),
         AppShortcut.quranBookmark: () =>
@@ -113,6 +111,12 @@ class QuranReadingShortcuts extends HookConsumerWidget {
           if (close == null) return KeyEventResult.ignored;
           close();
           return KeyEventResult.handled;
+        }
+        // A focused button is pressed with the space bar.
+        if (event.logicalKey == LogicalKeyboardKey.space &&
+            primary?.context != null &&
+            Actions.maybeFind<ActivateIntent>(primary!.context!) != null) {
+          return KeyEventResult.ignored;
         }
         // The page slider moves with the arrow keys itself.
         if (_arrows.contains(event.logicalKey) &&

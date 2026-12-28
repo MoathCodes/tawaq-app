@@ -3557,12 +3557,6 @@ abstract class AppLocalizations {
   /// **'Next page'**
   String get shortcutQuranPageNextLabel;
 
-  /// No description provided for @shortcutQuranPageNextSpaceLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Next page'**
-  String get shortcutQuranPageNextSpaceLabel;
-
   /// No description provided for @shortcutQuranPagePrevLabel.
   ///
   /// In en, this message translates to:

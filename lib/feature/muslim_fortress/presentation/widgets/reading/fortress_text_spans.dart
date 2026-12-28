@@ -20,7 +20,8 @@ TextSpan fortressDhikrSpan(String text, TextStyle dhikrStyle) {
   for (final quote in RegExp(r'﴿([^﴾]+)﴾', dotAll: true).allMatches(text)) {
     if (quote.start > cursor)
       spans.add(TextSpan(text: text.substring(cursor, quote.start)));
-    final body = fortressQuranDisplayText(quote.group(1)!);
+    // The brackets are not drawn, so neither is the space inside them.
+    final body = fortressQuranDisplayText(quote.group(1)!).trim();
     spans.add(
       TextSpan(
         text: body,
@@ -36,6 +37,13 @@ TextSpan fortressDhikrSpan(String text, TextStyle dhikrStyle) {
   if (cursor < text.length) spans.add(TextSpan(text: text.substring(cursor)));
   return TextSpan(style: style, children: spans);
 }
+
+/// [text] without the empty lines and edge spaces its source has, for a card.
+/// Only white space changes.
+String fortressCardText(String text) => [
+  for (final line in text.split('\n'))
+    if (line.trim().isNotEmpty) line.trim(),
+].join('\n');
 
 String fortressQuranDisplayText(String source) =>
     source.replaceAll('﴿', '').replaceAll('﴾', '');

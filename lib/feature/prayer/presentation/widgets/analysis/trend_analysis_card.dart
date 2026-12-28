@@ -54,6 +54,7 @@ class TrendAnalysisCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           FTabs(
+            style: theme.tabs.compact,
             control: FTabControl.lifted(
               index: selectedPeriod.index,
               onChange: enabled

@@ -12,7 +12,6 @@ extension ShortcutDefL10n on ShortcutDef {
     'focusSearch' => l10n.shortcutFocusSearchLabel,
     'quranPageNext' => l10n.shortcutQuranPageNextLabel,
     'quranPagePrev' => l10n.shortcutQuranPagePrevLabel,
-    'quranPageNextSpace' => l10n.shortcutQuranPageNextSpaceLabel,
     'quranZoomIn' => l10n.shortcutQuranZoomInLabel,
     'quranZoomOut' => l10n.shortcutQuranZoomOutLabel,
     'quranZoomReset' => l10n.shortcutQuranZoomResetLabel,

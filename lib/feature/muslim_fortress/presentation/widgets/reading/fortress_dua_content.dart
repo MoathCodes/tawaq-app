@@ -99,30 +99,17 @@ class FortressDuaContent extends ConsumerWidget {
         children: [
           _ThikrPreviewText(dua: dua, isExpanded: true),
           if (dua.hasVirtue) ...[
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.theme.colors.primary.withValues(alpha: .07),
-                borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              context.l10n.fortressVirtue,
+              style: context.theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.l10n.fortressVirtue,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  FortressDuaVirtueLine(
-                    virtue: dua.virtue!,
-                    textAlign: TextAlign.start,
-                  ),
-                ],
-              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FortressDuaVirtueLine(
+              virtue: dua.virtue!,
+              textAlign: TextAlign.start,
             ),
           ],
           if (dua.isOwn) ...[
@@ -148,15 +135,27 @@ class FortressDuaContent extends ConsumerWidget {
                   dua,
                   kind: FortressDetailKind.source,
                 ),
-                builder: (_, _, _) => Text(
-                  '${context.l10n.fortressSourceReference}: $source',
-                  textDirection: dhikrDirection(source),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.theme.typography.body.sm.copyWith(
-                    color: context.theme.colors.mutedForeground,
-                    height: 1.65,
-                  ),
+                builder: (context, _, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Text(
+                      context.l10n.fortressSourceReference,
+                      style: context.theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      source,
+                      textDirection: dhikrDirection(source),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: context.theme.colors.mutedForeground,
+                        height: 1.65,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -221,7 +220,7 @@ class _ThikrPreviewText extends StatelessWidget {
     return DefaultTextStyle(
       style: DefaultTextStyle.of(context).style,
       child: FortressDhikrText(
-        dua.text,
+        isExpanded ? dua.text : fortressCardText(dua.text),
         style: style,
         textAlign: TextAlign.start,
         maxLines: isExpanded ? null : 4,

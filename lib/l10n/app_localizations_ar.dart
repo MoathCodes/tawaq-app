@@ -2152,9 +2152,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortcutQuranPageNextLabel => 'الصفحة التالية';
 
   @override
-  String get shortcutQuranPageNextSpaceLabel => 'الصفحة التالية';
-
-  @override
   String get shortcutQuranPagePrevLabel => 'الصفحة السابقة';
 
   @override

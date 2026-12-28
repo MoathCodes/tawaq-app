@@ -15,6 +15,7 @@ class AppCard extends StatelessWidget {
     this.onPress,
     this.selected = false,
     this.semanticsLabel,
+    this.semanticsExpanded,
     this.excludeSemantics = false,
     this.focusNode,
     this.color,
@@ -36,6 +37,9 @@ class AppCard extends StatelessWidget {
   /// Announced name of a card with [onPress].
   final String? semanticsLabel;
 
+  /// Whether the card is open, for one that opens in place.
+  final bool? semanticsExpanded;
+
   /// Whether [semanticsLabel] replaces what [child] announces.
   final bool excludeSemantics;
 
@@ -54,6 +58,7 @@ class AppCard extends StatelessWidget {
       focusNode: focusNode,
       selected: selected,
       semanticsLabel: semanticsLabel,
+      semanticsExpanded: semanticsExpanded,
       excludeSemantics: excludeSemantics,
       onPress: onPress,
       builder: (context, states, _) => FFocusedOutline(

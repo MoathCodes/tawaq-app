@@ -10,6 +10,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/dated_occasion.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const double _rowPadding = AppSpacing.md;
@@ -248,34 +249,37 @@ class PrayerCalendarTable extends HookWidget {
                 children: [
                   _HeaderRow(layout: layout, labels: labels),
                   Expanded(
-                    child: SingleChildScrollView(
-                      controller: scroll,
-                      // Rows answer to the page's arrow keys, so Tab does not
-                      // have to pass through a whole month.
-                      child: ExcludeFocus(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final day in days)
-                              KeyedSubtree(
-                                key: day.key == revealKey
-                                    ? revealed
-                                    : ValueKey(day.key),
-                                child: _DayRow(
-                                  day: day,
-                                  layout: layout,
-                                  labels: labels,
-                                  timeFormat: timeFormat,
-                                  isToday: day.key == todayKey,
-                                  isSelected: day.key == selectedKey,
-                                  onPress: () => onSelect(day.key),
-                                  expanded: day.key == selectedKey
-                                      ? expandedBuilder?.call(day)
-                                      : null,
-                                  canExpand: expandedBuilder != null,
+                    child: ScrollEdgeFade(
+                      color: colors.card,
+                      child: SingleChildScrollView(
+                        controller: scroll,
+                        // Rows answer to the page's arrow keys, so Tab does not
+                        // have to pass through a whole month.
+                        child: ExcludeFocus(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final day in days)
+                                KeyedSubtree(
+                                  key: day.key == revealKey
+                                      ? revealed
+                                      : ValueKey(day.key),
+                                  child: _DayRow(
+                                    day: day,
+                                    layout: layout,
+                                    labels: labels,
+                                    timeFormat: timeFormat,
+                                    isToday: day.key == todayKey,
+                                    isSelected: day.key == selectedKey,
+                                    onPress: () => onSelect(day.key),
+                                    expanded: day.key == selectedKey
+                                        ? expandedBuilder?.call(day)
+                                        : null,
+                                    canExpand: expandedBuilder != null,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

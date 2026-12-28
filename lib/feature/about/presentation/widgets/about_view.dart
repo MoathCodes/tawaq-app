@@ -47,6 +47,7 @@ class AboutView extends ConsumerWidget {
       ),
       if (ref.watch(newVersionProvider).value case final update?)
         FTileGroup(
+          divider: .full,
           children: [
             _linkTile(
               context,
@@ -63,6 +64,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.links.resolve(context),
           child: FTileGroup(
+            divider: .full,
             children: [
               for (final link in content.links) _linkTile(context, link),
             ],
@@ -72,6 +74,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.credits.resolve(context),
           child: FTileGroup(
+            divider: .full,
             children: [
               for (final credit in content.credits)
                 _creditTile(context, credit),
@@ -82,6 +85,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.acknowledgements.resolve(context),
           child: FTileGroup(
+            divider: .full,
             children: [
               for (final ack in content.acknowledgements)
                 _acknowledgementTile(context, ack),
@@ -108,18 +112,20 @@ class AboutView extends ConsumerWidget {
 
   FTile _linkTile(BuildContext context, AboutLink link) => FTile(
     prefix: Icon(link.icon),
-    title: Text(link.label.resolve(context)),
+    title: _rowTitle(context, link.label.resolve(context)),
     subtitle: link.description == null
         ? null
-        : Text(link.description!.resolve(context)),
+        : _rowSubtitle(context, link.description!.resolve(context)),
     suffix: const Icon(FLucideIcons.arrowUpRight),
     onPress: () => unawaited(_openAboutLink(context, link.url)),
   );
 
   FTile _creditTile(BuildContext context, AboutCredit credit) => FTile(
     prefix: Icon(credit.icon),
-    title: Text(credit.name.resolve(context)),
-    subtitle: credit.role == null ? null : Text(credit.role!.resolve(context)),
+    title: _rowTitle(context, credit.name.resolve(context)),
+    subtitle: credit.role == null
+        ? null
+        : _rowSubtitle(context, credit.role!.resolve(context)),
     suffix: credit.url == null ? null : const Icon(FLucideIcons.arrowUpRight),
     onPress: credit.url == null
         ? null
@@ -129,16 +135,29 @@ class AboutView extends ConsumerWidget {
   FTile _acknowledgementTile(BuildContext context, AboutAcknowledgement ack) =>
       FTile(
         prefix: const Icon(FLucideIcons.layers),
-        title: Text(ack.name),
+        title: _rowTitle(context, ack.name),
         subtitle: ack.description == null
             ? null
-            : Text(ack.description!.resolve(context)),
+            : _rowSubtitle(context, ack.description!.resolve(context)),
         suffix: ack.url == null ? null : const Icon(FLucideIcons.arrowUpRight),
         onPress: ack.url == null
             ? null
             : () => unawaited(_openAboutLink(context, ack.url!)),
       );
 }
+
+// The sizes of a settings row.
+Text _rowTitle(BuildContext context, String text) => Text(
+  text,
+  style: context.theme.typography.body.md.copyWith(fontWeight: FontWeight.w500),
+);
+
+Text _rowSubtitle(BuildContext context, String text) => Text(
+  text,
+  style: context.theme.typography.body.sm.copyWith(
+    color: context.theme.colors.mutedForeground,
+  ),
+);
 
 class _AboutHeader extends StatelessWidget {
   const new({required this.content, required this.version});

@@ -31,7 +31,7 @@ const _kArrowRoom = 56.0;
 
 /// The strip under the book: the page slider, or the ayah actions while the
 /// study panel is open.
-const _kFootHeight = 48.0;
+const _kFootHeight = 56.0;
 
 /// Stable mushaf subtree shared across reading layouts.
 ///
@@ -318,7 +318,13 @@ class _Foot extends StatelessWidget {
           ),
         };
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          // Keeps the ayah's actions off the edge of the page.
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            0,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
           child: Row(
             spacing: AppSpacing.md,
             children: [

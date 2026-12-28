@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -540,9 +541,94 @@ class FortressDuaPreviewCard extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggleExpanded;
 
-  Widget _expandedCard(BuildContext context) {
+  /// The foot of the card, the same whether it is open or closed.
+  Widget _foot(BuildContext context) {
     final theme = context.theme;
     final l10n = context.l10n;
+    final colors = theme.colors;
+    final style = theme.typography.body.sm.copyWith(
+      color: colors.mutedForeground,
+      fontWeight: FontWeight.w500,
+      height: 1.3,
+    );
+    return Row(
+      spacing: AppSpacing.md,
+      children: [
+        ExcludeSemantics(
+          child: Text(localizedDigits(l10n, '${index + 1}'), style: style),
+        ),
+        // Once is the ordinary case, so only a repeat is called out.
+        if (dua.targetCount > 1)
+          ExcludeSemantics(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                borderRadius: theme.radii.full,
+              ),
+              child: Text(
+                localizedDigits(l10n, '×${dua.targetCount}'),
+                style: style.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        const Spacer(),
+        ?actions,
+        AppTooltip(
+          tipBuilder: (_, _) => Text(l10n.fortressShare),
+          child: FButton.icon(
+            size: .sm,
+            variant: .ghost,
+            semanticsLabel: l10n.fortressShare,
+            onPress: () => showFortressShareDialog(context, dua),
+            child: const Icon(FLucideIcons.share2, size: 16),
+          ),
+        ),
+        if (isExpanded)
+          FButton.icon(
+            size: .sm,
+            variant: .ghost,
+            semanticsLabel: FortressA11y.previewCollapseLabel(
+              l10n,
+              oneBasedIndex: index + 1,
+            ),
+            onPress: onToggleExpanded,
+            child: const Icon(FLucideIcons.chevronUp, size: 16),
+          )
+        else
+          // As wide as the button that closes the card again.
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 32,
+              child: Icon(
+                FLucideIcons.chevronDown,
+                size: 16,
+                color: colors.mutedForeground,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static const _padding = EdgeInsets.fromLTRB(
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSpacing.lg,
+    AppSpacing.sm,
+  );
+
+  Widget _expandedCard(BuildContext context) {
+    final l10n = context.l10n;
+    final kinds = [
+      for (final kind in FortressDetailKind.available(dua))
+        if (kind != FortressDetailKind.virtue &&
+            kind != FortressDetailKind.source)
+          kind,
+    ];
     return Semantics(
       container: true,
       expanded: true,
@@ -556,93 +642,37 @@ class FortressDuaPreviewCard extends StatelessWidget {
       ),
       child: FortressReadingTapRegion(
         onTap: onToggleExpanded,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.colors.card,
-            borderRadius: theme.radii.lg,
-            border: Border.all(color: theme.colors.primary),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      localizedDigits(context.l10n, '${index + 1}'),
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    Expanded(
-                      child: FortressDuaContent(
-                        dua: dua,
-                        mode: .previewExpanded,
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    Text(
-                      localizedDigits(context.l10n, '×${dua.targetCount}'),
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
+        child: AppCard(
+          selected: true,
+          padding: _padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FortressDuaContent(dua: dua, mode: .previewExpanded),
+              if (kinds.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
                 FortressReadingTapControl(
                   child: Wrap(
-                    alignment: WrapAlignment.start,
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      for (final kind in FortressDetailKind.available(dua))
-                        if (kind != FortressDetailKind.virtue &&
-                            kind != FortressDetailKind.source)
-                          FButton(
-                            mainAxisSize: MainAxisSize.min,
-                            variant: .outline,
-                            size: .sm,
-                            onPress: () => unawaited(
-                              showFortressStudySheet(context, dua, kind: kind),
-                            ),
-                            child: Text(kind.label(l10n)),
+                      for (final kind in kinds)
+                        FButton(
+                          mainAxisSize: MainAxisSize.min,
+                          variant: .outline,
+                          size: .sm,
+                          onPress: () => unawaited(
+                            showFortressStudySheet(context, dua, kind: kind),
                           ),
-                      FButton(
-                        mainAxisSize: MainAxisSize.min,
-                        variant: .outline,
-                        size: .sm,
-                        semanticsLabel: l10n.fortressShare,
-                        prefix: const Icon(FLucideIcons.share2, size: 16),
-                        onPress: () => showFortressShareDialog(context, dua),
-                        child: Text(l10n.fortressShare),
-                      ),
-                      ?actions,
+                          child: Text(kind.label(l10n)),
+                        ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FortressReadingTapControl(
-                    child: FButton(
-                      mainAxisSize: MainAxisSize.min,
-                      variant: .ghost,
-                      size: .sm,
-                      semanticsLabel: FortressA11y.previewCollapseLabel(
-                        l10n,
-                        oneBasedIndex: index + 1,
-                      ),
-                      onPress: onToggleExpanded,
-                      child: Text(l10n.fortressShowLess),
-                    ),
-                  ),
-                ),
               ],
-            ),
+              const SizedBox(height: AppSpacing.sm),
+              FortressReadingTapControl(child: _foot(context)),
+            ],
           ),
         ),
       ),
@@ -651,17 +681,11 @@ class FortressDuaPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     final l10n = context.l10n;
-    final colors = theme.colors;
     if (isExpanded) return _expandedCard(context);
 
-    final footerStyle = theme.typography.body.sm.copyWith(
-      color: colors.mutedForeground,
-      fontWeight: FontWeight.w500,
-      height: 1.3,
-    );
-    return FTappable(
+    return AppCard(
+      padding: _padding,
       semanticsLabel: FortressA11y.previewRowLabel(
         l10n,
         oneBasedIndex: index + 1,
@@ -674,87 +698,15 @@ class FortressDuaPreviewCard extends StatelessWidget {
       ),
       semanticsExpanded: false,
       onPress: onToggleExpanded,
-      builder: (context, states, _) => FFocusedOutline(
-        focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 10),
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: theme.radii.lg,
-            border: Border.all(
-              color: states.contains(FTappableVariant.hovered)
-                  ? colors.border
-                  : theme.surfaces.hairline,
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ExcludeSemantics(
+            child: FortressDuaContent(dua: dua, mode: .previewCollapsed),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ExcludeSemantics(
-                child: FortressDuaContent(dua: dua, mode: .previewCollapsed),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Row(
-                spacing: AppSpacing.md,
-                children: [
-                  ExcludeSemantics(
-                    child: Text(
-                      localizedDigits(context.l10n, '${index + 1}'),
-                      style: footerStyle,
-                    ),
-                  ),
-                  // Once is the ordinary case, so only a repeat is called out.
-                  if (dua.targetCount > 1)
-                    ExcludeSemantics(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: 0.12),
-                          borderRadius: theme.radii.full,
-                        ),
-                        child: Text(
-                          localizedDigits(context.l10n, '×${dua.targetCount}'),
-                          style: footerStyle.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  const Spacer(),
-                  ?actions,
-                  AppTooltip(
-                    tipBuilder: (_, _) => Text(l10n.fortressShare),
-                    child: FButton.icon(
-                      size: .sm,
-                      variant: .ghost,
-                      semanticsLabel: l10n.fortressShare,
-                      onPress: () => showFortressShareDialog(context, dua),
-                      child: Icon(
-                        FLucideIcons.share2,
-                        size: 16,
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                  ),
-                  ExcludeSemantics(
-                    child: Icon(
-                      FLucideIcons.chevronDown,
-                      size: 16,
-                      color: colors.mutedForeground,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          _foot(context),
+        ],
       ),
     );
   }
