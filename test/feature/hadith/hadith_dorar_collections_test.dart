@@ -207,8 +207,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Fixture ruling 1'), findsOneWidget);
     expect(find.text('Fixture ruling 2'), findsOneWidget);
-    // Two of three pages are not shown, so this is not the whole count.
-    expect(find.text(l10n.hadithResultsOnPage(2)), findsOneWidget);
     expect(
       find.byKey(const ValueKey('hadith-ruling-negative')),
       findsNWidgets(2),

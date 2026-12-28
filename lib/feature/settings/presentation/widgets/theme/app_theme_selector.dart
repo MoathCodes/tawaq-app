@@ -72,7 +72,6 @@ class ColorThemeSelectorContent extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.colorTheme,
-          subtitle: l10n.colorThemeSubtitle,
           stacked: true,
           control: LayoutBuilder(
             builder: (context, constraints) {

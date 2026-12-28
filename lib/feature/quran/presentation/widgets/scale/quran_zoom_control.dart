@@ -50,7 +50,6 @@ class QuranZoomControl extends HookConsumerWidget {
       0.0,
       1.0,
     );
-    final pastFit = zoomState.value > kMushafZoomFitPage + 0.001;
     final notifier = ref.read(quranScreenSettingsProvider.notifier);
 
     void preview(double zoom) {
@@ -171,23 +170,6 @@ class QuranZoomControl extends HookConsumerWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: slider,
-        ),
-        AnimatedSize(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : theme.durations.fast,
-          alignment: Alignment.topCenter,
-          child: pastFit
-              ? Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: Text(
-                    l10n.quranZoomFillWidthHint,
-                    style: theme.typography.body.xs.copyWith(
-                      color: colors.mutedForeground,
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(),
         ),
       ],
     );

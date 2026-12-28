@@ -86,8 +86,8 @@ class _OwnDhikrEditor extends HookConsumerWidget {
     Widget field(
       TextEditingController controller,
       String label, {
-      required String hint,
       required int maxLength,
+      String? hint,
       int minLines = 1,
       int maxLines = 3,
       bool autofocus = false,
@@ -118,7 +118,6 @@ class _OwnDhikrEditor extends HookConsumerWidget {
       },
       child: TawaqDialogShell(
         title: dhikr == null ? l10n.fortressOwnAdd : l10n.fortressOwnEdit,
-        subtitle: l10n.fortressOwnEditorHint,
         width: 560,
         scrollableBody: true,
         action: Row(
@@ -145,7 +144,6 @@ class _OwnDhikrEditor extends HookConsumerWidget {
             field(
               text,
               l10n.fortressOwnTextField,
-              hint: l10n.fortressOwnTextHint,
               maxLength: _maxTextLength,
               minLines: 3,
               maxLines: 8,
@@ -175,12 +173,7 @@ class _OwnDhikrEditor extends HookConsumerWidget {
               hint: l10n.fortressOwnSourceHint,
               maxLength: _maxDetailLength,
             ),
-            field(
-              note,
-              l10n.fortressOwnNoteField,
-              hint: l10n.fortressOwnNoteHint,
-              maxLength: _maxDetailLength,
-            ),
+            field(note, l10n.fortressOwnNoteField, maxLength: _maxDetailLength),
           ],
         ),
       ),

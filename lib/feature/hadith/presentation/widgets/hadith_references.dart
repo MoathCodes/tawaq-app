@@ -5,7 +5,6 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderBase;
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
@@ -28,11 +27,6 @@ class HadithReferences extends HookConsumerWidget {
     final tab = useState(0);
     final search = useTextEditingController();
     final query = useValueListenable(search).text.trim();
-    final hint = [
-      l10n.hadithEditionsHint,
-      l10n.hadithExplanationSourcesHint,
-      l10n.hadithScholarBiographiesHint,
-    ][tab.value];
 
     Widget section<T>(
       ProviderBase<AsyncValue<List<T>>> provider, {
@@ -96,13 +90,16 @@ class HadithReferences extends HookConsumerWidget {
             child: Icon(FLucideIcons.search, size: 16),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          hint,
-          style: theme.typography.body.sm.copyWith(
-            color: theme.colors.mutedForeground,
+        if (tab.value == 0)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              l10n.hadithEditionsHint,
+              style: theme.typography.body.sm.copyWith(
+                color: theme.colors.mutedForeground,
+              ),
+            ),
           ),
-        ),
         const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: switch (tab.value) {
@@ -195,23 +192,12 @@ class _ReferenceList<T> extends HookWidget {
           ),
         ),
       );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          localizedDigits(l10n, l10n.hadithResultsCount(shown.length)),
-          style: context.theme.typography.body.sm,
-        ),
-        Expanded(
-          child: ListView.separated(
-            key: ValueKey(needle),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, index) => card(shown[index]),
-          ),
-        ),
-      ],
+    return ListView.separated(
+      key: ValueKey(needle),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      itemCount: shown.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, index) => card(shown[index]),
     );
   }
 }

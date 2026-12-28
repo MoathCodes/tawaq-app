@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
-import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_category_row.dart';
@@ -41,14 +40,15 @@ Widget _host({required Widget child, required FThemeData theme}) => FTheme(
 
 void main() {
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('selected and unselected recurrence labels remain readable in '
+    testWidgets('author line remains readable in '
         '${mode.name} Manuscript theme', (tester) async {
       final theme = _theme(mode);
       final colors = theme.colors;
       const category = FortressCategory(
         chapterId: 1,
         title: 'Morning remembrance',
-        recurrence: HisnRecurrence.daily,
+        recurrence: null,
+        collection: FortressCollection.ibnUthaymeen,
         supplicationCount: 4,
       );
       final l10n = AppLocalizationsEn();
@@ -80,12 +80,14 @@ void main() {
         ),
       );
 
-      final recurrenceLabels = tester
-          .widgetList<Text>(find.textContaining(l10n.daily))
+      final authors = tester
+          .widgetList<Text>(
+            find.text(FortressCollection.ibnUthaymeen.author(l10n)),
+          )
           .toList();
-      expect(recurrenceLabels, hasLength(2));
-      expect(recurrenceLabels[0].style?.color, colors.mutedForeground);
-      expect(recurrenceLabels[1].style?.color, colors.mutedForeground);
+      expect(authors, hasLength(2));
+      expect(authors[0].style?.color, colors.mutedForeground);
+      expect(authors[1].style?.color, colors.mutedForeground);
 
       // Mirror FortressCategoryListTile's selected fill over the actual
       // sidebar surface, then check the resolved text/surface pair.
@@ -96,12 +98,12 @@ void main() {
       expect(
         _contrastRatio(colors.primary, selectedSurface),
         greaterThanOrEqualTo(4.5),
-        reason: 'selected recurrence label should remain normal text',
+        reason: 'selected author line should remain normal text',
       );
       expect(
         _contrastRatio(colors.mutedForeground, colors.background),
         greaterThanOrEqualTo(4.5),
-        reason: 'unselected recurrence label should remain normal text',
+        reason: 'unselected author line should remain normal text',
       );
     });
   }

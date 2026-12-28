@@ -11,7 +11,7 @@
   "appStartupFailed": "تعذّر بدء توّاق. حاول مرة أخرى.",
   "prayerAnalyticsLoadFailed": "تعذّر تحميل إحصاءات الصلاة. حاول مرة أخرى.",
   "prayerHistoryStartupFailed": "تعذّر تجهيز سجل الصلاة. حاول مرة أخرى.",
-  "studySelectionHint": "اختر آية من المصحف لعرض تفسيرها وترجمتها وكتابة تدبّرك.",
+  "studySelectionHint": "اختر آية من المصحف.",
   "studySelectionLoadFailed": "تعذّر تحميل الآية المحددة. حاول مرة أخرى.",
   "@@locale": "ar",
   "close": "إغلاق",
@@ -93,9 +93,8 @@
   "adhanMuezzinMohammadRefat": "محمد رفعت",
   "adhanMuezzinNasserAlQatami": "ناصر القطامي",
   "adhanMuezzinSuhaibKhatba": "صهيب خطاب",
-  "adhanOsNotificationBody": "حان وقت الصلاة.",
   "adhanPlayingTitle": "الأذان — {prayer}",
-  "adhanSectionSubtitle": "اختر أصوات الأذان والإقامة وطريقة ظهور تنبيهات أوقات الصلاة. وتحدد قائمة التنبيه في صفحة الصلاة ما إذا كان كل تنبيه صامتًا أو بصوت أو بإشعار.",
+  "adhanSectionSubtitle": "فعّل تنبيه كل صلاة أو أوقفه من صفحة الصلاة.",
   "adhanSectionTitle": "تنبيهات الصلاة",
   "adhanShowAlertLabel": "إظهار التنبيه داخل التطبيق",
   "adhanShowOsNotificationLabel": "إظهار إشعار النظام",
@@ -112,11 +111,8 @@
   "appTextSizeLarge": "كبير",
   "appTextSizeNormal": "افتراضي",
   "appTextSizeShortExtraLarge": "أكبر",
-  "appTextSizeSubtitle": "يتحكم في القوائم والعناوين ونص الواجهة.",
   "arabic": "العربية",
   "asr": "العصر",
-  "autoLocationDisabled": "انقر لتفعيل الموقع التلقائي",
-  "autoLocationEnabled": "يُحدَّث الموقع تلقائيًا",
   "autoLocationMapOverlay": "يُحدَّث الموقع تلقائيًا. أوقف المفتاح أعلاه لاختيار موقع على الخريطة.",
   "autoSelectOrMap": "تحديد تلقائي أو بالخريطة",
   "ayahBookmark": "إشارة مرجعية",
@@ -145,7 +141,6 @@
   "collapse": "طي",
   "collapsePanel": "طي اللوحة",
   "colorTheme": "لوحة الألوان",
-  "colorThemeSubtitle": "اختر لوحة ألوان.",
   "completed": "مكتملة",
   "completionStatus": "حالة الإكمال",
   "coordinates": "الإحداثيات الجغرافية",
@@ -156,7 +151,6 @@
   "prayerTimeSinceStart": "منذ بداية الصلاة",
   "eventTimeSinceStart": "منذ بدايته",
   "eventTimeRemaining": "الوقت المتبقي",
-  "customParametersCollapsedHint": "انقر لتكوين إعدادات الحساب المخصصة",
   "customParametersLabel": "إعدادات مخصصة",
   "customParametersTitle": "إعدادات مخصصة",
   "daily": "يومي",
@@ -172,16 +166,13 @@
   "desktopLaunchToTray": "البدء مخفياً في الشريط",
   "desktopMinimizeToTray": "الإخفاء في الشريط عند التصغير",
   "desktopMinimizeToTrayOnClose": "الإخفاء في الشريط عند إغلاق النافذة",
-  "desktopSectionSubtitle": "شريط النظام وسلوك النافذة والبدء التلقائي على سطح المكتب.",
   "desktopSectionTitle": "سطح المكتب",
   "detectTimezone": "اكتشاف المنطقة الزمنية",
   "detectTimezoneNotImplemented": "اكتشاف المنطقة الزمنية غير متاح هنا.",
   "deviceLocationNotImplemented": "استخدام موقع الجهاز غير متاح هنا.",
   "dhuhr": "الظهر",
   "done": "تم",
-  "dragTheMapTip": "اسحب الخريطة لتحديد مؤشر الموقع",
   "dubai": "دبي",
-  "editsSavedDescription": "حُفظت تغييراتك بنجاح.",
   "editsSavedTitle": "حُفظت التعديلات",
   "egyptian": "الهيئة العامة المصرية للمساحة",
   "english": "الإنجليزية",
@@ -213,10 +204,8 @@
   "fortressDhikrCopied": "تم نسخ الذكر",
   "fortressEmptyFavoritesHint": "اضغط على أيقونة الإشارة المرجعية بجانب أي قسم لإضافته هنا",
   "fortressEmptyFavoritesTitle": "لا توجد أقسام مفضلة بعد",
-  "fortressEmptySearchHint": "جرّب كلمات بحث مختلفة",
   "fortressEmptySearchTitle": "لا توجد نتائج للبحث",
   "fortressFakeHadithGuide": "دليل الأحاديث الضعيفة والموضوعة",
-  "fortressFakeHadithIntro": "قائمة مرجعية من تطبيق حصن المسلم للأحاديث التي يُحذّر منها العلماء.",
   "fortressFavorites": "المفضلة",
   "fortressFilterAuthenticity": "تصفية حسب الحكم",
   "fortressFilterChaptersHint": "البحث عن باب",
@@ -233,11 +222,9 @@
     }
   },
   "fortressNoAdhkarInChapter": "لا توجد أذكار في هذا الباب",
-  "fortressNoFavoriteChapters": "لا توجد أبواب مفضلة بعد. اضغط علامة الحفظ بجانب أي باب ليظهر هنا.",
   "fortressNoRecommendations": "لا توجد توصيات متاحة حالياً",
   "fortressNoSearchResults": "لم يُعثر على نتائج",
   "fortressPrevious": "السابق",
-  "fortressReadingHint": "انقر على الذكر للعد · اسحب أفقياً للتنقل · مسافة للعد",
   "fortressReadLong": "قراءة مطولة",
   "fortressReadMedium": "قراءة متوسط",
   "fortressReadShort": "قراءة قصيرة",
@@ -275,19 +262,8 @@
       }
     }
   },
-  "fortressSupplicationsInSection": "{count, plural, =0 {لا أذكار في هذا القسم} =1 {ذكر واحد في هذا القسم} =2 {ذكران في هذا القسم} few {{count} أذكار في هذا القسم} many {{count} ذكراً في هذا القسم} other {{count} ذكر في هذا القسم}}",
-  "@fortressSupplicationsInSection": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressVirtue": "الفضل",
   "fortressWeakHadithWarning": "تنبيه: هذا الذكر ضعيف أو موضوع",
-  "fortressWelcomeSubtitle": "تصفّح الأبواب من القائمة، أو ابدأ من التوصيات حسب وقتك أو المفضلة.",
-  "fortressWelcomeTitle": "اختر باباً وابدأ الذكر",
   "gettingLocation": "الحصول على الموقع",
   "goToPrayerPage": "انتقل إلى صفحة الصلاة",
   "graphicalAnalysis": "الرسوم البيانية",
@@ -332,20 +308,9 @@
   "hadithMoreActions": "إجراءات الحديث الإضافية",
   "hadithNarrator": "الراوي",
   "hadithNarrators": "الرواة",
-  "hadithNoDetailsSelected": "اختر حديثًا من النتائج لعرض التفاصيل",
   "hadithOpenFilters": "التصفية",
   "hadithRecentSearches": "عمليات البحث الأخيرة",
   "hadithResetFilters": "إعادة ضبط الفلاتر",
-  "hadithResultsOnPage": "{count, plural, =1 {نتيجة واحدة في هذه الصفحة} =2 {نتيجتان في هذه الصفحة} few {{count} نتائج في هذه الصفحة} many {{count} نتيجة في هذه الصفحة} other {{count} نتيجة في هذه الصفحة}}",
-  "hadithResultsCount": "{count, plural, =0 {لا نتائج} =1 {نتيجة واحدة} =2 {نتيجتان} few {{count} نتائج} many {{count} نتيجة} other {{count} نتيجة}}",
-  "@hadithResultsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "hadithResultIdentity": "النتيجة {number}",
   "@hadithResultIdentity": {
     "placeholders": {
@@ -383,10 +348,6 @@
   "@hadithSpecialist": {
     "description": "Filter toggle for Dorar's specialist tab: limits results to hadiths that include takhrij in their metadata (Dorar UI label: متخصص)."
   },
-  "hadithSpecialistHint": "إرجاع الأحاديث التي تتضمّن التخريج في بياناتها فقط",
-  "@hadithSpecialistHint": {
-    "description": "Explains that enabling this filter limits results to hadiths with takhrij populated in result metadata."
-  },
   "hadithTakhrij": "التخريج",
   "hadithTypeToSearch": "اكتب للبحث...",
   "hadithUsulHadith": "أصول الحديث",
@@ -410,13 +371,11 @@
   "invalidParametersTitle": "إعدادات غير صالحة",
   "iqamah": "الإقامة",
   "iqamahAdjustment": "ضبط الإقامة",
-  "iqamahAfterAdhan": "الإقامة (دقائق بعد الأذان)",
+  "iqamahAfterAdhan": "دقائق بعد الأذان",
   "iqamahAlertTitle": "الإقامة — {prayer}",
   "iqamahMuezzinMadinah": "المدينة المنورة",
   "iqamahMuezzinYasserAlDossari": "ياسر الدوسري",
-  "iqamahOsNotificationBody": "حان وقت الإقامة.",
   "iqamahPlayingTitle": "الإقامة — {prayer}",
-  "iqamahSavedDescription": "حُفظت تعديلات الإقامة بنجاح.",
   "iqamahSavedForPrayer": "حُفظ ضبط الإقامة لصلاة {prayer}.",
   "@iqamahSavedForPrayer": {
     "placeholders": {
@@ -453,8 +412,6 @@
     }
   },
   "karachi": "جامعة العلوم الإسلامية، كراتشي",
-  "keyboardShortcutsCategorySubtitle": "متاحة عند استخدام التطبيق على سطح المكتب.",
-  "keyboardShortcutsSectionSubtitle": "قائمة مرجعية للاختصارات المتاحة على سطح المكتب. تعمل الاختصارات في كل الشاشات بما فيها هذه. لا يمكن تخصيصها.",
   "keyboardShortcutsSectionTitle": "اختصارات لوحة المفاتيح",
   "keyboardShortcutsTabTitle": "الاختصارات",
   "kuwait": "الكويت",
@@ -472,7 +429,6 @@
   "placeSearchFailed": "تعذّر البحث عن الأماكن. تحقق من اتصالك وحاول مجددًا.",
   "locationPermissionDenied": "تم رفض إذن الموقع.",
   "locationPermissionDeniedForever": "إذن الموقع مرفوض بشكل دائم. فعّله من إعدادات النظام.",
-  "locationSectionSubtitle": "حدد موقعك الجغرافي والمنطقة الزمنية لأوقات صلاة دقيقة.",
   "locationSectionTitle": "الموقع",
   "locationServicesDisabled": "خدمات الموقع معطّلة.",
   "lockToPreventEdits": "اقفل لمنع التعديل",
@@ -518,9 +474,6 @@
   "nextPrayer": "الصلاة القادمة",
   "nextEvent": "الوقت القادم",
   "noDataAvailable": "لا توجد بيانات",
-  "prayerAnalyticsPeriodLast7Days": "آخر ٧ أيام",
-  "prayerAnalyticsPeriodLast30Days": "آخر ٣٠ يومًا",
-  "prayerAnalyticsPeriodLast365Days": "آخر ٣٦٥ يومًا",
   "prayerAnalyticsNoRecords": "لا توجد سجلات للصلاة في هذه الفترة",
   "prayerAnalyticsNoRecordsHint": "سجّل حالة صلاة في جدول اليوم لتظهر هنا.",
   "noReflectionsMatchSearch": "لا توجد خواطر تطابق بحثك",
@@ -571,48 +524,21 @@
   "nowActive": "نشط الآن",
   "onboardingFinishAction": "ابدأ",
   "onboardingFinishPreviewUnavailable": "حدّد موقعك لمعاينة مواقيت اليوم.",
-  "onboardingFinishSubtitle": "مواقيت صلاتك جاهزة. يمكنك تعديل أي إعداد لاحقًا من الإعدادات.",
   "onboardingFinishTitle": "كل شيء جاهز",
   "onboardingLanguageArabic": "العربية",
   "onboardingLanguageEnglish": "English",
-  "onboardingLanguageStepHint": "اختر اللغة التي تفضّلها للقوائم والعناوين.",
-  "onboardingLocationTipSubtitle": "نستخدم مدينتك فقط لحساب مواقيت الصلاة بدقة. يُخزَّن موقعك على هذا الجهاز.",
+  "onboardingLocationTipSubtitle": "يُخزَّن موقعك على هذا الجهاز.",
   "onboardingOpenSetupAction": "فتح الإعداد",
-  "onboardingRerunSubtitle": "أعد خطوات اللغة والموقع ومواقيت الصلاة والتنبيهات.",
   "onboardingRerunTitle": "إعادة الإعداد",
   "onboardingSetUpLater": "الإعداد لاحقًا",
   "onboardingStepFinish": "جاهز للبدء",
-  "onboardingStepFinishSubtitle": "راجع جدول اليوم وابدأ استخدام {appName}.",
-  "@onboardingStepFinishSubtitle": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingStepIqamah": "فواصل الإقامة",
-  "onboardingStepIqamahSubtitle": "الدقائق بعد الأذان حتى الإقامة لكل صلاة.",
   "onboardingStepLanguage": "اللغة",
-  "onboardingStepLanguageSubtitle": "اختر كيف تريد استخدام التطبيق.",
   "onboardingStepLocation": "موقعك",
-  "onboardingStepLocationSubtitle": "حدّد مدينتك لتطابق مواقيت الصلاة مكانك.",
   "onboardingStepNotifications": "التنبيهات",
-  "onboardingStepNotificationsSubtitle": "اختر صوت الأذان وكيفية ظهور التنبيهات.",
   "onboardingStepPrayerTimes": "مواقيت الصلاة",
-  "onboardingStepPrayerTimesSubtitle": "طريقة الحساب وتنسيق الوقت.",
   "onboardingStepTheme": "المظهر",
-  "onboardingStepThemeSubtitle": "لوحة الألوان وحجم نص الواجهة.",
   "onboardingStepWelcome": "مرحبًا",
-  "onboardingStepWelcomeSubtitle": "إعداد سريع لتخصيص {appName} لك.",
-  "@onboardingStepWelcomeSubtitle": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "onboardingWelcomeSubtitle": "سنساعدك على ضبط مواقيت الصلاة والتنبيهات والمظهر في خطوات موجّهة.",
-  "onboardingWelcomeTipSubtitle": "يمكنك مراجعة أي من هذه الخيارات لاحقًا من الإعدادات.",
   "onboardingWelcomeTitle": "مرحبًا بك في {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
@@ -657,24 +583,19 @@
   },
   "pageNotFound": "الصفحة غير موجودة",
   "pageNotFoundDescription": "هذه الصفحة غير موجودة. يرجى العودة إلى الصفحة الرئيسية.",
-  "parametersSavedDescription": "حُفظت إعداداتك المخصصة بنجاح.",
   "parametersSavedTitle": "حُفظت الإعدادات",
   "performanceIndicator": "مؤشر الأداء",
-  "placeholdersHint": "يمكن ضبط المذهب والخيارات الأخرى لاحقًا. هذه المدخلات مؤقتة.",
   "playerAnalytics": "إحصاءات الصلاة",
   "pleaseSelectMethod": "يرجى اختيار طريقة الحساب.",
   "prayer": "الصلاة",
   "prayerAlertDismiss": "إغلاق",
   "prayerLocationRequiredAction": "فتح إعدادات الموقع",
-  "prayerLocationRequiredSubtitle": "تحتاج أوقات الصلاة إلى إحداثيات موقعك. افتح إعدادات الموقع لاختيار مدينة على الخريطة أو إدخال الإحداثيات يدويًا.",
   "prayerLocationRequiredTitle": "حدّد موقعك",
-  "prayerMethodRequiredSubtitle": "لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.",
+  "prayerMethodRequiredSubtitle": "لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة.",
   "prayerMethodRequiredTitle": "اختر طريقة الحساب",
-  "prayerSettingsSubtitle": "إعدادات الصلاة ومواقيتها ومتابعتها.",
   "prayerSettingsTitle": "إعدادات الصلاة",
   "prayerTimeAdjustmentsTitle": "تعديلات مواقيت الصلاة (بالدقائق)",
   "prayerTimes": "مواقيت الصلاة",
-  "prayerTrackerSubtitle": "تتبع صلواتك وحافظ على انتظامك، انقر على صلاة لتسجيلها كمكتملة.",
   "prayerTrackerTitle": "متابعة الصلاة",
   "prepareForPrayer": "تجهز للصلاة.",
   "previewFailed": "تعذر تشغيل المعاينة. حاول مرة أخرى.",
@@ -690,7 +611,7 @@
       }
     }
   },
-  "quranDoublePageWidthFallback": "العرض غير كافٍ لصفحتين — يُعرض صفحة واحدة.",
+  "quranDoublePageWidthFallback": "النافذة أضيق من أن تعرض صفحتين.",
   "quranLayoutDoublePage": "صفحتان",
   "quranLayoutStudyMode": "وضع الدراسة",
   "quranStudyDismissSelection": "إلغاء تحديد الآية",
@@ -742,7 +663,6 @@
   },
   "quranRangeRepeatTwice": "مرتان",
   "quranRangeRequiresTimedReciter": "اختر قارئًا متزامنًا لتشغيل مدى الآيات هذا",
-  "quranRangeSuggestedHint": "اقتراح من موضع قراءتك الحالي. يُحفظ المدى عند تشغيله.",
   "quranRangeTitle": "المدى والتكرار",
   "quranRangeTo": "إلى — السورة والآية",
   "quranRangeToAyah": "إلى — الآية",
@@ -750,7 +670,6 @@
   "quranRangeToSurah": "إلى — السورة",
   "quranRecitationApply": "تطبيق",
   "quranRecitationAutoScroll": "متابعة التلاوة",
-  "quranRecitationAutoScrollDesc": "يُحرّك صفحة المصحف تلقائيًا لتتبّع موضع التلاوة.",
   "quranRecitationCancel": "إلغاء",
   "quranRecitationClosePlayer": "إغلاق المشغّل",
   "quranRecitationComingSoon": "تشغيل التلاوة قريباً",
@@ -762,15 +681,12 @@
   "quranRecitationHighlight": "تظليل الآية",
   "quranRecitationHighlightAutoDisabled": "تم إيقاف التظليل والتمرير التلقائي لهذه الرواية",
   "quranRecitationHighlightAutoEnabled": "تم تفعيل التظليل والتمرير التلقائي لهذه الرواية",
-  "quranRecitationHighlightDesc": "يُظلّل الآية الجاري تشغيلها في المصحف.",
   "quranRecitationHighlightNonHafsWarning": "قد لا يكون تظليل الآيات دقيقاً لهذه الرواية.",
   "quranRecitationNext": "التالي",
   "quranRecitationNextAyah": "الآية التالية",
   "quranRecitationNextSurah": "السورة التالية",
   "quranRecitationNoTiming": "تشغيل الآيات منفردة غير متاح لهذا القارئ",
   "quranRecitationOfflineAutoSave": "الحفظ أثناء الاستماع",
-  "quranRecitationOfflineAutoSaveOffHint": "يمكنك الاستماع عبر الإنترنت. استخدم «حفظ دون اتصال» للسورة الحالية.",
-  "quranRecitationOfflineAutoSaveOnHint": "تُحفظ التلاوات تلقائيًا أثناء الاستماع.",
   "quranRecitationOfflineDelete": "حذف التلاوة",
   "quranRecitationOfflineDeleteConfirm": "{count, plural, =1{ستُحذف تلاوة واحدة ({size}).} =2{ستُحذف تلاوتان ({size}).} few{ستُحذف {count} تلاوات ({size}).} many{ستُحذف {count} تلاوة ({size}).} other{ستُحذف {count} تلاوة ({size}).}} يمكنك الاستماع إليها عبر الإنترنت في أي وقت.",
   "@quranRecitationOfflineDeleteConfirm": {
@@ -795,7 +711,7 @@
   },
   "quranRecitationOfflineDeleteSelected": "حذف المحدد",
   "quranRecitationOfflineDeleteTitle": "الحذف من هذا الجهاز؟",
-  "quranRecitationOfflineEmpty": "لا توجد تلاوات محفوظة بعد. عند تفعيل الحفظ تبقى كل سورة تشغّلها على هذا الجهاز وتعمل دون إنترنت.",
+  "quranRecitationOfflineEmpty": "لا توجد تلاوات محفوظة بعد.",
   "quranRecitationOfflineFileCount": "{count, plural, =0{لا ملفات} =1{ملف واحد} =2{ملفان} few{{count} ملفات} many{{count} ملفًا} other{{count} ملف}}",
   "@quranRecitationOfflineFileCount": {
     "placeholders": {
@@ -824,7 +740,6 @@
   "quranRecitationOfflineSize": "الحجم",
   "quranRecitationOfflineStorageUsed": "التخزين المستخدم",
   "quranRecitationOfflineSurah": "السورة",
-  "quranRecitationOfflineSubtitle": "التلاوات المحفوظة",
   "quranRecitationOpenPlayer": "فتح المشغّل",
   "quranRecitationPause": "إيقاف مؤقت",
   "quranRecitationPlay": "تشغيل",
@@ -935,7 +850,6 @@
     }
   },
   "quranTextSize": "حجم نص القرآن",
-  "quranTextSizeIndependentNote": "حجم قراءة القرآن مستقل عن تحجيم التطبيق والنظام.",
   "quranTextSizePreview": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
   "quranTextSizePreviewLabel": "معاينة",
   "quranTranslationQuoted": "\"{translation}\"",
@@ -947,7 +861,6 @@
     }
   },
   "quranZoomFillWidth": "ملء",
-  "quranZoomFillWidthHint": "بعد الملاءمة قد تحتاج الصفحة إلى التمرير عمودياً لتكبير أكبر.",
   "quranZoomFitPage": "ملاءمة",
   "quranZoomPercent": "{percent}٪",
   "@quranZoomPercent": {
@@ -960,22 +873,7 @@
   },
   "quranZoomReset": "إعادة إلى الملاءمة",
   "red": "أحمر",
-  "reflectionPlaceholder": "اكتب خاطرتك حول هذه الآية...",
-  "reflectionsSummary": "{noteCount, plural, =0{لا خواطر} =1{خاطرة واحدة في {surahCount, plural, =1{سورة واحدة} =2{سورتين} few{{surahCount} سور} many{{surahCount} سورة} other{{surahCount} سورة}}} =2{خاطرتان في {surahCount, plural, =1{سورة واحدة} =2{سورتين} few{{surahCount} سور} many{{surahCount} سورة} other{{surahCount} سورة}}} few{{noteCount} خواطر في {surahCount, plural, =1{سورة واحدة} =2{سورتين} few{{surahCount} سور} many{{surahCount} سورة} other{{surahCount} سورة}}} many{{noteCount} خاطرة في {surahCount, plural, =1{سورة واحدة} =2{سورتين} few{{surahCount} سور} many{{surahCount} سورة} other{{surahCount} سورة}}} other{{noteCount} خاطرة في {surahCount, plural, =1{سورة واحدة} =2{سورتين} few{{surahCount} سور} many{{surahCount} سورة} other{{surahCount} سورة}}}}",
-  "@reflectionsSummary": {
-    "placeholders": {
-      "noteCount": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "surahCount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "remembrance": "الأذكار",
-  "resetCompleteDescription": "أُعيدت الإعدادات إلى القيم الافتراضية.",
   "resetCompleteTitle": "أُعيد ضبط الإعدادات",
   "resetToDefaults": "إعادة الضبط للوضع الافتراضي",
   "rose": "وردي",
@@ -1006,11 +904,8 @@
     }
   },
   "scheduleAlertIqamahSound": "صوت",
-  "scheduleAlertIqamahSoundHint": "تشغيل التنبيه عند حلول الوقت",
-  "scheduleAlertNotify": "تنبيه",
-  "scheduleAlertNotifyHint": "إشعار بدون صوت",
+  "scheduleAlertNotify": "إشعار فقط",
   "scheduleAlertOff": "صامت",
-  "scheduleAlertOffHint": "بدون تنبيه لهذا الوقت",
   "scheduleAlertPickerTitle": "تنبيه {event}",
   "@scheduleAlertPickerTitle": {
     "placeholders": {
@@ -1020,8 +915,6 @@
     }
   },
   "scheduleAlertSound": "أذان",
-  "scheduleAlertSoundHint": "تشغيل الأذان عند حلول الوقت",
-  "scrollMoreHint": "المزيد بالأسفل",
   "searchForMore": "ابحث للمزيد من الخيارات",
   "searchingPlace": "البحث عن موقع",
   "searchPlaceAction": "بحث",
@@ -1032,7 +925,6 @@
   "selectAyahToSeeContent": "اختر آية لعرض المحتوى.",
   "selectVerseToAddReflection": "يرجى اختيار آية لإضافة خاطرة",
   "settings": "الإعدادات",
-  "setupPrayerSettingsSubtitle": "سنرشدك عبر خطوات سريعة. يمكنك تغيير هذه لاحقًا من الإعدادات.",
   "setupPrayerSettingsTitle": "لنضبط إعدادات الصلاة",
   "setupPreferences": "لنقم بضبط تفضيلاتك.",
   "shareAppName": "اسم التطبيق",
@@ -1077,17 +969,13 @@
   "shareImageSavedTitle": "تم حفظ الصورة",
   "shareIncludeInImage": "تضمين في الصورة",
   "sharePreserveLineBreaks": "فواصل أسطر المصحف",
-  "sharePreview": "معاينة",
-  "shareRangeDescription": "{startReference} – {endReference} ({verseCount})",
+  "shareRangeDescription": "{startReference} – {endReference}",
   "@shareRangeDescription": {
     "placeholders": {
       "startReference": {
         "type": "String"
       },
       "endReference": {
-        "type": "String"
-      },
-      "verseCount": {
         "type": "String"
       }
     }
@@ -1098,17 +986,6 @@
       "page": {
         "type": "int",
         "format": "decimalPattern"
-      }
-    }
-  },
-  "shareRangeSingleDescription": "{reference} ({verseCount})",
-  "@shareRangeSingleDescription": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
-      },
-      "verseCount": {
-        "type": "String"
       }
     }
   },
@@ -1128,42 +1005,24 @@
   "shortcutCategoryGlobal": "عام",
   "shortcutCategoryHadith": "الأحاديث",
   "shortcutCategoryQuran": "القرآن",
-  "shortcutFocusSearchDescription": "فتح أو التركيز على حقل البحث في القرآن والحديث وحصن المسلم.",
   "shortcutFocusSearchLabel": "التركيز على البحث",
   "shortcutFocusSearchUnavailable": "البحث غير متاح في هذه الشاشة.",
-  "shortcutFortressCountDescription": "تقليل عداد التكرار أثناء القراءة المركّزة.",
   "shortcutFortressCountLabel": "عدّ الذكر",
-  "shortcutFortressThikrNextDescription": "الانتقال إلى الذكر التالي أثناء القراءة المركّزة.",
   "shortcutFortressThikrNextLabel": "الذكر التالي",
-  "shortcutFortressThikrPrevDescription": "العودة إلى الذكر السابق أثناء القراءة المركّزة.",
   "shortcutFortressThikrPrevLabel": "الذكر السابق",
-  "shortcutHadithResultNextDescription": "اختيار الحديث التالي في قائمة النتائج.",
   "shortcutHadithResultNextLabel": "الحديث التالي",
-  "shortcutHadithResultPrevDescription": "اختيار الحديث السابق في قائمة النتائج.",
   "shortcutHadithResultPrevLabel": "الحديث السابق",
-  "shortcutOpenSettingsDescription": "الانتقال إلى شاشة الإعدادات.",
   "shortcutOpenSettingsLabel": "فتح الإعدادات",
-  "shortcutQuranAyahNextDescription": "اختيار الآية التالية في وضع الدراسة.",
   "shortcutQuranAyahNextLabel": "الآية التالية",
-  "shortcutQuranAyahPrevDescription": "اختيار الآية السابقة في وضع الدراسة.",
   "shortcutQuranAyahPrevLabel": "الآية السابقة",
-  "shortcutQuranPageNextDescription": "الانتقال إلى صفحة المصحف التالية (اتجاه القراءة).",
   "shortcutQuranPageNextLabel": "الصفحة التالية",
-  "shortcutQuranPageNextSpaceDescription": "الانتقال إلى صفحة المصحف التالية.",
   "shortcutQuranPageNextSpaceLabel": "الصفحة التالية (مسافة)",
-  "shortcutQuranPagePrevDescription": "العودة إلى صفحة المصحف السابقة.",
   "shortcutQuranPagePrevLabel": "الصفحة السابقة",
-  "shortcutQuranZoomInDescription": "تكبير صفحة المصحف (يعمل أيضاً Ctrl/⌘ مع التمرير). التمرير العمودي فقط عند الحاجة.",
   "shortcutQuranZoomInLabel": "تكبير",
-  "shortcutQuranZoomOutDescription": "تصغير صفحة المصحف.",
   "shortcutQuranZoomOutLabel": "تصغير",
-  "shortcutQuranZoomResetDescription": "إعادة تكبير المصحف إلى حجم النص المحفوظ.",
   "shortcutQuranZoomResetLabel": "إعادة التكبير",
-  "shortcutToggleLocaleDescription": "التبديل بين الإنجليزية والعربية.",
   "shortcutToggleLocaleLabel": "تبديل اللغة",
-  "shortcutToggleThemeDescription": "التبديل بين الوضع الفاتح والداكن.",
   "shortcutToggleThemeLabel": "تبديل المظهر",
-  "signedExampleHint": "20 أو -10",
   "singapore": "سنغافورة",
   "skip": "تخطي",
   "slate": "رمادي",
@@ -1209,7 +1068,6 @@
   },
   "tafsir": "التفسير",
   "tehran": "طهران",
-  "timeSectionSubtitle": "إعداد طريقة الحساب وتنسيق الوقت والإقامة.",
   "timeSectionTitle": "مواقيت الصلاة",
   "timezone": "المنطقة الزمنية",
   "todayAchievement": "صلوات اليوم",
@@ -1224,10 +1082,8 @@
   "trayStopAdhan": "إيقاف الأذان",
   "tryDifferentSearchTerm": "جرب مصطلح بحث مختلف",
   "turkiye": "تركيا (ديانت)",
-  "typographySectionSubtitle": "اضبط حجم نص الواجهة وحجم قراءة القرآن بشكل منفصل.",
   "typographySectionTitle": "النص والتحجيم",
   "ummAlQura": "جامعة أم القرى",
-  "unavailableShort": "—",
   "unknownLocation": "موقع غير معروف",
   "unlockToEditCoordinates": "افتح القفل لتعديل الإحداثيات",
   "use24HourFormat": "استخدام نظام ٢٤ ساعة",
@@ -1263,7 +1119,6 @@
   "quranNavigation": "المزيد من أدوات القرآن",
   "backToReading": "العودة إلى القراءة",
   "retryAction": "إعادة المحاولة",
-  "desktopAutostartRegistrationHint": "يسجّل توّاق للتشغيل التلقائي عبر XDG. يجب أن تدعم جلسة سطح المكتب تشغيل هذه التسجيلات؛ قد لا تفعل جلسات Hyprland المباشرة ذلك. التسجيل لا يؤكّد التشغيل عند الدخول.",
   "fortressBackToCatalog": "العودة إلى الأبواب",
   "advancedLocationOptions": "خيارات الموقع المتقدمة",
   "deviceLocationUnavailable": "موقع الجهاز غير متاح. اختر مدينة أو أدخل الإحداثيات، أو أعد فحص الخدمة.",
@@ -1277,7 +1132,7 @@
   "quitRetry": "الحفظ والخروج مجددًا",
   "clearSearchAction": "مسح البحث",
   "quranUnifiedSearchHint": "سورة، جزء، حزب، صفحة، أو آية…",
-  "quranUnifiedSearchHelp": "ابحث بالاسم أو بنص القرآن. جرّب «جزء ٣» أو «حزب ٧» أو «صفحة ٥٠» أو «٢:٢٥٥».",
+  "quranUnifiedSearchHelp": "جرّب «جزء ٣» أو «حزب ٧» أو «صفحة ٥٠» أو «٢:٢٥٥».",
   "quranSearchSurahs": "السور",
   "quranSearchJuzs": "الأجزاء",
   "quranSearchHizbs": "الأحزاب",
@@ -1290,14 +1145,11 @@
   "hadithExplanationCitation": "الرواية الواردة في الشرح",
   "hadithSearchRecords": "روايات الحديث",
   "hadithSearchProse": "نصوص الشروح",
-  "hadithProseFiltersHint": "تُحفظ مرشحات الروايات ولا تُطبق على البحث في نصوص الشروح.",
   "hadithTypeMarfoo": "الأحاديث المرفوعة",
   "hadithTypeQudsi": "الأحاديث القدسية",
   "hadithTypeCompanionAthar": "آثار الصحابة",
   "hadithTypeWithExplanation": "روايات لها شرح",
   "hadithTopics": "الموضوعات",
-  "hadithStudyDesk": "مكتب دراسة الحديث",
-  "hadithStudyDeskHint": "ابحث في الأحاديث، واطّلع على مصادرها وشروحها.",
   "hadithScholarRuling": "حكم المحدث",
   "hadithAsbab": "أسباب الورود",
   "hadithUnavailable": "لا يشير المصدر إلى توفر هذا المحتوى.",
@@ -1311,9 +1163,7 @@
   "hadithInvalidSearch": "استخدم ٥٠٠ حرف كحد أقصى لكل حقل بحث، وأربع عبارات اختيارية.",
   "hadithUnreadableSaved": "تعذّر قراءة هذا العنصر المحفوظ. بياناته الأصلية محفوظة.",
   "shortcutHadithFiltersLabel": "إظهار أو إخفاء مرشحات الحديث",
-  "shortcutHadithFiltersDescription": "إظهار عمود المرشحات أو فتحها في النافذة المصغرة.",
   "shortcutHadithSearchLabel": "التركيز على بحث الحديث",
-  "shortcutHadithSearchDescription": "التركيز على حقل البحث في الحديث.",
   "hadithSearchInterrupted": "توقف البحث عند تغيير المجموعة. أعد المحاولة لإكماله.",
   "hadithSourceUnreadable": "تعذّرت قراءة استجابة المصدر. أعد المحاولة أو جرّب بحثًا آخر.",
   "hadithRequestTimedOut": "انتهت مهلة طلب المصدر. حاول مرة أخرى.",
@@ -1321,7 +1171,6 @@
   "hadithSourceServerFailed": "لم تتمكن الدرر من إكمال الطلب. حاول لاحقًا.",
   "hadithSourceRefused": "رفضت الدرر الطلب. حاول لاحقًا، أو افتح موقع الدرر في المتصفح.",
   "hadithInauthentic": "أحاديث لا تصح",
-  "hadithInauthenticHint": "أحاديث منتشرة ذكرت الدرر السنية أنها لا تصح، مع حكم كل منها.",
   "hadithInauthenticRuling": "حكم الدرر السنية",
   "hadithInauthenticHasAlternative": "يوجد في الدرر حديث صحيح بديل",
   "hadithInauthenticAlternatives": "البديل الصحيح",
@@ -1331,9 +1180,7 @@
   "hadithEditions": "كتب الحديث",
   "hadithEditionsHint": "الطبعات التي تشير إليها أرقام الصفحات والأحاديث في الدرر السنية.",
   "hadithExplanationSources": "كتب الشروح",
-  "hadithExplanationSourcesHint": "الكتب التي أخذت منها شروح الدرر السنية.",
   "hadithReferenceScholars": "المحدثون",
-  "hadithScholarBiographiesHint": "تراجم مختصرة للمحدثين الذين تنقل الدرر السنية أحكامهم.",
   "hadithBookAuthor": "المؤلف",
   "hadithBookEditor": "المحقق",
   "hadithBookPublisher": "الناشر",
@@ -1342,16 +1189,12 @@
   "hadithRichContentUnavailable": "النص المحفوظ متاح، لكن تعذّر استعادة المحتوى المنسق من المصدر.",
   "hadithTargetRecords": "حديث",
   "hadithTargetProse": "شرح",
-  "hadithSearchMethodHelp": "جميع الكلمات: تحتوي الرواية كل كلمات البحث. أي كلمة: تحتوي واحدة على الأقل. العبارة نفسها: الكلمات بالترتيب الذي كتبته.",
   "hadithScopeHelp": "«لها شرح» يبحث في متن الروايات التي لها شرح. للبحث داخل الشرح، اختر «الشروح» من حقل البحث.",
   "hadithDegreesHelp": "هذه أحكام المحدثين في الدرر. الحكم على الإسناد يختلف عن الحكم على الحديث.",
-  "hadithExcludeHelp": "اكتب الكلمات أو العبارات التي لا تريدها في النتائج.",
   "hadithAddPhrase": "إضافة عبارة بحث",
   "hadithRemovePhrase": "حذف العبارة",
   "hadithUpdating": "جار تحديث النتائج…",
   "hadithDorarOrder": "ترتيب الدرر",
-  "hadithDegreeOrderHelp": "يرتب النتائج بحسب درجة المصدر كما تعرضها الدرر.",
-  "hadithSpecialistHelp": "يعرض روايات تتضمن معلومات التخريج في وضع الدرر المتخصص.",
   "hadithSimilarExplanation": "شرح حديث مشابه",
   "fortressExitFocus": "الخروج من القراءة",
   "fortressCountProgress": "{completed} من {target}",
@@ -1367,7 +1210,7 @@
       }
     }
   },
-  "fortressStudyPaused": "قراءة التفاصيل · العد متوقف",
+  "fortressStudyPaused": "العد متوقف",
   "fortressReachedEnd": "وصلت إلى نهاية الباب",
   "fortressChapterProgress": "أتممت {completed} من {total} أذكار",
   "@fortressChapterProgress": {
@@ -1428,16 +1271,14 @@
   "fortressExportCancelled": "أُلغي التصدير",
   "fortressExportFailed": "تعذّر إنشاء الكتيّب. أعد المحاولة أو أزل التفاصيل غير المتاحة.",
   "fortressExportReady": "حُفظ الكتيّب",
-  "fortressPdfVisualNote": "يحفظ PDF هذه الصفحات كصور. استخدم نسخ النص كاملًا للحصول على النص.",
+  "fortressPdfVisualNote": "لا يمكن نسخ النص من ملف PDF.",
   "fortressPreparingPages": "جارٍ إعداد الصفحات…",
   "fortressDragBooklet": "اسحب جميع الصفحات إلى تطبيق آخر",
   "fortressImages": "صور",
   "fortressExportFormat": "الصيغة",
   "fortressExportScope": "المحتوى",
   "fortressExportEdition": "النسخة",
-  "fortressFocusInputHint": "انقر على العداد أو مساحة القراءة · مسافة / Enter للعد · ← / ↓ التالي · → / ↑ السابق · Esc للخروج",
   "shortcutFortressUndoLabel": "التراجع عن العد",
-  "shortcutFortressUndoDescription": "التراجع عن آخر تكرار في وضع القراءة",
   "fortressItemPosition": "الذكر {item} من {total}",
   "@fortressItemPosition": {
     "placeholders": {
@@ -1477,7 +1318,6 @@
   "hadithSavedEmptyTitle": "لا توجد أحاديث محفوظة بعد",
   "hadithSavedEmptyHint": "استخدم زر الحفظ في الحديث للاحتفاظ به هنا.",
   "hadithBrowseAction": "تصفّح الأحاديث",
-  "hadithSearchEmptyHint": "جرّب عبارة أخرى أو عدّل خيارات البحث.",
   "hadithEditSearchAction": "تعديل البحث",
   "notificationsSummaryEnabled": "مفعّل",
   "notificationsSummaryDisabled": "متوقف",
@@ -1531,11 +1371,8 @@
   "clearPrayerStatus": "إزالة التسجيل",
   "switchToArabic": "التبديل إلى العربية",
   "switchToEnglish": "التبديل إلى الإنجليزية",
-  "playerIdleTitle": "استمع وأنت تقرأ",
-  "playerIdleBody": "اختر قارئًا، ثم شغّل سورة أو نطاقًا من الآيات، وستتابع الصفحة التلاوة.",
   "hadithFilterAny": "الكل",
   "edit": "تعديل",
-  "quranRecitationOfflineAutoSaveHint": "تبقى كل سورة تشغّلها على هذا الجهاز للاستماع دون إنترنت.",
   "quranRecitationOfflineStorage": "المحفوظ على هذا الجهاز",
   "stepDecrease": "إنقاص",
   "stepIncrease": "زيادة",
@@ -1611,7 +1448,6 @@
   "prayerCalendarWeekday": "اليوم",
   "prayerCalendarNotes": "ملاحظات",
   "prayerCalendarFastLength": "مدة الصيام",
-  "prayerCalendarFastLengthHint": "من الفجر إلى المغرب",
   "prayerCalendarHours": "{hours} س",
   "prayerCalendarHoursMinutes": "{hours} س {minutes} د",
   "prayerCalendarHoursMinutesSpoken": "{hours, plural, =1{ساعة} =2{ساعتان} few{{hours} ساعات} other{{hours} ساعة}} {minutes, plural, =0{} =1{ودقيقة} =2{ودقيقتان} few{و{minutes} دقائق} other{و{minutes} دقيقة}}",
@@ -1625,8 +1461,7 @@
   "prayerCalendarNoTimesHint": "عند خط العرض هذا لا يتوفر شروق أو غروب يمكن الحساب به حول هذا اليوم. اتبع مسجدك المحلي.",
   "prayerNoLiveTimes": "المتابعة المباشرة متوقفة اليوم",
   "prayerNoLiveTimesHint": "لم تتوفر مواقيت لليلة الماضية، فلا يستطيع تَوَّاق متابعة هذا اليوم ولا رفع الأذان فيه. تجد مواقيت اليوم في التقويم.",
-  "prayerCalendarHijriSource": "التواريخ الهجرية وفق تقويم أم القرى.",
-  "prayerCalendarHijriSourceAdjusted": "التواريخ الهجرية وفق تقويم أم القرى، والتعديل: {days}.",
+  "prayerCalendarHijriAdjusted": "تعديل التاريخ الهجري: {days}.",
   "prayerCalendarLoading": "جارٍ تحميل تقويم مواقيت الصلاة",
   "prayerCalendarLoadFailed": "تعذّر حساب مواقيت الصلاة لهذا الشهر.",
   "prayerCalendarExport": "تصدير",
@@ -1647,7 +1482,6 @@
   "prayerCalendarOccasionTashriq": "من أيام التشريق",
   "prayerCalendarOccasionWhiteDays": "من الأيام البيض",
   "hijriAdjustmentTitle": "تعديل التاريخ الهجري",
-  "hijriAdjustmentSubtitle": "يعتمد التطبيق تقويم أم القرى. عدّل التاريخ إذا اختلفت رؤية الهلال في بلدك.",
   "hijriAdjustmentValue": "{value, select, minus2{متأخر يومين} minus1{متأخر يومًا} plus1{متقدم يومًا} plus2{متقدم يومين} other{بلا تعديل}}",
   "hijriAdjustmentToday": "اليوم: {date}",
   "hijriAdjustmentDecrease": "إرجاع التاريخ الهجري يومًا",
@@ -1699,17 +1533,8 @@
   "quranBookmarkColorRose": "وردي",
   "quranBookmarkOrderMushaf": "ترتيب المصحف",
   "quranBookmarkOrderNewest": "الأحدث أولًا",
-  "quranBookmarkCount": "{count, plural, zero{٠ علامة} one{علامة واحدة} two{علامتان} few{{count} علامات} many{{count} علامة} other{{count} علامة}}",
-  "@quranBookmarkCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "quranBookmarkEmptyTitle": "لا توجد علامات بعد",
-  "quranBookmarkEmptyHint": "حدِّد آية واضغط {shortcut} لإضافة علامة عليها. وإذا لم تحدِّد آية فالعلامة للصفحة.",
+  "quranBookmarkEmptyHint": "حدِّد آية واضغط {shortcut}.",
   "@quranBookmarkEmptyHint": {
     "placeholders": {
       "shortcut": {
@@ -1722,12 +1547,10 @@
   "quranBookmarkSaveFailed": "تعذّر حفظ العلامة. لم يتغيّر شيء.",
   "quranBookmarkOpenFailed": "تعذّر فتح هذا الموضع.",
   "quranBookmarkShortcutLabel": "إضافة علامة أو إزالتها",
-  "quranBookmarkShortcutDescription": "علامة على الآية المحدَّدة، أو على الصفحة إن لم تُحدَّد آية",
   "quranBookmarkLibraryShortcutLabel": "العلامات والختمة",
-  "quranBookmarkLibraryShortcutDescription": "فتح علاماتك وخطة ختمتك",
   "khatmahTab": "الختمة",
   "khatmahSetupTitle": "خطة ختمة جديدة",
-  "khatmahSetupHint": "اختر موضع البداية ومقدار القراءة. فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.",
+  "khatmahSetupHint": "فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.",
   "khatmahStartFrom": "البداية",
   "khatmahStartBeginning": "أول المصحف",
   "khatmahStartJuz": "جزء",
@@ -1870,7 +1693,7 @@
       }
     }
   },
-  "khatmahDaysLeft": "{count, plural, zero{٠ يومًا} one{بقي يوم واحد} two{بقي يومان} few{بقيت {count} أيام} many{بقي {count} يومًا} other{بقي {count} يومًا}}",
+  "khatmahDaysLeft": "{count, plural, zero{٠ يومًا} one{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يومًا}}",
   "@khatmahDaysLeft": {
     "placeholders": {
       "count": {
@@ -1950,7 +1773,6 @@
   "khatmahSaveFailed": "تعذّر حفظ التغيير. لم يتغيّر شيء.",
   "backupTabTitle": "النسخ الاحتياطي",
   "backupSectionTitle": "النسخ الاحتياطي والاستعادة",
-  "backupSectionSubtitle": "احفظ نسخة من بياناتك في ملف واحد، أو انقلها إلى جهاز آخر.",
   "backupPrivacyTitle": "يحتوي الملف على موقعك وخواطرك الشخصية",
   "backupPrivacyBody": "الملف غير مشفّر، ويمكن لكل من يفتحه أن يقرأها.",
   "backupIncludes": "محتوى الملف",
@@ -2006,7 +1828,7 @@
   "backupRestoreRolledBack": "تعثّرت الاستعادة قبل أن تكتمل، فأُعيدت بياناتك كما كانت.",
   "backupRestoreInterrupted": "تعثّرت الاستعادة ولم يمكن التراجع عنها بعد. أغلق تواق وافتحه من جديد لإعادة بياناتك.",
   "reminderSectionTitle": "التذكيرات",
-  "reminderSectionSubtitle": "إشعارات بلا صوت ما دام توّاق يعمل. كلها متوقفة حتى تفعّلها. وكتم تنبيهات الصلاة يكتمها أيضًا.",
+  "reminderSectionSubtitle": "بلا صوت، وما دام توّاق يعمل فقط. وكتم تنبيهات الصلاة يكتمها أيضًا.",
   "reminderBeforeAdhan": "قبل الأذان",
   "reminderOff": "متوقف",
   "reminderMinutesBefore": "{count, plural, few {قبله بـ {minutes} دقائق} other {قبله بـ {minutes} دقيقة}}",
@@ -2051,13 +1873,10 @@
   "fortressOwnMoveUp": "نقل إلى أعلى",
   "fortressOwnMoveDown": "نقل إلى أسفل",
   "fortressOwnDeleted": "حُذف الذكر",
-  "fortressOwnEditorHint": "يظهر في «أذكاري» على أنه نص أضفته بنفسك.",
   "fortressOwnTextField": "نص الذكر",
-  "fortressOwnTextHint": "اكتب الذكر أو ألصقه هنا",
   "fortressOwnSourceField": "المصدر (اختياري)",
   "fortressOwnSourceHint": "الكتاب ورقم الحديث مثلًا",
   "fortressOwnNoteField": "ملاحظتك",
-  "fortressOwnNoteHint": "ملاحظة اختيارية لك",
   "fortressOwnDiscardTitle": "تجاهل ما كتبته؟",
   "fortressOwnDiscardBody": "لم تحفظ التغييرات بعد.",
   "fortressOwnKeepEditing": "متابعة الكتابة",
@@ -2065,7 +1884,6 @@
   "fortressOwnSaveFailed": "تعذّر حفظ أذكارك. حاول مرة أخرى.",
   "fortressOwnLoadFailed": "تعذّر تحميل أذكارك",
   "fortressOwnEmptyTitle": "لم تضف أذكارًا بعد",
-  "fortressOwnEmptyHint": "أضف ذكرًا لتقرأه وتعدّه وتبحث عنه مع بقية الأذكار.",
   "fortressUndo": "تراجع",
   "fortressTasbih": "المسبحة",
   "fortressTasbihChoose": "اختر ما تسبّح به",
@@ -2079,10 +1897,8 @@
   "fortressTasbihSinceReset": "هذا العد",
   "fortressTasbihToday": "اليوم",
   "fortressTasbihTotal": "المجموع",
-  "fortressTasbihHint": "انقر على العداد أو اضغط مسافة أو Enter للعد · Backspace للتراجع",
   "fortressTasbihSaveFailed": "تعذّر حفظ العد. حاول مرة أخرى.",
   "fortressTasbihLoadFailed": "تعذّر تحميل المسبحة",
   "backupSectionTasbih": "عدّ المسبحة",
-  "fortressTasbihRounds": "{count, plural, =0 {لم تكتمل دورة بعد} =1 {اكتملت دورة واحدة} =2 {اكتملت دورتان} few {اكتملت {count} دورات} other {اكتملت {count} دورة}}",
-  "fortressTasbihTotalOf": "المجموع: {count}"
+  "fortressTasbihRounds": "{count, plural, =1 {اكتملت دورة واحدة} =2 {اكتملت دورتان} few {اكتملت {count} دورات} other {اكتملت {count} دورة}}"
 }

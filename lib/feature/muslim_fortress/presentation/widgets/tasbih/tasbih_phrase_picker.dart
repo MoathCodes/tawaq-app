@@ -4,9 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
-import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/tasbih_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_dhikr_editor.dart';
@@ -31,7 +29,6 @@ class _PhrasePicker extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = context.theme;
     final phrases = ref.watch(tasbihPhrasesProvider);
-    final counts = ref.watch(tasbihCountsStoreProvider).value ?? const {};
     final own = phrases.where((phrase) => phrase.isOwn);
 
     Future<void> write() async {
@@ -56,12 +53,6 @@ class _PhrasePicker extends ConsumerWidget {
               ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              localizedDigits(
-                l10n,
-                l10n.fortressTasbihTotalOf(counts[item.contentId]?.total ?? 0),
-              ),
             ),
             suffix: item.contentId == selected
                 ? const Icon(FLucideIcons.check)

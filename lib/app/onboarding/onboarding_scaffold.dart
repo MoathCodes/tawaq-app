@@ -27,7 +27,6 @@ class OnboardingScaffold extends ConsumerWidget {
     required this.stepIndex,
     required this.stepNames,
     required this.title,
-    required this.subtitle,
     required this.slideDirection,
     required this.stepContent,
     required this.navigation,
@@ -49,9 +48,6 @@ class OnboardingScaffold extends ConsumerWidget {
 
   /// Header title.
   final String title;
-
-  /// Header subtitle.
-  final String subtitle;
 
   /// Direction for step transitions (`1` = back, `-1` = forward).
   final int slideDirection;
@@ -114,7 +110,6 @@ class OnboardingScaffold extends ConsumerWidget {
                     final step = _StepBody(
                       stepKey: stepKey,
                       title: title,
-                      subtitle: subtitle,
                       slideDirection: slideDirection,
                       navigation: navigation,
                       progress: wide
@@ -459,7 +454,6 @@ class _StepBody extends StatelessWidget {
   const new({
     required this.stepKey,
     required this.title,
-    required this.subtitle,
     required this.slideDirection,
     required this.navigation,
     required this.progress,
@@ -468,7 +462,6 @@ class _StepBody extends StatelessWidget {
 
   final Object stepKey;
   final String title;
-  final String subtitle;
   final int slideDirection;
   final Widget navigation;
   final Widget? progress;
@@ -504,13 +497,6 @@ class _StepBody extends StatelessWidget {
                   style: theme.typography.body.xl2.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                subtitle,
-                style: theme.typography.body.md.copyWith(
-                  color: theme.colors.mutedForeground,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

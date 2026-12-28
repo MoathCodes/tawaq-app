@@ -50,8 +50,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تجهيز سجل الصلاة. حاول مرة أخرى.';
 
   @override
-  String get studySelectionHint =>
-      'اختر آية من المصحف لعرض تفسيرها وترجمتها وكتابة تدبّرك.';
+  String get studySelectionHint => 'اختر آية من المصحف.';
 
   @override
   String get studySelectionLoadFailed =>
@@ -225,16 +224,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanMuezzinSuhaibKhatba => 'صهيب خطاب';
 
   @override
-  String get adhanOsNotificationBody => 'حان وقت الصلاة.';
-
-  @override
   String adhanPlayingTitle(String prayer) {
     return 'الأذان — $prayer';
   }
 
   @override
   String get adhanSectionSubtitle =>
-      'اختر أصوات الأذان والإقامة وطريقة ظهور تنبيهات أوقات الصلاة. وتحدد قائمة التنبيه في صفحة الصلاة ما إذا كان كل تنبيه صامتًا أو بصوت أو بإشعار.';
+      'فعّل تنبيه كل صلاة أو أوقفه من صفحة الصلاة.';
 
   @override
   String get adhanSectionTitle => 'تنبيهات الصلاة';
@@ -282,19 +278,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTextSizeShortExtraLarge => 'أكبر';
 
   @override
-  String get appTextSizeSubtitle => 'يتحكم في القوائم والعناوين ونص الواجهة.';
-
-  @override
   String get arabic => 'العربية';
 
   @override
   String get asr => 'العصر';
-
-  @override
-  String get autoLocationDisabled => 'انقر لتفعيل الموقع التلقائي';
-
-  @override
-  String get autoLocationEnabled => 'يُحدَّث الموقع تلقائيًا';
 
   @override
   String get autoLocationMapOverlay =>
@@ -363,9 +350,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get colorTheme => 'لوحة الألوان';
 
   @override
-  String get colorThemeSubtitle => 'اختر لوحة ألوان.';
-
-  @override
   String get completed => 'مكتملة';
 
   @override
@@ -394,10 +378,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventTimeRemaining => 'الوقت المتبقي';
-
-  @override
-  String get customParametersCollapsedHint =>
-      'انقر لتكوين إعدادات الحساب المخصصة';
 
   @override
   String get customParametersLabel => 'إعدادات مخصصة';
@@ -449,10 +429,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإخفاء في الشريط عند إغلاق النافذة';
 
   @override
-  String get desktopSectionSubtitle =>
-      'شريط النظام وسلوك النافذة والبدء التلقائي على سطح المكتب.';
-
-  @override
   String get desktopSectionTitle => 'سطح المكتب';
 
   @override
@@ -473,13 +449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get done => 'تم';
 
   @override
-  String get dragTheMapTip => 'اسحب الخريطة لتحديد مؤشر الموقع';
-
-  @override
   String get dubai => 'دبي';
-
-  @override
-  String get editsSavedDescription => 'حُفظت تغييراتك بنجاح.';
 
   @override
   String get editsSavedTitle => 'حُفظت التعديلات';
@@ -557,17 +527,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressEmptyFavoritesTitle => 'لا توجد أقسام مفضلة بعد';
 
   @override
-  String get fortressEmptySearchHint => 'جرّب كلمات بحث مختلفة';
-
-  @override
   String get fortressEmptySearchTitle => 'لا توجد نتائج للبحث';
 
   @override
   String get fortressFakeHadithGuide => 'دليل الأحاديث الضعيفة والموضوعة';
-
-  @override
-  String get fortressFakeHadithIntro =>
-      'قائمة مرجعية من تطبيق حصن المسلم للأحاديث التي يُحذّر منها العلماء.';
 
   @override
   String get fortressFavorites => 'المفضلة';
@@ -606,10 +569,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressNoAdhkarInChapter => 'لا توجد أذكار في هذا الباب';
 
   @override
-  String get fortressNoFavoriteChapters =>
-      'لا توجد أبواب مفضلة بعد. اضغط علامة الحفظ بجانب أي باب ليظهر هنا.';
-
-  @override
   String get fortressNoRecommendations => 'لا توجد توصيات متاحة حالياً';
 
   @override
@@ -617,10 +576,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressPrevious => 'السابق';
-
-  @override
-  String get fortressReadingHint =>
-      'انقر على الذكر للعد · اسحب أفقياً للتنقل · مسافة للعد';
 
   @override
   String get fortressReadLong => 'قراءة مطولة';
@@ -718,36 +673,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String fortressSupplicationsInSection(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString ذكر في هذا القسم',
-      many: '$countString ذكراً في هذا القسم',
-      few: '$countString أذكار في هذا القسم',
-      two: 'ذكران في هذا القسم',
-      one: 'ذكر واحد في هذا القسم',
-      zero: 'لا أذكار في هذا القسم',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get fortressVirtue => 'الفضل';
 
   @override
   String get fortressWeakHadithWarning => 'تنبيه: هذا الذكر ضعيف أو موضوع';
-
-  @override
-  String get fortressWelcomeSubtitle =>
-      'تصفّح الأبواب من القائمة، أو ابدأ من التوصيات حسب وقتك أو المفضلة.';
-
-  @override
-  String get fortressWelcomeTitle => 'اختر باباً وابدأ الذكر';
 
   @override
   String get gettingLocation => 'الحصول على الموقع';
@@ -849,9 +778,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithNarrators => 'الرواة';
 
   @override
-  String get hadithNoDetailsSelected => 'اختر حديثًا من النتائج لعرض التفاصيل';
-
-  @override
   String get hadithOpenFilters => 'التصفية';
 
   @override
@@ -859,43 +785,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithResetFilters => 'إعادة ضبط الفلاتر';
-
-  @override
-  String hadithResultsOnPage(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString نتيجة في هذه الصفحة',
-      many: '$countString نتيجة في هذه الصفحة',
-      few: '$countString نتائج في هذه الصفحة',
-      two: 'نتيجتان في هذه الصفحة',
-      one: 'نتيجة واحدة في هذه الصفحة',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String hadithResultsCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString نتيجة',
-      many: '$countString نتيجة',
-      few: '$countString نتائج',
-      two: 'نتيجتان',
-      one: 'نتيجة واحدة',
-      zero: 'لا نتائج',
-    );
-    return '$_temp0';
-  }
 
   @override
   String hadithResultIdentity(int number) {
@@ -954,10 +843,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithSpecialist => 'أحاديث لها تخريج';
 
   @override
-  String get hadithSpecialistHint =>
-      'إرجاع الأحاديث التي تتضمّن التخريج في بياناتها فقط';
-
-  @override
   String get hadithTakhrij => 'التخريج';
 
   @override
@@ -1011,7 +896,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iqamahAdjustment => 'ضبط الإقامة';
 
   @override
-  String get iqamahAfterAdhan => 'الإقامة (دقائق بعد الأذان)';
+  String get iqamahAfterAdhan => 'دقائق بعد الأذان';
 
   @override
   String iqamahAlertTitle(String prayer) {
@@ -1025,15 +910,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get iqamahMuezzinYasserAlDossari => 'ياسر الدوسري';
 
   @override
-  String get iqamahOsNotificationBody => 'حان وقت الإقامة.';
-
-  @override
   String iqamahPlayingTitle(String prayer) {
     return 'الإقامة — $prayer';
   }
-
-  @override
-  String get iqamahSavedDescription => 'حُفظت تعديلات الإقامة بنجاح.';
 
   @override
   String iqamahSavedForPrayer(String prayer) {
@@ -1099,14 +978,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get karachi => 'جامعة العلوم الإسلامية، كراتشي';
 
   @override
-  String get keyboardShortcutsCategorySubtitle =>
-      'متاحة عند استخدام التطبيق على سطح المكتب.';
-
-  @override
-  String get keyboardShortcutsSectionSubtitle =>
-      'قائمة مرجعية للاختصارات المتاحة على سطح المكتب. تعمل الاختصارات في كل الشاشات بما فيها هذه. لا يمكن تخصيصها.';
-
-  @override
   String get keyboardShortcutsSectionTitle => 'اختصارات لوحة المفاتيح';
 
   @override
@@ -1159,10 +1030,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get locationPermissionDeniedForever =>
       'إذن الموقع مرفوض بشكل دائم. فعّله من إعدادات النظام.';
-
-  @override
-  String get locationSectionSubtitle =>
-      'حدد موقعك الجغرافي والمنطقة الزمنية لأوقات صلاة دقيقة.';
 
   @override
   String get locationSectionTitle => 'الموقع';
@@ -1267,15 +1134,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noDataAvailable => 'لا توجد بيانات';
-
-  @override
-  String get prayerAnalyticsPeriodLast7Days => 'آخر ٧ أيام';
-
-  @override
-  String get prayerAnalyticsPeriodLast30Days => 'آخر ٣٠ يومًا';
-
-  @override
-  String get prayerAnalyticsPeriodLast365Days => 'آخر ٣٦٥ يومًا';
 
   @override
   String get prayerAnalyticsNoRecords => 'لا توجد سجلات للصلاة في هذه الفترة';
@@ -1391,10 +1249,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'حدّد موقعك لمعاينة مواقيت اليوم.';
 
   @override
-  String get onboardingFinishSubtitle =>
-      'مواقيت صلاتك جاهزة. يمكنك تعديل أي إعداد لاحقًا من الإعدادات.';
-
-  @override
   String get onboardingFinishTitle => 'كل شيء جاهز';
 
   @override
@@ -1404,19 +1258,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingLanguageEnglish => 'English';
 
   @override
-  String get onboardingLanguageStepHint =>
-      'اختر اللغة التي تفضّلها للقوائم والعناوين.';
-
-  @override
-  String get onboardingLocationTipSubtitle =>
-      'نستخدم مدينتك فقط لحساب مواقيت الصلاة بدقة. يُخزَّن موقعك على هذا الجهاز.';
+  String get onboardingLocationTipSubtitle => 'يُخزَّن موقعك على هذا الجهاز.';
 
   @override
   String get onboardingOpenSetupAction => 'فتح الإعداد';
-
-  @override
-  String get onboardingRerunSubtitle =>
-      'أعد خطوات اللغة والموقع ومواقيت الصلاة والتنبيهات.';
 
   @override
   String get onboardingRerunTitle => 'إعادة الإعداد';
@@ -1428,64 +1273,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingStepFinish => 'جاهز للبدء';
 
   @override
-  String onboardingStepFinishSubtitle(String appName) {
-    return 'راجع جدول اليوم وابدأ استخدام $appName.';
-  }
-
-  @override
   String get onboardingStepIqamah => 'فواصل الإقامة';
-
-  @override
-  String get onboardingStepIqamahSubtitle =>
-      'الدقائق بعد الأذان حتى الإقامة لكل صلاة.';
 
   @override
   String get onboardingStepLanguage => 'اللغة';
 
   @override
-  String get onboardingStepLanguageSubtitle => 'اختر كيف تريد استخدام التطبيق.';
-
-  @override
   String get onboardingStepLocation => 'موقعك';
-
-  @override
-  String get onboardingStepLocationSubtitle =>
-      'حدّد مدينتك لتطابق مواقيت الصلاة مكانك.';
 
   @override
   String get onboardingStepNotifications => 'التنبيهات';
 
   @override
-  String get onboardingStepNotificationsSubtitle =>
-      'اختر صوت الأذان وكيفية ظهور التنبيهات.';
-
-  @override
   String get onboardingStepPrayerTimes => 'مواقيت الصلاة';
-
-  @override
-  String get onboardingStepPrayerTimesSubtitle => 'طريقة الحساب وتنسيق الوقت.';
 
   @override
   String get onboardingStepTheme => 'المظهر';
 
   @override
-  String get onboardingStepThemeSubtitle => 'لوحة الألوان وحجم نص الواجهة.';
-
-  @override
   String get onboardingStepWelcome => 'مرحبًا';
-
-  @override
-  String onboardingStepWelcomeSubtitle(String appName) {
-    return 'إعداد سريع لتخصيص $appName لك.';
-  }
-
-  @override
-  String get onboardingWelcomeSubtitle =>
-      'سنساعدك على ضبط مواقيت الصلاة والتنبيهات والمظهر في خطوات موجّهة.';
-
-  @override
-  String get onboardingWelcomeTipSubtitle =>
-      'يمكنك مراجعة أي من هذه الخيارات لاحقًا من الإعدادات.';
 
   @override
   String onboardingWelcomeTitle(String appName) {
@@ -1560,17 +1366,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه الصفحة غير موجودة. يرجى العودة إلى الصفحة الرئيسية.';
 
   @override
-  String get parametersSavedDescription => 'حُفظت إعداداتك المخصصة بنجاح.';
-
-  @override
   String get parametersSavedTitle => 'حُفظت الإعدادات';
 
   @override
   String get performanceIndicator => 'مؤشر الأداء';
-
-  @override
-  String get placeholdersHint =>
-      'يمكن ضبط المذهب والخيارات الأخرى لاحقًا. هذه المدخلات مؤقتة.';
 
   @override
   String get playerAnalytics => 'إحصاءات الصلاة';
@@ -1588,21 +1387,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerLocationRequiredAction => 'فتح إعدادات الموقع';
 
   @override
-  String get prayerLocationRequiredSubtitle =>
-      'تحتاج أوقات الصلاة إلى إحداثيات موقعك. افتح إعدادات الموقع لاختيار مدينة على الخريطة أو إدخال الإحداثيات يدويًا.';
-
-  @override
   String get prayerLocationRequiredTitle => 'حدّد موقعك';
 
   @override
   String get prayerMethodRequiredSubtitle =>
-      'لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة. افتح إعدادات الصلاة واختر طريقة.';
+      'لا تتضمن الطريقة المحفوظة زاويتي الفجر والعشاء، لذلك يتعذر حساب أوقات الصلاة.';
 
   @override
   String get prayerMethodRequiredTitle => 'اختر طريقة الحساب';
-
-  @override
-  String get prayerSettingsSubtitle => 'إعدادات الصلاة ومواقيتها ومتابعتها.';
 
   @override
   String get prayerSettingsTitle => 'إعدادات الصلاة';
@@ -1612,10 +1404,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerTimes => 'مواقيت الصلاة';
-
-  @override
-  String get prayerTrackerSubtitle =>
-      'تتبع صلواتك وحافظ على انتظامك، انقر على صلاة لتسجيلها كمكتملة.';
 
   @override
   String get prayerTrackerTitle => 'متابعة الصلاة';
@@ -1641,8 +1429,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get quranDoublePageWidthFallback =>
-      'العرض غير كافٍ لصفحتين — يُعرض صفحة واحدة.';
+  String get quranDoublePageWidthFallback => 'النافذة أضيق من أن تعرض صفحتين.';
 
   @override
   String get quranLayoutDoublePage => 'صفحتان';
@@ -1763,10 +1550,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر قارئًا متزامنًا لتشغيل مدى الآيات هذا';
 
   @override
-  String get quranRangeSuggestedHint =>
-      'اقتراح من موضع قراءتك الحالي. يُحفظ المدى عند تشغيله.';
-
-  @override
   String get quranRangeTitle => 'المدى والتكرار';
 
   @override
@@ -1786,10 +1569,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranRecitationAutoScroll => 'متابعة التلاوة';
-
-  @override
-  String get quranRecitationAutoScrollDesc =>
-      'يُحرّك صفحة المصحف تلقائيًا لتتبّع موضع التلاوة.';
 
   @override
   String get quranRecitationCancel => 'إلغاء';
@@ -1828,10 +1607,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تفعيل التظليل والتمرير التلقائي لهذه الرواية';
 
   @override
-  String get quranRecitationHighlightDesc =>
-      'يُظلّل الآية الجاري تشغيلها في المصحف.';
-
-  @override
   String get quranRecitationHighlightNonHafsWarning =>
       'قد لا يكون تظليل الآيات دقيقاً لهذه الرواية.';
 
@@ -1850,14 +1625,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranRecitationOfflineAutoSave => 'الحفظ أثناء الاستماع';
-
-  @override
-  String get quranRecitationOfflineAutoSaveOffHint =>
-      'يمكنك الاستماع عبر الإنترنت. استخدم «حفظ دون اتصال» للسورة الحالية.';
-
-  @override
-  String get quranRecitationOfflineAutoSaveOnHint =>
-      'تُحفظ التلاوات تلقائيًا أثناء الاستماع.';
 
   @override
   String get quranRecitationOfflineDelete => 'حذف التلاوة';
@@ -1904,8 +1671,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranRecitationOfflineDeleteTitle => 'الحذف من هذا الجهاز؟';
 
   @override
-  String get quranRecitationOfflineEmpty =>
-      'لا توجد تلاوات محفوظة بعد. عند تفعيل الحفظ تبقى كل سورة تشغّلها على هذا الجهاز وتعمل دون إنترنت.';
+  String get quranRecitationOfflineEmpty => 'لا توجد تلاوات محفوظة بعد.';
 
   @override
   String quranRecitationOfflineFileCount(int count) {
@@ -1965,9 +1731,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranRecitationOfflineSurah => 'السورة';
-
-  @override
-  String get quranRecitationOfflineSubtitle => 'التلاوات المحفوظة';
 
   @override
   String get quranRecitationOpenPlayer => 'فتح المشغّل';
@@ -2135,10 +1898,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranTextSize => 'حجم نص القرآن';
 
   @override
-  String get quranTextSizeIndependentNote =>
-      'حجم قراءة القرآن مستقل عن تحجيم التطبيق والنظام.';
-
-  @override
   String get quranTextSizePreview => 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 
   @override
@@ -2151,10 +1910,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranZoomFillWidth => 'ملء';
-
-  @override
-  String get quranZoomFillWidthHint =>
-      'بعد الملاءمة قد تحتاج الصفحة إلى التمرير عمودياً لتكبير أكبر.';
 
   @override
   String get quranZoomFitPage => 'ملاءمة';
@@ -2175,81 +1930,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get red => 'أحمر';
 
   @override
-  String get reflectionPlaceholder => 'اكتب خاطرتك حول هذه الآية...';
-
-  @override
-  String reflectionsSummary(int noteCount, int surahCount) {
-    final intl.NumberFormat noteCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String noteCountString = noteCountNumberFormat.format(noteCount);
-    final intl.NumberFormat surahCountNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String surahCountString = surahCountNumberFormat.format(surahCount);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      surahCount,
-      locale: localeName,
-      other: '$surahCountString سورة',
-      many: '$surahCountString سورة',
-      few: '$surahCountString سور',
-      two: 'سورتين',
-      one: 'سورة واحدة',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      surahCount,
-      locale: localeName,
-      other: '$surahCountString سورة',
-      many: '$surahCountString سورة',
-      few: '$surahCountString سور',
-      two: 'سورتين',
-      one: 'سورة واحدة',
-    );
-    String _temp2 = intl.Intl.pluralLogic(
-      surahCount,
-      locale: localeName,
-      other: '$surahCountString سورة',
-      many: '$surahCountString سورة',
-      few: '$surahCountString سور',
-      two: 'سورتين',
-      one: 'سورة واحدة',
-    );
-    String _temp3 = intl.Intl.pluralLogic(
-      surahCount,
-      locale: localeName,
-      other: '$surahCountString سورة',
-      many: '$surahCountString سورة',
-      few: '$surahCountString سور',
-      two: 'سورتين',
-      one: 'سورة واحدة',
-    );
-    String _temp4 = intl.Intl.pluralLogic(
-      surahCount,
-      locale: localeName,
-      other: '$surahCountString سورة',
-      many: '$surahCountString سورة',
-      few: '$surahCountString سور',
-      two: 'سورتين',
-      one: 'سورة واحدة',
-    );
-    String _temp5 = intl.Intl.pluralLogic(
-      noteCount,
-      locale: localeName,
-      other: '$noteCountString خاطرة في $_temp0',
-      many: '$noteCountString خاطرة في $_temp1',
-      few: '$noteCountString خواطر في $_temp2',
-      two: 'خاطرتان في $_temp3',
-      one: 'خاطرة واحدة في $_temp4',
-      zero: 'لا خواطر',
-    );
-    return '$_temp5';
-  }
-
-  @override
   String get remembrance => 'الأذكار';
-
-  @override
-  String get resetCompleteDescription =>
-      'أُعيدت الإعدادات إلى القيم الافتراضية.';
 
   @override
   String get resetCompleteTitle => 'أُعيد ضبط الإعدادات';
@@ -2285,19 +1966,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scheduleAlertIqamahSound => 'صوت';
 
   @override
-  String get scheduleAlertIqamahSoundHint => 'تشغيل التنبيه عند حلول الوقت';
-
-  @override
-  String get scheduleAlertNotify => 'تنبيه';
-
-  @override
-  String get scheduleAlertNotifyHint => 'إشعار بدون صوت';
+  String get scheduleAlertNotify => 'إشعار فقط';
 
   @override
   String get scheduleAlertOff => 'صامت';
-
-  @override
-  String get scheduleAlertOffHint => 'بدون تنبيه لهذا الوقت';
 
   @override
   String scheduleAlertPickerTitle(String event) {
@@ -2306,12 +1978,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scheduleAlertSound => 'أذان';
-
-  @override
-  String get scheduleAlertSoundHint => 'تشغيل الأذان عند حلول الوقت';
-
-  @override
-  String get scrollMoreHint => 'المزيد بالأسفل';
 
   @override
   String get searchForMore => 'ابحث للمزيد من الخيارات';
@@ -2342,10 +2008,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings => 'الإعدادات';
-
-  @override
-  String get setupPrayerSettingsSubtitle =>
-      'سنرشدك عبر خطوات سريعة. يمكنك تغيير هذه لاحقًا من الإعدادات.';
 
   @override
   String get setupPrayerSettingsTitle => 'لنضبط إعدادات الصلاة';
@@ -2405,15 +2067,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sharePreserveLineBreaks => 'فواصل أسطر المصحف';
 
   @override
-  String get sharePreview => 'معاينة';
-
-  @override
-  String shareRangeDescription(
-    String startReference,
-    String endReference,
-    String verseCount,
-  ) {
-    return '$startReference – $endReference ($verseCount)';
+  String shareRangeDescription(String startReference, String endReference) {
+    return '$startReference – $endReference';
   }
 
   @override
@@ -2424,11 +2079,6 @@ class AppLocalizationsAr extends AppLocalizations {
     final String pageString = pageNumberFormat.format(page);
 
     return 'النطاق في الصفحة $pageString';
-  }
-
-  @override
-  String shareRangeSingleDescription(String reference, String verseCount) {
-    return '$reference ($verseCount)';
   }
 
   @override
@@ -2471,127 +2121,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortcutCategoryQuran => 'القرآن';
 
   @override
-  String get shortcutFocusSearchDescription =>
-      'فتح أو التركيز على حقل البحث في القرآن والحديث وحصن المسلم.';
-
-  @override
   String get shortcutFocusSearchLabel => 'التركيز على البحث';
 
   @override
   String get shortcutFocusSearchUnavailable => 'البحث غير متاح في هذه الشاشة.';
 
   @override
-  String get shortcutFortressCountDescription =>
-      'تقليل عداد التكرار أثناء القراءة المركّزة.';
-
-  @override
   String get shortcutFortressCountLabel => 'عدّ الذكر';
-
-  @override
-  String get shortcutFortressThikrNextDescription =>
-      'الانتقال إلى الذكر التالي أثناء القراءة المركّزة.';
 
   @override
   String get shortcutFortressThikrNextLabel => 'الذكر التالي';
 
   @override
-  String get shortcutFortressThikrPrevDescription =>
-      'العودة إلى الذكر السابق أثناء القراءة المركّزة.';
-
-  @override
   String get shortcutFortressThikrPrevLabel => 'الذكر السابق';
-
-  @override
-  String get shortcutHadithResultNextDescription =>
-      'اختيار الحديث التالي في قائمة النتائج.';
 
   @override
   String get shortcutHadithResultNextLabel => 'الحديث التالي';
 
   @override
-  String get shortcutHadithResultPrevDescription =>
-      'اختيار الحديث السابق في قائمة النتائج.';
-
-  @override
   String get shortcutHadithResultPrevLabel => 'الحديث السابق';
-
-  @override
-  String get shortcutOpenSettingsDescription => 'الانتقال إلى شاشة الإعدادات.';
 
   @override
   String get shortcutOpenSettingsLabel => 'فتح الإعدادات';
 
   @override
-  String get shortcutQuranAyahNextDescription =>
-      'اختيار الآية التالية في وضع الدراسة.';
-
-  @override
   String get shortcutQuranAyahNextLabel => 'الآية التالية';
-
-  @override
-  String get shortcutQuranAyahPrevDescription =>
-      'اختيار الآية السابقة في وضع الدراسة.';
 
   @override
   String get shortcutQuranAyahPrevLabel => 'الآية السابقة';
 
   @override
-  String get shortcutQuranPageNextDescription =>
-      'الانتقال إلى صفحة المصحف التالية (اتجاه القراءة).';
-
-  @override
   String get shortcutQuranPageNextLabel => 'الصفحة التالية';
-
-  @override
-  String get shortcutQuranPageNextSpaceDescription =>
-      'الانتقال إلى صفحة المصحف التالية.';
 
   @override
   String get shortcutQuranPageNextSpaceLabel => 'الصفحة التالية (مسافة)';
 
   @override
-  String get shortcutQuranPagePrevDescription =>
-      'العودة إلى صفحة المصحف السابقة.';
-
-  @override
   String get shortcutQuranPagePrevLabel => 'الصفحة السابقة';
-
-  @override
-  String get shortcutQuranZoomInDescription =>
-      'تكبير صفحة المصحف (يعمل أيضاً Ctrl/⌘ مع التمرير). التمرير العمودي فقط عند الحاجة.';
 
   @override
   String get shortcutQuranZoomInLabel => 'تكبير';
 
   @override
-  String get shortcutQuranZoomOutDescription => 'تصغير صفحة المصحف.';
-
-  @override
   String get shortcutQuranZoomOutLabel => 'تصغير';
-
-  @override
-  String get shortcutQuranZoomResetDescription =>
-      'إعادة تكبير المصحف إلى حجم النص المحفوظ.';
 
   @override
   String get shortcutQuranZoomResetLabel => 'إعادة التكبير';
 
   @override
-  String get shortcutToggleLocaleDescription =>
-      'التبديل بين الإنجليزية والعربية.';
-
-  @override
   String get shortcutToggleLocaleLabel => 'تبديل اللغة';
 
   @override
-  String get shortcutToggleThemeDescription =>
-      'التبديل بين الوضع الفاتح والداكن.';
-
-  @override
   String get shortcutToggleThemeLabel => 'تبديل المظهر';
-
-  @override
-  String get signedExampleHint => '20 أو -10';
 
   @override
   String get singapore => 'سنغافورة';
@@ -2678,9 +2259,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tehran => 'طهران';
 
   @override
-  String get timeSectionSubtitle => 'إعداد طريقة الحساب وتنسيق الوقت والإقامة.';
-
-  @override
   String get timeSectionTitle => 'مواقيت الصلاة';
 
   @override
@@ -2725,17 +2303,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get turkiye => 'تركيا (ديانت)';
 
   @override
-  String get typographySectionSubtitle =>
-      'اضبط حجم نص الواجهة وحجم قراءة القرآن بشكل منفصل.';
-
-  @override
   String get typographySectionTitle => 'النص والتحجيم';
 
   @override
   String get ummAlQura => 'جامعة أم القرى';
-
-  @override
-  String get unavailableShort => '—';
 
   @override
   String get unknownLocation => 'موقع غير معروف';
@@ -2817,10 +2388,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retryAction => 'إعادة المحاولة';
 
   @override
-  String get desktopAutostartRegistrationHint =>
-      'يسجّل توّاق للتشغيل التلقائي عبر XDG. يجب أن تدعم جلسة سطح المكتب تشغيل هذه التسجيلات؛ قد لا تفعل جلسات Hyprland المباشرة ذلك. التسجيل لا يؤكّد التشغيل عند الدخول.';
-
-  @override
   String get fortressBackToCatalog => 'العودة إلى الأبواب';
 
   @override
@@ -2866,7 +2433,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quranUnifiedSearchHelp =>
-      'ابحث بالاسم أو بنص القرآن. جرّب «جزء ٣» أو «حزب ٧» أو «صفحة ٥٠» أو «٢:٢٥٥».';
+      'جرّب «جزء ٣» أو «حزب ٧» أو «صفحة ٥٠» أو «٢:٢٥٥».';
 
   @override
   String get quranSearchSurahs => 'السور';
@@ -2905,10 +2472,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithSearchProse => 'نصوص الشروح';
 
   @override
-  String get hadithProseFiltersHint =>
-      'تُحفظ مرشحات الروايات ولا تُطبق على البحث في نصوص الشروح.';
-
-  @override
   String get hadithTypeMarfoo => 'الأحاديث المرفوعة';
 
   @override
@@ -2922,13 +2485,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithTopics => 'الموضوعات';
-
-  @override
-  String get hadithStudyDesk => 'مكتب دراسة الحديث';
-
-  @override
-  String get hadithStudyDeskHint =>
-      'ابحث في الأحاديث، واطّلع على مصادرها وشروحها.';
 
   @override
   String get hadithScholarRuling => 'حكم المحدث';
@@ -2973,15 +2529,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortcutHadithFiltersLabel => 'إظهار أو إخفاء مرشحات الحديث';
 
   @override
-  String get shortcutHadithFiltersDescription =>
-      'إظهار عمود المرشحات أو فتحها في النافذة المصغرة.';
-
-  @override
   String get shortcutHadithSearchLabel => 'التركيز على بحث الحديث';
-
-  @override
-  String get shortcutHadithSearchDescription =>
-      'التركيز على حقل البحث في الحديث.';
 
   @override
   String get hadithSearchInterrupted =>
@@ -3008,10 +2556,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithInauthentic => 'أحاديث لا تصح';
-
-  @override
-  String get hadithInauthenticHint =>
-      'أحاديث منتشرة ذكرت الدرر السنية أنها لا تصح، مع حكم كل منها.';
 
   @override
   String get hadithInauthenticRuling => 'حكم الدرر السنية';
@@ -3042,15 +2586,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithExplanationSources => 'كتب الشروح';
 
   @override
-  String get hadithExplanationSourcesHint =>
-      'الكتب التي أخذت منها شروح الدرر السنية.';
-
-  @override
   String get hadithReferenceScholars => 'المحدثون';
-
-  @override
-  String get hadithScholarBiographiesHint =>
-      'تراجم مختصرة للمحدثين الذين تنقل الدرر السنية أحكامهم.';
 
   @override
   String get hadithBookAuthor => 'المؤلف';
@@ -3078,20 +2614,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithTargetProse => 'شرح';
 
   @override
-  String get hadithSearchMethodHelp =>
-      'جميع الكلمات: تحتوي الرواية كل كلمات البحث. أي كلمة: تحتوي واحدة على الأقل. العبارة نفسها: الكلمات بالترتيب الذي كتبته.';
-
-  @override
   String get hadithScopeHelp =>
       '«لها شرح» يبحث في متن الروايات التي لها شرح. للبحث داخل الشرح، اختر «الشروح» من حقل البحث.';
 
   @override
   String get hadithDegreesHelp =>
       'هذه أحكام المحدثين في الدرر. الحكم على الإسناد يختلف عن الحكم على الحديث.';
-
-  @override
-  String get hadithExcludeHelp =>
-      'اكتب الكلمات أو العبارات التي لا تريدها في النتائج.';
 
   @override
   String get hadithAddPhrase => 'إضافة عبارة بحث';
@@ -3104,14 +2632,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithDorarOrder => 'ترتيب الدرر';
-
-  @override
-  String get hadithDegreeOrderHelp =>
-      'يرتب النتائج بحسب درجة المصدر كما تعرضها الدرر.';
-
-  @override
-  String get hadithSpecialistHelp =>
-      'يعرض روايات تتضمن معلومات التخريج في وضع الدرر المتخصص.';
 
   @override
   String get hadithSimilarExplanation => 'شرح حديث مشابه';
@@ -3132,7 +2652,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fortressStudyPaused => 'قراءة التفاصيل · العد متوقف';
+  String get fortressStudyPaused => 'العد متوقف';
 
   @override
   String get fortressReachedEnd => 'وصلت إلى نهاية الباب';
@@ -3236,8 +2756,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressExportReady => 'حُفظ الكتيّب';
 
   @override
-  String get fortressPdfVisualNote =>
-      'يحفظ PDF هذه الصفحات كصور. استخدم نسخ النص كاملًا للحصول على النص.';
+  String get fortressPdfVisualNote => 'لا يمكن نسخ النص من ملف PDF.';
 
   @override
   String get fortressPreparingPages => 'جارٍ إعداد الصفحات…';
@@ -3258,15 +2777,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressExportEdition => 'النسخة';
 
   @override
-  String get fortressFocusInputHint =>
-      'انقر على العداد أو مساحة القراءة · مسافة / Enter للعد · ← / ↓ التالي · → / ↑ السابق · Esc للخروج';
-
-  @override
   String get shortcutFortressUndoLabel => 'التراجع عن العد';
-
-  @override
-  String get shortcutFortressUndoDescription =>
-      'التراجع عن آخر تكرار في وضع القراءة';
 
   @override
   String fortressItemPosition(int item, int total) {
@@ -3318,9 +2829,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithBrowseAction => 'تصفّح الأحاديث';
 
   @override
-  String get hadithSearchEmptyHint => 'جرّب عبارة أخرى أو عدّل خيارات البحث.';
-
-  @override
   String get hadithEditSearchAction => 'تعديل البحث';
 
   @override
@@ -3367,21 +2875,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get switchToEnglish => 'التبديل إلى الإنجليزية';
 
   @override
-  String get playerIdleTitle => 'استمع وأنت تقرأ';
-
-  @override
-  String get playerIdleBody =>
-      'اختر قارئًا، ثم شغّل سورة أو نطاقًا من الآيات، وستتابع الصفحة التلاوة.';
-
-  @override
   String get hadithFilterAny => 'الكل';
 
   @override
   String get edit => 'تعديل';
-
-  @override
-  String get quranRecitationOfflineAutoSaveHint =>
-      'تبقى كل سورة تشغّلها على هذا الجهاز للاستماع دون إنترنت.';
 
   @override
   String get quranRecitationOfflineStorage => 'المحفوظ على هذا الجهاز';
@@ -3646,9 +3143,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerCalendarFastLength => 'مدة الصيام';
 
   @override
-  String get prayerCalendarFastLengthHint => 'من الفجر إلى المغرب';
-
-  @override
   String prayerCalendarHours(String hours) {
     return '$hours س';
   }
@@ -3723,12 +3217,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تتوفر مواقيت لليلة الماضية، فلا يستطيع تَوَّاق متابعة هذا اليوم ولا رفع الأذان فيه. تجد مواقيت اليوم في التقويم.';
 
   @override
-  String get prayerCalendarHijriSource =>
-      'التواريخ الهجرية وفق تقويم أم القرى.';
-
-  @override
-  String prayerCalendarHijriSourceAdjusted(String days) {
-    return 'التواريخ الهجرية وفق تقويم أم القرى، والتعديل: $days.';
+  String prayerCalendarHijriAdjusted(String days) {
+    return 'تعديل التاريخ الهجري: $days.';
   }
 
   @override
@@ -3790,10 +3280,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hijriAdjustmentTitle => 'تعديل التاريخ الهجري';
-
-  @override
-  String get hijriAdjustmentSubtitle =>
-      'يعتمد التطبيق تقويم أم القرى. عدّل التاريخ إذا اختلفت رؤية الهلال في بلدك.';
 
   @override
   String hijriAdjustmentValue(String value) {
@@ -3921,30 +3407,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranBookmarkOrderNewest => 'الأحدث أولًا';
 
   @override
-  String quranBookmarkCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString علامة',
-      many: '$countString علامة',
-      few: '$countString علامات',
-      two: 'علامتان',
-      one: 'علامة واحدة',
-      zero: '٠ علامة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get quranBookmarkEmptyTitle => 'لا توجد علامات بعد';
 
   @override
   String quranBookmarkEmptyHint(String shortcut) {
-    return 'حدِّد آية واضغط $shortcut لإضافة علامة عليها. وإذا لم تحدِّد آية فالعلامة للصفحة.';
+    return 'حدِّد آية واضغط $shortcut.';
   }
 
   @override
@@ -3963,15 +3430,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranBookmarkShortcutLabel => 'إضافة علامة أو إزالتها';
 
   @override
-  String get quranBookmarkShortcutDescription =>
-      'علامة على الآية المحدَّدة، أو على الصفحة إن لم تُحدَّد آية';
-
-  @override
   String get quranBookmarkLibraryShortcutLabel => 'العلامات والختمة';
-
-  @override
-  String get quranBookmarkLibraryShortcutDescription =>
-      'فتح علاماتك وخطة ختمتك';
 
   @override
   String get khatmahTab => 'الختمة';
@@ -3981,7 +3440,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmahSetupHint =>
-      'اختر موضع البداية ومقدار القراءة. فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.';
+      'فتح الصفحة لا يُحسب قراءة، فأنت من يؤكّد كل ورد.';
 
   @override
   String get khatmahStartFrom => 'البداية';
@@ -4183,11 +3642,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'بقي $countString يومًا',
-      many: 'بقي $countString يومًا',
-      few: 'بقيت $countString أيام',
-      two: 'بقي يومان',
-      one: 'بقي يوم واحد',
+      other: '$countString يومًا',
+      many: '$countString يومًا',
+      few: '$countString أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
       zero: '٠ يومًا',
     );
     return '$_temp0';
@@ -4350,10 +3809,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupSectionTitle => 'النسخ الاحتياطي والاستعادة';
 
   @override
-  String get backupSectionSubtitle =>
-      'احفظ نسخة من بياناتك في ملف واحد، أو انقلها إلى جهاز آخر.';
-
-  @override
   String get backupPrivacyTitle => 'يحتوي الملف على موقعك وخواطرك الشخصية';
 
   @override
@@ -4501,7 +3956,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderSectionSubtitle =>
-      'إشعارات بلا صوت ما دام توّاق يعمل. كلها متوقفة حتى تفعّلها. وكتم تنبيهات الصلاة يكتمها أيضًا.';
+      'بلا صوت، وما دام توّاق يعمل فقط. وكتم تنبيهات الصلاة يكتمها أيضًا.';
 
   @override
   String get reminderBeforeAdhan => 'قبل الأذان';
@@ -4662,14 +4117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressOwnDeleted => 'حُذف الذكر';
 
   @override
-  String get fortressOwnEditorHint =>
-      'يظهر في «أذكاري» على أنه نص أضفته بنفسك.';
-
-  @override
   String get fortressOwnTextField => 'نص الذكر';
-
-  @override
-  String get fortressOwnTextHint => 'اكتب الذكر أو ألصقه هنا';
 
   @override
   String get fortressOwnSourceField => 'المصدر (اختياري)';
@@ -4679,9 +4127,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressOwnNoteField => 'ملاحظتك';
-
-  @override
-  String get fortressOwnNoteHint => 'ملاحظة اختيارية لك';
 
   @override
   String get fortressOwnDiscardTitle => 'تجاهل ما كتبته؟';
@@ -4703,10 +4148,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressOwnEmptyTitle => 'لم تضف أذكارًا بعد';
-
-  @override
-  String get fortressOwnEmptyHint =>
-      'أضف ذكرًا لتقرأه وتعدّه وتبحث عنه مع بقية الأذكار.';
 
   @override
   String get fortressUndo => 'تراجع';
@@ -4748,10 +4189,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressTasbihTotal => 'المجموع';
 
   @override
-  String get fortressTasbihHint =>
-      'انقر على العداد أو اضغط مسافة أو Enter للعد · Backspace للتراجع';
-
-  @override
   String get fortressTasbihSaveFailed => 'تعذّر حفظ العد. حاول مرة أخرى.';
 
   @override
@@ -4773,17 +4210,7 @@ class AppLocalizationsAr extends AppLocalizations {
       few: 'اكتملت $countString دورات',
       two: 'اكتملت دورتان',
       one: 'اكتملت دورة واحدة',
-      zero: 'لم تكتمل دورة بعد',
     );
     return '$_temp0';
-  }
-
-  @override
-  String fortressTasbihTotalOf(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return 'المجموع: $countString';
   }
 }

@@ -66,7 +66,6 @@ class DesktopSettingsSection extends HookConsumerWidget {
 
     return SettingsSection(
       title: l10n.desktopSectionTitle,
-      subtitle: l10n.desktopSectionSubtitle,
       child: SettingsRows(
         children: [
           if (!Platform.isMacOS)

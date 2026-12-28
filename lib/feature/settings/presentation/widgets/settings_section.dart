@@ -17,7 +17,7 @@ enum SettingsChrome {
   none,
 }
 
-/// Heading and supporting line above one settings surface.
+/// Heading above one settings surface.
 ///
 /// The [child] draws its own surface, normally [SettingsRows].
 class SettingsSection extends StatelessWidget {
@@ -25,7 +25,7 @@ class SettingsSection extends StatelessWidget {
   const new({
     required this.child,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     super.key,
     this.suffix,
   });
@@ -33,8 +33,8 @@ class SettingsSection extends StatelessWidget {
   /// The title of the section.
   final String title;
 
-  /// The subtitle of the section.
-  final String subtitle;
+  /// What a reader needs to know before changing the section, if anything.
+  final String? subtitle;
 
   /// Optional action aligned with the heading.
   final Widget? suffix;
@@ -66,12 +66,13 @@ class SettingsSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Text(
-                    subtitle,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
+                  if (subtitle case final subtitle?)
+                    Text(
+                      subtitle,
+                      style: theme.typography.body.sm.copyWith(
+                        color: theme.colors.mutedForeground,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

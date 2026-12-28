@@ -29,7 +29,7 @@ class PrayerSetupAlert extends StatelessWidget {
       PrayerSetupStep.location => (
         FLucideIcons.mapPin,
         l10n.prayerLocationRequiredTitle,
-        l10n.prayerLocationRequiredSubtitle,
+        null,
       ),
       PrayerSetupStep.method => (
         FLucideIcons.clock,
@@ -47,42 +47,25 @@ class PrayerSetupAlert extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.lg,
           children: [
-            Row(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.md,
+              spacing: AppSpacing.xs,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(icon, size: 20, color: colors.primary),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Text(
-                        title,
-                        style: theme.typography.body.md.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: colors.foreground,
-                        ),
-                      ),
-                      Text(
-                        subtitle,
-                        style: theme.typography.body.sm.copyWith(
-                          color: colors.mutedForeground,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
+                Text(
+                  title,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: colors.foreground,
                   ),
                 ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: theme.typography.body.sm.copyWith(
+                      color: colors.mutedForeground,
+                      height: 1.45,
+                    ),
+                  ),
               ],
             ),
             FButton(

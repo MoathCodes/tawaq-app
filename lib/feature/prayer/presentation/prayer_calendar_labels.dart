@@ -124,10 +124,11 @@ class PrayerCalendarLabels {
     return day.estimated.contains(prayer) ? '$kEstimatedMark $label' : label;
   }
 
-  /// Which Hijri calendar is on show, and the user's adjustment to it.
-  String hijriSource(int adjustmentDays) => adjustmentDays == 0
-      ? l10n.prayerCalendarHijriSource
-      : l10n.prayerCalendarHijriSourceAdjusted(
+  /// Says that the user moved the Hijri dates, so a printed page is not
+  /// mistaken for the published calendar. Null when they did not.
+  String? hijriAdjustment(int adjustmentDays) => adjustmentDays == 0
+      ? null
+      : l10n.prayerCalendarHijriAdjusted(
           hijriAdjustmentLabel(l10n, adjustmentDays),
         );
 }

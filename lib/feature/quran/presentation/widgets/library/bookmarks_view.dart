@@ -82,40 +82,29 @@ class BookmarksView extends HookConsumerWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: TawaqDialogShell.gutter,
           ),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            children: [
-              Text(
-                l10n.quranBookmarkCount(all.length),
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-              NonSelectable(
-                child: IntrinsicWidth(
-                  child: FTabs(
-                    style: theme.tabs.compact,
-                    control: FTabControl.lifted(
-                      index: newestFirst.value ? 1 : 0,
-                      onChange: (index) => newestFirst.value = index == 1,
-                    ),
-                    children: [
-                      FTabEntry(
-                        label: Text(l10n.quranBookmarkOrderMushaf),
-                        child: const SizedBox.shrink(),
-                      ),
-                      FTabEntry(
-                        label: Text(l10n.quranBookmarkOrderNewest),
-                        child: const SizedBox.shrink(),
-                      ),
-                    ],
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: NonSelectable(
+              child: IntrinsicWidth(
+                child: FTabs(
+                  style: theme.tabs.compact,
+                  control: FTabControl.lifted(
+                    index: newestFirst.value ? 1 : 0,
+                    onChange: (index) => newestFirst.value = index == 1,
                   ),
+                  children: [
+                    FTabEntry(
+                      label: Text(l10n.quranBookmarkOrderMushaf),
+                      child: const SizedBox.shrink(),
+                    ),
+                    FTabEntry(
+                      label: Text(l10n.quranBookmarkOrderNewest),
+                      child: const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
         Expanded(

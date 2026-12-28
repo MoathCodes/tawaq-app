@@ -256,11 +256,6 @@ class _ContentResultTile extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (item.hasCommentary)
-                    FBadge(
-                      variant: .secondary,
-                      child: Text(l10n.fortressSharh),
-                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

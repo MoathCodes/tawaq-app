@@ -203,7 +203,7 @@ void main() {
             PrayerCalendarPaging.gregorian,
             days,
           ),
-          footer: labels.hijriSource(0),
+          footer: '',
           days: days,
           labels: labels,
           timeFormat: page.container.read(timeFormatterProvider),

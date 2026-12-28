@@ -90,14 +90,6 @@ class MuslimFortressScreen extends HookConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  l10n.fortressEmptySearchHint,
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
                 const SizedBox(height: AppSpacing.lg),
                 FButton(
                   onPress: () => reloadFortress(ref),

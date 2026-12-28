@@ -114,39 +114,27 @@ class FortressCategoryDetailHeader extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.md,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  if (category.recurrence case final recurrence?)
+              // The user's own list has no book to name.
+              if (category.collection != FortressCollection.own) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.xs,
+                  children: [
                     _FortressHeaderMeta(
-                      icon: FLucideIcons.repeat,
-                      label: fortressRecurrenceLabel(recurrence, l10n),
+                      icon: FLucideIcons.bookText,
+                      label:
+                          '${category.collection.book(l10n)} · '
+                          '${category.collection.author(l10n)}',
                     ),
-                  _FortressHeaderMeta(
-                    icon: FLucideIcons.list,
-                    label: localizedDigits(
-                      l10n,
-                      l10n.fortressSupplicationsInSection(duaCount),
-                    ),
-                  ),
-                  _FortressHeaderMeta(
-                    icon: category.collection == FortressCollection.own
-                        ? FLucideIcons.notebookPen
-                        : FLucideIcons.bookText,
-                    label: category.collection == FortressCollection.own
-                        ? l10n.fortressOwnNotice
-                        : '${category.collection.book(l10n)} · '
-                              '${category.collection.author(l10n)}',
-                  ),
-                  if (category.chapterId == kLongRuqyahChapterId)
-                    _FortressHeaderMeta(
-                      icon: FLucideIcons.info,
-                      label: l10n.fortressRuqyahLeftOut,
-                    ),
-                ],
-              ),
+                    if (category.chapterId == kLongRuqyahChapterId)
+                      _FortressHeaderMeta(
+                        icon: FLucideIcons.info,
+                        label: l10n.fortressRuqyahLeftOut,
+                      ),
+                  ],
+                ),
+              ],
             ],
           );
           final startButton = FButton(
@@ -283,7 +271,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                       ? EmptyStatePanel(
                           icon: FLucideIcons.notebookPen,
                           title: l10n.fortressOwnEmptyTitle,
-                          hint: l10n.fortressOwnEmptyHint,
                           padding: const EdgeInsets.all(AppSpacing.xl),
                         )
                       : Center(

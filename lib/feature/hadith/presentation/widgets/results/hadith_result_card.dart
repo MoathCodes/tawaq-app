@@ -213,6 +213,23 @@ class _HadithResultCardBody extends HookWidget {
     final colors = theme.colors;
     final l10n = context.l10n;
     final breakpoints = theme.breakpoints;
+    // Only what changes how the text is read. The opened hadith lists the rest.
+    final notes = [
+      if (showMetadataAvailability) ...[
+        if (hadith.explanationId != null &&
+            hadith.explanationReference?.relationship ==
+                ContentRelationship.similar)
+          HadithInfoMiniChip(
+            icon: FLucideIcons.bookOpenText,
+            text: l10n.hadithSimilarExplanation,
+          ),
+        if (hadith.hasAlternateHadithSahih)
+          HadithInfoMiniChip(
+            icon: FLucideIcons.arrowRightFromLine,
+            text: l10n.hadithAlternateHadithSahih,
+          ),
+      ],
+    ];
     final effectiveMaxLines = _effectiveHadithMaxLines(breakpoints);
 
     final hovered = useState(false);
@@ -337,13 +354,19 @@ class _HadithResultCardBody extends HookWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
-            alignment: WrapAlignment.spaceBetween,
+            alignment: notes.isEmpty
+                ? WrapAlignment.end
+                : WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: [
-              if (showMetadataAvailability)
+              if (notes.isNotEmpty)
                 HadithDecorExcludeSemantics(
-                  child: HadithDetailsAvailabilityRow(hadith: hadith),
+                  child: Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: notes,
+                  ),
                 ),
               HadithShareActions(
                 iconsOnly: true,
@@ -407,60 +430,6 @@ class _HadithResultCardBody extends HookWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class HadithDetailsAvailabilityRow extends StatelessWidget {
-  const new({required this.hadith, super.key});
-
-  final DetailedHadith hadith;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final hasTakhrij = hasSourceValue(hadith.takhrij);
-
-    final chips = <Widget>[
-      if (hadith.explanationId != null)
-        HadithInfoMiniChip(
-          icon: FLucideIcons.bookOpenText,
-          text:
-              hadith.explanationReference?.relationship ==
-                  ContentRelationship.similar
-              ? l10n.hadithSimilarExplanation
-              : l10n.hadithSharh,
-        ),
-      if (hasTakhrij)
-        HadithInfoMiniChip(icon: FLucideIcons.link, text: l10n.hadithTakhrij),
-      if (hadith.asbabAvailability == Availability.advertised)
-        HadithInfoMiniChip(
-          icon: FLucideIcons.messageSquareText,
-          text: l10n.hadithAsbab,
-        ),
-      if (hadith.offersUsul)
-        HadithInfoMiniChip(
-          icon: FLucideIcons.sparkles,
-          text: l10n.hadithUsulHadith,
-        ),
-      if (hadith.hasSimilarHadith)
-        HadithInfoMiniChip(
-          icon: FLucideIcons.eye,
-          text: l10n.hadithSimilarHadith,
-        ),
-      if (hadith.hasAlternateHadithSahih)
-        HadithInfoMiniChip(
-          icon: FLucideIcons.arrowRightFromLine,
-          text: l10n.hadithAlternateHadithSahih,
-        ),
-    ];
-
-    if (chips.isEmpty) return const SizedBox.shrink();
-
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: chips,
     );
   }
 }

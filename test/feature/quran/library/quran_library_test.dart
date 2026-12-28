@@ -463,13 +463,13 @@ void main() {
       await openLibrary(tester, khatmah: true);
       expect(find.text('50 pages behind'), findsOneWidget);
       expect(find.text('Pages 505 to 524'), findsOneWidget);
-      expect(find.text('5 days left'), findsOneWidget);
+      expect(find.text('5 days'), findsOneWidget);
       await tester.ensureVisible(find.text('Keep the daily portion'));
       await tester.tap(find.text('Keep the daily portion'));
       await tester.pumpAndSettle();
       expect(active().catchUp, KhatmahCatchUp.keepDailyPortion);
       expect(find.text('Pages 505 to 514'), findsOneWidget);
-      expect(find.text('10 days left'), findsOneWidget);
+      expect(find.text('10 days'), findsOneWidget);
     }, variant: linux);
 
     testWidgets('a new day brings the next portion while open', (tester) async {

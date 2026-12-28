@@ -11,7 +11,7 @@
   "appStartupFailed": "Could not start Tawaq. Try again.",
   "prayerAnalyticsLoadFailed": "Could not load prayer analytics. Try again.",
   "prayerHistoryStartupFailed": "Could not prepare prayer history. Try again.",
-  "studySelectionHint": "Select an ayah in the Mushaf to open its tafsir, translation, and your reflection.",
+  "studySelectionHint": "Select an ayah in the Mushaf.",
   "studySelectionLoadFailed": "Could not load the selected ayah. Try again.",
   "@@locale": "en",
   "close": "Close",
@@ -100,7 +100,6 @@
   "adhanMuezzinMohammadRefat": "Mohammad Refat",
   "adhanMuezzinNasserAlQatami": "Nasser Al-Qatami",
   "adhanMuezzinSuhaibKhatba": "Suhaib Khatba",
-  "adhanOsNotificationBody": "It's time to pray.",
   "adhanPlayingTitle": "Adhan — {prayer}",
   "@adhanPlayingTitle": {
     "placeholders": {
@@ -109,7 +108,7 @@
       }
     }
   },
-  "adhanSectionSubtitle": "Choose adhan and iqamah sounds and how prayer-time alerts appear. The alert menu on the Prayer page decides whether each event is silent, plays sound, or shows a notification.",
+  "adhanSectionSubtitle": "Turn each prayer’s alert on or off on the Prayer page.",
   "adhanSectionTitle": "Prayer alerts",
   "adhanShowAlertLabel": "Show in-app alert",
   "adhanShowOsNotificationLabel": "Show OS notification",
@@ -125,11 +124,8 @@
   "appTextSizeLarge": "Large",
   "appTextSizeNormal": "Default",
   "appTextSizeShortExtraLarge": "XL",
-  "appTextSizeSubtitle": "Controls menus, labels, and other interface text.",
   "arabic": "Arabic",
   "asr": "Asr",
-  "autoLocationDisabled": "Tap to enable automatic location",
-  "autoLocationEnabled": "Location updates automatically",
   "autoLocationMapOverlay": "Location is updated automatically. Turn off the switch above to pick a location on the map.",
   "autoSelectOrMap": "Auto select or map",
   "ayahBookmark": "Bookmark",
@@ -158,7 +154,6 @@
   "collapse": "Collapse",
   "collapsePanel": "Collapse panel",
   "colorTheme": "Color palette",
-  "colorThemeSubtitle": "Choose a color palette.",
   "completed": "Completed",
   "completionStatus": "Completion status",
   "coordinates": "Coordinates",
@@ -169,7 +164,6 @@
   "prayerTimeSinceStart": "Since prayer began",
   "eventTimeSinceStart": "Since it began",
   "eventTimeRemaining": "Time remaining",
-  "customParametersCollapsedHint": "Tap to configure custom calculation parameters",
   "customParametersLabel": "Custom parameters",
   "customParametersTitle": "Custom parameters",
   "daily": "Daily",
@@ -185,16 +179,13 @@
   "desktopLaunchToTray": "Start hidden in tray",
   "desktopMinimizeToTray": "Hide to tray when minimizing",
   "desktopMinimizeToTrayOnClose": "Hide to tray when closing the window",
-  "desktopSectionSubtitle": "System tray, window behaviour, and startup on desktop.",
   "desktopSectionTitle": "Desktop",
   "detectTimezone": "Detect timezone",
   "detectTimezoneNotImplemented": "Timezone detection is not implemented here.",
   "deviceLocationNotImplemented": "Using device location is not implemented here.",
   "dhuhr": "Dhuhr",
   "done": "Done",
-  "dragTheMapTip": "Drag the map to position the pin",
   "dubai": "Dubai",
-  "editsSavedDescription": "Your changes have been saved successfully.",
   "editsSavedTitle": "Edits were saved",
   "egyptian": "Egyptian General Authority of Survey",
   "english": "English",
@@ -225,10 +216,8 @@
   "fortressDhikrCopied": "Dhikr copied",
   "fortressEmptyFavoritesHint": "Tap the bookmark icon next to any section to add it here",
   "fortressEmptyFavoritesTitle": "No favorite sections yet",
-  "fortressEmptySearchHint": "Try different search terms",
   "fortressEmptySearchTitle": "No search results",
   "fortressFakeHadithGuide": "Weak & fabricated hadith guide",
-  "fortressFakeHadithIntro": "Reference list from Hisn al-Muslim of hadiths scholars warn against.",
   "fortressFavorites": "Favorites",
   "fortressFilterAuthenticity": "Filter by grading",
   "fortressFilterChaptersHint": "Find a chapter",
@@ -245,11 +234,9 @@
     }
   },
   "fortressNoAdhkarInChapter": "No adhkar in this chapter",
-  "fortressNoFavoriteChapters": "No favorites yet. The bookmark beside a chapter adds it here.",
   "fortressNoRecommendations": "No recommendations available right now",
   "fortressNoSearchResults": "No results found",
   "fortressPrevious": "Previous",
-  "fortressReadingHint": "Tap the dhikr to count · Swipe horizontally to navigate · Space to count",
   "fortressReadLong": "Long reading",
   "fortressReadMedium": "Medium reading",
   "fortressReadShort": "Short reading",
@@ -287,19 +274,8 @@
       }
     }
   },
-  "fortressSupplicationsInSection": "{count, plural, =1 {1 dhikr in this section} other {{count} adhkar in this section}}",
-  "@fortressSupplicationsInSection": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressVirtue": "Virtue",
   "fortressWeakHadithWarning": "Warning: this dhikr is weak or fabricated",
-  "fortressWelcomeSubtitle": "Browse chapters from the list, or start from recommendations for your time or favorites.",
-  "fortressWelcomeTitle": "Choose a chapter and begin dhikr",
   "gettingLocation": "Getting location",
   "goToPrayerPage": "Go to Prayer Page",
   "graphicalAnalysis": "Graphical analysis",
@@ -344,28 +320,9 @@
   "hadithMoreActions": "More hadith actions",
   "hadithNarrator": "Narrator",
   "hadithNarrators": "Narrators",
-  "hadithNoDetailsSelected": "Select a hadith from results to view details",
   "hadithOpenFilters": "Filters",
   "hadithRecentSearches": "Recent searches",
   "hadithResetFilters": "Reset filters",
-  "hadithResultsOnPage": "{count, plural, =1 {1 result on this page} other {{count} results on this page}}",
-  "@hadithResultsOnPage": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "hadithResultsCount": "{count, plural, =0 {No results} =1 {1 result} other {{count} results}}",
-  "@hadithResultsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "hadithResultIdentity": "Result {number}",
   "@hadithResultIdentity": {
     "placeholders": {
@@ -403,10 +360,6 @@
   "@hadithSpecialist": {
     "description": "Filter toggle for Dorar's specialist tab: limits results to hadiths that include takhrij in their metadata (Dorar UI label: متخصص)."
   },
-  "hadithSpecialistHint": "Only return hadiths that include takhrij in their metadata",
-  "@hadithSpecialistHint": {
-    "description": "Explains that enabling this filter limits results to hadiths with takhrij populated in result metadata."
-  },
   "hadithTakhrij": "Takhrij",
   "hadithTypeToSearch": "Type to search...",
   "hadithUsulHadith": "Usul al-Hadith",
@@ -430,7 +383,7 @@
   "invalidParametersTitle": "Invalid parameters",
   "iqamah": "Iqamah",
   "iqamahAdjustment": "Iqamah adjustment",
-  "iqamahAfterAdhan": "Iqamah (minutes after adhan)",
+  "iqamahAfterAdhan": "Minutes after the adhan",
   "iqamahAlertTitle": "Iqamah — {prayer}",
   "@iqamahAlertTitle": {
     "placeholders": {
@@ -441,7 +394,6 @@
   },
   "iqamahMuezzinMadinah": "Madinah",
   "iqamahMuezzinYasserAlDossari": "Yasser Al-Dossari",
-  "iqamahOsNotificationBody": "Iqamah time has arrived.",
   "iqamahPlayingTitle": "Iqamah — {prayer}",
   "@iqamahPlayingTitle": {
     "placeholders": {
@@ -450,7 +402,6 @@
       }
     }
   },
-  "iqamahSavedDescription": "Your iqamah adjustments have been saved successfully.",
   "iqamahSavedForPrayer": "Saved iqamah adjustment for {prayer}.",
   "@iqamahSavedForPrayer": {
     "placeholders": {
@@ -487,8 +438,6 @@
     }
   },
   "karachi": "University of Islamic Sciences, Karachi",
-  "keyboardShortcutsCategorySubtitle": "Available when using the app on desktop.",
-  "keyboardShortcutsSectionSubtitle": "Reference list of keyboard shortcuts available on desktop. Shortcuts work app-wide from any screen, including this one. They cannot be customized.",
   "keyboardShortcutsSectionTitle": "Keyboard shortcuts",
   "keyboardShortcutsTabTitle": "Shortcuts",
   "kuwait": "Kuwait",
@@ -506,7 +455,6 @@
   "placeSearchFailed": "Could not search for places. Check your connection and try again.",
   "locationPermissionDenied": "Location permission was denied.",
   "locationPermissionDeniedForever": "Location permission is permanently denied. Enable it in system settings.",
-  "locationSectionSubtitle": "Set your geographical location and timezone for accurate prayer times.",
   "locationSectionTitle": "Location",
   "locationServicesDisabled": "Location services are disabled.",
   "lockToPreventEdits": "Lock to prevent edits",
@@ -551,9 +499,6 @@
   "nextPrayer": "Next prayer",
   "nextEvent": "Up next",
   "noDataAvailable": "No data available",
-  "prayerAnalyticsPeriodLast7Days": "Last 7 days",
-  "prayerAnalyticsPeriodLast30Days": "Last 30 days",
-  "prayerAnalyticsPeriodLast365Days": "Last 365 days",
   "prayerAnalyticsNoRecords": "No prayer records for this period",
   "prayerAnalyticsNoRecordsHint": "Record a prayer status in today’s schedule to see it here.",
   "noReflectionsMatchSearch": "No reflections match your search",
@@ -604,48 +549,21 @@
   "nowActive": "Now active",
   "onboardingFinishAction": "Get started",
   "onboardingFinishPreviewUnavailable": "Set your location to preview today's prayer times.",
-  "onboardingFinishSubtitle": "Your prayer times are ready. You can adjust any setting later from Settings.",
   "onboardingFinishTitle": "You're all set",
   "onboardingLanguageArabic": "العربية",
   "onboardingLanguageEnglish": "English",
-  "onboardingLanguageStepHint": "Choose the language you prefer for menus and labels.",
-  "onboardingLocationTipSubtitle": "We use your city only to calculate accurate prayer times. Your location is stored on this device.",
+  "onboardingLocationTipSubtitle": "Your location is stored on this device.",
   "onboardingOpenSetupAction": "Open setup",
-  "onboardingRerunSubtitle": "Walk through language, location, prayer times, and notifications again.",
   "onboardingRerunTitle": "Run setup again",
   "onboardingSetUpLater": "Set up later",
   "onboardingStepFinish": "Ready to go",
-  "onboardingStepFinishSubtitle": "Review today's schedule and start using {appName}.",
-  "@onboardingStepFinishSubtitle": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingStepIqamah": "Iqamah offsets",
-  "onboardingStepIqamahSubtitle": "Minutes after adhan until iqamah for each prayer.",
   "onboardingStepLanguage": "Language",
-  "onboardingStepLanguageSubtitle": "Pick how you'd like to use the app.",
   "onboardingStepLocation": "Your location",
-  "onboardingStepLocationSubtitle": "Set your city so prayer times match where you are.",
   "onboardingStepNotifications": "Notifications",
-  "onboardingStepNotificationsSubtitle": "Choose adhan sounds and how alerts appear.",
   "onboardingStepPrayerTimes": "Prayer times",
-  "onboardingStepPrayerTimesSubtitle": "Calculation method and time format.",
   "onboardingStepTheme": "Appearance",
-  "onboardingStepThemeSubtitle": "Theme palette and interface text size.",
   "onboardingStepWelcome": "Welcome",
-  "onboardingStepWelcomeSubtitle": "A quick setup to personalize {appName} for you.",
-  "@onboardingStepWelcomeSubtitle": {
-    "placeholders": {
-      "appName": {
-        "type": "String"
-      }
-    }
-  },
-  "onboardingWelcomeSubtitle": "We'll help you set up prayer times, notifications, and appearance in a few guided steps.",
-  "onboardingWelcomeTipSubtitle": "You can revisit any of these choices later in Settings.",
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
@@ -690,24 +608,19 @@
   },
   "pageNotFound": "Page not found",
   "pageNotFoundDescription": "This page doesn't exist. Please go back to the home page.",
-  "parametersSavedDescription": "Your custom parameters have been saved successfully.",
   "parametersSavedTitle": "Parameters saved",
   "performanceIndicator": "Performance Indicator",
-  "placeholdersHint": "Madhab and other options can be configured later. These inputs are placeholders.",
   "playerAnalytics": "Prayer analytics",
   "pleaseSelectMethod": "Please select a calculation method.",
   "prayer": "Prayer",
   "prayerAlertDismiss": "Dismiss",
   "prayerLocationRequiredAction": "Open location settings",
-  "prayerLocationRequiredSubtitle": "Prayer times need your coordinates. Open location settings to pick a city on the map or enter them manually.",
   "prayerLocationRequiredTitle": "Set your location",
-  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.",
+  "prayerMethodRequiredSubtitle": "The saved method has no Fajr and Isha angles, so prayer times cannot be calculated.",
   "prayerMethodRequiredTitle": "Choose a calculation method",
-  "prayerSettingsSubtitle": "Settings for prayer times, tracking, and related configurations.",
   "prayerSettingsTitle": "Prayer settings",
   "prayerTimeAdjustmentsTitle": "Prayer time adjustments (minutes)",
   "prayerTimes": "Prayer times",
-  "prayerTrackerSubtitle": "Track your prayers and stay consistent, click on a prayer to mark it as completed.",
   "prayerTrackerTitle": "Prayer tracker",
   "prepareForPrayer": "Prepare yourself for the prayer.",
   "previewFailed": "The preview could not play. Try again.",
@@ -722,7 +635,7 @@
       }
     }
   },
-  "quranDoublePageWidthFallback": "Not enough width for a two-page spread — showing one page.",
+  "quranDoublePageWidthFallback": "The window is too narrow for two pages.",
   "quranLayoutDoublePage": "Double page",
   "quranLayoutStudyMode": "Study mode",
   "quranStudyDismissSelection": "Dismiss ayah selection",
@@ -774,7 +687,6 @@
   },
   "quranRangeRepeatTwice": "Twice",
   "quranRangeRequiresTimedReciter": "Select a synced reciter to play this ayah range",
-  "quranRangeSuggestedHint": "Suggested from where you are reading. Playing it keeps it as your range.",
   "quranRangeTitle": "Range & repeat",
   "quranRangeTo": "To — surah & ayah",
   "quranRangeToAyah": "To — ayah",
@@ -782,7 +694,6 @@
   "quranRangeToSurah": "To — surah",
   "quranRecitationApply": "Apply",
   "quranRecitationAutoScroll": "Auto-scroll",
-  "quranRecitationAutoScrollDesc": "Automatically scroll the mushaf page to follow the recitation position.",
   "quranRecitationCancel": "Cancel",
   "quranRecitationClosePlayer": "Close player",
   "quranRecitationComingSoon": "Recitation playback coming soon",
@@ -794,15 +705,12 @@
   "quranRecitationHighlight": "Highlight ayah",
   "quranRecitationHighlightAutoDisabled": "Highlight and auto-scroll disabled for this riwayah",
   "quranRecitationHighlightAutoEnabled": "Highlight and auto-scroll enabled for this riwayah",
-  "quranRecitationHighlightDesc": "Highlight the currently playing ayah in the mushaf.",
   "quranRecitationHighlightNonHafsWarning": "Ayah highlighting may be inaccurate for this riwayah.",
   "quranRecitationNext": "Next",
   "quranRecitationNextAyah": "Next ayah",
   "quranRecitationNextSurah": "Next surah",
   "quranRecitationNoTiming": "Per-ayah playback isn't available for this reciter",
   "quranRecitationOfflineAutoSave": "Save while listening",
-  "quranRecitationOfflineAutoSaveOffHint": "Listening still works online. Use Save for offline for the current surah.",
-  "quranRecitationOfflineAutoSaveOnHint": "Recitations are saved automatically while you listen.",
   "quranRecitationOfflineDelete": "Delete download",
   "quranRecitationOfflineDeleteConfirm": "{count, plural, =1{1 recitation ({size}) will be deleted.} other{{count} recitations ({size}) will be deleted.}} You can listen again online at any time.",
   "@quranRecitationOfflineDeleteConfirm": {
@@ -827,7 +735,7 @@
   },
   "quranRecitationOfflineDeleteSelected": "Delete selected",
   "quranRecitationOfflineDeleteTitle": "Delete from this computer?",
-  "quranRecitationOfflineEmpty": "No recitations saved yet. With saving on, each surah you play stays on this computer and plays without internet.",
+  "quranRecitationOfflineEmpty": "No recitations saved yet.",
   "quranRecitationOfflineFileCount": "{count, plural, =0{No files} =1{1 file} other{{count} files}}",
   "@quranRecitationOfflineFileCount": {
     "placeholders": {
@@ -856,7 +764,6 @@
   "quranRecitationOfflineSize": "Size",
   "quranRecitationOfflineStorageUsed": "Storage used",
   "quranRecitationOfflineSurah": "Surah",
-  "quranRecitationOfflineSubtitle": "Saved recitations",
   "quranRecitationOpenPlayer": "Open player",
   "quranRecitationPause": "Pause",
   "quranRecitationPlay": "Play",
@@ -967,7 +874,6 @@
     }
   },
   "quranTextSize": "Quran text size",
-  "quranTextSizeIndependentNote": "Quran reading size is independent of app and system text scaling.",
   "quranTextSizePreview": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
   "quranTextSizePreviewLabel": "Preview",
   "quranTranslationQuoted": "\"{translation}\"",
@@ -979,7 +885,6 @@
     }
   },
   "quranZoomFillWidth": "Fill",
-  "quranZoomFillWidthHint": "Past Fit, the page may scroll vertically for larger text.",
   "quranZoomFitPage": "Fit",
   "quranZoomPercent": "{percent}%",
   "@quranZoomPercent": {
@@ -992,22 +897,7 @@
   },
   "quranZoomReset": "Reset to Fit",
   "red": "Red",
-  "reflectionPlaceholder": "Write your reflection about this verse...",
-  "reflectionsSummary": "{noteCount, plural, =0{No reflections} =1{1 reflection in {surahCount, plural, =1{1 surah} other{{surahCount} surahs}}} other{{noteCount} reflections in {surahCount, plural, =1{1 surah} other{{surahCount} surahs}}}}",
-  "@reflectionsSummary": {
-    "placeholders": {
-      "noteCount": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "surahCount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "remembrance": "Remembrance",
-  "resetCompleteDescription": "Parameters have been reset to default values.",
   "resetCompleteTitle": "Reset complete",
   "resetToDefaults": "Reset to Defaults",
   "rose": "Rose",
@@ -1038,11 +928,8 @@
     }
   },
   "scheduleAlertIqamahSound": "Sound",
-  "scheduleAlertIqamahSoundHint": "Play alert when the time arrives",
-  "scheduleAlertNotify": "Notify",
-  "scheduleAlertNotifyHint": "Show a notification without sound",
+  "scheduleAlertNotify": "Notification only",
   "scheduleAlertOff": "Silent",
-  "scheduleAlertOffHint": "No alert for this time",
   "scheduleAlertPickerTitle": "Alert for {event}",
   "@scheduleAlertPickerTitle": {
     "placeholders": {
@@ -1052,8 +939,6 @@
     }
   },
   "scheduleAlertSound": "Adhan",
-  "scheduleAlertSoundHint": "Play adhan when the time arrives",
-  "scrollMoreHint": "More below",
   "searchForMore": "Search for more options",
   "searchingPlace": "Searching for a place",
   "searchPlaceAction": "Search",
@@ -1064,7 +949,6 @@
   "selectAyahToSeeContent": "Select an ayah to see the content.",
   "selectVerseToAddReflection": "Please select a verse to add a reflection",
   "settings": "Settings",
-  "setupPrayerSettingsSubtitle": "We'll guide you through a few quick steps. You can change these later in Settings.",
   "setupPrayerSettingsTitle": "Let's set up your prayer settings.",
   "setupPreferences": "Let's set up your preferences.",
   "shareAppName": "App name",
@@ -1109,17 +993,13 @@
   "shareImageSavedTitle": "Image saved",
   "shareIncludeInImage": "Include in image",
   "sharePreserveLineBreaks": "Mushaf line breaks",
-  "sharePreview": "Preview",
-  "shareRangeDescription": "{startReference} – {endReference} ({verseCount})",
+  "shareRangeDescription": "{startReference} – {endReference}",
   "@shareRangeDescription": {
     "placeholders": {
       "startReference": {
         "type": "String"
       },
       "endReference": {
-        "type": "String"
-      },
-      "verseCount": {
         "type": "String"
       }
     }
@@ -1130,17 +1010,6 @@
       "page": {
         "type": "int",
         "format": "decimalPattern"
-      }
-    }
-  },
-  "shareRangeSingleDescription": "{reference} ({verseCount})",
-  "@shareRangeSingleDescription": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
-      },
-      "verseCount": {
-        "type": "String"
       }
     }
   },
@@ -1160,42 +1029,24 @@
   "shortcutCategoryGlobal": "Global",
   "shortcutCategoryHadith": "Hadith",
   "shortcutCategoryQuran": "Quran",
-  "shortcutFocusSearchDescription": "Open or focus the search field on Quran, Hadith, and Muslim Fortress.",
   "shortcutFocusSearchLabel": "Focus search",
   "shortcutFocusSearchUnavailable": "Search is not available on this screen.",
-  "shortcutFortressCountDescription": "Decrement the repeat counter during focus reading.",
   "shortcutFortressCountLabel": "Count thikr",
-  "shortcutFortressThikrNextDescription": "Go to the next thikr during focus reading.",
   "shortcutFortressThikrNextLabel": "Next thikr",
-  "shortcutFortressThikrPrevDescription": "Go to the previous thikr during focus reading.",
   "shortcutFortressThikrPrevLabel": "Previous thikr",
-  "shortcutHadithResultNextDescription": "Select the next hadith in the results list.",
   "shortcutHadithResultNextLabel": "Next hadith",
-  "shortcutHadithResultPrevDescription": "Select the previous hadith in the results list.",
   "shortcutHadithResultPrevLabel": "Previous hadith",
-  "shortcutOpenSettingsDescription": "Go to the settings screen.",
   "shortcutOpenSettingsLabel": "Open settings",
-  "shortcutQuranAyahNextDescription": "Select the next ayah in study mode.",
   "shortcutQuranAyahNextLabel": "Next ayah",
-  "shortcutQuranAyahPrevDescription": "Select the previous ayah in study mode.",
   "shortcutQuranAyahPrevLabel": "Previous ayah",
-  "shortcutQuranPageNextDescription": "Go to the next mushaf page (RTL reading direction).",
   "shortcutQuranPageNextLabel": "Next page",
-  "shortcutQuranPageNextSpaceDescription": "Advance to the next mushaf page.",
   "shortcutQuranPageNextSpaceLabel": "Next page (Space)",
-  "shortcutQuranPagePrevDescription": "Go to the previous mushaf page.",
   "shortcutQuranPagePrevLabel": "Previous page",
-  "shortcutQuranZoomInDescription": "Zoom the mushaf page larger (Ctrl/⌘ + scroll also works). Vertical scroll only when needed.",
   "shortcutQuranZoomInLabel": "Zoom in",
-  "shortcutQuranZoomOutDescription": "Zoom the mushaf page smaller.",
   "shortcutQuranZoomOutLabel": "Zoom out",
-  "shortcutQuranZoomResetDescription": "Reset mushaf zoom to the saved text-size preference.",
   "shortcutQuranZoomResetLabel": "Reset zoom",
-  "shortcutToggleLocaleDescription": "Switch between English and Arabic.",
   "shortcutToggleLocaleLabel": "Toggle language",
-  "shortcutToggleThemeDescription": "Switch between light and dark mode.",
   "shortcutToggleThemeLabel": "Toggle theme",
-  "signedExampleHint": "20 or -10",
   "singapore": "Singapore",
   "skip": "Skip",
   "slate": "Slate",
@@ -1248,7 +1099,6 @@
   },
   "tafsir": "Tafsir",
   "tehran": "Tehran",
-  "timeSectionSubtitle": "Configure calculation method, time format, and Iqamah settings.",
   "timeSectionTitle": "Prayer times",
   "timezone": "Timezone",
   "todayAchievement": "Today’s prayers",
@@ -1276,10 +1126,8 @@
   "trayStopAdhan": "Stop adhan",
   "tryDifferentSearchTerm": "Try a different search term",
   "turkiye": "Turkey (Diyanet)",
-  "typographySectionSubtitle": "Adjust UI text size and Quran reading size separately.",
   "typographySectionTitle": "Text & scaling",
   "ummAlQura": "Umm Al-Qura University",
-  "unavailableShort": "—",
   "unknownLocation": "Unknown location",
   "unlockToEditCoordinates": "Unlock to edit coordinates",
   "use24HourFormat": "Use 24-hour format",
@@ -1315,7 +1163,6 @@
   "quranNavigation": "More Quran controls",
   "backToReading": "Back to reading",
   "retryAction": "Retry",
-  "desktopAutostartRegistrationHint": "Registers Tawaq for XDG autostart. Your desktop session must run an autostart consumer. Direct Hyprland sessions may not; registration does not confirm startup at login.",
   "fortressBackToCatalog": "Back to chapters",
   "advancedLocationOptions": "Advanced location options",
   "deviceLocationUnavailable": "Device location is unavailable. Choose a city or enter coordinates, or retry the service check.",
@@ -1329,7 +1176,7 @@
   "quitRetry": "Save and quit again",
   "clearSearchAction": "Clear search",
   "quranUnifiedSearchHint": "Surah, juz, hizb, page, or ayah…",
-  "quranUnifiedSearchHelp": "Search a name or Quran text. Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.",
+  "quranUnifiedSearchHelp": "Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.",
   "quranSearchSurahs": "Surahs",
   "quranSearchJuzs": "Juz",
   "quranSearchHizbs": "Hizb",
@@ -1342,14 +1189,11 @@
   "hadithExplanationCitation": "Narration cited in the explanation",
   "hadithSearchRecords": "Hadith records",
   "hadithSearchProse": "Explanation prose",
-  "hadithProseFiltersHint": "Record filters are retained and apply only to Hadith records.",
   "hadithTypeMarfoo": "Marfoo hadiths",
   "hadithTypeQudsi": "Qudsi hadiths",
   "hadithTypeCompanionAthar": "Companion narrations",
   "hadithTypeWithExplanation": "Records with an explanation",
   "hadithTopics": "Topics",
-  "hadithStudyDesk": "Hadith study desk",
-  "hadithStudyDeskHint": "Search narrations, inspect their sources, and read their explanations.",
   "hadithScholarRuling": "Scholar’s ruling",
   "hadithAsbab": "Circumstances",
   "hadithUnavailable": "The source does not advertise this content.",
@@ -1363,9 +1207,7 @@
   "hadithInvalidSearch": "Use at most 500 characters per search field and four optional phrases.",
   "hadithUnreadableSaved": "This saved entry cannot be read. Its original data is retained.",
   "shortcutHadithFiltersLabel": "Toggle Hadith filters",
-  "shortcutHadithFiltersDescription": "Show the filter column or open compact filters.",
   "shortcutHadithSearchLabel": "Focus Hadith search",
-  "shortcutHadithSearchDescription": "Focus the Hadith search field.",
   "hadithSearchInterrupted": "The search was stopped when you changed collection. Retry to finish it.",
   "hadithSourceUnreadable": "The source response could not be read. Retry or try a different query.",
   "hadithRequestTimedOut": "The source request timed out. Try again.",
@@ -1373,7 +1215,6 @@
   "hadithSourceServerFailed": "Dorar could not complete the request. Try again later.",
   "hadithSourceRefused": "Dorar refused the request. Try again later, or open Dorar in your browser.",
   "hadithInauthentic": "Not authentic",
-  "hadithInauthenticHint": "Widespread sayings that Dorar lists as not authentic, with the ruling on each.",
   "hadithInauthenticRuling": "Dorar’s ruling",
   "hadithInauthenticHasAlternative": "Dorar gives an authentic hadith instead",
   "hadithInauthenticAlternatives": "The authentic hadith instead",
@@ -1383,9 +1224,7 @@
   "hadithEditions": "Hadith books",
   "hadithEditionsHint": "The printed editions that Dorar’s page and hadith numbers refer to.",
   "hadithExplanationSources": "Explanation books",
-  "hadithExplanationSourcesHint": "The books Dorar’s explanations are drawn from.",
   "hadithReferenceScholars": "Scholars",
-  "hadithScholarBiographiesHint": "Short biographies of the scholars whose rulings Dorar cites.",
   "hadithBookAuthor": "Author",
   "hadithBookEditor": "Editor",
   "hadithBookPublisher": "Publisher",
@@ -1394,16 +1233,12 @@
   "hadithRichContentUnavailable": "Saved text is available; its rich source content could not be recovered.",
   "hadithTargetRecords": "Hadith",
   "hadithTargetProse": "Explanations",
-  "hadithSearchMethodHelp": "All words: the narration contains every search word. Any word: it contains at least one. Exact phrase: words appear in the order you entered.",
   "hadithScopeHelp": "With explanation searches narration text for records with explanations. To search explanation text, choose Explanations in the search field.",
   "hadithDegreesHelp": "These are scholars’ judgments on Dorar. A judgment on the chain differs from a judgment on the hadith.",
-  "hadithExcludeHelp": "Enter words or phrases you do not want in the results.",
   "hadithAddPhrase": "Add search phrase",
   "hadithRemovePhrase": "Remove phrase",
   "hadithUpdating": "Updating results…",
   "hadithDorarOrder": "Dorar order",
-  "hadithDegreeOrderHelp": "Orders results by source degree as presented by Dorar.",
-  "hadithSpecialistHelp": "Shows narrations with takhrij information using Dorar’s specialist mode.",
   "hadithSimilarExplanation": "Explanation of a similar hadith",
   "fortressExitFocus": "Exit reading",
   "fortressCountProgress": "{completed} of {target}",
@@ -1419,7 +1254,7 @@
       }
     }
   },
-  "fortressStudyPaused": "Reading details · counting paused",
+  "fortressStudyPaused": "Counting paused",
   "fortressReachedEnd": "Reached the end",
   "fortressChapterProgress": "{completed} of {total} adhkar completed",
   "@fortressChapterProgress": {
@@ -1480,16 +1315,14 @@
   "fortressExportCancelled": "Export cancelled",
   "fortressExportFailed": "Could not create the booklet. Retry or remove unavailable details.",
   "fortressExportReady": "Booklet saved",
-  "fortressPdfVisualNote": "PDF preserves these pages as images. Use Copy complete text for text.",
+  "fortressPdfVisualNote": "The PDF’s text cannot be copied.",
   "fortressPreparingPages": "Preparing pages…",
   "fortressDragBooklet": "Drag all pages to another app",
   "fortressImages": "Images",
   "fortressExportFormat": "Format",
   "fortressExportScope": "Content",
   "fortressExportEdition": "Edition",
-  "fortressFocusInputHint": "Click the counter or reading space · Space / Enter to count · ← / ↓ next · → / ↑ previous · Esc to exit",
   "shortcutFortressUndoLabel": "Undo count",
-  "shortcutFortressUndoDescription": "Undo the last repetition in focus reading",
   "fortressItemPosition": "Item {item} of {total}",
   "@fortressItemPosition": {
     "placeholders": {
@@ -1529,7 +1362,6 @@
   "hadithSavedEmptyTitle": "No saved hadith yet",
   "hadithSavedEmptyHint": "Use the bookmark button on a hadith to keep it here.",
   "hadithBrowseAction": "Browse hadith",
-  "hadithSearchEmptyHint": "Try another phrase or adjust your search filters.",
   "hadithEditSearchAction": "Edit search",
   "notificationsSummaryEnabled": "Enabled",
   "notificationsSummaryDisabled": "Off",
@@ -1583,11 +1415,8 @@
   "clearPrayerStatus": "Clear",
   "switchToArabic": "Switch to Arabic",
   "switchToEnglish": "Switch to English",
-  "playerIdleTitle": "Listen while you read",
-  "playerIdleBody": "Choose a reciter, then play a surah or any range of ayahs. The page follows along.",
   "hadithFilterAny": "Any",
   "edit": "Edit",
-  "quranRecitationOfflineAutoSaveHint": "Each surah you play stays on this computer for listening without internet.",
   "quranRecitationOfflineStorage": "Saved on this computer",
   "stepDecrease": "Decrease",
   "stepIncrease": "Increase",
@@ -1770,7 +1599,6 @@
   "prayerCalendarWeekday": "Weekday",
   "prayerCalendarNotes": "Notes",
   "prayerCalendarFastLength": "Length of the fast",
-  "prayerCalendarFastLengthHint": "From Fajr to Maghrib",
   "prayerCalendarHours": "{hours} h",
   "@prayerCalendarHours": {
     "placeholders": {
@@ -1820,9 +1648,8 @@
   "prayerCalendarNoTimesHint": "At this latitude the sun gives no usable sunrise or sunset around this day. Follow your local mosque.",
   "prayerNoLiveTimes": "Live times are paused today",
   "prayerNoLiveTimesHint": "The sun gave no usable times last night, so Tawaq cannot follow this day or sound the adhan. Today's times are in the calendar.",
-  "prayerCalendarHijriSource": "Hijri dates follow the Umm al-Qura calendar.",
-  "prayerCalendarHijriSourceAdjusted": "Hijri dates follow the Umm al-Qura calendar, set {days}.",
-  "@prayerCalendarHijriSourceAdjusted": {
+  "prayerCalendarHijriAdjusted": "Hijri dates are set {days}.",
+  "@prayerCalendarHijriAdjusted": {
     "placeholders": {
       "days": {
         "type": "String"
@@ -1849,7 +1676,6 @@
   "prayerCalendarOccasionTashriq": "Day of Tashriq",
   "prayerCalendarOccasionWhiteDays": "White day",
   "hijriAdjustmentTitle": "Hijri date adjustment",
-  "hijriAdjustmentSubtitle": "The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.",
   "hijriAdjustmentValue": "{value, select, minus2{2 days behind} minus1{1 day behind} plus1{1 day ahead} plus2{2 days ahead} other{No change}}",
   "@hijriAdjustmentValue": {
     "placeholders": {
@@ -1936,17 +1762,8 @@
   "quranBookmarkColorRose": "Rose",
   "quranBookmarkOrderMushaf": "Mushaf order",
   "quranBookmarkOrderNewest": "Newest first",
-  "quranBookmarkCount": "{count, plural, one{1 bookmark} other{{count} bookmarks}}",
-  "@quranBookmarkCount": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "quranBookmarkEmptyTitle": "No bookmarks yet",
-  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.",
+  "quranBookmarkEmptyHint": "Select an ayah and press {shortcut}.",
   "@quranBookmarkEmptyHint": {
     "placeholders": {
       "shortcut": {
@@ -1959,12 +1776,10 @@
   "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
   "quranBookmarkOpenFailed": "This place could not be opened.",
   "quranBookmarkShortcutLabel": "Bookmark",
-  "quranBookmarkShortcutDescription": "Bookmark the selected ayah, or the page when no ayah is selected",
   "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
-  "quranBookmarkLibraryShortcutDescription": "Open your bookmarks and khatmah plan",
   "khatmahTab": "Khatmah",
   "khatmahSetupTitle": "Plan a khatmah",
-  "khatmahSetupHint": "Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.",
+  "khatmahSetupHint": "Opening a page never counts as reading it. You confirm each portion.",
   "khatmahStartFrom": "Start from",
   "khatmahStartBeginning": "Beginning",
   "khatmahStartJuz": "Juz",
@@ -2107,7 +1922,7 @@
       }
     }
   },
-  "khatmahDaysLeft": "{count, plural, one{1 day left} other{{count} days left}}",
+  "khatmahDaysLeft": "{count, plural, one{1 day} other{{count} days}}",
   "@khatmahDaysLeft": {
     "placeholders": {
       "count": {
@@ -2187,7 +2002,6 @@
   "khatmahSaveFailed": "This change could not be saved. Nothing changed.",
   "backupTabTitle": "Backup",
   "backupSectionTitle": "Backup and restore",
-  "backupSectionSubtitle": "Keep a copy of your own data in one file, or move it to another computer.",
   "backupPrivacyTitle": "The file holds your location and personal notes",
   "backupPrivacyBody": "It is not encrypted. Anyone who opens it can read them.",
   "backupIncludes": "In the file",
@@ -2243,7 +2057,7 @@
   "backupRestoreRolledBack": "The restore failed partway. Your data was put back as it was.",
   "backupRestoreInterrupted": "The restore failed and could not be undone yet. Close and reopen Tawaq to put your data back.",
   "reminderSectionTitle": "Reminders",
-  "reminderSectionSubtitle": "Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.",
+  "reminderSectionSubtitle": "Silent, and only while Tawaq is running. Muting prayer alerts mutes these too.",
   "reminderBeforeAdhan": "Before the adhan",
   "reminderOff": "Off",
   "reminderMinutesBefore": "{count, plural, other {{minutes} minutes before}}",
@@ -2342,13 +2156,10 @@
   "fortressOwnMoveUp": "Move up",
   "fortressOwnMoveDown": "Move down",
   "fortressOwnDeleted": "Dhikr deleted",
-  "fortressOwnEditorHint": "It appears in My adhkar, marked as text you added yourself.",
   "fortressOwnTextField": "Text",
-  "fortressOwnTextHint": "Write or paste the dhikr here",
   "fortressOwnSourceField": "Source (optional)",
   "fortressOwnSourceHint": "For example, the book and hadith number",
   "fortressOwnNoteField": "Your note",
-  "fortressOwnNoteHint": "An optional note to yourself",
   "fortressOwnDiscardTitle": "Discard what you wrote?",
   "fortressOwnDiscardBody": "Your changes are not saved yet.",
   "fortressOwnKeepEditing": "Keep editing",
@@ -2356,7 +2167,6 @@
   "fortressOwnSaveFailed": "Could not save your adhkar. Try again.",
   "fortressOwnLoadFailed": "Could not load your adhkar",
   "fortressOwnEmptyTitle": "You have not added any adhkar yet",
-  "fortressOwnEmptyHint": "Add one to read it, count it and find it in search with the others.",
   "fortressUndo": "Undo",
   "fortressTasbih": "Tasbih",
   "fortressTasbihChoose": "Choose a phrase",
@@ -2370,21 +2180,11 @@
   "fortressTasbihSinceReset": "This count",
   "fortressTasbihToday": "Today",
   "fortressTasbihTotal": "All time",
-  "fortressTasbihHint": "Click the counter, or press Space or Enter, to count · Backspace to undo",
   "fortressTasbihSaveFailed": "Could not save the count. Try again.",
   "fortressTasbihLoadFailed": "Could not load the tasbih",
   "backupSectionTasbih": "Tasbih counts",
-  "fortressTasbihRounds": "{count, plural, =0 {No round finished yet} =1 {1 round finished} other {{count} rounds finished}}",
+  "fortressTasbihRounds": "{count, plural, =1 {1 round finished} other {{count} rounds finished}}",
   "@fortressTasbihRounds": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "fortressTasbihTotalOf": "All time: {count}",
-  "@fortressTasbihTotalOf": {
     "placeholders": {
       "count": {
         "type": "int",

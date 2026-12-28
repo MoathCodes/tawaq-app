@@ -11,21 +11,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_scr
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_own_shortcuts.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
-import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
-
-String _fortressCategoryMetaLine(
-  FortressCategory category,
-  AppLocalizations l10n,
-) {
-  return [
-    fortressChapterCaption(category, l10n),
-    localizedDigits(
-      l10n,
-      l10n.fortressSupplicationCount(category.supplicationCount),
-    ),
-  ].join(' · ');
-}
 
 /// Home pane when no chapter is selected (time-based picks + bookmarks).
 class MuslimFortressWelcomePane extends ConsumerWidget {
@@ -42,20 +28,17 @@ class MuslimFortressWelcomePane extends ConsumerWidget {
     final recommendedCategories = ref.watch(
       fortressRecommendedCategoriesProvider,
     );
-    // Null until the saved favorites load, so the empty hint never flashes.
     final favoriteChapterIds = ref.watch(
       fortressScreenSettingsProvider.select(
-        (v) => v.asData?.value.favoriteChapterIds,
+        (v) => v.asData?.value.favoriteChapterIds ?? const <int>[],
       ),
     );
-    final favoritesReady =
-        repositoryAsync.hasValue && favoriteChapterIds != null;
 
     final categoriesByChapterId = {
       for (final category in allCategories) category.chapterId: category,
     };
     final bookmarkCategories = [
-      for (final chapterId in favoriteChapterIds ?? const <int>[])
+      for (final chapterId in favoriteChapterIds)
         if (categoriesByChapterId[chapterId] != null)
           categoriesByChapterId[chapterId]!,
     ];
@@ -73,8 +56,6 @@ class MuslimFortressWelcomePane extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _WelcomeHeader(),
-              const SizedBox(height: AppSpacing.xxl),
               _WelcomeHeading(l10n.fortressRecommendedNow),
               const SizedBox(height: AppSpacing.sm),
               if (repositoryAsync.hasValue && recommendedCategories.isEmpty)
@@ -94,26 +75,18 @@ class MuslimFortressWelcomePane extends ConsumerWidget {
                 ),
               const SizedBox(height: AppSpacing.lg),
               const FortressOwnShortcuts(),
-              const SizedBox(height: AppSpacing.xl),
-              if (favoritesReady) ...[
+              if (favoritesPreview.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xl),
                 _WelcomeHeading(l10n.fortressFavorites),
                 const SizedBox(height: AppSpacing.sm),
-                if (favoritesPreview.isEmpty)
-                  Text(
-                    l10n.fortressNoFavoriteChapters,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.mutedForeground,
-                    ),
-                  )
-                else
-                  FTileGroup(
-                    children: _fortressCategoryTiles(
-                      context,
-                      ref,
-                      categories: favoritesPreview,
-                      prefixForIndex: (_) => FLucideIcons.bookmark,
-                    ),
+                FTileGroup(
+                  children: _fortressCategoryTiles(
+                    context,
+                    ref,
+                    categories: favoritesPreview,
+                    prefixForIndex: (_) => FLucideIcons.bookmark,
                   ),
+                ),
               ],
               if (favoritesOverflow > 0) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -173,6 +146,7 @@ class _RecommendedChapter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.theme;
     final l10n = context.l10n;
+    final author = fortressChapterAuthor(category, l10n);
     final controller = ref.read(fortressScreenControllerProvider.notifier);
     return FTappable(
       semanticsLabel: FortressA11y.categoryCardLabel(
@@ -211,12 +185,13 @@ class _RecommendedChapter extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        _fortressCategoryMetaLine(category, l10n),
-                        style: theme.typography.body.sm.copyWith(
-                          color: theme.colors.mutedForeground,
+                      if (author != null)
+                        Text(
+                          author,
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -235,38 +210,6 @@ class _RecommendedChapter extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _WelcomeHeader extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final l10n = context.l10n;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.fortressWelcomeTitle,
-          style: theme.typography.body.xl2.copyWith(
-            fontWeight: FontWeight.w700,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          l10n.fortressWelcomeSubtitle,
-          style: theme.typography.body.md.copyWith(
-            color: colors.mutedForeground,
-            height: 1.55,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -293,11 +236,14 @@ List<FTileMixin> _fortressCategoryTiles(
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          _fortressCategoryMetaLine(categories[i], l10n),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        subtitle: switch (fortressChapterAuthor(categories[i], l10n)) {
+          null => null,
+          final author => Text(
+            author,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        },
         suffix: Icon(
           FLucideIcons.chevronRight,
           size: theme.typography.body.sm.fontSize,

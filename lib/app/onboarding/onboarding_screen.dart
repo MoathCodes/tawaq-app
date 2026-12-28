@@ -100,7 +100,6 @@ class OnboardingScreen extends HookConsumerWidget {
           ? null
           : (index) => controller.review(OnboardingStep.values[index]),
       title: stepDef.title(l10n, appName),
-      subtitle: stepDef.subtitle(l10n, appName),
       slideDirection: uiState.slideDirection,
       stepContent: stepDef.builder(appName),
       navigation: Column(
@@ -157,7 +156,6 @@ class OnboardingStepDef {
     required this.step,
     required this.name,
     required this.title,
-    required this.subtitle,
     required this.builder,
   });
 
@@ -170,9 +168,6 @@ class OnboardingStepDef {
   /// Header title for this step.
   final String Function(AppLocalizations l10n, String appName) title;
 
-  /// Header subtitle for this step.
-  final String Function(AppLocalizations l10n, String appName) subtitle;
-
   /// Step body widget.
   final Widget Function(String appName) builder;
 }
@@ -184,7 +179,6 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
       step: OnboardingStep.welcome,
       name: (l10n) => l10n.onboardingStepWelcome,
       title: (l10n, appName) => l10n.onboardingWelcomeTitle(appName),
-      subtitle: (l10n, appName) => l10n.onboardingStepWelcomeSubtitle(appName),
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
@@ -195,7 +189,6 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
       step: OnboardingStep.location,
       name: (l10n) => l10n.onboardingStepLocation,
       title: (l10n, _) => l10n.onboardingStepLocation,
-      subtitle: (l10n, _) => l10n.onboardingStepLocationSubtitle,
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.lg,
@@ -209,7 +202,6 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
       step: OnboardingStep.notifications,
       name: (l10n) => l10n.onboardingStepNotifications,
       title: (l10n, _) => l10n.onboardingStepNotifications,
-      subtitle: (l10n, _) => l10n.onboardingStepNotificationsSubtitle,
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
@@ -220,14 +212,12 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
       step: OnboardingStep.theme,
       name: (l10n) => l10n.onboardingStepTheme,
       title: (l10n, _) => l10n.onboardingStepTheme,
-      subtitle: (l10n, _) => l10n.onboardingStepThemeSubtitle,
       builder: (_) => const OnboardingThemeStep(),
     ),
     OnboardingStepDef(
       step: OnboardingStep.finish,
       name: (l10n) => l10n.onboardingStepFinish,
       title: (l10n, _) => l10n.onboardingStepFinish,
-      subtitle: (l10n, appName) => l10n.onboardingStepFinishSubtitle(appName),
       builder: (_) => const OnboardingFinishStep(),
     ),
   ];
@@ -438,23 +428,9 @@ class OnboardingLocaleStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
+    return SettingsRows(
       children: [
-        SettingsRows(
-          children: [
-            SettingsRow(
-              title: l10n.languageLabel,
-              subtitle: l10n.onboardingLanguageStepHint,
-              control: const LocaleChoice(),
-            ),
-          ],
-        ),
-        _StepNote(
-          icon: FLucideIcons.info,
-          text: l10n.onboardingWelcomeTipSubtitle,
-        ),
+        SettingsRow(title: l10n.languageLabel, control: const LocaleChoice()),
       ],
     );
   }
@@ -534,7 +510,6 @@ class OnboardingThemeStep extends ConsumerWidget {
         const ColorThemeSelectorContent(),
         SettingsRow(
           title: l10n.appTextSize,
-          subtitle: l10n.appTextSizeSubtitle,
           control: SemanticsScaleStepPicker(
             groupLabel: l10n.appTextSize,
             enabled: themeReady,
@@ -598,7 +573,6 @@ class OnboardingFinishStep extends ConsumerWidget {
       children: [
         SettingsSection(
           title: l10n.todaysSchedule,
-          subtitle: place,
           child: SettingsRows(
             children: [
               for (final row in rows)

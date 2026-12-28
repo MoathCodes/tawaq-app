@@ -127,7 +127,6 @@ class AboutContent {
     required this.latinName,
     required this.version,
     required this.tagline,
-    required this.description,
     this.facts = const [],
     this.links = const [],
     this.credits = const [],
@@ -146,9 +145,6 @@ class AboutContent {
 
   /// A short localized tagline shown beneath the name.
   final AboutText tagline;
-
-  /// A localized paragraph describing the app.
-  final AboutText description;
 
   /// Quick facts (version, release date, platform …).
   final List<AboutFact> facts;

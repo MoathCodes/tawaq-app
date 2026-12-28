@@ -11,10 +11,6 @@ const aboutContent = AboutContent(
     en: 'Prayer, Quran and remembrance',
     ar: 'الصلاة والقرآن والذكر',
   ),
-  description: AboutText(
-    en: 'A desktop companion for prayer times, Quran reading and study, Hadith search, and Hisn al-Muslim.',
-    ar: 'رفيق للحاسوب لمواقيت الصلاة وقراءة القرآن وتدبّره والبحث في الأحاديث وحصن المسلم.',
-  ),
   links: [
     AboutLink(
       icon: FLucideIcons.gitBranch,

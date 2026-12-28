@@ -87,12 +87,10 @@ void main() {
     final title = tester.getBottomLeft(find.text(_category.title));
     final action = tester.getTopLeft(find.text('Start reading'));
     expect(action.dy, greaterThan(title.dy));
-    expect(find.text('Daily'), findsOneWidget);
-    expect(find.text('5 adhkar in this section'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('header keeps metadata and action in one compact row when wide', (
+  testWidgets('header keeps title and action in one compact row when wide', (
     tester,
   ) async {
     await tester.pumpWidget(_host(720));

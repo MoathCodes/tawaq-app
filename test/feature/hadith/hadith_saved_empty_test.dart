@@ -63,7 +63,6 @@ void main() {
         expect(find.text(l10n.hadithSavedEmptyTitle), findsOneWidget);
         expect(find.text(l10n.hadithSavedEmptyHint), findsOneWidget);
         expect(find.text(l10n.noResults), findsNothing);
-        expect(find.text(l10n.hadithResultsCount(0)), findsNothing);
         await tester.tap(find.text(l10n.hadithBrowseAction));
         await tester.pumpAndSettle();
         final session = container.read(hadithSessionControllerProvider);

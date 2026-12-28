@@ -35,7 +35,7 @@ abstract final class FortressA11y {
   static String sidebarEmptyLabel(AppLocalizations l10n, {required bool favorites}) =>
       favorites
           ? '${l10n.fortressEmptyFavoritesTitle}. ${l10n.fortressEmptyFavoritesHint}'
-          : '${l10n.fortressEmptySearchTitle}. ${l10n.fortressEmptySearchHint}';
+          : l10n.fortressEmptySearchTitle;
 
   /// Welcome / recommendation chapter card (title + recurrence + count).
   static String categoryCardLabel(

@@ -321,7 +321,8 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await key(tester, LogicalKeyboardKey.space);
     }
-    expect(find.text('1 / 7'), findsOneWidget, reason: 'a second round');
+    expect(find.text('/ 7'), findsOneWidget);
+    expect(row().count % 7, 1, reason: 'a second round');
     expect(find.text(l10n.fortressTasbihRounds(1)), findsOneWidget);
 
     // Write a phrase, count it, and find it in the user's own adhkar.
@@ -340,7 +341,8 @@ void main() {
     await key(tester, LogicalKeyboardKey.escape);
     await tap(tester, l10n.fortressTasbih);
     expect(find.text('ذكري أنا'), findsOneWidget);
-    expect(find.text('1 / 33'), findsOneWidget);
+    expect(find.text('/ 33'), findsOneWidget);
+    expect(row(app.own.rows.keys.single).count, 1);
 
     // A full disk is reported, and the count shows what is stored.
     app.counts.broken = true;

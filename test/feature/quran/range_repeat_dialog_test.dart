@@ -138,7 +138,7 @@ Widget _app({
 }
 
 void main() {
-  testWidgets('renders suggestion in a narrow RTL dialog', (tester) async {
+  testWidgets('fits a narrow RTL dialog', (tester) async {
     tester.view.physicalSize = const Size(360, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -154,12 +154,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('اقتراح'), findsOneWidget);
     expect(find.text('تشغيل المدى'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('restores a saved whole-surah range without suggestion', (
+  testWidgets('restores a saved whole-surah range', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -174,7 +173,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Suggested'), findsNothing);
     expect(find.text('Play range'), findsOneWidget);
     expect(find.text('Select reciter'), findsOneWidget);
     final playButton = find.ancestor(

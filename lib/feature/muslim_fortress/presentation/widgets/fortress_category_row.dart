@@ -1,11 +1,10 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// Shared category row content: title, meta, optional trailing widget.
+/// Shared category row content: title, author, optional trailing widget.
 class FortressCategoryRow extends StatelessWidget {
   /// Creates a category row.
   const new({
@@ -43,16 +42,17 @@ class FortressCategoryRow extends StatelessWidget {
                 maxLines: compact ? 2 : null,
                 overflow: compact ? TextOverflow.ellipsis : null,
               ),
-              const SizedBox(height: 2),
-              Text(
-                '${fortressChapterCaption(category, l10n)} · '
-                '${localizedDigits(l10n, l10n.fortressSupplicationCount(category.supplicationCount))}',
-                style: theme.typography.body.xs.copyWith(
-                  color: colors.mutedForeground,
+              if (fortressChapterAuthor(category, l10n) case final author?) ...[
+                const SizedBox(height: 2),
+                Text(
+                  author,
+                  style: theme.typography.body.xs.copyWith(
+                    color: colors.mutedForeground,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+              ],
             ],
           ),
         ),

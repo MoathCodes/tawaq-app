@@ -155,7 +155,7 @@ class _PrayerCalendarExportMenuState
           title: '${labels.l10n.prayerCalendarTitle} · $title',
           subtitle: '$span · ${widget.subtitle}',
           footer: [
-            labels.hijriSource(ref.read(hijriAdjustmentDaysProvider)),
+            ?labels.hijriAdjustment(ref.read(hijriAdjustmentDaysProvider)),
             if (widget.days.any((day) => day.estimated.isNotEmpty))
               labels.l10n.prayerCalendarEstimatedHint,
           ].join(' '),

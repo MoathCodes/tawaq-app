@@ -470,22 +470,6 @@ class _FocusState extends State<FortressFocusReadingSurface>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: theme.colors.primary.withValues(alpha: .08),
-                      ),
-                      child: Icon(
-                        session.allComplete
-                            ? FLucideIcons.check
-                            : FLucideIcons.bookOpen,
-                        size: 40,
-                        color: theme.colors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
                     Text(
                       session.allComplete
                           ? l10n.fortressCompleted
@@ -496,37 +480,31 @@ class _FocusState extends State<FortressFocusReadingSurface>
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      widget.category.title,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.lg.copyWith(
-                        color: theme.colors.mutedForeground,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: 360,
-                      child: FortressChapterSegments(
-                        targets: session.targets,
-                        remaining: session.remainingCounts,
-                        index: session.index,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      localizedDigits(
-                        l10n,
-                        l10n.fortressChapterProgress(
-                          session.completedItems,
-                          widget.duas.length,
+                    if (!session.allComplete) ...[
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: 360,
+                        child: FortressChapterSegments(
+                          targets: session.targets,
+                          remaining: session.remainingCounts,
+                          index: session.index,
                         ),
                       ),
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.md.copyWith(
-                        color: theme.colors.mutedForeground,
+                      const SizedBox(height: 8),
+                      Text(
+                        localizedDigits(
+                          l10n,
+                          l10n.fortressChapterProgress(
+                            session.completedItems,
+                            widget.duas.length,
+                          ),
+                        ),
+                        textAlign: TextAlign.center,
+                        style: theme.typography.body.md.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 36),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -899,17 +877,6 @@ class _FocusState extends State<FortressFocusReadingSurface>
             ],
           ),
         ),
-        if (constraints.maxHeight >= 680 && constraints.maxWidth >= 700)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              l10n.fortressFocusInputHint,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.xs.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -1102,9 +1069,11 @@ class _Counter extends StatelessWidget {
           Text(
             localizedDigits(
               l10n,
-              '${session.completed} / ${session.targets[session.index]}',
+              // The check mark replaces the large count.
+              session.remaining == 0
+                  ? '${session.completed} / ${session.targets[session.index]}'
+                  : '/ ${session.targets[session.index]}',
             ),
-            textDirection: TextDirection.ltr,
             style: theme.typography.body.xs.copyWith(
               color: theme.colors.mutedForeground,
             ),

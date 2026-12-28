@@ -26,14 +26,12 @@ class SettingsAppearanceTab extends StatelessWidget {
             const ColorThemeSelectorContent(),
             SettingsRow(
               title: l10n.languageLabel,
-              subtitle: l10n.onboardingLanguageStepHint,
               control: const LocaleChoice(),
             ),
           ],
         ),
         SettingsSection(
           title: l10n.typographySectionTitle,
-          subtitle: l10n.typographySectionSubtitle,
           child: const TypographySettingsSection(),
         ),
         const DesktopSettingsSection(),

@@ -22,7 +22,6 @@ import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.da
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/hadith_help.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_inauthentic.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_loading_cards.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_references.dart';
@@ -107,7 +106,7 @@ class HadithResultsColumn extends HookConsumerWidget {
         child: EmptyStatePanel(
           icon: saved ? FLucideIcons.bookmark : FLucideIcons.search,
           title: saved ? l10n.hadithSavedEmptyTitle : l10n.noResults,
-          hint: saved ? l10n.hadithSavedEmptyHint : l10n.hadithSearchEmptyHint,
+          hint: saved ? l10n.hadithSavedEmptyHint : null,
           action: FButton(
             variant: .outline,
             mainAxisSize: MainAxisSize.min,
@@ -333,29 +332,9 @@ class HadithResultsColumn extends HookConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.hadithInauthenticHint,
-            style: context.theme.typography.body.sm.copyWith(
-              color: context.theme.colors.mutedForeground,
-            ),
-          ),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (session.isPaged) const NonSelectable(child: _ResultTools()),
-        if (session.context is SavedCollection &&
-            (ref.watch(hadithFavoritesStoreProvider).value?.isNotEmpty ??
-                false))
-          NonSelectable(
-            child: Text(
-              localizedDigits(
-                l10n,
-                l10n.hadithResultsCount(
-                  ref.watch(hadithFavoritesStoreProvider).value?.length ?? 0,
-                ),
-              ),
-            ),
-          ),
         if (session.searchOutcome.hasError && session.searchPage != null)
           _Retry(
             message: hadithFailureMessage(session.searchOutcome.error, l10n),
@@ -419,36 +398,13 @@ class _ResultTools extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: session.searchPage == null
-                    ? const SizedBox.shrink()
-                    : Semantics(
-                        liveRegion: refreshing,
-                        child: Text(
-                          refreshing
-                              ? l10n.hadithUpdating
-                              : localizedDigits(
-                                  l10n,
-                                  session.searchPage!.isPartial
-                                      ? l10n.hadithResultsOnPage(
-                                          session.searchPage!.length,
-                                        )
-                                      : l10n.hadithResultsCount(
-                                          session.searchPage!.length,
-                                        ),
-                                ),
-                          style: context.theme.typography.body.sm.copyWith(
-                            fontWeight: refreshing ? FontWeight.w600 : null,
-                          ),
-                        ),
-                      ),
-              ),
-              if (inTopic) _TopicFilters(filters: filters, onChange: update),
-              if (inTopic || session.supportsFilters)
+        if (inTopic || session.supportsFilters)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (inTopic) _TopicFilters(filters: filters, onChange: update),
                 PopoverFocus(
                   builder: (focus) => FPopoverMenu(
                     focusNode: focus,
@@ -464,11 +420,10 @@ class _ResultTools extends ConsumerWidget {
                                     : FLucideIcons.arrowDownWideNarrow,
                                 size: 16,
                               ),
-                              title: HadithHelpLabel(
-                                label: degreeOrder
+                              title: Text(
+                                degreeOrder
                                     ? l10n.hadithDegreeOrder
                                     : l10n.hadithDorarOrder,
-                                help: l10n.hadithDegreeOrderHelp,
                               ),
                               onPress: () {
                                 popover.hide();
@@ -488,10 +443,7 @@ class _ResultTools extends ConsumerWidget {
                                   : FLucideIcons.link,
                               size: 16,
                             ),
-                            title: HadithHelpLabel(
-                              label: l10n.hadithSpecialist,
-                              help: l10n.hadithSpecialistHelp,
-                            ),
+                            title: Text(l10n.hadithSpecialist),
                             onPress: () {
                               popover.hide();
                               update(
@@ -525,13 +477,16 @@ class _ResultTools extends ConsumerWidget {
                     ),
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
         SizedBox(
           height: 4,
           child: refreshing
-              ? ExcludeSemantics(
+              ? Semantics(
+                  liveRegion: true,
+                  label: l10n.hadithUpdating,
+                  excludeSemantics: true,
                   child: FProgress(
                     key: const ValueKey('hadith-refresh-progress'),
                     style: .delta(

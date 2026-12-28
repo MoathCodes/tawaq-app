@@ -220,12 +220,6 @@ class _DisplayControls extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
       children: [
-        Text(
-          context.l10n.quranNavigation,
-          style: context.theme.typography.body.md.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
         _LayoutSegment(
           layout: layout,
           showLabels: true,

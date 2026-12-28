@@ -166,12 +166,6 @@ class _OfflineFilesDialog extends HookConsumerWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            description: Text(
-              l10n.quranRecitationOfflineAutoSaveHint,
-              style: theme.typography.body.sm.copyWith(
-                color: colors.mutedForeground,
-              ),
-            ),
             value: autoSave,
             onChange: (value) => ref
                 .read(recitationSettingsProvider.notifier)

@@ -48,7 +48,6 @@ class HijriAdjustmentSettings extends ConsumerWidget {
       children: [
         SettingsRow(
           title: l10n.hijriAdjustmentTitle,
-          subtitle: l10n.hijriAdjustmentSubtitle,
           shrinkControl: true,
           control: NonSelectable(
             child: StepperFrame(
