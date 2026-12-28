@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,6 @@ import 'package:tawaq/core/layout/persisted_horizontal_split_pane.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
@@ -21,7 +19,6 @@ import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_desk_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
-import 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
@@ -537,7 +534,7 @@ class _DeskReader extends ConsumerWidget {
   }
 }
 
-class _Landing extends HookConsumerWidget {
+class _Landing extends ConsumerWidget {
   const _Landing({required this.onFilters});
   final VoidCallback onFilters;
 
@@ -546,13 +543,6 @@ class _Landing extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The recent searches come with the page: a row added later would push
-    // the topics down.
-    final ready = ref.watch(
-      hadithRecentSearchesStoreProvider.select((v) => v.hasValue || v.hasError),
-    );
-    final waited = useRef(!ready).value;
-    if (!ready) return const SizedBox.shrink();
     final theme = context.theme;
     final l10n = context.l10n;
     final controller = ref.read(hadithSessionControllerProvider.notifier);
@@ -562,7 +552,7 @@ class _Landing extends HookConsumerWidget {
               const <SavedHadithEntry>[])
         if (entry.hadith != null) entry,
     ]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
-    final page = ScrollEdgeFade(
+    return ScrollEdgeFade(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(
           top: AppSpacing.xs,
@@ -631,6 +621,5 @@ class _Landing extends HookConsumerWidget {
         ),
       ),
     );
-    return waited ? AnimationEntry(child: page) : page;
   }
 }
