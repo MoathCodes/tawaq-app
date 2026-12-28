@@ -8,6 +8,7 @@ import 'package:tawaq/feature/quran/domain/services/khatmah_schedule.dart';
 import 'package:tawaq/feature/quran/presentation/providers/khatmah_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/page_bookmark_button.dart';
@@ -178,6 +179,21 @@ void main() {
       }, variant: linux);
     }
   }
+
+  test('play starts with the first surah that begins on the open pages', () {
+    final reader = FakeReader()..pagesPerViewport = 2;
+    for (final (page, surah) in [
+      (1, 1), // Al-Fatihah, with Al-Baqarah beside it.
+      (3, 2),
+    ]) {
+      reader.jumpToPage(page);
+      expect(reader.surahToPlay, surah);
+    }
+    reader
+      ..pagesPerViewport = 1
+      ..jumpToPage(2);
+    expect(reader.surahToPlay, 2);
+  });
 
   group('surahs', () {
     testWidgets('the open surah is marked, and choosing one closes the list', (

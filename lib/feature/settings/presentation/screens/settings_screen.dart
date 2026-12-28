@@ -114,7 +114,8 @@ class SettingsScreen extends HookConsumerWidget {
                   child: SingleChildScrollView(
                     padding: const EdgeInsetsDirectional.only(
                       start: AppSpacing.xl,
-                      top: AppSpacing.xl,
+                      // Puts the title on one line with the first heading.
+                      top: AppSpacing.lg,
                       bottom: AppSpacing.xl,
                     ),
                     child: Column(

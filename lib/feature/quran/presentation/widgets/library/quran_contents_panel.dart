@@ -169,14 +169,18 @@ class _TabButton extends StatelessWidget {
             spacing: AppSpacing.xs,
             children: [
               Icon(icon, size: 18, color: color),
-              Text(
-                label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.xs.copyWith(
-                  color: selected ? colors.foreground : colors.mutedForeground,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              // Shrinks a little at large text sizes, so no name is cut off.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: theme.typography.body.xs.copyWith(
+                    color: selected
+                        ? colors.foreground
+                        : colors.mutedForeground,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
                 ),
               ),
             ],
