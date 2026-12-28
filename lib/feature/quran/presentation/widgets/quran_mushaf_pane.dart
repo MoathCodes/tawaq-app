@@ -23,6 +23,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.
 import 'package:tawaq/feature/quran/presentation/widgets/quran_page_turn_controls.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/reader/beside_ayah.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/reader/mushaf_book.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/reader/picture_while_resizing.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/reader/quran_page_slider.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -171,12 +172,13 @@ class QuranMushafPane extends HookConsumerWidget {
                               constraints.maxWidth >= 2 * kMushafPaneMinExtent
                           ? 2
                           : 1;
+                      final zoom = controller.effectiveReadingBoost(
+                        scale: style.scale,
+                      );
                       final book = mushafBookSize(
                         constraints,
                         pages: pages,
-                        zoom: controller.effectiveReadingBoost(
-                          scale: style.scale,
-                        ),
+                        zoom: zoom,
                       );
                       return Center(
                         child: SizedBox(
@@ -187,45 +189,40 @@ class QuranMushafPane extends HookConsumerWidget {
                           child: QuranPageTurnControls(
                             controller: controller,
                             child: Center(
-                              child: AnimatedContainer(
-                                duration: reduceMotion(context)
-                                    ? Duration.zero
-                                    : context.theme.durations.normal,
-                                curve: Curves.easeOutCubic,
-                                width: book.width,
-                                height: book.height,
+                              child: SizedBox.fromSize(
+                                size: book,
                                 child: MushafBook(
                                   pages: pages,
                                   controller: controller,
-                                  child:
-                                      NotificationListener<
-                                        ScrollUpdateNotification
-                                      >(
-                                        onNotification: (_) {
-                                          scrolled.value++;
-                                          return false;
-                                        },
-                                        child: NonSelectable(
-                                          child: MushafReader(
-                                            key: ValueKey(pages),
-                                            controller: controller,
-                                            pagesPerViewport: pages,
-                                            loadingWidget:
-                                                const FCircularProgress.loader(),
-                                            pageLoadingWidget:
-                                                const FCircularProgress.loader(),
-                                            style: style,
-                                            // A leaf turns over. It does not slide
-                                            // across the fold.
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            onAyahTap: onAyahTapped,
-                                            onPageSettled: onPageChanged,
-                                            errorBuilder: (_, _, retry) =>
-                                                mushafLoadError(context, retry),
-                                          ),
+                                  child: PictureWhileResizing(
+                                    contentKey: (pages, zoom),
+                                    child: NotificationListener<ScrollUpdateNotification>(
+                                      onNotification: (_) {
+                                        scrolled.value++;
+                                        return false;
+                                      },
+                                      child: NonSelectable(
+                                        child: MushafReader(
+                                          key: ValueKey(pages),
+                                          controller: controller,
+                                          pagesPerViewport: pages,
+                                          loadingWidget:
+                                              const FCircularProgress.loader(),
+                                          pageLoadingWidget:
+                                              const FCircularProgress.loader(),
+                                          style: style,
+                                          // A leaf turns over. It does not slide
+                                          // across the fold.
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          onAyahTap: onAyahTapped,
+                                          onPageSettled: onPageChanged,
+                                          errorBuilder: (_, _, retry) =>
+                                              mushafLoadError(context, retry),
                                         ),
                                       ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

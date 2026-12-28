@@ -59,14 +59,14 @@ void main() {
         ),
     ];
     expect(chapters, hasLength(greaterThan(130)));
+    expect([
+      for (final chapter in chapters)
+        if (FortressTopic.of(chapter) == null) chapter.title,
+    ], isEmpty);
     expect(
-      [
-        for (final chapter in chapters)
-          if (FortressTopic.of(chapter) == null) chapter.title,
-      ],
-      isEmpty,
+      chapters.map(FortressTopic.of).toSet(),
+      FortressTopic.values.toSet(),
     );
-    expect(chapters.map(FortressTopic.of).toSet(), FortressTopic.values.toSet());
   });
 
   for (final language in ['en', 'ar']) {
@@ -180,10 +180,7 @@ void main() {
           .read(fortressRepositoryProvider)
           .requireValue
           .loadDuas(_chapter);
-      await press(
-        tester,
-        find.text(duas.first.category).last,
-      );
+      await press(tester, find.text(duas.first.category).last);
       await press(tester, find.text(app.l10n.fortressStartReading));
       expect(find.byType(FortressFocusReadingView), findsOneWidget);
       if (finish) {
@@ -205,28 +202,27 @@ void main() {
     });
   }
 
-  testWidgets('a view stays whole while the next one fades in', (tester) async {
+  testWidgets('one view shows at a time, and the home is not built again', (
+    tester,
+  ) async {
     await FortressHarness.pump(tester, client: client);
     final surface = find.byType(FortressFocusReadingSurface);
     final home = find.byType(FortressHome);
+    final built = tester.element(home);
 
-    // The first view leaves like any other.
     await tester.tap(find.byKey(const ValueKey('fortress-now')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(home, findsOneWidget);
+    expect(home, findsNothing);
     expect(surface, findsOneWidget);
     await tester.pumpAndSettle();
-    expect(home, findsNothing);
 
-    // Closing clears the open chapter, but not what is still on screen.
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(home, findsOneWidget);
-    expect(surface, findsOneWidget);
-    await tester.pumpAndSettle();
     expect(surface, findsNothing);
+    expect(tester.element(home), same(built));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('surah banners suit the sky in the light theme', (tester) async {
@@ -317,9 +313,8 @@ void main() {
       ),
     );
     await press(tester, find.byKey(const ValueKey('fortress-now')));
-    FortressFocusReadingSurface reader() => tester.widget(
-      find.byType(FortressFocusReadingSurface),
-    );
+    FortressFocusReadingSurface reader() =>
+        tester.widget(find.byType(FortressFocusReadingSurface));
     expect(reader().progress, isNotNull);
 
     date.value = DateTime.utc(2026, 3, 2);

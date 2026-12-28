@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -9,6 +8,7 @@ import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
@@ -249,16 +249,13 @@ class _SectionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = ScrollEdgeFade(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-        child: PageColumn(width: SettingsScreen._contentWidth, child: child),
+    return AnimationEntry(
+      child: ScrollEdgeFade(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: PageColumn(width: SettingsScreen._contentWidth, child: child),
+        ),
       ),
-    );
-    if (reduceMotion(context)) return body;
-    return body.animate().fadeIn(
-      duration: context.theme.durations.fast,
-      curve: Curves.easeOut,
     );
   }
 }

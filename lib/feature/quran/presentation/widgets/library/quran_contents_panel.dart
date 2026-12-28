@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
@@ -98,21 +99,16 @@ class QuranContentsPanel extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: AnimatedSwitcher(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : context.theme.durations.fast,
-            child: KeyedSubtree(
-              key: ValueKey(tab),
-              child: switch (tab) {
-                QuranContentsTab.surahs => SurahIndex(onOpened: onOpened),
-                QuranContentsTab.bookmarks => BookmarksView(onOpened: onOpened),
-                QuranContentsTab.reflections => NotesBrowser(
-                  onSelected: onReflection,
-                ),
-                QuranContentsTab.khatmah => KhatmahView(onOpened: onOpened),
-              },
-            ),
+          child: AnimationEntry(
+            key: ValueKey(tab),
+            child: switch (tab) {
+              QuranContentsTab.surahs => SurahIndex(onOpened: onOpened),
+              QuranContentsTab.bookmarks => BookmarksView(onOpened: onOpened),
+              QuranContentsTab.reflections => NotesBrowser(
+                onSelected: onReflection,
+              ),
+              QuranContentsTab.khatmah => KhatmahView(onOpened: onOpened),
+            },
           ),
         ),
       ],

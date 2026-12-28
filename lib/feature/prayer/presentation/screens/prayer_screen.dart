@@ -134,7 +134,6 @@ class PrayerScreen extends ConsumerWidget {
                   )
                 else if (gap == null)
                   const AnimationEntry(
-                    animateOnce: true,
                     child: TodayPrayersCard(
                       key: ValueKey('today_prayers_card'),
                     ),
@@ -167,7 +166,6 @@ class PrayerScreen extends ConsumerWidget {
                 if (cards.isNotEmpty)
                   AnimationEntry(
                     delay: const Duration(milliseconds: 140),
-                    animateOnce: true,
                     child: _Cards(children: cards),
                   ),
               ],

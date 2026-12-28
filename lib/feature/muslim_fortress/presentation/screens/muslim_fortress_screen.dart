@@ -1,11 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/page_shell/use_whole_page.dart';
@@ -15,7 +14,6 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortre
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_home.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// Muslim Fortress: every chapter, one chapter, and reading it.
 class MuslimFortressScreen extends HookConsumerWidget {
@@ -49,12 +47,12 @@ class MuslimFortressScreen extends HookConsumerWidget {
       enabled: !reading,
     );
 
-    // The first view is part of the page, which has its own way in.
-    final arrived = useRef(false);
-    final still = !arrived.value || reduceMotion(context);
-    arrived.value = arrived.value || repository.hasValue;
+    // The home has every chapter in it and takes long to build, so it stays
+    // while a chapter or the reading is open.
+    final homeSeen = useRef(false);
+    final loaded = repository.value;
 
-    final Widget view;
+    final Widget? view;
     if (reading && chapterId != null) {
       view = FortressFocusReadingView(
         key: const ValueKey('reading'),
@@ -64,61 +62,41 @@ class MuslimFortressScreen extends HookConsumerWidget {
       );
     } else if (repository.hasError) {
       view = Center(
+        key: const ValueKey('error'),
         child: ErrorStatePanel(
           message: context.l10n.fortressLoadError,
           retryLabel: context.l10n.fortressRetry,
           onRetry: () => reloadFortress(ref),
         ),
       );
-    } else if (repository.value case final loaded?) {
-      view = chapterId == null
-          ? FortressHome(
-              key: const ValueKey('home'),
-              repository: loaded,
-              searchFocus: searchFocus,
-            )
-          : PageKeys(
-              key: ValueKey(chapterId),
-              bindings: {
-                const SingleActivator(LogicalKeyboardKey.escape):
-                    controller.closeChapter,
-              },
-              child: FortressCategoryDetailView(chapterId: chapterId),
-            );
+    } else if (loaded != null && chapterId != null) {
+      view = PageKeys(
+        key: ValueKey(chapterId),
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape):
+              controller.closeChapter,
+        },
+        child: FortressCategoryDetailView(chapterId: chapterId),
+      );
     } else {
-      // Opens in a moment, so nothing flashes by before it.
-      view = const SizedBox.expand(key: ValueKey('loading'));
+      view = null;
+      homeSeen.value = homeSeen.value || loaded != null;
     }
 
-    final durations = context.theme.durations;
-    final fade = reading ? durations.slow : durations.normal;
     return FortressStudyHost(
       chapterId: chapterId,
-      child: AnimatedSwitcher(
-        duration: still ? Duration.zero : fade,
-        // The way out is fixed when a view arrives, also for the first one.
-        reverseDuration: reduceMotion(context) ? Duration.zero : fade,
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: _fade,
-        child: view,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (loaded != null && homeSeen.value)
+            AnimationEntry(
+              key: const ValueKey('home'),
+              shown: view == null,
+              child: FortressHome(repository: loaded, searchFocus: searchFocus),
+            ),
+          if (view != null) AnimationEntry(key: view.key, child: view),
+        ],
       ),
     );
   }
 }
-
-/// Fades a view in and out. One on its way out takes no more presses or keys.
-Widget _fade(Widget child, Animation<double> animation) => FadeTransition(
-  opacity: animation,
-  child: AnimatedBuilder(
-    animation: animation,
-    builder: (_, child) {
-      final leaving = animation.status == AnimationStatus.reverse;
-      return IgnorePointer(
-        ignoring: leaving,
-        child: ExcludeFocus(excluding: leaving, child: child!),
-      );
-    },
-    child: child,
-  ),
-);

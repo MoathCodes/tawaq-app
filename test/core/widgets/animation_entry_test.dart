@@ -28,7 +28,6 @@ void main() {
     tester,
   ) async {
     var opened = 0;
-    var finished = false;
     await tester.pumpWidget(
       MaterialApp(
         home: FTheme(
@@ -38,19 +37,12 @@ void main() {
             touch: false,
             textScale: 1,
           ),
-          child: AnimationEntry(
-            animateOnce: true,
-            onEntranceComplete: () => finished = true,
-            child: _Probe(() => opened++),
-          ),
+          child: AnimationEntry(child: _Probe(() => opened++)),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    await tester.pump(kAnimationEntryEffectDuration);
-    await tester.pump();
 
-    expect(finished, isTrue);
     expect(opened, 1);
   });
 }

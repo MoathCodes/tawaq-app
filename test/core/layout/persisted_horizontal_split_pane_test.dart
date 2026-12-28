@@ -5,6 +5,27 @@ import 'package:tawaq/core/layout/collapsible_horizontal_split_pane.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
+/// Counts how often the content of the side pane starts.
+class _Starts extends StatefulWidget {
+  const new(this.onStart);
+  final VoidCallback onStart;
+
+  @override
+  State<_Starts> createState() => _StartsState();
+}
+
+class _StartsState extends State<_Starts> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onStart();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      const SizedBox.expand(key: ValueKey('side'));
+}
+
 void main() {
   for (final (name, onLeft) in [('left', true), ('right', false)]) {
     testWidgets('a panel on the $name collapses and resizes there', (
@@ -14,6 +35,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final ratios = <double>[];
+      var starts = 0;
       final collapsed = ValueNotifier(false);
       addTearDown(collapsed.dispose);
       await tester.pumpWidget(
@@ -36,7 +58,7 @@ void main() {
                     onSidePanelRatioChanged: ratios.add,
                     expandSemanticLabel: 'expand',
                     collapseSemanticLabel: 'collapse',
-                    sidePane: const SizedBox.expand(key: ValueKey('side')),
+                    sidePane: _Starts(() => starts++),
                     mainPane: const SizedBox.expand(key: ValueKey('main')),
                   ),
             ),
@@ -64,6 +86,12 @@ void main() {
       expect(find.byKey(const ValueKey('side')), findsNothing);
       expect(onLeft ? main().right : main().left, onLeft ? 1200 : 0);
       expect(main().width, greaterThan(1100));
+
+      // Opening slides one pane in. Its content does not start twice.
+      starts = 0;
+      collapsed.value = false;
+      await tester.pumpAndSettle();
+      expect(starts, 1);
     });
   }
 }

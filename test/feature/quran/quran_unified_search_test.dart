@@ -34,6 +34,7 @@ import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
+import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
 import '../../support/edition_library_fake.dart';
@@ -345,6 +346,32 @@ void main() {
     expect(controller.currentPage, 50);
     expect(container.read(quranSelectedAyahIdProvider), isNull);
     expect(find.text('Pages'), findsNothing);
+  }, semanticsEnabled: false);
+  testWidgets('left without a choice, the box shows the open place again', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      const Padding(padding: EdgeInsets.all(20), child: QuranSearchField()),
+    );
+    controller.jumpToPage(3);
+    await tester.pumpAndSettle();
+    final place = find.byKey(const ValueKey('quran-place'));
+    expect(place, findsOneWidget);
+
+    await tester.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'page 50');
+    await tester.pumpAndSettle();
+    expect(place, findsNothing);
+
+    // One press closes the list, the next leaves the box.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('page 50'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('page 50'), findsNothing);
+    expect(place, findsOneWidget);
   }, semanticsEnabled: false);
   test('with two pages the second one says which juz is open', () async {
     emptyPages();

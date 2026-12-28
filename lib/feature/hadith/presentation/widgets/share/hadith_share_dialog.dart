@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
 import 'package:tawaq/core/widgets/share_card_drag_surface.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_share_include.dart';
@@ -192,25 +193,11 @@ class HadithShareDialog extends HookConsumerWidget {
           ),
           if (error) ...[
             const SizedBox(height: AppSpacing.md),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.md,
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.hadithShareDetailsFailed(failedSections.join(' • ')),
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.foreground,
-                      height: 1.6,
-                    ),
-                  ),
-                ),
-                FButton(
-                  variant: .outline,
-                  onPress: retryDetails,
-                  child: Text(l10n.retryAction),
-                ),
-              ],
+            InlineError(
+              message: l10n.hadithShareDetailsFailed(
+                failedSections.join(' • '),
+              ),
+              onRetry: retryDetails,
             ),
           ],
         ],

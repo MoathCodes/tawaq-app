@@ -8,8 +8,6 @@ import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
-import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
@@ -26,9 +24,6 @@ import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
-
-/// Max note cards that play staggered entrance animation.
-const kNotesBrowserStaggerCap = 8;
 
 /// Filters [entries] by [query] against note text, ayah preview, and surah
 /// name.
@@ -89,22 +84,19 @@ class _SurahHeaderItem extends _NotesListItem {
 }
 
 class _NoteCardItem extends _NotesListItem {
-  const new(this.entry, this.staggerIndex);
+  const new(this.entry);
   final QuranNoteEntry entry;
-  final int staggerIndex;
 }
 
 List<_NotesListItem> _buildGroupedItems(List<QuranNoteEntry> entries) {
   final items = <_NotesListItem>[];
   var lastSurah = -1;
-  var stagger = 0;
   for (final entry in entries) {
     if (entry.surahNumber != lastSurah) {
       lastSurah = entry.surahNumber;
       items.add(_SurahHeaderItem(entry.surahNumber));
     }
-    items.add(_NoteCardItem(entry, stagger));
-    stagger++;
+    items.add(_NoteCardItem(entry));
   }
   return items;
 }
@@ -230,25 +222,14 @@ class NotesBrowser extends HookConsumerWidget {
                         ],
                       ),
                     ),
-                    _NoteCardItem(:final entry, :final staggerIndex) => Padding(
+                    _NoteCardItem(:final entry) => Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: staggerIndex < kNotesBrowserStaggerCap
-                          ? AnimationEntry(
-                              key: ValueKey(entry.ayahId),
-                              animateOnce: true,
-                              delay: Duration(milliseconds: staggerIndex * 40),
-                              child: _NoteCard(
-                                onSelected: onSelected,
-                                entry: entry,
-                                surahName: surahNameOf(entry.surahNumber),
-                              ),
-                            )
-                          : _NoteCard(
-                              key: ValueKey(entry.ayahId),
-                              onSelected: onSelected,
-                              entry: entry,
-                              surahName: surahNameOf(entry.surahNumber),
-                            ),
+                      child: _NoteCard(
+                        key: ValueKey(entry.ayahId),
+                        onSelected: onSelected,
+                        entry: entry,
+                        surahName: surahNameOf(entry.surahNumber),
+                      ),
                     ),
                   };
                 },
@@ -274,16 +255,7 @@ class NotesBrowser extends HookConsumerWidget {
                   },
                 ),
               ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: reduceMotion(context)
-                    ? Duration.zero
-                    : theme.durations.fast,
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                child: body,
-              ),
-            ),
+            Expanded(child: body),
           ],
         );
       },
