@@ -141,6 +141,7 @@ void main() {
     WidgetTester tester, {
     required double width,
     bool disableAnimations = false,
+    VoidCallback? onStudy,
     _TestQuranSelectedAyahId? selectedState,
   }) async {
     final controller = MushafReaderController.withRepository(
@@ -171,22 +172,15 @@ void main() {
                 body: SizedBox(
                   width: width,
                   height: 520,
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                  child: Column(
                     children: [
-                      Expanded(
+                      const Expanded(
                         child: ColoredBox(
                           color: Color(0xfff4f0e8),
                           child: Center(child: Text('page metadata')),
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: AyahSelectionActionsBar(),
-                        ),
-                      ),
+                      AyahActionsCard(ayah: ayah, onStudy: onStudy),
                     ],
                   ),
                 ),
@@ -217,7 +211,7 @@ void main() {
         width: 600,
         disableAnimations: true,
       );
-      final bar = find.byType(AyahSelectionActionsBar);
+      final bar = find.byType(AyahActionsCard);
       expect(
         find.descendant(of: bar, matching: find.byType(Animate)),
         findsNothing,
@@ -232,47 +226,31 @@ void main() {
     },
   );
 
-  testWidgets('reader composition keeps actions named and wraps when narrow', (
+  testWidgets('one row holds every action, down to a narrow window', (
     tester,
   ) async {
-    final controller = await pumpReaderComposition(tester, width: 320);
-    for (final label in ['Play', 'Share', 'Copy', 'Dismiss ayah selection']) {
-      expect(find.bySemanticsLabel(label), findsOneWidget);
+    for (final width in [320.0, 760.0]) {
+      final controller = await pumpReaderComposition(
+        tester,
+        width: width,
+        onStudy: () {},
+      );
+      final card = tester.getRect(find.byKey(const ValueKey('ayah-actions')));
+      expect(card.width, lessThanOrEqualTo(width));
+      expect(card.height, lessThan(56));
+      for (final label in [
+        'Play',
+        'Study mode',
+        'Copy',
+        'Share',
+        'Dismiss ayah selection',
+      ]) {
+        final action = tester.getRect(find.bySemanticsLabel(label));
+        expect(card.contains(action.center), isTrue, reason: label);
+      }
+      expect(tester.takeException(), isNull);
+      controller.dispose();
     }
-    expect(find.byType(Wrap), findsWidgets);
-    expect(
-      tester.getTopLeft(find.text('page metadata')).dy,
-      lessThan(tester.getTopLeft(find.bySemanticsLabel('Copy')).dy),
-    );
-    final surfaceRect = tester.getRect(
-      find.byKey(const ValueKey('ayah-selection-actions-surface')),
-    );
-    expect(surfaceRect.width, lessThanOrEqualTo(320));
-    expect(surfaceRect.height, lessThan(220));
-    expect(tester.takeException(), isNull);
-    controller.dispose();
-  });
-
-  testWidgets('wide reader composition keeps labels and play chevron visible', (
-    tester,
-  ) async {
-    final controller = await pumpReaderComposition(tester, width: 760);
-    expect(find.text('Play'), findsOneWidget);
-    expect(find.text('Share'), findsOneWidget);
-    expect(find.text('Copy'), findsOneWidget);
-    expect(find.byIcon(FLucideIcons.chevronDown), findsOneWidget);
-    final surfaceRect = tester.getRect(
-      find.byKey(const ValueKey('ayah-selection-actions-surface')),
-    );
-    final playRect = tester.getRect(find.bySemanticsLabel('Play'));
-    final shareRect = tester.getRect(find.bySemanticsLabel('Share'));
-    final copyRect = tester.getRect(find.bySemanticsLabel('Copy'));
-    expect(playRect.top, closeTo(shareRect.top, 1));
-    expect(shareRect.top, closeTo(copyRect.top, 1));
-    expect(surfaceRect.width, lessThanOrEqualTo(520));
-    expect(surfaceRect.height, lessThan(150));
-    expect(tester.takeException(), isNull);
-    controller.dispose();
   });
 
   testWidgets('labeled actions activate through semantic tap', (tester) async {
@@ -330,6 +308,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Play this ayah'), findsOneWidget);
+    // The tooltip of the focused button waits half a second to show.
+    await tester.pump(const Duration(milliseconds: 500));
     controller.dispose();
   });
 
@@ -350,6 +330,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Copied'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
     controller.dispose();
   });
 }

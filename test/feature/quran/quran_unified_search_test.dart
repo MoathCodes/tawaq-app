@@ -8,7 +8,6 @@ import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/tafsir_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
-import 'package:tawaq/core/layout/collapsible_horizontal_split_pane.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -21,6 +20,7 @@ import 'package:tawaq/feature/quran/presentation/providers/edition_library_provi
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/tafsir_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
@@ -28,7 +28,9 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/study_mode_layout.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/study/study_panel.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/quran_contents_panel.dart';
+import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -414,7 +416,8 @@ void main() {
     },
     semanticsEnabled: false,
   );
-  for (final (page, lands) in [(293, 293), (null, 42)]) {
+  // Two pages are open, and the one on the right gives the place its number.
+  for (final (page, lands) in [(293, 293), (null, 41)]) {
     testWidgets(
       'with a paused recitation on page 42, page $page opens on $lands',
       (tester) async {
@@ -673,31 +676,24 @@ void main() {
     variant: TargetPlatformVariant({TargetPlatform.linux}),
   );
   testWidgets(
-    'mode tabs update inside the open popover',
+    'one or two pages can be chosen while the popover stays open',
     (tester) async {
       final container = await mount(tester, const QuranHeaderWidget());
-      final buttons = tester.widgetList<FButton>(find.byType(FButton)).toList();
-      buttons.last.onPress!();
+      final settings = container.listen(quranScreenSettingsProvider, (_, _) {});
+      QuranPageSpread spread() => settings.read().value!.spread;
       await tester.pumpAndSettle();
-      final before = tester.widget<FTabs>(find.byType(FTabs));
-      expect(before.control, isA<FTabControl>());
-      // Drive the rendered tab, keeping the popover open throughout.
-      await tester.tap(find.text('Double page'));
+      expect(spread(), QuranPageSpread.two);
+      await tester.tap(find.byIcon(FLucideIcons.aLargeSmall));
       await tester.pumpAndSettle();
-      expect(
-        container.read(quranScreenSettingsProvider).value!.layout,
-        QuranReadingLayout.doublePage,
-      );
-      final tabs = tester.widget<FTabs>(find.byType(FTabs));
-      expect(
-        tabs.control
-            .toDiagnosticsNode()
-            .getProperties()
-            .singleWhere((p) => p.name == 'index')
-            .value,
-        0,
-      );
-      expect(find.byType(FTabs), findsOneWidget);
+      await tester.tap(find.text('One page'));
+      await tester.pumpAndSettle();
+      expect(spread(), QuranPageSpread.one);
+      await tester.tap(find.text('Two pages'));
+      await tester.pumpAndSettle();
+      expect(spread(), QuranPageSpread.two);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('One page'), findsNothing);
     },
     semanticsEnabled: false,
     variant: TargetPlatformVariant({TargetPlatform.linux}),
@@ -770,45 +766,232 @@ void main() {
     variant: TargetPlatformVariant({TargetPlatform.linux}),
   );
 
-  testWidgets(
-    'Study follows selection and its edge control selects the page start',
-    (tester) async {
+  group('the open book', () {
+    final linux = TargetPlatformVariant({TargetPlatform.linux});
+    const wide = Size(1500, 900);
+    const narrow = Size(760, 700);
+
+    Future<ProviderContainer> open(WidgetTester tester, Size size) async {
       tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      tester.view.physicalSize = const Size(1500, 900);
-      addTearDown(tester.view.resetPhysicalSize);
-      final container = await mount(
-        tester,
-        const StudyModeLayout(mushaf: Text('Reader')),
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      when(repository.getSurahsSync).thenReturn([surah]);
+      when(() => repository.getSurahSync(any())).thenReturn(surah);
+      when(() => repository.peekCachedPage(any())).thenReturn(null);
+      when(() => repository.getPage(any())).thenAnswer(
+        (call) async => QuranPage(
+          pageNumber: call.positionalArguments.single as int,
+          glyphText: 'first\nsecond\n',
+          surahs: [
+            SurahBlock(
+              surahNumber: 2,
+              glyph: '',
+              start: 0,
+              end: 13,
+              hasBasmalah: false,
+              ayahs: [AyahFragment(ayahId: 262, start: 0, end: 13)],
+            ),
+          ],
+          juzNumber: 1,
+        ),
       );
-      controller.jumpToPage(43);
-      CollapsibleHorizontalSplitPane split() =>
-          tester.widget(find.byType(CollapsibleHorizontalSplitPane));
-      expect(split().collapsed, isTrue);
-      expect(
-        find.text('Select an ayah in the Mushaf.'),
-        findsNothing,
-      );
-      split().onCollapsedChanged(false);
+      final container = await mount(tester, const QuranScreen(page: 41));
+      container
+          .read(quranScreenSettingsProvider.notifier)
+          .setSidePanelCollapsed(collapsed: true);
       await tester.pumpAndSettle();
-      expect(container.read(quranSelectedAyahIdProvider), 262);
-      expect(controller.selectedAyahId, 262);
-      expect(controller.currentPage, 43);
-      expect(split().collapsed, isFalse);
-      container.read(quranSelectedAyahIdProvider.notifier).select(null);
+      return container;
+    }
+
+    Future<void> press(
+      WidgetTester tester,
+      LogicalKeyboardKey key, {
+      bool control = false,
+      bool shift = false,
+    }) async {
+      if (control) {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      }
+      if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(key);
+      if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      if (control) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
-      expect(split().collapsed, isTrue);
-      container.read(quranSelectedAyahIdProvider.notifier).select(262);
-      await tester.pumpAndSettle();
-      expect(split().collapsed, isFalse);
-      split().onCollapsedChanged(true);
-      await tester.pumpAndSettle();
-      expect(split().collapsed, isTrue);
-      expect(container.read(quranSelectedAyahIdProvider), 262);
-    },
-    semanticsEnabled: false,
-    variant: TargetPlatformVariant({TargetPlatform.linux}),
-  );
+    }
+
+    testWidgets(
+      'the actions float by the chosen ayah without resizing the book',
+      (tester) async {
+        final container = await open(tester, wide);
+        final actions = find.byKey(const ValueKey('ayah-actions'));
+        final before = tester.getSize(find.byType(MushafReader));
+        expect(actions, findsNothing);
+        container.read(quranSelectedAyahIdProvider.notifier).select(262);
+        await tester.pumpAndSettle();
+        expect(actions, findsOneWidget);
+        expect(tester.getSize(find.byType(MushafReader)), before);
+        await press(tester, LogicalKeyboardKey.escape);
+        expect(actions, findsNothing);
+        expect(container.read(quranSelectedAyahIdProvider), isNull);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'Study opens on the page start and closes without losing the ayah',
+      (tester) async {
+        final container = await open(tester, wide);
+        expect(find.byType(StudyPanel), findsNothing);
+        final study = find.byIcon(FLucideIcons.bookOpenText).first;
+        await tester.tap(study);
+        await tester.pumpAndSettle();
+        expect(container.read(quranSelectedAyahIdProvider), 262);
+        expect(find.byType(StudyPanel), findsOneWidget);
+        expect(controller.currentPage, 41);
+        await tester.tap(study);
+        await tester.pumpAndSettle();
+        expect(find.byType(StudyPanel).hitTestable(), findsNothing);
+        expect(container.read(quranSelectedAyahIdProvider), 262);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'the contents open beside the book, by button and by keys',
+      (tester) async {
+        final container = await open(tester, wide);
+        final button = find.byIcon(FLucideIcons.tableOfContents);
+        final panel = find.byType(QuranContentsPanel).hitTestable();
+        container.read(quranContentsProvider.notifier).setOpen(open: false);
+        await tester.pumpAndSettle();
+        expect(panel, findsNothing);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(find.byType(Dialog), findsNothing);
+        expect(panel, findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(panel, findsNothing);
+        await press(
+          tester,
+          LogicalKeyboardKey.keyB,
+          control: true,
+          shift: true,
+        );
+        expect(panel, findsOneWidget);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'a narrow window shows the contents over the book',
+      (tester) async {
+        await open(tester, narrow);
+        final button = find.byIcon(FLucideIcons.tableOfContents);
+        final panel = find.byType(QuranContentsPanel);
+        expect(panel, findsNothing);
+        for (final close in [
+          () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+          () => tester.tapAt(const Offset(4, 4)),
+          () => tester.tap(find.byIcon(FLucideIcons.x).last),
+        ]) {
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+          expect(panel, findsOneWidget);
+          await close();
+          await tester.pumpAndSettle();
+          expect(panel, findsNothing);
+        }
+        expect(tester.takeException(), isNull);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'focus mode leaves only the book, and every way out works',
+      (tester) async {
+        final container = await open(tester, wide);
+        final enter = find.byKey(const ValueKey('quran-focus-mode'));
+        final leave = find.byKey(const ValueKey('quran-focus-mode-leave'));
+        for (final (goIn, goOut) in [
+          (() => tester.tap(enter), () => tester.tap(leave)),
+          (
+            () => tester.sendKeyEvent(LogicalKeyboardKey.keyF),
+            () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+          ),
+          (
+            () => tester.sendKeyEvent(LogicalKeyboardKey.keyF),
+            () => tester.sendKeyEvent(LogicalKeyboardKey.keyF),
+          ),
+        ]) {
+          await goIn();
+          await tester.pumpAndSettle();
+          expect(container.read(focusModeProvider), isTrue);
+          expect(find.byType(QuranHeaderWidget), findsNothing);
+          expect(find.byType(MushafReader), findsOneWidget);
+          await goOut();
+          await tester.pumpAndSettle();
+          expect(container.read(focusModeProvider), isFalse);
+          expect(find.byType(QuranHeaderWidget), findsOneWidget);
+        }
+        expect(controller.currentPage, 41);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'the arrow keys move the page slider while it has the focus',
+      (tester) async {
+        await open(tester, wide);
+        final slider = find.byKey(const ValueKey('quran-page-slider'));
+        for (
+          var i = 0;
+          i < 40 &&
+              FocusManager.instance.primaryFocus?.context
+                      ?.findAncestorWidgetOfExactType<FSlider>() ==
+                  null;
+          i++
+        ) {
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+        expect(slider, findsOneWidget);
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+        // A twentieth of the Mushaf, where a page turn is two pages.
+        expect(controller.currentPage, closeTo(71, 2));
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        expect(controller.currentPage, closeTo(41, 2));
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
+      'the page slider opens the page it is let go on',
+      (tester) async {
+        await open(tester, wide);
+        final slider = tester.getRect(
+          find.byKey(const ValueKey('quran-page-slider')),
+        );
+        // The Mushaf starts on the right, so the left end is its last page.
+        final thumb = slider.centerRight - const Offset(48, 0);
+        final drag = await tester.startGesture(thumb);
+        await drag.moveBy(const Offset(-40, 0));
+        await drag.moveBy(Offset(-slider.width, 0));
+        await tester.pump();
+        expect(controller.currentPage, 41);
+        await drag.up();
+        await tester.pumpAndSettle();
+        expect(controller.currentPage, greaterThan(600));
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+  });
 }
 
 class _ReducedCommentary extends StatelessWidget {

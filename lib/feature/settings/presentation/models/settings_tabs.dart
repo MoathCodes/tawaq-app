@@ -19,7 +19,8 @@ enum SettingsTabId {
   prayerTimes('prayer-times'),
   location('location'),
   keyboardShortcuts('keyboard-shortcuts'),
-  backup('backup');
+  backup('backup'),
+  about('about');
 
   new(this.wireValue);
 
@@ -36,12 +37,6 @@ const kSettingsLocationTabKey = 'location';
 /// Persisted/query key for the prayer times settings tab.
 const kSettingsPrayerTimesTabKey = 'prayer-times';
 
-/// Whether a Material tab controller has fully settled after a tap or swipe.
-bool settingsTabIsSettled({
-  required bool indexIsChanging,
-  required double offset,
-}) => !indexIsChanging && offset.abs() <= 0.000001;
-
 /// Parses current wire values and legacy ARB-derived persistence keys.
 SettingsTabId? settingsTabIdFromWire(String? value) => switch (value) {
   'appearance' => SettingsTabId.appearance,
@@ -50,6 +45,7 @@ SettingsTabId? settingsTabIdFromWire(String? value) => switch (value) {
   'keyboard-shortcuts' ||
   'keyboardShortcutsTabTitle' => SettingsTabId.keyboardShortcuts,
   'backup' => SettingsTabId.backup,
+  'about' => SettingsTabId.about,
   _ => null,
 };
 
@@ -120,6 +116,13 @@ const kSettingsTabs = <SettingsTab>[
     visible: _keyboardShortcutsVisible,
     builder: _keyboardShortcutsBody,
   ),
+  SettingsTab(
+    id: SettingsTabId.about,
+    icon: FLucideIcons.info,
+    label: _aboutLabel,
+    visible: _alwaysVisible,
+    builder: _aboutBody,
+  ),
 ];
 
 bool _alwaysVisible({required bool showKeyboardShortcuts}) => true;
@@ -137,6 +140,8 @@ String _keyboardShortcutsLabel(AppLocalizations l10n) =>
     l10n.keyboardShortcutsTabTitle;
 
 String _backupLabel(AppLocalizations l10n) => l10n.backupTabTitle;
+
+String _aboutLabel(AppLocalizations l10n) => l10n.about;
 
 Widget _appearanceBody(AppLocalizations l10n) => const SettingsAppearanceTab();
 
@@ -157,6 +162,9 @@ Widget _keyboardShortcutsBody(AppLocalizations l10n) =>
     const KeyboardShortcutsSection();
 
 Widget _backupBody(AppLocalizations l10n) => const SettingsBackupTab();
+
+/// The About feature owns this body, so the app hands it to the screen.
+Widget _aboutBody(AppLocalizations l10n) => const SizedBox.shrink();
 
 /// Resolves a persisted tab key, defaulting to appearance.
 SettingsTab tabForKey(String? key) {

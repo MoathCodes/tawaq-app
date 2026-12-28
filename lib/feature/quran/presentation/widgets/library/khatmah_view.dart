@@ -133,7 +133,7 @@ class _ActiveKhatmah extends ConsumerWidget {
                   prefix: const Icon(FLucideIcons.undo2, size: 16),
                   onPress: () =>
                       unawaited(_change(context, store.undoLastMark)),
-                  child: Text(l10n.khatmahUndoMark),
+                  child: Flexible(child: Text(l10n.khatmahUndoMark)),
                 ),
               ),
           ],
@@ -178,14 +178,14 @@ class _ActiveKhatmah extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               prefix: const Icon(FLucideIcons.rotateCcw, size: 16),
               onPress: () => unawaited(_restart(context, ref)),
-              child: Text(l10n.khatmahRestart),
+              child: Flexible(child: Text(l10n.khatmahRestart)),
             ),
             FButton(
               variant: .outline,
               mainAxisSize: MainAxisSize.min,
               prefix: const Icon(FLucideIcons.trash2, size: 16),
               onPress: () => unawaited(_delete(context, ref)),
-              child: Text(l10n.khatmahDelete),
+              child: Flexible(child: Text(l10n.khatmahDelete)),
             ),
           ],
         ),
@@ -322,8 +322,12 @@ class _PortionCard extends ConsumerWidget {
               onPress: () => unawaited(
                 _change(context, () => store.markThrough(pages.to)),
               ),
-              child: Text(
-                portion != null ? l10n.khatmahMarkToday : l10n.khatmahMarkNext,
+              child: Flexible(
+                child: Text(
+                  portion != null
+                      ? l10n.khatmahMarkToday
+                      : l10n.khatmahMarkNext,
+                ),
               ),
             ),
             FButton(
@@ -334,7 +338,7 @@ class _PortionCard extends ConsumerWidget {
                 controller.jumpToPage(pages.from);
                 onOpened();
               },
-              child: Text(l10n.khatmahOpenPage(pages.from)),
+              child: Flexible(child: Text(l10n.khatmahOpenPage(pages.from))),
             ),
             if (offersPageOnScreen)
               FButton(
@@ -343,7 +347,9 @@ class _PortionCard extends ConsumerWidget {
                 onPress: () => unawaited(
                   _change(context, () => store.markThrough(onScreen)),
                 ),
-                child: Text(l10n.khatmahMarkThroughPage(onScreen)),
+                child: Flexible(
+                  child: Text(l10n.khatmahMarkThroughPage(onScreen)),
+                ),
               ),
           ],
         ),
@@ -389,7 +395,7 @@ class _FinishCard extends ConsumerWidget {
         FButton(
           mainAxisSize: MainAxisSize.min,
           onPress: () => unawaited(finish()),
-          child: Text(l10n.khatmahFinish),
+          child: Flexible(child: Text(l10n.khatmahFinish)),
         ),
       ],
     );

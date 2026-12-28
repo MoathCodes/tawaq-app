@@ -297,10 +297,13 @@ class TranslationAccordionSection extends ConsumerWidget {
 /// QuranEnc allows republishing only with all three.
 class TranslationCredit extends ConsumerWidget {
   /// Creates the credit line of [source].
-  const new(this.source, {super.key});
+  const new(this.source, {this.style, super.key});
 
   /// The translation shown above.
   final QuranEdition source;
+
+  /// Text style where the panel's own does not fit the background.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -308,9 +311,11 @@ class TranslationCredit extends ConsumerWidget {
     final version = source.publisher == .quranEnc
         ? ref.watch(editionVersionProvider(source)).value
         : null;
-    final style = context.theme.typography.body.xs.copyWith(
-      color: context.theme.colors.mutedForeground,
-    );
+    final style =
+        this.style ??
+        context.theme.typography.body.xs.copyWith(
+          color: context.theme.colors.mutedForeground,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,

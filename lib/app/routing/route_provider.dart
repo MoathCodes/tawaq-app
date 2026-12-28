@@ -4,7 +4,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -16,8 +15,8 @@ import 'package:tawaq/app/today/today_adhkar_card.dart';
 import 'package:tawaq/app/today/today_quran_card.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
-import 'package:tawaq/feature/about/presentation/about_dialog.dart';
-import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
+import 'package:tawaq/feature/about/data/about_info.dart';
+import 'package:tawaq/feature/about/presentation/widgets/about_view.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
@@ -75,7 +74,6 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
       routes: [TypedGoRoute<TasbihRoute>(path: 'tasbih')],
     ),
     TypedGoRoute<SettingsRoute>(path: '/settings'),
-    TypedGoRoute<AboutRoute>(path: '/about'),
   ],
 )
 class AppShellRoute extends ShellRouteData {
@@ -157,9 +155,9 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
           const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
               .push<void>(context),
       onOpenCalendar: () => const PrayerCalendarRoute().go(context),
-      onOpenLog: (day) => PrayerLogRoute(
-        day: day == null ? null : calendarDayKeyFromDate(day),
-      ).go(context),
+      onOpenLog: (day) =>
+          PrayerLogRoute(day: day == null ? null : calendarDayKeyFromDate(day))
+              .go(context),
       companions: const [TodayQuranCard(), TodayAdhkarCard()],
     );
   }
@@ -403,33 +401,8 @@ class SettingsRoute extends AppNavigationRoute with $SettingsRoute {
     return SettingsScreen(
       tabKey: tab,
       onTabChanged: (nextTab) => SettingsRoute(tab: nextTab).replace(context),
+      about: const AboutView(content: aboutContent),
     );
-  }
-}
-
-/// Route for the about screen.
-@immutable
-class AboutRoute extends AppNavigationRoute with $AboutRoute {
-  /// Creates the about route.
-  const new();
-
-  @override
-  /// The about route icon.
-  IconData get icon => FLucideIcons.info;
-
-  @override
-  /// Returns the localized about label.
-  String localizedLabel(AppLocalizations? localization) =>
-      _labelLocalization(localization?.about, 'عن التطبيق');
-
-  @override
-  /// Opens the about dialog instead of navigating to a route.
-  void activate(BuildContext context) => unawaited(showAboutAppDialog(context));
-
-  @override
-  /// Builds the about screen (fallback for direct `/about` navigation).
-  Widget build(BuildContext context, GoRouterState state) {
-    return const AboutScreen();
   }
 }
 
@@ -488,9 +461,6 @@ const kMainRoutes = <AppNavigationRoute>[
   HadithRoute(),
   MuslimFortressRoute(),
 ];
-
-/// Secondary shell destinations (settings, about).
-const kSecondaryRoutes = <AppNavigationRoute>[SettingsRoute(), AboutRoute()];
 
 /// Returns the localized label if available,
 ///  otherwise returns the initial label.

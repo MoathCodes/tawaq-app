@@ -44,9 +44,9 @@ class QuranScreenSettingsNotifier extends _$QuranScreenSettingsNotifier {
     'Last Quran page',
   );
 
-  /// Sets the reading layout.
-  void setLayout(QuranReadingLayout layout) =>
-      _commit((s) => s.copyWith(layout: layout), 'Layout');
+  /// Sets how many facing pages are shown.
+  void setSpread(QuranPageSpread spread) =>
+      _commit((s) => s.copyWith(spread: spread), 'Page spread');
 
   /// Sets continuous mushaf zoom, clamped to `[kMushafZoomMin, kMushafZoomMax]`.
   void setMushafZoom(double zoom) => _commit((s) {

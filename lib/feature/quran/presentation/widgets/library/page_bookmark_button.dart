@@ -9,39 +9,14 @@ import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_dialog.dart';
-import 'package:tawaq/theme/theme.dart';
 
-/// Header buttons: bookmark the page, and open bookmarks and khatmah.
+/// Bookmarks the page on screen.
 ///
-/// The page button also marks a page that holds bookmarked ayat. The Mushaf
+/// The button also marks a page that holds bookmarked ayat. The Mushaf
 /// renderer highlights one selected ayah and has no way to mark several.
-class QuranLibraryHeaderActions extends StatelessWidget {
-  /// Creates the header buttons.
+class PageBookmarkButton extends ConsumerWidget {
+  /// Creates the button.
   const new({super.key});
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: AppSpacing.sm,
-    children: [
-      const _PageBookmarkButton(),
-      AppTooltip(
-        tipBuilder: (context, _) =>
-            Text(context.l10n.quranBookmarkLibraryTitle),
-        child: FButton.icon(
-          variant: .ghost,
-          semanticsLabel: context.l10n.quranBookmarkLibraryTitle,
-          onPress: () => unawaited(showQuranLibrary(context)),
-          child: const Icon(FLucideIcons.libraryBig, size: 18),
-        ),
-      ),
-    ],
-  );
-}
-
-class _PageBookmarkButton extends ConsumerWidget {
-  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,10 +34,7 @@ class _PageBookmarkButton extends ConsumerWidget {
         final onPage =
             bookmarks[QuranBookmark.keyFor(QuranBookmarkKind.page, page)];
         final ayat = [
-          for (final id in {
-            ...?first?.ayahIds,
-            ...?second?.ayahIds,
-          })
+          for (final id in {...?first?.ayahIds, ...?second?.ayahIds})
             ?bookmarks[QuranBookmark.keyFor(QuranBookmarkKind.ayah, id)],
         ];
         final action = onPage == null

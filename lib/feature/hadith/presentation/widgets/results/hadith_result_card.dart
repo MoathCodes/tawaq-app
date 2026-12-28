@@ -288,19 +288,20 @@ class _HadithResultCardBody extends HookWidget {
                               maxLines: effectiveMaxLines,
                               overflow: TextOverflow.ellipsis,
                               textDirection: TextDirection.rtl,
-                              style: theme.typography.body.lg.copyWith(
+                              style: theme.typography.body.xl.copyWith(
                                 height: 1.9,
                               ),
                             ),
                           ),
                         ),
-                        HadithDecorExcludeSemantics(
-                          child: HadithRulingList(hadith, fitContent: true),
-                        ),
                         ExcludeSemantics(
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final fields = [
+                          child: Wrap(
+                            spacing: AppSpacing.lg,
+                            runSpacing: AppSpacing.sm,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              HadithRulingList(hadith, fitContent: true),
+                              for (final (label, value) in [
                                 (l10n.hadithNarrator, hadith.rawi),
                                 (l10n.hadithMuhaddith, hadith.mohdith),
                                 (
@@ -310,39 +311,13 @@ class _HadithResultCardBody extends HookWidget {
                                     hadith.numberOrPage,
                                   ),
                                 ),
-                              ];
-                              return HadithAttributionLayout(
-                                compact: [
-                                  for (final field in fields)
-                                    HadithMetaField(
-                                      label: field.$1,
-                                      value: field.$2,
-                                      layout: HadithMetaFieldLayout.inline,
-                                    ),
-                                ],
-                                wide: [
-                                  for (final field in fields)
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      spacing: 4,
-                                      children: [
-                                        Text(
-                                          field.$1,
-                                          style: theme.typography.body.sm
-                                              .copyWith(
-                                                color: colors.mutedForeground,
-                                              ),
-                                        ),
-                                        Text(
-                                          field.$2,
-                                          style: theme.typography.body.sm,
-                                        ),
-                                      ],
-                                    ),
-                                ],
-                              );
-                            },
+                              ])
+                                HadithMetaField(
+                                  label: label,
+                                  value: value,
+                                  layout: HadithMetaFieldLayout.inline,
+                                ),
+                            ],
                           ),
                         ),
                       ],

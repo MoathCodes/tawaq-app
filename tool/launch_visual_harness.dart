@@ -42,16 +42,14 @@ import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_sharh_text.dart';
-import 'package:tawaq/core/layout/lazy_tab_content.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_alert_picker.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_status_chips.dart';
-import 'package:tawaq/feature/about/presentation/about_dialog.dart';
-import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
 import 'package:tawaq/feature/about/presentation/widgets/about_view.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -83,6 +81,8 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/quran_contents_panel.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_panel.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/notes_section.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/offline_files_dialog.dart';
@@ -123,6 +123,14 @@ class _DeskReviewSession extends HadithSessionController {
   }
 
   void endLoadingPreview(HadithSessionState previous) => state = previous;
+}
+
+/// Opens the reflections as a narrow window does, at any width.
+void _showReflections(BuildContext context, ProviderContainer container) {
+  container
+      .read(quranContentsProvider.notifier)
+      .show(QuranContentsTab.reflections);
+  unawaited(showQuranContents(context));
 }
 
 Future<void> main() async {
@@ -395,7 +403,7 @@ Future<void> captureMain() async {
       _captureKey.currentContext!.visitChildElements(visit);
       if (header == null)
         throw StateError('Quran header not mounted after reopen');
-      (header!.widget as QuranHeaderWidget).onNotes!();
+      _showReflections(header!, container);
       await Future<void>.delayed(const Duration(milliseconds: 900));
       await WidgetsBinding.instance.endOfFrame;
       final boundary =
@@ -508,7 +516,6 @@ Future<void> captureMain() async {
       'hadith',
       'muslim_fortress',
       'settings',
-      'about',
     ];
     for (var cycle = -3; cycle < 20; cycle++) {
       events.writeln(
@@ -656,7 +663,6 @@ Future<void> captureMain() async {
                 'hadith',
                 'muslim_fortress',
                 'settings',
-                'about',
               ].where(
                 (route) =>
                     Platform.environment['LAUNCH_ROUTE_FILTER'] == null ||
@@ -956,17 +962,14 @@ Future<void> captureMain() async {
                 await Future<void>.delayed(const Duration(milliseconds: 350));
               }
               if (route == 'settings') {
-                final tab =
-                    mountedWhere((widget) => widget is TabBar).single.widget
-                        as TabBar;
-                final controller = tab.controller!;
                 final tabs = visibleTabs();
                 for (var index = 0; index < tabs.length; index++) {
-                  controller.animateTo(index);
+                  router.go('/settings?tab=${tabs[index].key}');
                   await Future<void>.delayed(const Duration(milliseconds: 900));
                   final activePanel = mountedWhere(
                     (widget) =>
-                        widget is LazyPanelContent && widget.index == index,
+                        widget.key ==
+                        ValueKey('settings-tab-${tabs[index].key}'),
                   ).single;
                   if (tabs[index].key == 'prayer-times') {
                     final custom = mountedWhere(
@@ -1040,7 +1043,7 @@ Future<void> captureMain() async {
                       'settings-${tabs[index].key}',
                     );
                 }
-                controller.animateTo(0);
+                router.go('/settings?tab=${tabs.first.key}');
                 await Future<void>.delayed(const Duration(milliseconds: 350));
               }
               if (route == 'hadith') {
@@ -1147,7 +1150,7 @@ Future<void> captureMain() async {
               Navigator.of(headerElement!, rootNavigator: true).pop();
               await Future<void>.delayed(const Duration(milliseconds: 350));
               scenario = '$name-notes-empty';
-              header.onNotes!();
+              _showReflections(headerElement!, container);
               await captureState('notes-empty');
               Navigator.of(headerElement!, rootNavigator: true).pop();
               await container.read(quranNotesStoreProvider.future);
@@ -1158,7 +1161,7 @@ Future<void> captureMain() async {
                   .read(quranNotesStoreProvider.notifier)
                   .flushAyah(1);
               scenario = '$name-notes-saved';
-              header.onNotes!();
+              _showReflections(headerElement!, container);
               await captureState('notes-saved');
               if (const bool.fromEnvironment('LAST_SCENARIOS')) {
                 final label = lookupAppLocalizations(Locale(language))
@@ -1256,16 +1259,6 @@ Future<void> captureMain() async {
                 await Future<void>.delayed(const Duration(milliseconds: 350));
               }
 
-              if (route == 'about') {
-                final context = mountedSurface(
-                  (widget) => widget is AboutScreen,
-                );
-                await inspectLocalDialog(
-                  context,
-                  'about-dialog',
-                  () => showAboutAppDialog(context),
-                );
-              }
               if (route == 'muslim_fortress') {
                 final context = mountedSurface(
                   (widget) => widget is MuslimFortressScreen,
@@ -1337,21 +1330,13 @@ Future<void> captureMain() async {
                 session.clearSelection();
               }
               if (route == 'settings') {
-                Element? tabElement;
-                void findTabs(Element element) {
-                  if (element.widget is TabBar) tabElement = element;
-                  element.visitChildren(findTabs);
-                }
-
-                _captureKey.currentContext!.visitChildElements(findTabs);
-                final controller = (tabElement!.widget as TabBar).controller!;
                 final tabs = visibleTabs();
                 for (var index = 1; index < tabs.length; index++) {
                   scenario = '$name-${tabs[index].key}';
-                  controller.animateTo(index);
+                  router.go('/settings?tab=${tabs[index].key}');
                   await captureState('settings-${tabs[index].key}');
                 }
-                controller.animateTo(0);
+                router.go('/settings?tab=${tabs.first.key}');
                 await Future<void>.delayed(const Duration(milliseconds: 350));
               }
               if (route == 'quran') {
@@ -1639,7 +1624,7 @@ Future<void> reviewQuran(
             .read(sidebarSettingsProvider.notifier)
             .setCollapsed(collapsed: width < 1024);
         container.read(quranScreenSettingsProvider.notifier)
-          ..setLayout(QuranReadingLayout.studyMode)
+          ..setSpread(QuranPageSpread.one)
           ..setSidePanelCollapsed(collapsed: true);
         container.read(quranSelectedAyahIdProvider.notifier).select(null);
         router.go('/quran');
@@ -1703,17 +1688,17 @@ Future<void> reviewQuran(
         action('Display controls open', display().onPress!);
         await frames(400);
         action(
-          'Double-page mode',
+          'Two pages',
           () => container
               .read(quranScreenSettingsProvider.notifier)
-              .setLayout(QuranReadingLayout.doublePage),
+              .setSpread(QuranPageSpread.two),
         );
         await frames(500);
         action(
-          'Study mode',
+          'One page',
           () => container
               .read(quranScreenSettingsProvider.notifier)
-              .setLayout(QuranReadingLayout.studyMode),
+              .setSpread(QuranPageSpread.one),
         );
         await frames(500);
         action('Display controls close', display().onPress!);
@@ -1834,7 +1819,6 @@ Future<void> reviewQuran(
         'hadith',
         'muslim_fortress',
         'settings',
-        'about',
       ]) {
         final timer = Stopwatch()..start();
         router.go('/$route');
@@ -1926,7 +1910,7 @@ Future<void> reviewQuran(
           );
           await container.read(quranScreenSettingsProvider.future);
           container.read(quranScreenSettingsProvider.notifier)
-            ..setLayout(QuranReadingLayout.studyMode)
+            ..setSpread(QuranPageSpread.one)
             ..setSidePanelCollapsed(collapsed: true);
           container.read(quranSelectedAyahIdProvider.notifier).select(null);
           router.go('/quran?page=1');
@@ -1988,11 +1972,13 @@ Future<void> reviewQuran(
 
           final display = displayButton();
           display.onPress!();
-          await ready(() => elements(FTabs).isNotEmpty);
-          await snap('$prefix-display-study');
+          await ready(
+            () => elements(SegmentedChoice<QuranPageSpread>).isNotEmpty,
+          );
+          await snap('$prefix-display-single');
           container
               .read(quranScreenSettingsProvider.notifier)
-              .setLayout(QuranReadingLayout.doublePage);
+              .setSpread(QuranPageSpread.two);
           await snap('$prefix-display-double');
           displayButton().onPress!();
           final controller = container.read(quranMushafControllerProvider);
@@ -2856,7 +2842,7 @@ Future<void> reviewFinalFixes(
       final controller = container.read(quranMushafControllerProvider);
       final ayah = await controller.getAyahBySurah(2, 255);
       container.read(quranScreenSettingsProvider.notifier)
-        ..setLayout(QuranReadingLayout.studyMode)
+        ..setSpread(QuranPageSpread.one)
         ..setSidePanelCollapsed(collapsed: true);
       container.read(quranSelectedAyahIdProvider.notifier).select(ayah.ayahId);
       await controller.jumpToAyah(ayah.ayahId, select: true);

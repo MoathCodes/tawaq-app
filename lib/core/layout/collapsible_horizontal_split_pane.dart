@@ -47,6 +47,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
     required this.expandSemanticLabel,
     required this.collapseSemanticLabel,
     this.collapsePlacement = CollapsePlacement.overlay,
+    this.peekTab = true,
     this.style,
     this.floatingButtonOffset = const (top: 0, left: 0, right: 0),
     super.key,
@@ -71,6 +72,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
     double? sideMaxPixels,
     double spacer = 0,
     CollapsePlacement collapsePlacement = CollapsePlacement.overlay,
+    bool peekTab = true,
     ({double top, double left, double right}) floatingButtonOffset = const (
       top: 0,
       left: 0,
@@ -89,6 +91,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
       expandSemanticLabel: expandSemanticLabel,
       collapseSemanticLabel: collapseSemanticLabel,
       collapsePlacement: collapsePlacement,
+      peekTab: peekTab,
       floatingButtonOffset: floatingButtonOffset,
       style: style,
       resolve: ({required totalWidth, required sideWidth}) =>
@@ -143,6 +146,11 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
 
   /// Placement of the collapse affordance when the side pane is expanded.
   final CollapsePlacement collapsePlacement;
+
+  /// Whether a collapsed pane leaves a tab at the edge to bring it back.
+  ///
+  /// Turn it off when a button elsewhere on the page opens the pane.
+  final bool peekTab;
 
   /// See [PersistedHorizontalSplitPane.style].
   final FResizableDividerStyleDelta? style;
@@ -244,6 +252,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
   }
 
   Widget _buildCollapsed(BuildContext context) {
+    if (!peekTab) return _besideMainPane(const SizedBox.shrink());
     final tab = _PeekTab(
       icon: _sideOnLeft
           ? FLucideIcons.panelLeftOpen

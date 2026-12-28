@@ -14,13 +14,17 @@ import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Typing pause before a bounded local search; feedback renders immediately.
 const kQuranSearchDebounce = Duration(milliseconds: 120);
 
-/// One search field with explicit, grouped navigation destinations.
+/// Names the open place, and takes the reader anywhere else.
+///
+/// It works like a browser's address bar: at rest it shows the surah, page and
+/// juz, and pressing it turns it into a search with grouped destinations.
 class QuranSearchField extends HookConsumerWidget {
   const new({super.key});
 
@@ -30,6 +34,7 @@ class QuranSearchField extends HookConsumerWidget {
     final controller = ref.watch(quranMushafControllerProvider);
     final text = useTextEditingController();
     final focus = useFocusNode();
+    final focused = useListenableSelector(focus, () => focus.hasFocus);
     final query = useState('');
     final results = useState<AsyncValue<List<QuranSearchResult>>>(
       const AsyncData([]),
@@ -88,6 +93,7 @@ class QuranSearchField extends HookConsumerWidget {
       try {
         switch (result.kind) {
           case QuranSearchKind.surah:
+            ref.read(openedSurahProvider.notifier).set(result.number);
             await controller.jumpToSurah(result.number);
           case QuranSearchKind.juz:
             await controller.jumpToJuz(result.number);
@@ -401,33 +407,115 @@ class QuranSearchField extends HookConsumerWidget {
             }
             return KeyEventResult.ignored;
           },
-          child: FTextField(
-            contextMenuBuilder: TextMenu.field,
-            control: FTextFieldControl.managed(controller: text),
-            focusNode: focus,
-            hint: l10n.quranUnifiedSearchHint,
-            onTap: open,
-            onTapAlwaysCalled: true,
-            onSubmit: (_) => submit(),
-            textInputAction: TextInputAction.search,
-            suffixBuilder: query.value.isEmpty
-                ? null
-                : (_, _, _) => FButton.icon(
-                    variant: .ghost,
-                    semanticsLabel: l10n.clearSearchAction,
-                    onPress: () {
-                      text.clear();
-                      open();
-                    },
-                    child: const Icon(FLucideIcons.x, size: 14),
-                  ),
-            prefixBuilder: (_, _, _) => const Padding(
-              padding: EdgeInsets.all(AppSpacing.sm),
-              child: Icon(FLucideIcons.search, size: 16),
+          child: _AddressBar(
+            showPlace: !focused && query.value.isEmpty,
+            child: FTextField(
+              contextMenuBuilder: TextMenu.field,
+              control: FTextFieldControl.managed(controller: text),
+              focusNode: focus,
+              hint: focused ? l10n.quranUnifiedSearchHint : null,
+              onTap: open,
+              onTapAlwaysCalled: true,
+              onSubmit: (_) => submit(),
+              textInputAction: TextInputAction.search,
+              suffixBuilder: query.value.isEmpty
+                  ? null
+                  : (_, _, _) => FButton.icon(
+                      variant: .ghost,
+                      semanticsLabel: l10n.clearSearchAction,
+                      onPress: () {
+                        text.clear();
+                        open();
+                      },
+                      child: const Icon(FLucideIcons.x, size: 14),
+                    ),
+              prefixBuilder: (_, _, _) => const Padding(
+                padding: EdgeInsets.all(AppSpacing.sm),
+                child: Icon(FLucideIcons.search, size: 16),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Lays the open place over the empty [child] field.
+class _AddressBar extends ConsumerWidget {
+  const new({required this.showPlace, required this.child});
+
+  final bool showPlace;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.watch(quranMushafControllerProvider);
+    final theme = context.theme;
+    final l10n = context.l10n;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        child,
+        if (showPlace)
+          Positioned.fill(
+            left: 36,
+            right: 36,
+            child: IgnorePointer(
+              child: ListenableBuilder(
+                listenable: controller.page,
+                builder: (context, _) {
+                  final (info, facing) = controller.currentPagesInfo;
+                  if (info == null) return const SizedBox.shrink();
+                  final surahs = [
+                    ...info.surahNumbers,
+                    ...?facing?.surahNumbers,
+                  ];
+                  if (surahs.isEmpty) return const SizedBox.shrink();
+                  final isArabic = context.isArabic;
+                  final name = {surahs.first, surahs.last}
+                      .map(
+                        (surah) => AyahReferenceLogic.surahName(
+                          controller.getSurahSync(surah),
+                          surah,
+                          preferArabic: isArabic,
+                          fallbackName: '',
+                        ),
+                      )
+                      .join(' – ');
+                  final muted = theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  );
+                  return Center(
+                    child: Text.rich(
+                      key: const ValueKey('quran-place'),
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: name,
+                            style: textStyleForSurahName(
+                              name,
+                              theme.typography.body.sm.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          TextSpan(
+                            text:
+                                '   ${l10n.pageJuzInfo(controller.currentPage, info.juzNumber)}',
+                            style: muted,
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

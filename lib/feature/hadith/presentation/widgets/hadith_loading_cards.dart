@@ -33,7 +33,7 @@ class HadithLoadingCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final line = (theme.typography.body.lg.fontSize ?? 18) * 1.9;
+    final line = (theme.typography.body.xl.fontSize ?? 20) * 1.9;
     return Skeletonizer.zone(
       effect: SolidColorEffect(color: theme.colors.muted),
       child: ListView.separated(
@@ -62,53 +62,25 @@ class HadithLoadingCards extends StatelessWidget {
                     ),
                 ],
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    Bone(width: 90, height: 10),
-                    Bone(width: 100, height: 20),
-                  ],
-                ),
-              ),
-              HadithAttributionLayout(
-                compact: [
-                  for (var i = 0; i < 3; i++)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Bone(width: 200, height: 14),
-                    ),
-                ],
-                wide: [
-                  for (var i = 0; i < 3; i++)
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 6,
-                      children: [
-                        Bone(width: 70, height: 10),
-                        Bone(width: 120, height: 14),
-                      ],
-                    ),
+              const Wrap(
+                spacing: AppSpacing.lg,
+                runSpacing: AppSpacing.sm,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Bone(width: 84, height: 30),
+                  Bone(width: 130, height: 14),
+                  Bone(width: 110, height: 14),
+                  Bone(width: 160, height: 14),
                 ],
               ),
               const Wrap(
-                spacing: 6,
+                alignment: WrapAlignment.end,
+                spacing: AppSpacing.lg,
                 children: [
-                  Bone(width: 90, height: 22),
-                  Bone(width: 75, height: 22),
-                  Bone(width: 85, height: 22),
-                ],
-              ),
-              const SizedBox(height: 4),
-              const Wrap(
-                spacing: 16,
-                children: [
-                  Bone(width: 110, height: 30),
-                  Bone(width: 100, height: 30),
-                  Bone(width: 32, height: 30),
-                  Bone(width: 85, height: 30),
+                  Bone(width: 24, height: 30),
+                  Bone(width: 24, height: 30),
+                  Bone(width: 24, height: 30),
+                  Bone(width: 60, height: 30),
                 ],
               ),
             ],

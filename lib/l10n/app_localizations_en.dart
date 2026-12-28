@@ -1403,14 +1403,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quranDoublePageWidthFallback =>
-      'The window is too narrow for two pages.';
+  String get quranLayoutOnePage => 'One page';
 
   @override
-  String get quranLayoutDoublePage => 'Double page';
+  String get quranContents => 'Contents';
 
   @override
-  String get quranLayoutStudyMode => 'Study mode';
+  String get quranReflectionsTab => 'Reflections';
+
+  @override
+  String get quranFocusMode => 'Focus mode';
+
+  @override
+  String get quranFocusModeLeave => 'Leave focus mode';
+
+  @override
+  String get quranListeningView => 'Listening view';
+
+  @override
+  String get quranBackToPlayingAyah => 'Back to the ayah being recited';
+
+  @override
+  String get quranLayoutDoublePage => 'Two pages';
 
   @override
   String get quranStudyDismissSelection => 'Dismiss ayah selection';
@@ -1420,6 +1434,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranPlayAyah => 'Play this ayah';
+
+  @override
+  String get quranPlayFromHere => 'Play from here';
 
   @override
   String get quranPlayRange => 'Play a range…';
@@ -2177,9 +2194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyTabCurrentAyah => 'Current ayah';
 
   @override
-  String get studyTabMyReflections => 'My reflections';
-
-  @override
   String sunnahAlertTitle(String prayer) {
     return '$prayer';
   }
@@ -2338,7 +2352,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesSaveFailed => 'Could not save reflection. Try again.';
 
   @override
-  String get quranNavigation => 'More Quran controls';
+  String get quranNavigation => 'Page display';
 
   @override
   String get backToReading => 'Back to reading';
@@ -3383,9 +3397,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranBookmarkShortcutLabel => 'Bookmark';
-
-  @override
-  String get quranBookmarkLibraryShortcutLabel => 'Bookmarks and khatmah';
 
   @override
   String get khatmahTab => 'Khatmah';

@@ -12,6 +12,8 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/app/jump/jump_box.dart';
 import 'package:tawaq/app/jump/jump_items.dart';
 import 'package:tawaq/app/shell/shell_shortcut_scope.dart';
+import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
+import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
@@ -69,7 +71,7 @@ void main() {
                   glyph: '',
                   hasBasmalah: true,
                   nameEnglish: 'Al-Kahf',
-                  nameArabic: 'الكهف',
+                  nameArabic: 'سُورَةُ ٱلْكَهْفِ',
                   startPage: 293,
                 ),
               ),
@@ -258,6 +260,31 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.go);
     await tester.pumpAndSettle();
     expect(find.text('at /hadith'), findsOneWidget);
+  }, variant: desktop);
+
+  testWidgets('the hadith search looks in hadiths after explanations', (
+    tester,
+  ) async {
+    await show(tester);
+    final hold = container.listen(hadithSessionControllerProvider, (_, _) {});
+    addTearDown(hold.close);
+    await container
+        .read(hadithSessionControllerProvider.notifier)
+        .setTarget(HadithSearchTarget.prose);
+    await press(tester, LogicalKeyboardKey.keyK);
+    await type(tester, 'kahff');
+    await tester.tap(find.text('Search hadith for “kahff”'));
+    await tester.pumpAndSettle();
+    final session = container.read(hadithSessionControllerProvider);
+    expect(session.target, HadithSearchTarget.records);
+    expect(session.query, 'kahff');
+  }, variant: desktop);
+
+  testWidgets('a surah is named once in Arabic', (tester) async {
+    await show(tester, language: 'ar');
+    await press(tester, LogicalKeyboardKey.keyK);
+    await type(tester, 'kahf');
+    expect(find.text('سُورَةُ ٱلْكَهْفِ'), findsOneWidget);
   }, variant: desktop);
 
   testWidgets('a chapter opens in the Fortress', (tester) async {

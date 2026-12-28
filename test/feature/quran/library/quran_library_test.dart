@@ -7,10 +7,12 @@ import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/domain/services/khatmah_schedule.dart';
 import 'package:tawaq/feature/quran/presentation/providers/khatmah_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_bookmarks_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_dialog.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_header_actions.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/page_bookmark_button.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/library/quran_contents_panel.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_reading_shortcuts.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
@@ -39,6 +41,19 @@ Khatmah _plan({
   marks: marks,
 );
 
+/// Opens the contents the way the reader does in a narrow window.
+class _OpenContents extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: TextButton(
+      onPressed: () => showQuranContents(context),
+      child: const Text('open'),
+    ),
+  );
+}
+
 void main() {
   late LibraryFixture fixture;
   setUp(() => fixture = LibraryFixture());
@@ -58,14 +73,14 @@ void main() {
       locale: locale,
       size: size,
       textScale: textScale,
-      child: const QuranLibraryHeaderActions(),
+      child: const _OpenContents(),
     );
-    await tester.tap(buttonNamed(l10n.quranBookmarkLibraryTitle));
+    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    if (khatmah) {
-      await tester.tap(find.text(l10n.khatmahTab));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(
+      find.text(khatmah ? l10n.khatmahTab : l10n.quranBookmarkTab),
+    );
+    await tester.pumpAndSettle();
   }
 
   /// Lets toasts leave so no timer outlives the test.
@@ -74,15 +89,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('the library dialog', () {
+  group('the contents in a narrow window', () {
     testWidgets('closes with X, outside click and Escape, and reopens', (
       tester,
     ) async {
-      await fixture.pumpHost(tester, child: const QuranLibraryHeaderActions());
+      await fixture.pumpHost(tester, child: const _OpenContents());
       Future<void> open() async {
-        await tester.tap(buttonNamed('Bookmarks and khatmah'));
+        await tester.tap(find.text('open'));
         await tester.pumpAndSettle();
-        expect(find.byType(QuranLibraryDialog), findsOneWidget);
+        expect(find.byType(QuranContentsPanel), findsOneWidget);
       }
 
       for (final close in <Future<void> Function()>[
@@ -93,7 +108,7 @@ void main() {
         await open();
         await close();
         await tester.pumpAndSettle();
-        expect(find.byType(QuranLibraryDialog), findsNothing);
+        expect(find.byType(QuranContentsPanel), findsNothing);
       }
       await open();
     }, variant: linux);
@@ -128,6 +143,79 @@ void main() {
         expect(tester.takeException(), isNull);
       }, variant: linux);
     }
+  });
+
+  // Beside the book the panel can be as narrow as 320, less its card edge.
+  for (final locale in ['en', 'ar']) {
+    for (final textScale in [1.0, 1.4]) {
+      testWidgets('beside the book everything fits in $locale at $textScale', (
+        tester,
+      ) async {
+        fixture.bookmarks.stored['ayah:5'] = _ayah(5, label: 'وصف');
+        fixture.khatmahs.stored['plan'] = _plan(
+          marks: [KhatmahMark(day: '2026-03-01', throughPage: 4)],
+        );
+        await fixture.pumpHost(
+          tester,
+          locale: locale,
+          textScale: textScale,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 304,
+              child: QuranContentsPanel(onOpened: () {}, onReflection: () {}),
+            ),
+          ),
+        );
+        for (final tab in QuranContentsTab.values) {
+          await tester.tap(find.byKey(ValueKey('quran-contents-${tab.name}')));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: tab.name);
+        }
+        fixture.khatmahs.stored.clear();
+        fixture.container.invalidate(khatmahStoreProvider);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'khatmah setup');
+      }, variant: linux);
+    }
+  }
+
+  test('play starts with the first surah that begins on the open pages', () {
+    final reader = FakeReader()..pagesPerViewport = 2;
+    for (final (page, surah) in [
+      (1, 1), // Al-Fatihah, with Al-Baqarah beside it.
+      (3, 2),
+    ]) {
+      reader.jumpToPage(page);
+      expect(reader.surahToPlay(), surah);
+    }
+    // Unless the other one was opened by name, and is still open.
+    reader.jumpToPage(1);
+    expect(reader.surahToPlay(opened: 2), 2);
+    expect(reader.surahToPlay(opened: 36), 1);
+    reader
+      ..pagesPerViewport = 1
+      ..jumpToPage(2);
+    expect(reader.surahToPlay(), 2);
+  });
+
+  group('surahs', () {
+    testWidgets('the open surah is marked, and choosing one closes the list', (
+      tester,
+    ) async {
+      await fixture.pumpHost(tester, child: const _OpenContents());
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(
+        fixture.container.read(quranContentsProvider).tab,
+        QuranContentsTab.surahs,
+      );
+      await tester.tap(find.text('Al-Baqarah'));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuranContentsPanel), findsNothing);
+      expect(fixture.reader.currentPage, 2);
+      expect(fixture.container.read(openedSurahProvider), 2);
+    }, variant: linux);
   });
 
   group('bookmarks', () {
@@ -184,7 +272,7 @@ void main() {
       await openLibrary(tester);
       await tester.tap(find.textContaining('نص الآية 300'));
       await tester.pumpAndSettle();
-      expect(find.byType(QuranLibraryDialog), findsNothing);
+      expect(find.byType(QuranContentsPanel), findsNothing);
       expect(fixture.reader.currentPage, 300);
       expect(fixture.container.read(quranSelectedAyahIdProvider), 300);
     }, variant: linux);
@@ -201,7 +289,7 @@ void main() {
       expect(find.text('No bookmarks yet'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.byType(QuranLibraryDialog), findsNothing);
+      expect(find.byType(QuranContentsPanel), findsNothing);
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(fixture.bookmarks.stored['ayah:5'], bookmark);
@@ -250,7 +338,7 @@ void main() {
       tester,
     ) async {
       fixture.bookmarks.stored['ayah:5'] = _ayah(5);
-      await fixture.pumpHost(tester, child: const QuranLibraryHeaderActions());
+      await fixture.pumpHost(tester, child: const PageBookmarkButton());
       final dot = find.byKey(const ValueKey('page-has-bookmarked-ayat'));
       expect(dot, findsNothing);
       await tester.tap(buttonNamed('Bookmark this page'));
@@ -271,19 +359,23 @@ void main() {
       fixture.reader.pagesPerViewport = 2;
       fixture.bookmarks.stored['page:2'] = _ayah(2)
           .copyWith(kind: QuranBookmarkKind.page);
-      await fixture.pumpHost(tester, child: const QuranLibraryHeaderActions());
+      await fixture.pumpHost(tester, child: const PageBookmarkButton());
       await tester.tap(buttonNamed("Remove this page's bookmark"));
       await tester.pumpAndSettle();
       expect(fixture.bookmarks.stored, isEmpty);
       await clearToasts(tester);
     }, variant: linux);
 
-    testWidgets('shortcuts toggle a bookmark and open the library', (
+    testWidgets('shortcuts toggle a bookmark and open the contents', (
       tester,
     ) async {
+      var contentsAsked = 0;
       await fixture.pumpHost(
         tester,
-        child: const QuranReadingShortcuts(child: SizedBox.expand()),
+        child: QuranReadingShortcuts(
+          onContents: () => contentsAsked++,
+          child: const SizedBox.expand(),
+        ),
       );
       Future<void> press({bool shift = false}) async {
         await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
@@ -304,7 +396,7 @@ void main() {
       await press();
       expect(fixture.bookmarks.stored.keys, ['page:1']);
       await press(shift: true);
-      expect(find.byType(QuranLibraryDialog), findsOneWidget);
+      expect(contentsAsked, 1);
       await clearToasts(tester);
     }, variant: linux);
 

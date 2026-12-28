@@ -9,13 +9,13 @@ import 'package:tawaq/l10n/app_localizations.dart';
 part 'quran_ui_models.freezed.dart';
 part 'quran_ui_models.g.dart';
 
-/// Layout modes for reading Quran.
-enum QuranReadingLayout {
-  /// Double page view.
-  doublePage,
+/// How many facing pages the open Mushaf shows.
+enum QuranPageSpread {
+  /// A single page.
+  one,
 
-  /// Study mode with translation/tafsir.
-  studyMode,
+  /// Two facing pages, or one while there is no room for two.
+  two,
 }
 
 /// Tabs inside the study side panel.
@@ -106,18 +106,18 @@ double mushafZoomFromJson(Object? json) {
 /// Export width for verse share images.
 const double kAyahShareCardWidth = 480;
 
-/// Presentation helpers for [QuranReadingLayout].
-extension QuranReadingLayoutUi on QuranReadingLayout {
-  /// Returns the icon associated with this layout.
+/// Presentation helpers for [QuranPageSpread].
+extension QuranPageSpreadUi on QuranPageSpread {
+  /// Returns the icon associated with this choice.
   IconData get icon => switch (this) {
-    QuranReadingLayout.doublePage => FLucideIcons.columns2,
-    QuranReadingLayout.studyMode => FLucideIcons.panelRight,
+    QuranPageSpread.one => FLucideIcons.file,
+    QuranPageSpread.two => FLucideIcons.bookOpen,
   };
 
-  /// Returns a localized name for this layout.
+  /// Returns a localized name for this choice.
   String getLocaleName(AppLocalizations locale) => switch (this) {
-    QuranReadingLayout.doublePage => locale.quranLayoutDoublePage,
-    QuranReadingLayout.studyMode => locale.quranLayoutStudyMode,
+    QuranPageSpread.one => locale.quranLayoutOnePage,
+    QuranPageSpread.two => locale.quranLayoutDoublePage,
   };
 }
 
@@ -131,7 +131,7 @@ abstract class QuranScreenState with _$QuranScreenState {
     @JsonKey(name: 'quranTextScale', fromJson: mushafZoomFromJson)
     @Default(kMushafZoomDefault)
     double mushafZoom,
-    @Default(QuranReadingLayout.studyMode) QuranReadingLayout layout,
+    @Default(QuranPageSpread.two) QuranPageSpread spread,
     @Default(true) bool tafsirEnabled,
     @Default(true) bool translationEnabled,
     @TranslationEditionConverter()
@@ -141,7 +141,9 @@ abstract class QuranScreenState with _$QuranScreenState {
     @Default(kDefaultTafsir)
     QuranEdition selectedTafsir,
     @Default(SidePanelDefaults.quranRatio) double sidePanelRatio,
-    @Default(SidePanelDefaults.collapsed) bool sidePanelCollapsed,
+    // Older versions saved an open panel under "sidePanelCollapsed" for a
+    // layout that is gone. The reader opens on the book alone.
+    @JsonKey(name: 'studyPanelClosed') @Default(true) bool sidePanelCollapsed,
     @JsonKey(fromJson: studyPanelTabFromJson)
     @Default(StudyPanelTab.currentAyah)
     StudyPanelTab activeStudyTab,
