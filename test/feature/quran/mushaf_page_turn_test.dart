@@ -230,19 +230,54 @@ void main() {
     expect(controller.currentPage, 5);
   });
 
+  testWidgets('one step of a sideways wheel turns one leaf', (tester) async {
+    await pump(tester, initialPage: 5);
+    final wheel = TestPointer(1, PointerDeviceKind.mouse)
+      ..hover(tester.getCenter(find.byType(MushafPageTurn)));
+    for (final (offset, page) in [
+      (const Offset(-53, 0), 7),
+      (const Offset(53, 0), 5),
+      (const Offset(0, 53), 5),
+    ]) {
+      await tester.sendEventToBinding(wheel.scroll(offset));
+      await tester.pumpAndSettle();
+      expect(controller.currentPage, page);
+    }
+  });
+
+  testWidgets('a press on the old pages does not reach the new ones', (
+    tester,
+  ) async {
+    await pump(tester);
+    controller.jumpToPage(3);
+    await tester.pump();
+    final pages = find.byType(ColoredBox).last;
+    expect(pages.hitTestable(), findsNothing);
+    await tester.pumpAndSettle();
+    expect(pages.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('the contents name the surah that was opened', (tester) async {
     await pump(tester, initialPage: 3);
     expect(controller.surahInView(opened: 9), controller.surahInView());
   });
 
   group('following a recitation', () {
-    testWidgets('leaves someone who turned away, until it catches up', (
-      tester,
-    ) async {
-      controller = MushafReaderController.withRepository(repository: _Repo());
+    final away = <bool>[];
+    late _Recitation recitation;
+
+    Future<void> follow(
+      WidgetTester tester, {
+      int initialPage = 1,
+      bool openedOnPage = false,
+    }) async {
+      controller = MushafReaderController.withRepository(
+        repository: _Repo(),
+        initialPage: initialPage,
+      );
       addTearDown(controller.dispose);
-      final recitation = _Recitation();
-      final away = <bool>[];
+      recitation = _Recitation();
+      away.clear();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -252,16 +287,23 @@ void main() {
           ],
           child: HookConsumer(
             builder: (_, ref, _) {
-              away.add(useQuranPlaybackFollower(ref, openedOnPage: false));
+              away.add(useQuranPlaybackFollower(ref, openedOnPage: openedOnPage));
               return const SizedBox();
             },
           ),
         ),
       );
+      // The ayah is looked up after the frame.
+      await tester.pump(const Duration(milliseconds: 1));
       await tester.pumpAndSettle();
+    }
+
+    testWidgets('leaves someone who turned away, until it catches up', (
+      tester,
+    ) async {
+      await follow(tester);
       Future<void> recite(int surah, int ayah) async {
         recitation.recite(surah, ayah);
-        // The ayah is looked up after the frame.
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 1));
         await tester.pumpAndSettle();
@@ -294,6 +336,18 @@ void main() {
       await recite(2, 60);
       expect(controller.currentPage, 10);
       expect(away.last, isFalse);
+    });
+
+    testWidgets('leaves someone who opened another page', (tester) async {
+      await follow(tester, initialPage: 8, openedOnPage: true);
+      expect(controller.currentPage, 8);
+      expect(away.last, isTrue);
+      recitation.recite(1, 2);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pumpAndSettle();
+      expect(controller.currentPage, 8);
+      expect(away.last, isTrue);
     });
 
     test('knows what the recitation did by itself', () {

@@ -11,9 +11,8 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 
 /// Projects playback highlighting into the mounted Quran reader only.
 ///
-/// A reader [openedOnPage] stays there until the recitation moves on.
-///
-/// Someone who turns to another page is left there, and gets true from this.
+/// Someone who turns to another page, or [openedOnPage], is left there, and gets
+/// true from this.
 /// The reader follows again once the ayah being recited is on the open pages,
 /// whether they went back to it or the recitation caught up.
 bool useQuranPlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
@@ -24,7 +23,7 @@ bool useQuranPlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
   final preferences = ref.watch(recitationSettingsProvider).value;
   final highlight = preferences?.highlightAyah ?? true;
   final autoScroll = preferences?.autoScroll ?? true;
-  final leftAlone = useRef(openedOnPage ? target : null);
+  final openedAt = useRef(openedOnPage ? target : null);
 
   // The page being recited, and whether another one is open.
   final recited = useRef<int?>(null);
@@ -47,8 +46,8 @@ bool useQuranPlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
     if (surah == null || number == null || (!highlight && !autoScroll)) {
       return null;
     }
-    if (target == leftAlone.value) return null;
-    leftAlone.value = null;
+    final opened = target == openedAt.value;
+    openedAt.value = null;
     final before = previous.value;
     previous.value = (surah, number);
     // What the person started or moved to is somewhere they asked to be.
@@ -68,7 +67,7 @@ bool useQuranPlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
         final stay = autoScroll && away.value && carriedOn;
         recited.value = ayah.page;
         look();
-        if (stay && away.value) return;
+        if (opened || (stay && away.value)) return;
         if (highlight) {
           ref.read(quranSelectedAyahIdProvider.notifier).select(ayah.ayahId);
         }

@@ -148,6 +148,8 @@ class FortressHarness {
     List<TasbihCount> counts = const [],
     bool brokenOwn = false,
     AdhkarDay adhkarDay = const AdhkarDay(),
+    // Changes the calendar day while the test runs.
+    ValueNotifier<DateTime>? date,
     // Drawn at /prayer, for what opens the Fortress from Today.
     WidgetBuilder? today,
     FortressScreenState settings = const FortressScreenState(
@@ -172,7 +174,11 @@ class FortressHarness {
         hisnClientProvider.overrideWith((ref) async => client),
         ownAdhkarBoxProvider.overrideWithValue(ownBox),
         tasbihCountsBoxProvider.overrideWithValue(countsBox),
-        calendarTodayProvider.overrideWithValue(DateTime.utc(2026, 3, 1)),
+        calendarTodayProvider.overrideWith((ref) {
+          date?.addListener(ref.invalidateSelf);
+          ref.onDispose(() => date?.removeListener(ref.invalidateSelf));
+          return date?.value ?? DateTime.utc(2026, 3);
+        }),
         fortressScreenSettingsProvider.overrideWith(() => _Settings(settings)),
         adhkarDayProvider.overrideWith(() => MemoryAdhkarDay(adhkarDay)),
         fortressRecommendedCategoriesProvider.overrideWith(

@@ -204,29 +204,126 @@ void main() {
     });
   }
 
+  testWidgets('undo is kept, from the first count and from the last', (
+    tester,
+  ) async {
+    final app = await FortressHarness.pump(tester, client: client);
+    final duas = app.container
+        .read(fortressRepositoryProvider)
+        .requireValue
+        .loadDuas(_chapter);
+    ChapterProgress? progress() =>
+        app.container.read(chapterProgressProvider(_chapter));
+    Future<void> count() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pumpAndSettle();
+    }
+
+    await press(tester, find.byKey(const ValueKey('fortress-now')));
+    await count();
+    expect(progress(), isNotNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pumpAndSettle();
+    expect(progress(), isNull);
+
+    for (final dua in duas) {
+      for (var i = 0; i < dua.targetCount; i++) {
+        await count();
+      }
+    }
+    expect(progress()!.done, isTrue);
+    await press(tester, find.text(app.l10n.fortressUndoCount));
+    expect(progress()!.done, isFalse);
+    expect(progress()!.finished, duas.length - 1);
+    await count();
+    expect(progress()!.done, isTrue);
+
+    // Another reading starts over and leaves the first one done.
+    await press(tester, find.text(app.l10n.fortressReadAgain));
+    await count();
+    expect(progress()!.done, isTrue);
+  });
+
+  testWidgets('a new day starts the open chapter over', (tester) async {
+    final date = ValueNotifier(DateTime.utc(2026, 3));
+    addTearDown(date.dispose);
+    final id = client.contents.byTitleId(_chapter).first.id;
+    final app = await FortressHarness.pump(
+      tester,
+      client: client,
+      date: date,
+      adhkarDay: AdhkarDay(
+        day: '2026-03-01',
+        chapters: {
+          _chapter: ChapterCounts(open: id, counted: {id: 1}),
+        },
+      ),
+    );
+    await press(tester, find.byKey(const ValueKey('fortress-now')));
+    FortressFocusReadingSurface reader() => tester.widget(
+      find.byType(FortressFocusReadingSurface),
+    );
+    expect(reader().progress, isNotNull);
+
+    date.value = DateTime.utc(2026, 3, 2);
+    await tester.pumpAndSettle();
+    expect(reader().progress, isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+    ChapterProgress? progress() =>
+        app.container.read(chapterProgressProvider(_chapter));
+    expect(progress()!.finished, 1);
+
+    // Someone counting at midnight keeps their place, but not for the new day.
+    final key = reader().key;
+    date.value = DateTime.utc(2026, 3, 3);
+    await tester.pumpAndSettle();
+    expect(reader().key, key);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pumpAndSettle();
+    expect(progress(), isNull);
+  });
+
   testWidgets('yesterday\'s reading does not count today', (tester) async {
     final app = await FortressHarness.pump(
       tester,
       client: client,
       adhkarDay: const AdhkarDay(
         day: '2026-02-28',
-        chapters: {_chapter: ChapterProgress(done: true)},
+        chapters: {
+          _chapter: ChapterCounts(counted: {1: 1}, done: true),
+        },
       ),
     );
     expect(app.container.read(chapterProgressProvider(_chapter)), isNull);
     expect(find.text(app.l10n.fortressStartReading), findsOneWidget);
   });
 
-  test('progress is left alone when the chapter changed since', () {
-    const progress = ChapterProgress(index: 1, remaining: [0, 2, 1]);
-    expect(progress.fits([1, 3, 1]), isTrue);
-    expect(progress.fits([1, 3]), isFalse, reason: 'one was deleted');
-    expect(progress.fits([1, 1, 1]), isFalse, reason: 'fewer repetitions');
+  test('counts stay with their dhikr when the chapter changes', () {
+    const counts = ChapterCounts(open: 7, counted: {7: 2, 8: 1});
+    ({int id, int target}) dhikr(int id, int target) =>
+        (id: id, target: target);
+
     expect(
-      const ChapterProgress(done: true, remaining: [0]).fits([1]),
-      isFalse,
-      reason: 'a finished chapter starts over',
+      counts.among([dhikr(7, 3), dhikr(8, 1), dhikr(9, 1)]),
+      const ChapterProgress(remaining: [1, 0, 1]),
     );
+    // Moved.
+    expect(
+      counts.among([dhikr(9, 1), dhikr(8, 1), dhikr(7, 3)]),
+      const ChapterProgress(index: 2, remaining: [1, 0, 1]),
+    );
+    // Fewer repetitions, and the open one deleted.
+    expect(counts.among([dhikr(7, 1)])!.remaining, [0]);
+    expect(counts.among([dhikr(8, 1), dhikr(9, 1)])!.index, 1);
+    expect(counts.among([dhikr(9, 1)]), isNull);
+    // One added after the end.
+    const done = ChapterCounts(counted: {7: 3}, done: true);
+    expect(done.among([dhikr(7, 3)])!.done, isTrue);
+    expect(done.among([dhikr(7, 3), dhikr(9, 1)])!.isUnderWay, isTrue);
   });
 
   testWidgets('search keeps typing in view and stays for the way back', (

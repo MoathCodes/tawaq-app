@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/progress_mark.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
+import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
@@ -32,7 +34,10 @@ import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 
-class FortressFocusReadingView extends ConsumerWidget {
+/// Someone who counted this recently is still reading.
+const _sitting = Duration(minutes: 10);
+
+class FortressFocusReadingView extends HookConsumerWidget {
   const FortressFocusReadingView({this.onClosed, super.key});
 
   /// Called after reading closes, for a caller that opened it elsewhere.
@@ -55,18 +60,36 @@ class FortressFocusReadingView extends ConsumerWidget {
       return const SizedBox.expand();
     }
 
+    // A new day starts the chapter over, but never under someone who is reading
+    // past midnight. What they count then belongs to the day before.
+    final today = ref.watch(tasbihTodayProvider);
+    final day = useRef(today);
+    final lastCount = useRef<DateTime?>(null);
+    final last = lastCount.value;
+    if (last == null || DateTime.now().difference(last) > _sitting) {
+      day.value = today;
+    }
+
     return ref
         .watch(fortressRepositoryProvider)
         .when(
           data: (repository) => FortressFocusReadingSurface(
-            key: ValueKey((category.chapterId, state.focusStartIndex)),
+            key: ValueKey((
+              category.chapterId,
+              state.focusStartIndex,
+              day.value,
+            )),
             category: category,
             duas: repository.loadDuas(category.chapterId),
             initialIndex: state.focusStartIndex,
             progress: ref.read(chapterProgressProvider(category.chapterId)),
-            onProgress: (progress) => ref
-                .read(adhkarDayProvider.notifier)
-                .record(category.chapterId, progress),
+            onCounted: (counts) {
+              lastCount.value = DateTime.now();
+              if (day.value != ref.read(tasbihTodayProvider)) return;
+              ref
+                  .read(adhkarDayProvider.notifier)
+                  .record(category.chapterId, counts);
+            },
             onExit: exit,
           ),
           loading: () =>
@@ -101,7 +124,7 @@ class FortressFocusReadingSurface extends StatefulWidget {
     required this.onExit,
     this.initialIndex,
     this.progress,
-    this.onProgress,
+    this.onCounted,
     super.key,
   });
   final FortressCategory category;
@@ -114,8 +137,9 @@ class FortressFocusReadingSurface extends StatefulWidget {
   /// How far the chapter was read before.
   final ChapterProgress? progress;
 
-  /// Told after every count and every step.
-  final ValueChanged<ChapterProgress>? onProgress;
+  /// Told after every count, undo and step. A chapter that was finished
+  /// before stays finished, so reading it again tells nothing.
+  final ValueChanged<ChapterCounts>? onCounted;
 
   @override
   State<FortressFocusReadingSurface> createState() => _FocusState();
@@ -125,10 +149,16 @@ class _FocusState extends State<FortressFocusReadingSurface>
     with WidgetsBindingObserver {
   late final session = _start();
 
+  /// Whether this is another reading of a chapter finished today.
+  late bool _again;
+
+  /// What was last told to [FortressFocusReadingSurface.onCounted].
+  late ChapterCounts _told;
+
   FortressFocusSession _start() {
     final targets = [for (final dua in widget.duas) dua.targetCount];
     final before = widget.progress;
-    final goesOn = before != null && before.fits(targets);
+    final goesOn = before != null && before.isUnderWay;
     return FortressFocusSession(
       targets,
       initialIndex: widget.initialIndex ?? (goesOn ? before.index : 0),
@@ -167,6 +197,8 @@ class _FocusState extends State<FortressFocusReadingSurface>
   @override
   void initState() {
     super.initState();
+    _again = widget.progress?.done ?? false;
+    _told = _counts();
     session.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
     // Autofocus gives way to the search field the reading may start from.
@@ -175,19 +207,22 @@ class _FocusState extends State<FortressFocusReadingSurface>
     });
   }
 
+  ChapterCounts _counts() => ChapterCounts(
+    open: widget.duas.elementAtOrNull(session.index)?.contentId,
+    counted: {
+      for (final (i, left) in session.remainingCounts.indexed)
+        if (left < session.targets[i])
+          widget.duas[i].contentId: session.targets[i] - left,
+    },
+    done: session.allComplete,
+  );
+
   void _changed() {
     if (!mounted) return;
-    // Looking through a chapter is not reading it.
-    if (session.remainingCounts.indexed.any(
-      (left) => left.$2 < session.targets[left.$1],
-    )) {
-      widget.onProgress?.call(
-        ChapterProgress(
-          index: session.index,
-          remaining: session.remainingCounts,
-          done: session.allComplete,
-        ),
-      );
+    final counts = _counts();
+    if (!_again && counts != _told) {
+      _told = counts;
+      widget.onCounted?.call(counts);
     }
     if (_visibleIndex != session.index || session.ended) {
       _visibleIndex = session.index;
@@ -223,6 +258,11 @@ class _FocusState extends State<FortressFocusReadingSurface>
     FortressFocusPause.inactive,
     state != AppLifecycleState.resumed,
   );
+
+  void _readAgain() {
+    _again = _again || session.allComplete;
+    session.restart();
+  }
 
   void _hideSheet() {
     final sheet = _sheet;
@@ -628,7 +668,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
                           width: 176,
                           child: FButton(
                             variant: .outline,
-                            onPress: session.restart,
+                            onPress: _readAgain,
                             child: Flexible(
                               child: Text(l10n.fortressReadAgain),
                             ),

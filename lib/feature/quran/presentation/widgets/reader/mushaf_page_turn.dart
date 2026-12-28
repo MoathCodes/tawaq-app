@@ -48,6 +48,12 @@ class _MushafPageTurnState extends State<MushafPageTurn>
   /// How far fingers travel over a trackpad or a screen to turn a leaf.
   static const _swipe = 56.0;
 
+  /// One step of a wheel turns one leaf.
+  static const _notch = 50.0;
+
+  /// A wheel that rests this long begins a new turn.
+  static const _wheelPause = Duration(milliseconds: 300);
+
   final _paper = GlobalKey();
   final _sinceTurn = Stopwatch();
   late final _turn = AnimationController(vsync: this, duration: _duration)
@@ -62,6 +68,10 @@ class _MushafPageTurnState extends State<MushafPageTurn>
 
   /// Travel of the running swipe, or null once it has turned a leaf.
   double? _travel;
+
+  /// Sideways travel of the wheel, and when it last moved.
+  double _wheel = 0;
+  final _sinceWheel = Stopwatch();
 
   @override
   void initState() {
@@ -158,39 +168,60 @@ class _MushafPageTurnState extends State<MushafPageTurn>
     _travel = null;
   }
 
+  /// A sideways wheel turns a leaf. Up and down belongs to a zoomed page.
+  void _wheelBy(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    final delta = event.scrollDelta;
+    if (delta.dx.abs() <= delta.dy.abs()) return;
+    if (_sinceWheel.elapsed > _wheelPause) _wheel = 0;
+    _sinceWheel
+      ..reset()
+      ..start();
+    _wheel += delta.dx;
+    if (_wheel.abs() < _notch) return;
+    // The next page lies on the left.
+    turnMushafPage(widget.controller, _wheel < 0 ? 1 : -1);
+    _wheel = 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final old = _old;
-    return GestureDetector(
-      excludeFromSemantics: true,
-      supportedDevices: const {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.trackpad,
-      },
-      onHorizontalDragStart: (_) => _travel = 0,
-      onHorizontalDragUpdate: _swipeBy,
-      child: Stack(
-        clipBehavior: Clip.none,
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(key: _paper, child: widget.child),
-          if (old != null)
-            IgnorePointer(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: _LeafPainter(
-                    turn: _turn,
-                    old: old,
-                    fresh: () => _new,
-                    pages: widget.pages,
-                    forward: _forward,
-                    paper: context.theme.colors.card,
+    return Listener(
+      onPointerSignal: _wheelBy,
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        supportedDevices: const {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.stylus,
+          PointerDeviceKind.trackpad,
+        },
+        onHorizontalDragStart: (_) => _travel = 0,
+        onHorizontalDragUpdate: _swipeBy,
+        child: Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(key: _paper, child: widget.child),
+            if (old != null)
+              // The old pages are what is seen, so a press must not reach the ayah
+              // that lies under them.
+              AbsorbPointer(
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: _LeafPainter(
+                      turn: _turn,
+                      old: old,
+                      fresh: () => _new,
+                      pages: widget.pages,
+                      forward: _forward,
+                      paper: context.theme.colors.card,
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -231,9 +262,7 @@ class _LeafPainter extends CustomPainter {
     final width = spread ? size.width / 2 : size.width;
     // The leaf lies on the left at 0 and on the right at 1. A single page only
     // has its left, so it goes out of sight as it stands up.
-    final lift = spread
-        ? (forward ? t : 1 - t)
-        : (forward ? t : 1 - t) * 0.5;
+    final lift = spread ? (forward ? t : 1 - t) : (forward ? t : 1 - t) * 0.5;
 
     final left = Rect.fromLTWH(0, 0, width, size.height);
     final right = Rect.fromLTWH(spine, 0, width, size.height);
@@ -357,7 +386,10 @@ class _LeafPainter extends CustomPainter {
       Paint()
         // Bare paper until the new pages are drawn.
         ..shader = image == null
-            ? ui.Gradient.linear(Offset.zero, const Offset(1, 0), [paper, paper])
+            ? ui.Gradient.linear(Offset.zero, const Offset(1, 0), [
+                paper,
+                paper,
+              ])
             : ui.ImageShader(
                 image,
                 TileMode.clamp,

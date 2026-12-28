@@ -120,6 +120,13 @@ class QuranMushafPane extends HookConsumerWidget {
     // Beside the open study panel a person reads on, so they stay below.
     final besideText = actionable && !studyOpen;
 
+    // Someone away from the reciter still has the last ayah they followed. It
+    // is on another page, and they did not choose it.
+    final footActions =
+        actionable &&
+        studyOpen &&
+        (onBackToRecitation == null || chosen.value == selected.ayahId);
+
     Widget actions(Ayah ayah) =>
         AyahActionsCard(ayah: ayah, onStudy: studyOpen ? null : onStudy);
 
@@ -190,32 +197,35 @@ class QuranMushafPane extends HookConsumerWidget {
                                 child: MushafBook(
                                   pages: pages,
                                   controller: controller,
-                                  child: NotificationListener<ScrollUpdateNotification>(
-                                    onNotification: (_) {
-                                      scrolled.value++;
-                                      return false;
-                                    },
-                                    child: NonSelectable(
-                                    child: MushafReader(
-                                      key: ValueKey(pages),
-                                      controller: controller,
-                                      pagesPerViewport: pages,
-                                      loadingWidget:
-                                          const FCircularProgress.loader(),
-                                      pageLoadingWidget:
-                                          const FCircularProgress.loader(),
-                                      style: style,
-                                      // A leaf turns over. It does not slide
-                                      // across the fold.
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      onAyahTap: onAyahTapped,
-                                      onPageSettled: onPageChanged,
-                                      errorBuilder: (_, _, retry) =>
-                                          mushafLoadError(context, retry),
-                                    ),
-                                  ),
-                                  ),
+                                  child:
+                                      NotificationListener<
+                                        ScrollUpdateNotification
+                                      >(
+                                        onNotification: (_) {
+                                          scrolled.value++;
+                                          return false;
+                                        },
+                                        child: NonSelectable(
+                                          child: MushafReader(
+                                            key: ValueKey(pages),
+                                            controller: controller,
+                                            pagesPerViewport: pages,
+                                            loadingWidget:
+                                                const FCircularProgress.loader(),
+                                            pageLoadingWidget:
+                                                const FCircularProgress.loader(),
+                                            style: style,
+                                            // A leaf turns over. It does not slide
+                                            // across the fold.
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            onAyahTap: onAyahTapped,
+                                            onPageSettled: onPageChanged,
+                                            errorBuilder: (_, _, retry) =>
+                                                mushafLoadError(context, retry),
+                                          ),
+                                        ),
+                                      ),
                                 ),
                               ),
                             ),
@@ -251,15 +261,11 @@ class QuranMushafPane extends HookConsumerWidget {
               duration: reduceMotion(context)
                   ? Duration.zero
                   : context.theme.durations.fast,
-              child: actionable && !besideText
-                  ? Center(
-                      key: const ValueKey('foot-actions'),
-                      child: actions(selected),
-                    )
-                  : _Foot(
-                      key: const ValueKey('foot-slider'),
-                      onBackToRecitation: onBackToRecitation,
-                    ),
+              child: _Foot(
+                key: ValueKey(footActions),
+                actions: footActions ? actions(selected) : null,
+                onBackToRecitation: onBackToRecitation,
+              ),
             ),
           ),
         ],
@@ -268,9 +274,17 @@ class QuranMushafPane extends HookConsumerWidget {
   }
 }
 
-/// Where the reader is in the Mushaf, and the way back to the reciter.
+/// Where the reader is in the Mushaf or what can be done with the chosen ayah,
+/// and the way back to the reciter.
 class _Foot extends StatelessWidget {
-  const new({required this.onBackToRecitation, super.key});
+  const new({
+    required this.actions,
+    required this.onBackToRecitation,
+    super.key,
+  });
+
+  /// Takes the place of the slider.
+  final Widget? actions;
 
   final VoidCallback? onBackToRecitation;
 
@@ -310,13 +324,14 @@ class _Foot extends StatelessWidget {
             children: [
               // As wide as the other side, so the slider never moves.
               const Expanded(child: SizedBox(width: 40)),
-              SizedBox(
-                width: math.min(
-                  592,
-                  constraints.maxWidth - 2 * (40 + AppSpacing.lg + 12),
-                ),
-                child: const QuranPageSlider(),
-              ),
+              actions ??
+                  SizedBox(
+                    width: math.min(
+                      592,
+                      constraints.maxWidth - 2 * (40 + AppSpacing.lg + 12),
+                    ),
+                    child: const QuranPageSlider(),
+                  ),
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
