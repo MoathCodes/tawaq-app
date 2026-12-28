@@ -42,7 +42,9 @@ Future<void> _playPageSurah(
   WidgetRef ref,
   ReciterPick pick,
 ) async {
-  final surah = ref.read(quranMushafControllerProvider).surahToPlay;
+  final surah = ref
+      .read(quranMushafControllerProvider)
+      .surahToPlay(opened: ref.read(openedSurahProvider));
   if (surah == null || !pick.moshaf.hasSurah(surah)) {
     await showRangeRepeatDialog(context);
     return;
@@ -214,6 +216,7 @@ class _DrawerHeader extends ConsumerWidget {
                       // This drawer is a shell overlay, not a Navigator route.
                       // Popping here removes the destination instead of closing it.
                       ref.read(recitationDrawerProvider.notifier).close();
+                      ref.read(listeningViewProvider.notifier).close();
                       onGoToQuran?.call();
                       unawaited(
                         ref

@@ -93,6 +93,7 @@ class QuranSearchField extends HookConsumerWidget {
       try {
         switch (result.kind) {
           case QuranSearchKind.surah:
+            ref.read(openedSurahProvider.notifier).set(result.number);
             await controller.jumpToSurah(result.number);
           case QuranSearchKind.juz:
             await controller.jumpToJuz(result.number);

@@ -141,7 +141,9 @@ abstract class QuranScreenState with _$QuranScreenState {
     @Default(kDefaultTafsir)
     QuranEdition selectedTafsir,
     @Default(SidePanelDefaults.quranRatio) double sidePanelRatio,
-    @Default(SidePanelDefaults.collapsed) bool sidePanelCollapsed,
+    // Older versions saved an open panel under "sidePanelCollapsed" for a
+    // layout that is gone. The reader opens on the book alone.
+    @JsonKey(name: 'studyPanelClosed') @Default(true) bool sidePanelCollapsed,
     @JsonKey(fromJson: studyPanelTabFromJson)
     @Default(StudyPanelTab.currentAyah)
     StudyPanelTab activeStudyTab,

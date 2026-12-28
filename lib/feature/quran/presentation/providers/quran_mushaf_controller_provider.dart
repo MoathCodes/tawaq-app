@@ -14,6 +14,20 @@ MushafReaderController quranMushafController(Ref ref) {
   return controller;
 }
 
+/// The surah that was last opened by its name.
+///
+/// Two surahs can begin on the open pages. This says which one was meant.
+@Riverpod(keepAlive: true)
+class OpenedSurah extends _$OpenedSurah {
+  @override
+  int? build() => null;
+
+  /// Notes that [surah] is about to open.
+  // Called where a surah is chosen, like the reader's other commands.
+  // ignore: use_setters_to_change_properties
+  void set(int surah) => state = surah;
+}
+
 /// What the header and the player call "the current surah or juz".
 extension MushafPagesOnScreen on MushafReaderController {
   /// Details of the last page on screen.
@@ -24,15 +38,17 @@ extension MushafPagesOnScreen on MushafReaderController {
 
   /// The surah to play when the person has only opened a place.
   ///
-  /// The first one that begins on the open pages, so the Mushaf's first two
-  /// pages play Al-Fatihah. Otherwise the one that runs through them.
-  int? get surahToPlay {
+  /// [opened] if it begins on the open pages, else the first one that does, so
+  /// the Mushaf's first two pages play Al-Fatihah. Otherwise the one that runs
+  /// through them.
+  int? surahToPlay({int? opened}) {
     final (first, second) = currentPagesInfo;
-    for (final page in [?first, ?second]) {
-      for (final surah in page.surahNumbers) {
-        if (getStartPageForSurahSync(surah) == page.pageNumber) return surah;
-      }
-    }
-    return lastPageInfo?.primarySurahNumber;
+    final beginning = [
+      for (final page in [?first, ?second])
+        for (final surah in page.surahNumbers)
+          if (getStartPageForSurahSync(surah) == page.pageNumber) surah,
+    ];
+    if (beginning.contains(opened)) return opened;
+    return beginning.firstOrNull ?? lastPageInfo?.primarySurahNumber;
   }
 }

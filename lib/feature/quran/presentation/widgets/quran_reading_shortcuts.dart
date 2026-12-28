@@ -15,6 +15,13 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
 
+final _arrows = {
+  LogicalKeyboardKey.arrowLeft,
+  LogicalKeyboardKey.arrowRight,
+  LogicalKeyboardKey.arrowUp,
+  LogicalKeyboardKey.arrowDown,
+};
+
 /// Turns one page, or one spread when two pages are shown. A positive [delta]
 /// goes forward.
 void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
@@ -106,6 +113,12 @@ class QuranReadingShortcuts extends HookConsumerWidget {
           if (close == null) return KeyEventResult.ignored;
           close();
           return KeyEventResult.handled;
+        }
+        // The page slider moves with the arrow keys itself.
+        if (_arrows.contains(event.logicalKey) &&
+            primary?.context?.findAncestorWidgetOfExactType<FSlider>() !=
+                null) {
+          return KeyEventResult.ignored;
         }
         for (final entry in handlers.entries) {
           if (entry.key.activators.any(

@@ -187,12 +187,16 @@ void main() {
       (3, 2),
     ]) {
       reader.jumpToPage(page);
-      expect(reader.surahToPlay, surah);
+      expect(reader.surahToPlay(), surah);
     }
+    // Unless the other one was opened by name, and is still open.
+    reader.jumpToPage(1);
+    expect(reader.surahToPlay(opened: 2), 2);
+    expect(reader.surahToPlay(opened: 36), 1);
     reader
       ..pagesPerViewport = 1
       ..jumpToPage(2);
-    expect(reader.surahToPlay, 2);
+    expect(reader.surahToPlay(), 2);
   });
 
   group('surahs', () {
@@ -210,6 +214,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(QuranContentsPanel), findsNothing);
       expect(fixture.reader.currentPage, 2);
+      expect(fixture.container.read(openedSurahProvider), 2);
     }, variant: linux);
   });
 

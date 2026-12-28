@@ -10,6 +10,7 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
+import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 import 'package:tawaq/feature/quran/presentation/extensions/ayah_reference_formatter.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -244,9 +245,22 @@ class AyahActionsCard extends ConsumerWidget {
     WidgetRef ref,
     Ayah ayah,
   ) async {
-    final pick = await _ensureCurrentPick(context, ref);
+    // The top of a surah is the start of its file, which needs no timings.
+    final needsTiming = rangeNeedsAyahTiming(
+      preset: RangeScopePreset.continueFromHere,
+      from: ayah.position,
+      to: null,
+      mushaf: ref.read(quranMushafControllerProvider),
+    );
+    final pick = await _ensureCurrentPick(
+      context,
+      ref,
+      intent: needsTiming
+          ? RecitationPickIntent.ayahLevel
+          : RecitationPickIntent.general,
+    );
     if (pick == null || !context.mounted) return;
-    if (!pick.moshaf.hasTiming) {
+    if (needsTiming && !pick.moshaf.hasTiming) {
       _showNoTimingToast(context);
       return;
     }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/widgets/title_bar_drag_area.dart';
 import 'package:tawaq/app/desktop/widgets/window_controls.dart';
 import 'package:tawaq/app/shell/app_bar.dart';
+import 'package:tawaq/app/shell/covered_page.dart';
 import 'package:tawaq/app/shell/page_entrance.dart';
 import 'package:tawaq/app/shell/shell_navigation_bar.dart';
 import 'package:tawaq/app/shell/shell_shortcut_scope.dart';
@@ -118,28 +119,30 @@ class PageShell extends ConsumerWidget {
         Expanded(
           child: Stack(
             children: [
-              FScaffold(
-                scaffoldStyle: FScaffoldStyleDelta.delta(
-                  backgroundColor: isMobile
-                      ? colors.background
-                      : surfaces.chrome,
-                  sidebarBackgroundColor: surfaces.chrome,
-                  childPadding: const .value(.zero),
-                ),
-                sidebar: isAtLeast(context, FBreakpoint.sm)
-                    ? const NonSelectable(
-                        child: _StepAside(child: ShellSidebar()),
-                      )
-                    : null,
-                footer: isMobile
-                    ? const NonSelectable(child: ShellBottomNavigationBar())
-                    : null,
-                child: _PageSurface(
-                  framed: !isMobile,
-                  child: RepaintBoundary(
-                    child: ShellShortcutScope(
-                      child: DesktopSelectionArea(
-                        child: PageEntrance(child: wrappedChild),
+              CoveredPage(
+                child: FScaffold(
+                  scaffoldStyle: FScaffoldStyleDelta.delta(
+                    backgroundColor: isMobile
+                        ? colors.background
+                        : surfaces.chrome,
+                    sidebarBackgroundColor: surfaces.chrome,
+                    childPadding: const .value(.zero),
+                  ),
+                  sidebar: isAtLeast(context, FBreakpoint.sm)
+                      ? const NonSelectable(
+                          child: _StepAside(child: ShellSidebar()),
+                        )
+                      : null,
+                  footer: isMobile
+                      ? const NonSelectable(child: ShellBottomNavigationBar())
+                      : null,
+                  child: _PageSurface(
+                    framed: !isMobile,
+                    child: RepaintBoundary(
+                      child: ShellShortcutScope(
+                        child: DesktopSelectionArea(
+                          child: PageEntrance(child: wrappedChild),
+                        ),
                       ),
                     ),
                   ),

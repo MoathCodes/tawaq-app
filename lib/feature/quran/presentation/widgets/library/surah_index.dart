@@ -50,7 +50,9 @@ class SurahIndex extends HookConsumerWidget {
         surah: surahs[index],
         selected: surahs[index].number == open,
         onPress: () async {
-          await controller.jumpToSurah(surahs[index].number);
+          final surah = surahs[index].number;
+          ref.read(openedSurahProvider.notifier).set(surah);
+          await controller.jumpToSurah(surah);
           onOpened();
         },
       ),

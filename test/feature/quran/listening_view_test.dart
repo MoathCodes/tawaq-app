@@ -180,6 +180,19 @@ void main() {
     expect(close, findsOneWidget);
   });
 
+  testWidgets('Go to Quran in the player over it shows the Quran', (
+    tester,
+  ) async {
+    final container = await open(tester);
+    container.read(recitationDrawerProvider.notifier).open();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(FLucideIcons.bookOpen));
+    await tester.pumpAndSettle();
+    expect(container.read(recitationDrawerProvider), isFalse);
+    expect(container.read(listeningViewProvider), isFalse);
+  });
+
   testWidgets('never shows the Hafs text for another riwayah', (tester) async {
     final container = await open(
       tester,

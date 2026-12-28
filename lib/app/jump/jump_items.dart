@@ -12,6 +12,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
+import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
@@ -156,6 +157,9 @@ Future<void> _openQuran(
     target.container
         .read(quranSelectedAyahIdProvider.notifier)
         .select(result.ayah!.ayahId);
+  }
+  if (result.kind == QuranSearchKind.surah) {
+    target.container.read(openedSurahProvider.notifier).set(result.number);
   }
   _goToPage(target, at);
 }

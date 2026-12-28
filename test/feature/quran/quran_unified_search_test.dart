@@ -945,6 +945,32 @@ void main() {
     );
 
     testWidgets(
+      'the arrow keys move the page slider while it has the focus',
+      (tester) async {
+        await open(tester, wide);
+        final slider = find.byKey(const ValueKey('quran-page-slider'));
+        for (
+          var i = 0;
+          i < 40 &&
+              FocusManager.instance.primaryFocus?.context
+                      ?.findAncestorWidgetOfExactType<FSlider>() ==
+                  null;
+          i++
+        ) {
+          await press(tester, LogicalKeyboardKey.tab);
+        }
+        expect(slider, findsOneWidget);
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+        // A twentieth of the Mushaf, where a page turn is two pages.
+        expect(controller.currentPage, closeTo(71, 2));
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        expect(controller.currentPage, closeTo(41, 2));
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
       'the page slider opens the page it is let go on',
       (tester) async {
         await open(tester, wide);

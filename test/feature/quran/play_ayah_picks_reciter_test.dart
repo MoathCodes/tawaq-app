@@ -71,12 +71,17 @@ class _Player extends RecitationController {
 }
 
 void main() {
-  for (final (choice, range) in [
-    ('Play this ayah', (2, 2)),
+  final untimed = _moshaf.copyWith(timingReadId: null);
+  for (final (choice, ayah, moshaf, played) in [
+    ('Play this ayah', 2, _moshaf, [(2, 2)]),
     // Goes on into the surahs that follow.
-    ('Play from here', (2, null)),
+    ('Play from here', 2, _moshaf, [(2, null)]),
+    // The start of a file needs no ayah timings.
+    ('Play from here', 1, untimed, [(1, null)]),
+    ('Play from here', 2, untimed, <(int, int?)>[]),
   ]) {
-    testWidgets('$choice starts once a reciter is chosen', (tester) async {
+    testWidgets('$choice at ayah $ayah once a reciter is chosen, '
+        '${moshaf.hasTiming ? 'with' : 'without'} timings', (tester) async {
       tester.view.physicalSize = const Size(900, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -100,7 +105,7 @@ void main() {
                   juz: 1,
                   page: 1,
                   surahNumber: 1,
-                  numberInSurah: 2,
+                  numberInSurah: ayah,
                   text: '',
                   textPlain: '',
                 ),
@@ -145,14 +150,17 @@ void main() {
       expect(find.byType(FDialog), findsOneWidget);
       expect(player.played, isEmpty);
 
-      selected = (reciter: _reciter, moshaf: _moshaf);
+      selected = (reciter: _reciter, moshaf: moshaf);
       container.invalidate(selectedRecitationProvider);
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
 
-      expect(player.played, [range]);
+      expect(player.played, played);
       expect(tester.takeException(), isNull);
+      // Lets a message leave, so no timer outlives the test.
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
     });
   }
 }
