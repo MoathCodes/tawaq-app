@@ -191,6 +191,7 @@ Future<void> drawGallery() async {
   await _save('quran-kursi-paper', await ayat(2, 255, 255), .paper);
   await _save('quran-ikhlas', await ayat(112, 1, 4), .dusk);
   await _save('quran-surahs', await ayat(112, 1, 6, toSurah: 114), .night);
+  await _save('quran-many', await ayat(85, 1, 6, toSurah: 114), .day, most: 60);
   await _save('quran-long', await ayat(2, 1, 286), .paper, most: 1);
   await _save('quran-short', await ayat(55, 1, 1), .paper);
   await _save('quran-debt', await ayat(2, 282, 282), .paper);

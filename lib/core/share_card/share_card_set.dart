@@ -855,6 +855,12 @@ class _Layout {
 
   late final _Frame frame = _frame();
 
+  /// How many lines the foot of a card with several parts may have: the source
+  /// of one part, and of two more that name something else.
+  late final int _footLines = content.parts == 1
+      ? 0
+      : content.part!(0, 0).source.length + 2;
+
   void _check() {
     if (cancelled?.call() ?? false) throw const ShareCardCancelled();
   }
@@ -889,7 +895,14 @@ class _Layout {
     double sourceAt(double scale) {
       var height = 0.0;
       for (final of in [
-        content,
+        if (content.parts == 1 || content.source.length <= _footLines)
+          content
+        else
+          ShareCardContent(
+            name: content.name,
+            blocks: const [],
+            source: content.source.sublist(0, _footLines),
+          ),
         // The last cards of a set can have the longest numbers.
         if (content.parts > 1)
           content.part!(content.parts - 2, content.parts - 1),
@@ -1043,6 +1056,13 @@ class _Layout {
       widths.add(width);
     }
 
+    // Whether a part adds a line to the source of the one before it.
+    final adds = [
+      false,
+      for (var i = 1; i < units.length; i++)
+        content.part!(i - 1, i).source.length > units[i].source.length,
+    ];
+
     // Only a part that no size makes fit is split.
     final tooLong = <bool>[];
     for (final (index, unit) in units.indexed) {
@@ -1100,7 +1120,9 @@ class _Layout {
         final midway = isMidway(first);
         // Parts under one title have it once.
         final titles = <String>{};
+        var lines = units[first].source.length;
         for (var last = first; last < count; last++) {
+          if (last > first && adds[last] && ++lines > _footLines) break;
           for (final block in own[last]) {
             if (block.isTitle && !titles.add(block.id)) continue;
             height += block.height;
@@ -1300,6 +1322,9 @@ class _Layout {
 
   /// Every block of [of] at [hero] on one card, or null when they do not fit.
   List<ShareSlice>? _onOneCard(double hero, [ShareCardContent? of]) {
+    if (content.parts > 1 && (of ?? content).source.length > _footLines) {
+      return null;
+    }
     final slices = <ShareSlice>[];
     var y = 0.0;
     for (final block in (of ?? content).blocks) {
@@ -1488,7 +1513,13 @@ class _Layout {
             : sources[block.item]?.room ?? 0.0;
         final available = capacity - y - gap - headingHeight - reserved;
         final align = _alignOf(block, short: false);
-        final cut = _cut(block, from, size, align, available, counted);
+        // The source is as large as the room that was kept for it, and whole.
+        final source = isSource ? sources[block.item]?.slice : null;
+        final cut = source == null
+            ? _cut(block, from, size, align, available, counted)
+            : source.height <= available + 0.02
+            ? (end: length, lines: length, height: source.height)
+            : null;
         if (cut == null ||
             // A few lines at the foot of a card read worse than a new card.
             (slices.isNotEmpty && cut.end < length && cut.lines < 3)) {
@@ -1505,7 +1536,7 @@ class _Layout {
             end: cut.end,
             y: y,
             height: cut.height,
-            size: size,
+            size: source?.size ?? size,
             align: align,
             heading: heading,
             headingHeight: headingHeight,
@@ -1536,9 +1567,11 @@ class _Layout {
     ShareBlock block,
     double capacity,
   ) {
-    for (var size = _sizeOf(block, 0); size >= 10; size--) {
+    const smallest = 10;
+    for (var size = _sizeOf(block, 0); size >= smallest; size--) {
       final height = _measure(block, size);
-      if (height > capacity * 0.45) continue;
+      final most = size - 1 < smallest ? 0.7 : 0.45;
+      if (height > capacity * most) continue;
       final gap = _gapBefore(block, opensItem: false);
       return (
         slice: ShareSlice._(

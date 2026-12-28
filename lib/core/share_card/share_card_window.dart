@@ -552,7 +552,7 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
                   ),
                 ],
               ),
-              if (_saved.isNotEmpty)
+              if (ready && _saved.isNotEmpty)
                 ShareFilesDrag(
                   files: _saved,
                   child: FButton(

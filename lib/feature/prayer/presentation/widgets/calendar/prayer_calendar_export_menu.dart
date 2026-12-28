@@ -201,12 +201,14 @@ class _PrayerCalendarExportMenuState
         try {
           final image = File(p.join(staging.path, 'page.png'));
           await image.writeAsBytes(page, flush: true);
+          final made = p.join(staging.path, 'page.pdf');
           await ImagePdfExport().run(
             pages: [image.path],
-            destination: file.path,
+            destination: made,
             pageSize: PrayerCalendarPrintPage.pageSize,
             onProgress: (_) {},
           );
+          await File(made).copy(file.path);
         } finally {
           await staging.delete(recursive: true);
         }

@@ -4,6 +4,9 @@
 import 'dart:io';
 
 import 'package:adhan_dart/adhan_dart.dart';
+// Only the platform interface can answer the folder window in a test.
+// ignore: depend_on_referenced_packages
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +54,16 @@ class _Downloads extends PathProviderPlatform {
 
   @override
   Future<String?> getDownloadsPath() async => path;
+}
+
+class _Picker extends FileSelectorPlatform {
+  _Picker(this.path);
+  final String path;
+
+  @override
+  Future<String?> getDirectoryPathWithOptions(
+    FileDialogOptions options,
+  ) async => path;
 }
 
 void main() {
@@ -458,6 +471,24 @@ void main() {
       await tester.pumpAndSettle();
       final image = await export(tester, 'Save image', '$name.png');
       expect(image.readAsBytesSync().skip(1).take(3), 'PNG'.codeUnits);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a PDF goes to a chosen folder when Downloads refuses', (
+      tester,
+    ) async {
+      final picker = FileSelectorPlatform.instance;
+      addTearDown(() => FileSelectorPlatform.instance = picker);
+      FileSelectorPlatform.instance = _Picker(folder.path);
+      PathProviderPlatform.instance = _Downloads('${folder.path}/missing');
+      await PrayerPageHarness.pump(tester);
+      final pdf = await export(
+        tester,
+        'Printable page (PDF)',
+        'tawaq-prayer-times-gregorian-2026-12.pdf',
+      );
+      expect(String.fromCharCodes(pdf.readAsBytesSync().take(5)), '%PDF-');
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
     });

@@ -62,6 +62,16 @@ final _next = Surah(
   ayahCount: 200,
 );
 
+final _paper = ShareCardColors.of(
+  buildAppTheme(
+    palette: AppPalette.manuscript,
+    themeMode: ThemeMode.light,
+    touch: false,
+    textScale: 1,
+  ),
+  ShareCardLook.paper,
+);
+
 /// Types into the field for the first ayah, or for the last one.
 Future<void> _type(
   WidgetTester tester, {
@@ -186,21 +196,45 @@ void main() {
     expect(card.part!(1, 1).blocks.first.id, 'surah-3');
   });
 
+  test('a card names at most three surahs, however long the range', () async {
+    final set = await ShareCardSet.compose(
+      content: ayahShareContent(
+        ayat: [
+          for (var surah = 80; surah <= 114; surah++) _ayah(2, surah: surah),
+        ],
+        surahs: {
+          for (var surah = 80; surah <= 114; surah++)
+            surah: Surah(
+              number: surah,
+              glyph: 'name',
+              hasBasmalah: true,
+              nameArabic: 'Arabic $surah',
+              nameEnglish: 'English $surah',
+              ayahCount: 9,
+            ),
+        },
+        basmalah: (glyphs: '', text: ''),
+        l10n: l10n,
+        showSurahName: false,
+        showBasmalah: false,
+        showAppName: true,
+      ),
+      colors: _paper,
+      l10n: l10n,
+    );
+    expect(set.pages.length, greaterThan(1));
+    expect([
+      for (var i = 0; i < set.pages.length; i++) set.sourceOf(i).length,
+    ], everyElement(inInclusiveRange(1, 3)));
+  });
+
   test('a set of several surahs breaks between them', () async {
     final set = await ShareCardSet.compose(
       content: content([
         for (var i = 1; i <= 3; i++) _ayah(i),
         for (var i = 1; i <= 4; i++) _ayah(i, surah: 3),
       ]),
-      colors: ShareCardColors.of(
-        buildAppTheme(
-          palette: AppPalette.manuscript,
-          themeMode: ThemeMode.light,
-          touch: false,
-          textScale: 1,
-        ),
-        ShareCardLook.paper,
-      ),
+      colors: _paper,
       l10n: l10n,
     );
     expect(set.pages, hasLength(2));

@@ -339,7 +339,7 @@ void main() {
             _hero(_words(20), id: '1', item: 1),
             source(1, 8),
             _hero(_words(words), id: '2', item: 2),
-            source(2, 25),
+            source(2, 45),
             // Commentary comes after the source.
             ShareBlock(id: '2-note', item: 2, runs: [ShareRun(_words(300))]),
             _hero(_words(words), id: '3', item: 3),
@@ -352,7 +352,9 @@ void main() {
           final items = {for (final slice in page.slices) slice.block.item};
           final named = [
             for (final slice in page.slices)
-              if (slice.block.role == ShareTextRole.source) slice.block.item,
+              if (slice.block.role == ShareTextRole.source &&
+                  slice.text == slice.block.text)
+                slice.block.item,
           ];
           expect(named, items.toList(), reason: '$words words');
         }

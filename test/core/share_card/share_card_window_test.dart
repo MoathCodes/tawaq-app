@@ -1,6 +1,12 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+// Only the platform interface can redirect the Downloads folder in a test.
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:tawaq/core/share_card/share_card_content.dart';
 import 'package:tawaq/core/share_card/share_card_drag.dart';
 import 'package:tawaq/core/share_card/share_card_look.dart';
@@ -10,6 +16,14 @@ import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 import 'share_window_app.dart';
+
+class _Downloads extends PathProviderPlatform {
+  _Downloads(this.path);
+  final String path;
+
+  @override
+  Future<String?> getDownloadsPath() async => path;
+}
 
 ShareCardContent _content(int words) => ShareCardContent(
   name: 'Fixture',
@@ -198,5 +212,63 @@ void main() {
     await openShareWindow(tester);
     expect(shareButton(tester, l10n.menuCopyText).onPress, isNotNull);
     expect(shareButton(tester, l10n.shareCopyImage).onPress, isNull);
+  });
+
+  testWidgets('saved images cannot be dragged once the choice changes', (
+    tester,
+  ) async {
+    useWindow(tester, const Size(1440, 900));
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.irondash.engine_context'),
+          (_) => Completer<Object?>().future,
+        );
+    final oldPaths = PathProviderPlatform.instance;
+    final folder = Directory.systemTemp.createTempSync('share-drag-');
+    PathProviderPlatform.instance = _Downloads(folder.path);
+    addTearDown(() {
+      PathProviderPlatform.instance = oldPaths;
+      folder.deleteSync(recursive: true);
+    });
+    final loading = ValueNotifier(false);
+    addTearDown(loading.dispose);
+    final content = _content(125);
+    await tester.pumpWidget(
+      shareWindowApp((context) {
+        showAppDialog<void>(
+          context: context,
+          builder: (_) => ValueListenableBuilder<bool>(
+            valueListenable: loading,
+            builder: (_, loading, _) => ShareCardWindow(
+              title: 'Share',
+              content: content,
+              fileName: 'Old range',
+              loading: loading,
+            ),
+          ),
+        );
+      }),
+    );
+    await openShareWindow(tester);
+    final count = shownSet(tester).pages.length;
+    expect(count, greaterThan(1));
+    await tester.runAsync(() async {
+      await tester.tap(find.text(l10n.shareSaveImages(count)));
+      for (
+        var i = 0;
+        i < 100 && !Directory('${folder.path}/Old range').existsSync();
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await tester.pumpAndSettle();
+    final finder = find.byType(ShareFilesDrag);
+    expect(finder, findsOneWidget);
+    expect(tester.widget<ShareFilesDrag>(finder).files, hasLength(count));
+    loading.value = true;
+    await tester.pump();
+    expect(shareButton(tester, l10n.shareSaveImages(count)).onPress, isNull);
+    expect(finder, findsNothing);
   });
 }
