@@ -2239,8 +2239,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String trayMuteAdhan(String prayer) {
-    return 'Mute $prayer adhan';
+  String trayMuteAlerts(String prayer) {
+    return 'Mute $prayer alerts';
   }
 
   @override

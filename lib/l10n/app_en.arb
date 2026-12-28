@@ -1112,9 +1112,9 @@
       }
     }
   },
-  "trayMuteAdhan": "Mute {prayer} adhan",
-  "@trayMuteAdhan": {
-    "description": "Silences only the next adhan, not every day's.",
+  "trayMuteAlerts": "Mute {prayer} alerts",
+  "@trayMuteAlerts": {
+    "description": "Silences the adhan and iqamah of the next prayer once, not every day.",
     "placeholders": {
       "prayer": {
         "type": "String"

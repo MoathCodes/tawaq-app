@@ -1074,7 +1074,7 @@
   "translation": "الترجمة",
   "trayHideApp": "إخفاء تَوَّاق",
   "trayLogPrayer": "تسجيل صلاة {prayer}",
-  "trayMuteAdhan": "كتم أذان {prayer}",
+  "trayMuteAlerts": "كتم تنبيهات {prayer}",
   "trayPauseRecitation": "إيقاف {surah} مؤقتًا",
   "trayPlayRecitation": "تشغيل {surah}",
   "trayQuit": "إنهاء",

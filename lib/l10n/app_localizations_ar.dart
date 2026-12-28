@@ -2277,8 +2277,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String trayMuteAdhan(String prayer) {
-    return 'كتم أذان $prayer';
+  String trayMuteAlerts(String prayer) {
+    return 'كتم تنبيهات $prayer';
   }
 
   @override
