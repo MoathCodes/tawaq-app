@@ -227,6 +227,19 @@ class RecitationDrawer extends _$RecitationDrawer {
   void close() => state = false;
 }
 
+/// Whether the listening view covers the page.
+@riverpod
+class ListeningView extends _$ListeningView {
+  @override
+  bool build() => false;
+
+  /// Shows the listening view.
+  void open() => state = true;
+
+  /// Goes back to the page.
+  void close() => state = false;
+}
+
 /// Resolved reciter + moshaf from persisted settings (with catalog fallbacks).
 typedef SelectedRecitation = ({Reciter reciter, Moshaf moshaf});
 

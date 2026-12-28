@@ -127,6 +127,10 @@ class _DrawerHeader extends ConsumerWidget {
     final ayahRepeat = settings?.ayahRepeatCount ?? 1;
     final rangeRepeat = settings?.rangeRepeatCount ?? 1;
     final showPlaybackStatus = header.active && rangeLabel.isNotEmpty;
+    final canListen =
+        !isMetadataLoading &&
+        surah != null &&
+        seekBarShowsUthmaniExcerpt(riwayah);
 
     final identity = isMetadataLoading
         ? FSkeletonizer(
@@ -188,6 +192,20 @@ class _DrawerHeader extends ConsumerWidget {
         children: [
           Expanded(child: identity),
           const SizedBox(width: AppSpacing.md),
+          if (canListen)
+            AppTooltip(
+              tipBuilder: (_, _) => Text(l10n.quranListeningView),
+              child: FButton.icon(
+                key: const ValueKey('open-listening-view'),
+                variant: .ghost,
+                semanticsLabel: l10n.quranListeningView,
+                onPress: () {
+                  ref.read(recitationDrawerProvider.notifier).close();
+                  ref.read(listeningViewProvider.notifier).open();
+                },
+                child: const Icon(FLucideIcons.audioLines),
+              ),
+            ),
           AppTooltip(
             tipBuilder: (_, _) => Text(l10n.quranRecitationGoToQuran),
             child: FButton.icon(
@@ -321,20 +339,12 @@ class _DrawerPlaybackStatus extends HookWidget {
 /// Transport, seek bar, and elapsed time for the recitation drawer.
 class _DrawerTransportSection extends HookConsumerWidget {
   /// Creates the transport section.
-  const new({
-    required this.surahLeftSlot,
-    required this.surahRightSlot,
-    this.ayahLeftSlot,
-    this.ayahRightSlot,
-  });
-
-  final SkipControl surahLeftSlot;
-  final SkipControl surahRightSlot;
-  final SkipControl? ayahLeftSlot;
-  final SkipControl? ayahRightSlot;
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     // Status/chrome only — position ticks rebuild seek/time below.
     final chrome = ref.watch(
       recitationViewProvider.select(
@@ -352,6 +362,42 @@ class _DrawerTransportSection extends HookConsumerWidget {
       ),
     );
     final controller = ref.read(recitationControllerProvider.notifier);
+    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
+
+    final surahLeftSlot = leftSkipControl(
+      isRtl: isRtl,
+      skipPrevious: controller.skipSurahPrevious,
+      skipNext: controller.skipSurahNext,
+      previousLabel: l10n.quranRecitationPreviousSurah,
+      nextLabel: l10n.quranRecitationNextSurah,
+    );
+    final surahRightSlot = rightSkipControl(
+      isRtl: isRtl,
+      skipPrevious: controller.skipSurahPrevious,
+      skipNext: controller.skipSurahNext,
+      previousLabel: l10n.quranRecitationPreviousSurah,
+      nextLabel: l10n.quranRecitationNextSurah,
+    );
+    final ayahLeftSlot = hasAyahTiming
+        ? leftSkipControl(
+            isRtl: isRtl,
+            skipPrevious: controller.skipAyahPrevious,
+            skipNext: controller.skipAyahNext,
+            previousLabel: l10n.quranRecitationPreviousAyah,
+            nextLabel: l10n.quranRecitationNextAyah,
+            icon: FLucideIcons.arrowLeft,
+          )
+        : null;
+    final ayahRightSlot = hasAyahTiming
+        ? rightSkipControl(
+            isRtl: isRtl,
+            skipPrevious: controller.skipAyahPrevious,
+            skipNext: controller.skipAyahNext,
+            previousLabel: l10n.quranRecitationPreviousAyah,
+            nextLabel: l10n.quranRecitationNextAyah,
+            icon: FLucideIcons.arrowRight,
+          )
+        : null;
     // A reciter without a surah: play starts what is on the page.
     final startPick =
         chrome.surah == null && chrome.reciter != null && chrome.moshaf != null
@@ -524,7 +570,7 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
 
     final style = SegmentedSeekBarStyle(
       activeColor: colors.primary,
-      inactiveColor: colors.mutedForeground,
+      inactiveColor: Color.lerp(colors.card, colors.foreground, 0.24)!,
       bufferedColor: colors.primary.withValues(alpha: 0.3),
       thumbColor: colors.primary,
       thumbBorderColor: colors.primaryForeground,

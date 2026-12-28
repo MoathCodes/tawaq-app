@@ -79,7 +79,8 @@ class QuranReadingShortcuts extends HookConsumerWidget {
       KeyEventResult handle(KeyEvent event) {
         if ((event is! KeyDownEvent && event is! KeyRepeatEvent) ||
             ModalRoute.of(context)?.isCurrent == false ||
-            ref.read(recitationDrawerProvider)) {
+            ref.read(recitationDrawerProvider) ||
+            ref.read(listeningViewProvider)) {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;

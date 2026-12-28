@@ -129,6 +129,11 @@ class AyahActionsCard extends ConsumerWidget {
           FItemGroup(
             children: [
               for (final (icon, title, action) in [
+                (
+                  FLucideIcons.listStart,
+                  l10n.quranPlayFromHere,
+                  _playFromHereAction,
+                ),
                 (TawaqIcons.play, l10n.quranPlayAyah, _playAyahAction),
                 (FLucideIcons.bookOpen, l10n.quranPlaySurah, _playSurahAction),
                 (FLucideIcons.repeat, l10n.quranPlayRange, _playRangeAction),
@@ -232,6 +237,31 @@ class AyahActionsCard extends ConsumerWidget {
     if (!started && context.mounted) {
       _showNoTimingToast(context);
     }
+  }
+
+  Future<void> _playFromHereAction(
+    BuildContext context,
+    WidgetRef ref,
+    Ayah ayah,
+  ) async {
+    final pick = await _ensureCurrentPick(context, ref);
+    if (pick == null || !context.mounted) return;
+    if (!pick.moshaf.hasTiming) {
+      _showNoTimingToast(context);
+      return;
+    }
+    if (!pick.moshaf.hasSurah(ayah.surahNumber)) {
+      _showRecitationUnavailableToast(context);
+      return;
+    }
+    await ref
+        .read(recitationControllerProvider.notifier)
+        .playFromRangePreset(
+          preset: RangeScopePreset.continueFromHere,
+          reciter: pick.reciter,
+          moshaf: pick.moshaf,
+          from: ayah.position,
+        );
   }
 
   Future<void> _playSurahAction(

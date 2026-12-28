@@ -1436,6 +1436,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranPlayAyah => 'Play this ayah';
 
   @override
+  String get quranPlayFromHere => 'Play from here';
+
+  @override
   String get quranPlayRange => 'Play a range…';
 
   @override

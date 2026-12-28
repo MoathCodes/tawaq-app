@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -8,6 +9,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
+import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
@@ -18,8 +20,10 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/sky_backdrop.dart';
 import 'package:tawaq/core/widgets/volume_slider.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
+import 'package:tawaq/feature/quran/domain/editions/translation_catalogue.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -29,6 +33,7 @@ import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/offline_files_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/range_repeat_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
@@ -38,9 +43,13 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_trans
 import 'package:tawaq/feature/quran/presentation/widgets/player/segmented_seek_bar.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_search_result_item.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/study/study_content_section.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
+import 'package:tawaq/gen/fonts.gen.dart';
+import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 
+part 'listening_view.dart';
 part 'recitation_drawer_controls.dart';
 
 /// Builds [_DrawerPlaybackStatus] for widget tests.
@@ -223,7 +232,6 @@ class _DrawerPanel extends HookConsumerWidget {
     final theme = context.theme;
     final colors = theme.colors;
     final l10n = context.l10n;
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
 
     // Drawer chrome — exclude position so seek ticks do not rebuild the panel.
     final meta = ref.watch(
@@ -239,43 +247,6 @@ class _DrawerPanel extends HookConsumerWidget {
         ),
       ),
     );
-    final controller = ref.read(recitationControllerProvider.notifier);
-    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
-
-    final surahLeftSlot = leftSkipControl(
-      isRtl: isRtl,
-      skipPrevious: controller.skipSurahPrevious,
-      skipNext: controller.skipSurahNext,
-      previousLabel: l10n.quranRecitationPreviousSurah,
-      nextLabel: l10n.quranRecitationNextSurah,
-    );
-    final surahRightSlot = rightSkipControl(
-      isRtl: isRtl,
-      skipPrevious: controller.skipSurahPrevious,
-      skipNext: controller.skipSurahNext,
-      previousLabel: l10n.quranRecitationPreviousSurah,
-      nextLabel: l10n.quranRecitationNextSurah,
-    );
-    final ayahLeftSlot = hasAyahTiming
-        ? leftSkipControl(
-            isRtl: isRtl,
-            skipPrevious: controller.skipAyahPrevious,
-            skipNext: controller.skipAyahNext,
-            previousLabel: l10n.quranRecitationPreviousAyah,
-            nextLabel: l10n.quranRecitationNextAyah,
-            icon: FLucideIcons.arrowLeft,
-          )
-        : null;
-    final ayahRightSlot = hasAyahTiming
-        ? rightSkipControl(
-            isRtl: isRtl,
-            skipPrevious: controller.skipAyahPrevious,
-            skipNext: controller.skipAyahNext,
-            previousLabel: l10n.quranRecitationPreviousAyah,
-            nextLabel: l10n.quranRecitationNextAyah,
-            icon: FLucideIcons.arrowRight,
-          )
-        : null;
     final settings = ref.watch(recitationSettingsProvider).value;
     final mushaf = ref.read(quranMushafControllerProvider);
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
@@ -376,12 +347,7 @@ class _DrawerPanel extends HookConsumerWidget {
                                 const RecitationInitializationAlert(),
                                 const SizedBox(height: AppSpacing.lg),
                               ],
-                              _DrawerTransportSection(
-                                surahLeftSlot: surahLeftSlot,
-                                surahRightSlot: surahRightSlot,
-                                ayahLeftSlot: ayahLeftSlot,
-                                ayahRightSlot: ayahRightSlot,
-                              ),
+                              const _DrawerTransportSection(),
                               const SizedBox(height: AppSpacing.xl),
                               actions,
                               const SizedBox(height: AppSpacing.xl),

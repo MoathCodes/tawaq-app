@@ -13,6 +13,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_resu
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ List<JumpItem> jumpSuggestions(
       icon: TawaqIcons.quran,
       title: l10n.tafsirContinueReading,
       detail: l10n.pageLabel(quranPage),
-      open: (target) => target.router.go(QuranRoute(page: quranPage).location),
+      open: (target) => _goToPage(target, quranPage),
     ),
   for (final chapter in adhkar.take(2)) _chapter(chapter),
   for (final (:item, otherName: _) in _pages(l10n).take(8)) item,
@@ -154,7 +155,13 @@ Future<void> _openQuran(
         .read(quranSelectedAyahIdProvider.notifier)
         .select(result.ayah!.ayahId);
   }
-  target.router.go(QuranRoute(page: at).location);
+  _goToPage(target, at);
+}
+
+/// Opens [page] in the reader, from under the listening view if it is open.
+void _goToPage(JumpTarget target, int page) {
+  target.container.read(listeningViewProvider.notifier).close();
+  target.router.go(QuranRoute(page: page).location);
 }
 
 /// Chapters, then single supplications, that [results] found.

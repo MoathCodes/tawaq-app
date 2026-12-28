@@ -2501,6 +2501,12 @@ abstract class AppLocalizations {
   /// **'Play this ayah'**
   String get quranPlayAyah;
 
+  /// No description provided for @quranPlayFromHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get quranPlayFromHere;
+
   /// No description provided for @quranPlayRange.
   ///
   /// In en, this message translates to:

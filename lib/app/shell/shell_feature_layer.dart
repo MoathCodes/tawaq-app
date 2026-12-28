@@ -1,4 +1,6 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
@@ -30,15 +32,29 @@ class ShellContentWrapper extends ConsumerWidget {
   }
 }
 
-/// Full-screen overlay stacked above shell content (recitation drawer).
-class ShellContentOverlay extends ConsumerWidget {
+/// Overlays stacked above shell content: the listening view and the player.
+class ShellContentOverlay extends HookConsumerWidget {
   /// Creates the shell content overlay.
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return RecitationDrawerOverlay(
-      onGoToQuran: () => const QuranRoute().go(context),
+    // The reader keeps its page in the query, and turns it while it follows.
+    final location = GoRouterState.of(context).uri.path;
+    // The listening view hides the page, so opening another page ends it.
+    useEffect(() {
+      final view = ref.read(listeningViewProvider.notifier);
+      WidgetsBinding.instance.addPostFrameCallback((_) => view.close());
+      return null;
+    }, [location]);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ListeningViewOverlay(),
+        RecitationDrawerOverlay(
+          onGoToQuran: () => const QuranRoute().go(context),
+        ),
+      ],
     );
   }
 }

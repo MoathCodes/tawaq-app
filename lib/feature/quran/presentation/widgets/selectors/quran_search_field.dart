@@ -464,16 +464,24 @@ class _AddressBar extends ConsumerWidget {
               child: ListenableBuilder(
                 listenable: controller.page,
                 builder: (context, _) {
-                  final info = controller.lastPageInfo;
+                  final (info, facing) = controller.currentPagesInfo;
                   if (info == null) return const SizedBox.shrink();
-                  final surah = info.surahNumbers.last;
-                  final name = AyahReferenceLogic.surahName(
-                    controller.getSurahSync(surah),
-                    surah,
-                    preferArabic:
-                        Localizations.localeOf(context).languageCode == 'ar',
-                    fallbackName: '',
-                  );
+                  final surahs = [
+                    ...info.surahNumbers,
+                    ...?facing?.surahNumbers,
+                  ];
+                  if (surahs.isEmpty) return const SizedBox.shrink();
+                  final isArabic = context.isArabic;
+                  final name = {surahs.first, surahs.last}
+                      .map(
+                        (surah) => AyahReferenceLogic.surahName(
+                          controller.getSurahSync(surah),
+                          surah,
+                          preferArabic: isArabic,
+                          fallbackName: '',
+                        ),
+                      )
+                      .join(' – ');
                   final muted = theme.typography.body.sm.copyWith(
                     color: theme.colors.mutedForeground,
                   );

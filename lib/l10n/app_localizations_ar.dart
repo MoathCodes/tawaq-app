@@ -1462,6 +1462,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranPlayAyah => 'تشغيل هذه الآية';
 
   @override
+  String get quranPlayFromHere => 'تشغيل من هنا';
+
+  @override
   String get quranPlayRange => 'تشغيل مقطع…';
 
   @override
