@@ -64,26 +64,13 @@ class PageHeader extends StatelessWidget {
 
   Widget _row(BuildContext context, {Widget? search}) {
     final theme = context.theme;
-    final l10n = context.l10n;
     return ConstrainedBox(
       // The same height with or without buttons, so titles never jump.
       constraints: BoxConstraints(minHeight: _section ? 32 : 40),
       child: Row(
         spacing: AppSpacing.sm,
         children: [
-          if (onBack case final onBack?)
-            MergedActionSemantics(
-              label: l10n.back,
-              child: AppTooltip(
-                tipBuilder: (_, _) => Text('${l10n.back} (Esc)'),
-                child: FButton.icon(
-                  variant: .ghost,
-                  onPress: onBack,
-                  // The icon mirrors itself in right-to-left layouts.
-                  child: const Icon(FLucideIcons.arrowLeft),
-                ),
-              ),
-            ),
+          if (onBack case final onBack?) PageBackButton(onPress: onBack),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -116,4 +103,27 @@ class PageHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The way back to the page this one was opened from. Escape does the same.
+class PageBackButton extends StatelessWidget {
+  /// Creates a [PageBackButton].
+  const new({required this.onPress, super.key});
+
+  /// Goes back.
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => MergedActionSemantics(
+    label: context.l10n.back,
+    child: AppTooltip(
+      tipBuilder: (_, _) => Text('${context.l10n.back} (Esc)'),
+      child: FButton.icon(
+        variant: .ghost,
+        onPress: onPress,
+        // The icon mirrors itself in right-to-left layouts.
+        child: const Icon(FLucideIcons.arrowLeft),
+      ),
+    ),
+  );
 }

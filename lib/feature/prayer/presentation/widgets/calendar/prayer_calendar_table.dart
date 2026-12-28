@@ -502,7 +502,7 @@ class _DayRow extends StatelessWidget {
       onPress: onPress,
       builder: (context, states, child) => ColoredBox(
         color: isSelected
-            ? colors.primary.withValues(alpha: 0.14)
+            ? context.theme.surfaces.picked
             : states.contains(FTappableVariant.hovered)
             ? colors.foreground.withValues(alpha: 0.05)
             : isToday

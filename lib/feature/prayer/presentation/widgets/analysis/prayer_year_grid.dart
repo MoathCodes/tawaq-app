@@ -5,8 +5,8 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
@@ -34,8 +34,7 @@ class PrayerYearGrid extends ConsumerWidget {
     final firstWeekday = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final intoWeek = (today.weekday - firstWeekday) % 7;
 
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,

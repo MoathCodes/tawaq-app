@@ -998,7 +998,7 @@ abstract class AppLocalizations {
   /// No description provided for @fortressFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Favorites'**
+  /// **'Bookmarks'**
   String get fortressFavorites;
 
   /// No description provided for @fortressFilterAuthenticity.
@@ -1076,7 +1076,7 @@ abstract class AppLocalizations {
   /// No description provided for @fortressRelatedHadith.
   ///
   /// In en, this message translates to:
-  /// **'Related hadith'**
+  /// **'Hadith'**
   String get fortressRelatedHadith;
 
   /// No description provided for @fortressRemainingCount.
@@ -1856,7 +1856,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuAddFavorite.
   ///
   /// In en, this message translates to:
-  /// **'Add to favorites'**
+  /// **'Add to bookmarks'**
   String get menuAddFavorite;
 
   /// No description provided for @menuCopyText.
@@ -1880,7 +1880,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuRemoveFavorite.
   ///
   /// In en, this message translates to:
-  /// **'Remove from favorites'**
+  /// **'Remove from bookmarks'**
   String get menuRemoveFavorite;
 
   /// No description provided for @midnight.
@@ -2000,8 +2000,20 @@ abstract class AppLocalizations {
   /// No description provided for @noReflectionsYet.
   ///
   /// In en, this message translates to:
-  /// **'No reflections yet. Select an ayah and write one to see it here.'**
+  /// **'No reflections yet'**
   String get noReflectionsYet;
+
+  /// No description provided for @quranReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get quranReflection;
+
+  /// No description provided for @noReflectionsYetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an ayah and write one to see it here.'**
+  String get noReflectionsYetHint;
 
   /// No description provided for @noResults.
   ///
@@ -3320,7 +3332,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectVerseToAddReflection.
   ///
   /// In en, this message translates to:
-  /// **'Please select a verse to add a reflection'**
+  /// **'Select an ayah to write a reflection'**
   String get selectVerseToAddReflection;
 
   /// No description provided for @settings.
@@ -3452,13 +3464,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareVerseCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 verse} other{{count} verses}}'**
+  /// **'{count, plural, =1{1 ayah} other{{count} ayahs}}'**
   String shareVerseCount(int count);
 
   /// No description provided for @shareVerses.
   ///
   /// In en, this message translates to:
-  /// **'Share verses'**
+  /// **'Share ayahs'**
   String get shareVerses;
 
   /// No description provided for @shortcutCategoryFortress.
@@ -3548,7 +3560,7 @@ abstract class AppLocalizations {
   /// No description provided for @shortcutQuranPageNextSpaceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Next page (Space)'**
+  /// **'Next page'**
   String get shortcutQuranPageNextSpaceLabel;
 
   /// No description provided for @shortcutQuranPagePrevLabel.
@@ -4646,7 +4658,7 @@ abstract class AppLocalizations {
   /// No description provided for @hadithSavedEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No saved hadith yet'**
+  /// **'No bookmarks yet'**
   String get hadithSavedEmptyTitle;
 
   /// No description provided for @hadithSavedEmptyHint.
@@ -6092,13 +6104,13 @@ abstract class AppLocalizations {
   /// No description provided for @backupSectionHadithFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Saved hadiths'**
+  /// **'Hadith bookmarks'**
   String get backupSectionHadithFavorites;
 
   /// No description provided for @backupSectionFortressFavorites.
   ///
   /// In en, this message translates to:
-  /// **'Favorite Fortress chapters'**
+  /// **'Fortress bookmarks'**
   String get backupSectionFortressFavorites;
 
   /// No description provided for @backupMerge.

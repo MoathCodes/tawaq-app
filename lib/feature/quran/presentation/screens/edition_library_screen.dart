@@ -5,14 +5,16 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
@@ -30,8 +32,6 @@ class EditionLibraryScreen extends HookConsumerWidget {
 
   final QuranEditionKind kind;
   final VoidCallback onBack;
-
-  static const double _contentWidth = 800;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,46 +94,35 @@ class EditionLibraryScreen extends HookConsumerWidget {
     return PageKeys(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: CenteredViewportShell(
-          maxContentWidth: _contentWidth,
-          header: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.md,
-            children: [
-              Row(
-                spacing: AppSpacing.sm,
-                children: [
-                  FButton.icon(
-                    variant: .ghost,
-                    onPress: onBack,
-                    child: Icon(
-                      // Mirrors itself in right-to-left layouts.
-                      FLucideIcons.arrowLeft,
-                      semanticLabel: l10n.back,
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.editionLibraryTitle,
-                      style: context.theme.typography.body.xl.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  FButton(
-                    size: .sm,
-                    variant: .ghost,
-                    mainAxisSize: .min,
-                    prefix: checking.value
-                        ? const FCircularProgress()
-                        : const Icon(FLucideIcons.refreshCw),
-                    onPress: checking.value ? null : () => unawaited(check()),
-                    child: Text(l10n.editionCheckUpdates),
-                  ),
-                ],
+        padding: const EdgeInsets.only(top: AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            PageColumn(
+              child: PageHeader(
+                title: l10n.editionLibraryTitle,
+                onBack: onBack,
+                trailing: FButton(
+                  size: .sm,
+                  variant: .ghost,
+                  mainAxisSize: .min,
+                  prefix: checking.value
+                      ? const FCircularProgress()
+                      : const Icon(FLucideIcons.refreshCw),
+                  onPress: checking.value ? null : () => unawaited(check()),
+                  child: Text(l10n.editionCheckUpdates),
+                ),
+                search: AppSearchField(
+                  hint: isTafsir
+                      ? l10n.editionSearchTafsirs
+                      : l10n.editionSearchTranslations,
+                  onChange: (value) => query.value = value,
+                ),
               ),
-              FTabs(
+            ),
+            PageColumn(
+              child: FTabs(
                 control: .lifted(
                   index: isTafsir ? 0 : 1,
                   onChange: (index) =>
@@ -150,44 +139,27 @@ class EditionLibraryScreen extends HookConsumerWidget {
                   ),
                 ],
               ),
-              FTextField(
-                contextMenuBuilder: TextMenu.field,
-                control: .managed(
-                  onChange: (value) => query.value = value.text,
-                ),
-                hint: isTafsir
-                    ? l10n.editionSearchTafsirs
-                    : l10n.editionSearchTranslations,
-                prefixBuilder: (_, _, _) => const Padding(
-                  padding: EdgeInsetsDirectional.only(start: AppSpacing.md),
-                  child: Icon(FLucideIcons.search, size: 16),
-                ),
-                clearable: (value) => value.text.isNotEmpty,
-              ),
-            ],
-          ),
-          body: rows.isEmpty
-              ? EmptyStatePanel(
-                  icon: FLucideIcons.searchX,
-                  title: l10n.editionNoMatches,
-                )
-              : ListView.builder(
-                  key: PageStorageKey(shown.value),
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                  itemCount: rows.length,
-                  // The list spans the window so its margins scroll too.
-                  itemBuilder: (_, index) => Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _contentWidth,
+            ),
+            Expanded(
+              child: rows.isEmpty
+                  ? Center(
+                      child: EmptyStatePanel(
+                        icon: FLucideIcons.searchX,
+                        title: l10n.editionNoMatches,
                       ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: rows[index],
+                    )
+                  : ScrollEdgeFade(
+                      key: ValueKey(shown.value),
+                      child: ListView.builder(
+                        key: PageStorageKey(shown.value),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                        itemCount: rows.length,
+                        itemBuilder: (_, index) =>
+                            PageColumn(child: rows[index]),
                       ),
                     ),
-                  ),
-                ),
+            ),
+          ],
         ),
       ),
     );
@@ -309,8 +281,8 @@ class _EditionRow extends ConsumerWidget {
     );
     final actions = _actions(context, ref, installed: installed != null);
 
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    return AppCard(
+      selected: selected,
       child: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth < 480
             ? Column(

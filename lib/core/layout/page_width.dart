@@ -6,6 +6,9 @@ import 'package:tawaq/theme/spacing.dart';
 /// Pages that spread cards or a calendar over the window use all of it.
 const double kPageWidth = 960;
 
+/// Widest a page that spreads over the window gets.
+const double kWidePageWidth = 1320;
+
 /// Centres [child] in the page's column.
 ///
 /// The rows of a list each take one, so the list itself spans the window and

@@ -1,7 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -40,7 +40,7 @@ class PrayerSetupAlert extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _kMaxAlertWidth),
-      child: StaticCard(
+      child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

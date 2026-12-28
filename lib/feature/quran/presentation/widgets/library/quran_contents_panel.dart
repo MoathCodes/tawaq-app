@@ -107,11 +107,8 @@ class QuranContentsPanel extends ConsumerWidget {
               child: switch (tab) {
                 QuranContentsTab.surahs => SurahIndex(onOpened: onOpened),
                 QuranContentsTab.bookmarks => BookmarksView(onOpened: onOpened),
-                QuranContentsTab.reflections => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  child: NotesBrowser(onSelected: onReflection),
+                QuranContentsTab.reflections => NotesBrowser(
+                  onSelected: onReflection,
                 ),
                 QuranContentsTab.khatmah => KhatmahView(onOpened: onOpened),
               },
@@ -160,7 +157,7 @@ class _TabButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
             color: selected
-                ? colors.primary.withValues(alpha: 0.12)
+                ? theme.surfaces.picked
                 : colors.foreground.withValues(
                     alpha: states.contains(FTappableVariant.hovered) ? 0.05 : 0,
                   ),

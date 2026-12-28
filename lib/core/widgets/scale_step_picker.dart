@@ -118,14 +118,10 @@ class _ScaleStepChip extends StatelessWidget {
           vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: selected
-              ? colors.primary.withValues(alpha: 0.12)
-              : colors.card,
+          color: selected ? theme.surfaces.picked : colors.card,
           borderRadius: theme.radii.md,
           border: Border.all(
-            color: selected
-                ? colors.primary.withValues(alpha: 0.75)
-                : theme.surfaces.hairline,
+            color: selected ? colors.primary : theme.surfaces.hairline,
             width: 1,
           ),
         ),

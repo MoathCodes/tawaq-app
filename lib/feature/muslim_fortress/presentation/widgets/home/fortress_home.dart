@@ -6,11 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
-import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
@@ -21,17 +22,11 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/search/fortress_search_results.dart';
 import 'package:tawaq/theme/theme.dart';
 
-const _maxWidth = 1120.0;
-
 /// The first view of the Fortress: search, the adhkar of the day, and every
 /// chapter.
 class FortressHome extends HookConsumerWidget {
   /// Creates the view.
-  const new({
-    required this.repository,
-    required this.searchFocus,
-    super.key,
-  });
+  const new({required this.repository, required this.searchFocus, super.key});
 
   /// The adhkar.
   final FortressRepository repository;
@@ -45,39 +40,28 @@ class FortressHome extends HookConsumerWidget {
       fortressScreenControllerProvider.select((s) => s.query),
     );
     final searching = query.length >= fortressSearchMinQueryLength;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final margin = math.max<double>(
-          AppSpacing.lg,
-          (constraints.maxWidth - _maxWidth) / 2,
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                margin,
-                AppSpacing.lg,
-                margin,
-                AppSpacing.md,
-              ),
-              child: _Search(focusNode: searchFocus),
-            ),
-            Expanded(
-              child: searching
-                  ? Padding(
-                      padding: EdgeInsets.symmetric(horizontal: margin),
-                      child: const FortressSearchResultsPane(),
-                    )
-                  : SingleChildScrollView(
-                      // Coming back from a chapter finds the same place.
-                      key: const PageStorageKey('fortress-home'),
-                      padding: EdgeInsets.fromLTRB(
-                        margin,
-                        AppSpacing.xs,
-                        margin,
-                        AppSpacing.xl,
-                      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(
+            top: AppSpacing.lg,
+            bottom: AppSpacing.md,
+          ),
+          child: PageColumn(child: _Search(focusNode: searchFocus)),
+        ),
+        Expanded(
+          child: searching
+              ? const FortressSearchResultsPane()
+              : ScrollEdgeFade(
+                  child: SingleChildScrollView(
+                    // Coming back from a chapter finds the same place.
+                    key: const PageStorageKey('fortress-home'),
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.xs,
+                      bottom: AppSpacing.xl,
+                    ),
+                    child: PageColumn(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: AppSpacing.lg,
@@ -88,10 +72,10 @@ class FortressHome extends HookConsumerWidget {
                         ],
                       ),
                     ),
-            ),
-          ],
-        );
-      },
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -122,26 +106,16 @@ class _Search extends HookConsumerWidget {
       return null;
     }, [query]);
 
-    return FTextField(
+    return AppSearchField(
       key: const ValueKey('fortress-search'),
-      contextMenuBuilder: TextMenu.field,
+      controller: text,
       focusNode: focusNode,
       hint: l10n.fortressSearchHint,
-      textInputAction: TextInputAction.search,
+      onChange: (_) => commit(),
       onSubmit: (value) {
         commit.cancel();
         controller.setQuery(value);
       },
-      control: .managed(controller: text, onChange: (_) => commit()),
-      clearIconBuilder: localizedSearchClearButton,
-      clearable: (value) => value.text.isNotEmpty,
-      prefixBuilder: (context, style, variants) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Icon(
-          FLucideIcons.search,
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
     );
   }
 }
@@ -189,7 +163,7 @@ class _Tools extends ConsumerWidget {
       builder: (context, constraints) => constraints.maxWidth < 520
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
+              spacing: AppSpacing.lg,
               children: tools,
             )
           : Row(
@@ -221,55 +195,34 @@ class _Tool extends StatelessWidget {
     final theme = context.theme;
     final colors = theme.colors;
     final count = this.count ?? 0;
-    final number = count == 0
-        ? null
-        : localizedDigits(context.l10n, '$count');
-    return FTappable(
+    final number = count == 0 ? null : localizedDigits(context.l10n, '$count');
+    return AppCard(
       semanticsLabel: [label, ?number].join('. '),
       excludeSemantics: true,
       onPress: onPress,
-      builder: (context, states, _) => FFocusedOutline(
-        focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
-          constraints: const BoxConstraints(minHeight: 72),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: theme.radii.lg,
-            border: Border.all(
-              color: states.contains(FTappableVariant.hovered)
-                  ? colors.primary
-                  : theme.surfaces.hairline,
+      child: Row(
+        spacing: AppSpacing.md,
+        children: [
+          SizedBox.square(dimension: 40, child: Center(child: leading)),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.typography.body.lg.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          child: Row(
-            spacing: AppSpacing.md,
-            children: [
-              SizedBox.square(dimension: 40, child: Center(child: leading)),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.body.lg.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+          if (number != null)
+            Text(
+              number,
+              style: theme.typography.body.lg.copyWith(
+                color: colors.mutedForeground,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              if (number != null)
-                Text(
-                  number,
-                  style: theme.typography.body.lg.copyWith(
-                    color: colors.mutedForeground,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }

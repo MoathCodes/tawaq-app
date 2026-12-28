@@ -8,12 +8,9 @@ import 'package:tawaq/theme/theme.dart';
 /// Renders keyboard shortcut key caps in a Forui-native style.
 class ShortcutIndicator extends StatelessWidget {
   /// Creates a shortcut indicator from a catalog [shortcut].
-  const new({
-    required this.shortcut,
-    super.key,
-    this.showAliases = false,
-  }) : activators = null,
-       tokens = null;
+  const new({required this.shortcut, super.key, this.showAliases = false})
+    : activators = null,
+      tokens = null;
 
   /// Creates a shortcut indicator from raw activators.
   const new activators({
@@ -24,12 +21,9 @@ class ShortcutIndicator extends StatelessWidget {
        tokens = null;
 
   /// Creates a shortcut indicator from preformatted key-cap [tokens].
-  const new tokens({
-    required this.tokens,
-    super.key,
-    this.showAliases = false,
-  }) : shortcut = null,
-       activators = null;
+  const new tokens({required this.tokens, super.key, this.showAliases = false})
+    : shortcut = null,
+      activators = null;
 
   /// Catalog shortcut to display.
   final ShortcutDef? shortcut;
@@ -50,7 +44,7 @@ class ShortcutIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final or = context.l10n.or.toUpperCase();
+    final or = context.l10n.or;
     if (tokens != null && tokens!.isNotEmpty) {
       return _ShortcutCombo(tokens: tokens!);
     }
@@ -89,10 +83,7 @@ class ShortcutIndicator extends StatelessWidget {
 /// Renders multiple distinct shortcut combos (e.g. ↑ and ↓).
 class ShortcutIndicatorGroup extends StatelessWidget {
   /// Creates a group of shortcut indicators.
-  const new({
-    required this.shortcuts,
-    super.key,
-  });
+  const new({required this.shortcuts, super.key});
 
   /// Catalog shortcuts to display.
   final List<ShortcutDef> shortcuts;

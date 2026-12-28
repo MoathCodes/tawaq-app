@@ -234,11 +234,16 @@ class _AboutSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.md,
       children: [
-        Text(
-          title,
-          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: theme.typography.body.lg.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         child,
       ],

@@ -62,7 +62,7 @@ class NotesSection extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         QuranSemantics.sectionHeader(
-          label: l10n.addReflection,
+          label: l10n.quranReflection,
           child: Row(
             children: [
               QuranSemantics.decorative(
@@ -70,7 +70,7 @@ class NotesSection extends HookConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                l10n.addReflection,
+                l10n.quranReflection,
                 style: typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colors.foreground,
@@ -81,7 +81,7 @@ class NotesSection extends HookConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Semantics(
-          label: l10n.addReflection,
+          label: l10n.quranReflection,
           child: FTextField(
             contextMenuBuilder: TextMenu.field,
             control: FTextFieldControl.managed(

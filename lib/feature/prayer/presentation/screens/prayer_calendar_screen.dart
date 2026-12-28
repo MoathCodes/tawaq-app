@@ -62,7 +62,7 @@ class PrayerCalendarScreen extends ConsumerWidget {
               '${place.method.getLocaleName(l10n)}';
 
     return PrayerSubpage(
-      title: l10n.prayerCalendarTitle,
+      title: l10n.prayerCalendarOpen,
       subtitle: subtitle,
       onBack: onBack,
       onSetLocation: onSetLocation,

@@ -71,10 +71,7 @@ String hadithFavoriteToggleSemanticsLabel({
   required bool isFavorite,
   required AppLocalizations l10n,
 }) {
-  if (isFavorite) {
-    return '${l10n.fortressFavorites}. ${l10n.editsSavedTitle}';
-  }
-  return l10n.fortressFavorites;
+  return isFavorite ? l10n.menuRemoveBookmark : l10n.menuAddBookmark;
 }
 
 /// Announced while search results or bookmarks are loading.

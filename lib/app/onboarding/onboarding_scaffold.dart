@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/widgets/title_bar_drag_area.dart';
 import 'package:tawaq/app/desktop/widgets/window_controls.dart';
 import 'package:tawaq/core/a11y/a11y.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
@@ -405,14 +405,9 @@ class _OnboardingStepViewport extends HookWidget {
       return null;
     }, [resetTrigger]);
     return ScrollEdgeFade(
-      child: CenteredViewportShell.scrollTab(
-        maxContentWidth: maxWidth + AppSpacing.lg * 2,
+      child: SingleChildScrollView(
         controller: controller,
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          child: child,
-        ),
+        child: PageColumn(width: maxWidth, child: child),
       ),
     );
   }

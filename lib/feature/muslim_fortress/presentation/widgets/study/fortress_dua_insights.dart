@@ -198,8 +198,13 @@ class FortressDuaStudyNavAction extends StatelessWidget {
 }
 
 class FortressDuaVirtueLine extends StatelessWidget {
-  const FortressDuaVirtueLine({required this.virtue, super.key});
+  const FortressDuaVirtueLine({
+    required this.virtue,
+    this.textAlign = TextAlign.center,
+    super.key,
+  });
   final String virtue;
+  final TextAlign textAlign;
   @override
   Widget build(BuildContext context) => FortressCommentaryText(
     text: virtue,
@@ -207,7 +212,7 @@ class FortressDuaVirtueLine extends StatelessWidget {
       color: context.theme.colors.mutedForeground,
       height: 1.75,
     ),
-    textAlign: TextAlign.center,
+    textAlign: textAlign,
   );
 }
 

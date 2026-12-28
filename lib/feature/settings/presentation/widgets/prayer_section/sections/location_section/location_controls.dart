@@ -15,7 +15,7 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_number_editing.dart';
-import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
@@ -99,7 +99,6 @@ class PlaceSearchField extends HookConsumerWidget {
       prayerSettingsProvider.select((v) => v.value?.locationName),
     );
     final l10n = context.l10n;
-    final colors = context.theme.colors;
 
     final queryController = useTextEditingController();
     final focusNode = useFocusNode();
@@ -107,8 +106,6 @@ class PlaceSearchField extends HookConsumerWidget {
     final searchState = useState<AsyncValue<List<Place>>?>(null);
     final requestId = useRef(0);
     final inFlight = useRef(false);
-
-    useListenable(queryController);
 
     final isSearching = searchState.value?.isLoading ?? false;
 
@@ -161,7 +158,7 @@ class PlaceSearchField extends HookConsumerWidget {
       }
     }
 
-    void onQueryChanged(TextEditingValue value) {
+    void onQueryChanged() {
       if (searchState.value == null && !inFlight.value) return;
       // Drop stale results when the query changes; do not re-query.
       unawaited(hideResults());
@@ -194,9 +191,6 @@ class PlaceSearchField extends HookConsumerWidget {
         ? l10n.searchPlaceQueryHint
         : resolveLocationDisplayName(l10n, locationName);
 
-    final canSubmit =
-        enabled && !inFlight.value && queryController.text.trim().isNotEmpty;
-
     return FPopover(
       control: .managed(
         controller: popoverController,
@@ -212,56 +206,16 @@ class PlaceSearchField extends HookConsumerWidget {
       autofocus: true,
       popoverBuilder: (context, _) =>
           _PlaceSearchResults(state: searchState.value, onSelect: selectPlace),
-      child: FTextField(
-        contextMenuBuilder: TextMenu.field,
+      child: AppSearchField(
         enabled: enabled,
         focusNode: focusNode,
-        control: .managed(
-          controller: queryController,
-          onChange: onQueryChanged,
-        ),
-        label: Text(
-          l10n.searchPlaceLabel,
-          style: context.theme.typography.body.md.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+        controller: queryController,
+        onChange: (_) => onQueryChanged(),
+        label: Text(l10n.searchPlaceLabel),
         hint: hint,
-        textInputAction: TextInputAction.search,
-        onSubmit: canSubmit ? (_) => unawaited(submit()) : null,
-        clearIconBuilder: localizedSearchClearButton,
-        clearable: (value) => enabled && value.text.isNotEmpty,
-        prefixBuilder: (_, _, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Icon(FLucideIcons.mapPin, color: colors.mutedForeground),
-        ),
-        suffixBuilder: (_, _, _) {
-          if (isSearching) {
-            return const Padding(
-              padding: EdgeInsets.all(AppSpacing.sm),
-              child: FCircularProgress(),
-            );
-          }
-          return AppTooltip(
-            tipBuilder: (_, _) => Text(l10n.searchPlaceAction),
-            child: SettingsSemantics.iconAction(
-              label: l10n.searchPlaceAction,
-              enabled: canSubmit,
-              child: Padding(
-                padding: const EdgeInsets.all(1),
-                child: FButton.icon(
-                  semanticsTooltip: l10n.searchPlaceAction,
-                  variant: .ghost,
-                  onPress: canSubmit ? () => unawaited(submit()) : null,
-                  child: Icon(
-                    FLucideIcons.search,
-                    color: canSubmit ? colors.primary : colors.mutedForeground,
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+        busy: isSearching,
+        submitLabel: l10n.searchPlaceAction,
+        onSubmit: (_) => unawaited(submit()),
       ),
     );
   }

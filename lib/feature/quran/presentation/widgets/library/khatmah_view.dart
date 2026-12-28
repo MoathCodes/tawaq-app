@@ -6,8 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
@@ -102,9 +102,8 @@ class _ActiveKhatmah extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
       children: [
-        StaticCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          backgroundColor: colors.background,
+        AppCard(
+          color: colors.background,
           child: plan.allRead
               ? _FinishCard(plan: plan)
               : _PortionCard(plan: plan, status: status, onOpened: onOpened),
@@ -311,13 +310,12 @@ class _PortionCard extends ConsumerWidget {
         ),
         _SurahSpan(pages: pages),
         const SizedBox(height: AppSpacing.lg),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
           children: [
             FButton(
               variant: portion != null ? .primary : .outline,
-              mainAxisSize: MainAxisSize.min,
               prefix: const Icon(FLucideIcons.check, size: 16),
               onPress: () => unawaited(
                 _change(context, () => store.markThrough(pages.to)),
@@ -332,7 +330,6 @@ class _PortionCard extends ConsumerWidget {
             ),
             FButton(
               variant: .outline,
-              mainAxisSize: MainAxisSize.min,
               onPress: () {
                 setQuranSelectedAyah(ref, null);
                 controller.jumpToPage(pages.from);
@@ -343,7 +340,6 @@ class _PortionCard extends ConsumerWidget {
             if (offersPageOnScreen)
               FButton(
                 variant: .outline,
-                mainAxisSize: MainAxisSize.min,
                 onPress: () => unawaited(
                   _change(context, () => store.markThrough(onScreen)),
                 ),

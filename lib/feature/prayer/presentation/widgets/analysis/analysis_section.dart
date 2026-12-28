@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
@@ -24,7 +24,7 @@ class AnalysisSection extends ConsumerWidget {
       loading: () => analysisState.value?.isReady ?? false
           ? const TrendAnalysisCard()
           : const _AnalysisLoadingContent(),
-      error: (_, _) => StaticCard(
+      error: (_, _) => AppCard(
         child: ErrorStatePanel(
           message: context.l10n.prayerAnalyticsLoadFailed,
           retryLabel: context.l10n.retryAction,

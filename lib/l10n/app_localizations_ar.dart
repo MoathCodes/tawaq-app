@@ -523,7 +523,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressFakeHadithGuide => 'دليل الأحاديث الضعيفة والموضوعة';
 
   @override
-  String get fortressFavorites => 'المفضلة';
+  String get fortressFavorites => 'المحفوظات';
 
   @override
   String get fortressFilterAuthenticity => 'تصفية حسب الحكم';
@@ -574,7 +574,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressReadShort => 'قراءة قصيرة';
 
   @override
-  String get fortressRelatedHadith => 'حديث مرتبط';
+  String get fortressRelatedHadith => 'الحديث';
 
   @override
   String fortressRemainingCount(int count) {
@@ -1054,7 +1054,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuAddBookmark => 'إضافة إلى المحفوظات';
 
   @override
-  String get menuAddFavorite => 'إضافة إلى المفضلة';
+  String get menuAddFavorite => 'إضافة إلى المحفوظات';
 
   @override
   String get menuCopyText => 'نسخ النص';
@@ -1066,7 +1066,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuRemoveBookmark => 'إزالة من المحفوظات';
 
   @override
-  String get menuRemoveFavorite => 'إزالة من المفضلة';
+  String get menuRemoveFavorite => 'إزالة من المحفوظات';
 
   @override
   String get midnight => 'منتصف الليل';
@@ -1127,8 +1127,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noReflectionsMatchSearch => 'لا توجد خواطر تطابق بحثك';
 
   @override
-  String get noReflectionsYet =>
-      'لا خواطر بعد. حدّد آية واكتب خاطرة لتظهر هنا.';
+  String get noReflectionsYet => 'لا خواطر بعد';
+
+  @override
+  String get quranReflection => 'الخاطرة';
+
+  @override
+  String get noReflectionsYetHint => 'حدّد آية واكتب خاطرة لتظهر هنا.';
 
   @override
   String get noResults => 'لا توجد نتائج.';
@@ -2147,7 +2152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortcutQuranPageNextLabel => 'الصفحة التالية';
 
   @override
-  String get shortcutQuranPageNextSpaceLabel => 'الصفحة التالية (مسافة)';
+  String get shortcutQuranPageNextSpaceLabel => 'الصفحة التالية';
 
   @override
   String get shortcutQuranPagePrevLabel => 'الصفحة السابقة';
@@ -3870,7 +3875,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupSectionHadithFavorites => 'الأحاديث المحفوظة';
 
   @override
-  String get backupSectionFortressFavorites => 'أبواب الحصن المفضلة';
+  String get backupSectionFortressFavorites => 'أبواب الحصن المحفوظة';
 
   @override
   String get backupMerge => 'دمج';

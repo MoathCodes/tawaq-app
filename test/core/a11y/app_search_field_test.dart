@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -29,11 +29,7 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
-                body: FTextField(
-                  control: .managed(controller: controller),
-                  clearable: (value) => value.text.isNotEmpty,
-                  clearIconBuilder: localizedSearchClearButton,
-                ),
+                body: AppSearchField(hint: '', controller: controller),
               ),
             ),
           ),

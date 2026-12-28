@@ -152,8 +152,9 @@ class _ListeningView extends HookConsumerWidget {
                   ],
                 ),
                 PositionedDirectional(
+                  // Where the adhkar and tasbih readers have theirs.
                   top: AppSpacing.md,
-                  end: AppSpacing.md,
+                  start: AppSpacing.lg,
                   child: FButton.icon(
                     key: const ValueKey('listening-view-close'),
                     variant: .ghost,

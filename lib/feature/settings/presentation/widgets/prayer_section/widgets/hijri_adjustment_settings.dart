@@ -54,7 +54,7 @@ class HijriAdjustmentSettings extends ConsumerWidget {
               children: [
                 step(FLucideIcons.minus, l10n.hijriAdjustmentDecrease, -1),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 112),
+                  constraints: const BoxConstraints(minWidth: 104),
                   child: Text(
                     hijriAdjustmentLabel(l10n, days),
                     key: const ValueKey('hijri-adjustment-value'),

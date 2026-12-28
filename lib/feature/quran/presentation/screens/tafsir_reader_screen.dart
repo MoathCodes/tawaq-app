@@ -6,11 +6,14 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
@@ -100,14 +103,21 @@ class TafsirReaderScreen extends HookConsumerWidget {
       child: PageKeys(
         bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final canCompare = constraints.maxWidth >= _compareWidth;
               final compare = comparing.value && canCompare;
               return Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: compare ? 1400 : 860),
+                  constraints: BoxConstraints(
+                    maxWidth: compare ? kWidePageWidth : kPageWidth,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.md,
@@ -117,15 +127,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
                         runSpacing: AppSpacing.sm,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          FButton.icon(
-                            variant: .ghost,
-                            onPress: onBack,
-                            child: Icon(
-                              // Mirrors itself in right-to-left layouts.
-                              FLucideIcons.arrowLeft,
-                              semanticLabel: l10n.back,
-                            ),
-                          ),
+                          PageBackButton(onPress: onBack),
                           SizedBox(
                             width: 200,
                             child: SurahSearchSelect(
@@ -223,8 +225,7 @@ class _AyahCard extends ConsumerWidget {
       preferArabic: context.isArabic,
       fallbackName: '',
     );
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: SingleChildScrollView(
@@ -276,8 +277,7 @@ class _TafsirColumn extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final documents = ref.watch(tafsirForAyahProvider(edition, sura, aya));
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
@@ -298,7 +298,7 @@ class _TafsirColumn extends HookConsumerWidget {
               AsyncValue(isLoading: true) => const Center(
                 child: FCircularProgress(),
               ),
-              AsyncError() => _Status(
+              AsyncError() => InlineError(
                 message: context.l10n.errorLoadingTafsir,
                 onRetry: () =>
                     ref.invalidate(editionPassagesProvider(edition, sura, aya)),
@@ -306,42 +306,18 @@ class _TafsirColumn extends HookConsumerWidget {
               AsyncValue(value: null) => SingleChildScrollView(
                 child: EditionDownloadPrompt(edition: edition),
               ),
-              _ => _Status(message: context.l10n.noTafsirAvailable),
+              _ => Text(
+                context.l10n.noTafsirAvailable,
+                style: context.theme.typography.body.sm.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
             },
           ),
         ],
       ),
     );
   }
-}
-
-class _Status extends StatelessWidget {
-  const new({required this.message, this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.md,
-    children: [
-      Text(
-        message,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
-      if (onRetry != null)
-        FButton(
-          size: .sm,
-          variant: .secondary,
-          mainAxisSize: .min,
-          onPress: onRetry,
-          child: Text(context.l10n.retryAction),
-        ),
-    ],
-  );
 }
 
 class _TafsirList extends HookWidget {

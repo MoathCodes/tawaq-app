@@ -5,7 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
@@ -249,12 +249,9 @@ class _SectionBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = ScrollEdgeFade(
-      child: CenteredViewportShell.scrollTab(
-        maxContentWidth: SettingsScreen._contentWidth + AppSpacing.xl * 2,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: child,
-        ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        child: PageColumn(width: SettingsScreen._contentWidth, child: child),
       ),
     );
     if (reduceMotion(context)) return body;

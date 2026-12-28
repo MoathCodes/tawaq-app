@@ -21,6 +21,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   const new({
     required this.chrome,
     required this.selected,
+    required this.picked,
     required this.hairline,
     required this.skyTop,
     required this.skyBottom,
@@ -63,6 +64,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
             ? Color.lerp(colors.background, Colors.black, 0.24)!
             : Color.lerp(colors.background, colors.secondary, 0.5)!,
       ),
+      picked: colors.primary.withValues(alpha: dark ? 0.16 : 0.12),
       hairline: colors.border.faded(dark ? 0.7 : 0.75),
       skyTop: skyTop,
       skyBottom: skyBottom,
@@ -89,6 +91,9 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
 
   /// Selected row on [chrome], such as the open destination in the sidebar.
   final Color selected;
+
+  /// Fill of the open tab, chosen option or current row on a page or a card.
+  final Color picked;
 
   /// Divider between rows that share one card.
   final Color hairline;
@@ -126,6 +131,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   AppSurfaces copyWith({
     Color? chrome,
     Color? selected,
+    Color? picked,
     Color? hairline,
     Color? skyTop,
     Color? skyBottom,
@@ -137,6 +143,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   }) => AppSurfaces(
     chrome: chrome ?? this.chrome,
     selected: selected ?? this.selected,
+    picked: picked ?? this.picked,
     hairline: hairline ?? this.hairline,
     skyTop: skyTop ?? this.skyTop,
     skyBottom: skyBottom ?? this.skyBottom,
@@ -153,6 +160,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     return AppSurfaces(
       chrome: Color.lerp(chrome, other.chrome, t)!,
       selected: Color.lerp(selected, other.selected, t)!,
+      picked: Color.lerp(picked, other.picked, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       skyTop: Color.lerp(skyTop, other.skyTop, t)!,
       skyBottom: Color.lerp(skyBottom, other.skyBottom, t)!,

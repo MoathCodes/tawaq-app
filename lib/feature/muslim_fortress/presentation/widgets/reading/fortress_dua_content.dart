@@ -87,7 +87,10 @@ class FortressDuaContent extends ConsumerWidget {
           _ThikrPreviewText(dua: dua, isExpanded: false),
           if (dua.hasDistinctVirtue) ...[
             const SizedBox(height: AppSpacing.md),
-            FortressDuaVirtueLine(virtue: dua.virtue!),
+            FortressDuaVirtueLine(
+              virtue: dua.virtue!,
+              textAlign: TextAlign.start,
+            ),
           ],
         ],
       ),
@@ -114,7 +117,10 @@ class FortressDuaContent extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  FortressDuaVirtueLine(virtue: dua.virtue!),
+                  FortressDuaVirtueLine(
+                    virtue: dua.virtue!,
+                    textAlign: TextAlign.start,
+                  ),
                 ],
               ),
             ),

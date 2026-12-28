@@ -675,7 +675,7 @@ class _DrawerDownloadProgress extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: colors.border),
               ),
-              child: Icon(FLucideIcons.x, size: 16, color: colors.destructive),
+              child: const Icon(FLucideIcons.x, size: 16),
             ),
           ),
         ),

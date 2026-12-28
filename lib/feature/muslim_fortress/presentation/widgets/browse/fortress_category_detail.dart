@@ -13,6 +13,7 @@ import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
@@ -37,6 +38,7 @@ import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const _barHeight = 56.0;
+
 /// Width from which the sun or the moon has room beside the text.
 const _bodyMinWidth = 560.0;
 const _duneHeight = 40.0;
@@ -265,14 +267,11 @@ class _ChapterBar extends ConsumerWidget {
           builder: (context) => Row(
             spacing: AppSpacing.sm,
             children: [
-              FButton.icon(
+              PageBackButton(
                 key: const ValueKey('fortress-chapter-back'),
-                variant: .ghost,
-                semanticsLabel: l10n.back,
                 onPress: ref
                     .read(fortressScreenControllerProvider.notifier)
                     .closeChapter,
-                child: const Icon(FLucideIcons.arrowLeft),
               ),
               Expanded(
                 child: onSky
@@ -377,92 +376,88 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                       ),
                     ),
                   )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.md,
-                    children: List.generate(isLoading ? 4 : duas.length, (
-                      index,
-                    ) {
-                      if (isLoading) {
-                        return FortressDuaPreviewPlaceholder(index: index);
-                      }
-                      final dua = duas[index];
-                      final isExpanded =
-                          expandedContentId.value == dua.contentId;
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: List.generate(isLoading ? 4 : duas.length, (index) {
+                if (isLoading) {
+                  return FortressDuaPreviewPlaceholder(index: index);
+                }
+                final dua = duas[index];
+                final isExpanded = expandedContentId.value == dua.contentId;
 
-                      return FContextMenu(
-                        menuBuilder: (context, menuController, _) => [
-                          FItemGroup(
-                            children: [
-                              contextMenuAction(
-                                controller: menuController,
-                                icon: FLucideIcons.copy,
-                                label: l10n.menuCopyText,
-                                onPressed: () {
-                                  unawaited(
-                                    Clipboard.setData(
-                                      ClipboardData(text: dua.text.trim()),
-                                    ),
-                                  );
-                                  showFToast(
-                                    context: context,
-                                    title: Text(l10n.fortressDhikrCopied),
-                                  );
-                                },
+                return FContextMenu(
+                  menuBuilder: (context, menuController, _) => [
+                    FItemGroup(
+                      children: [
+                        contextMenuAction(
+                          controller: menuController,
+                          icon: FLucideIcons.copy,
+                          label: l10n.menuCopyText,
+                          onPressed: () {
+                            unawaited(
+                              Clipboard.setData(
+                                ClipboardData(text: dua.text.trim()),
                               ),
-                              contextMenuAction(
-                                controller: menuController,
-                                icon: isFavorite
-                                    ? FLucideIcons.bookmarkX
-                                    : FLucideIcons.bookmark,
-                                label: isFavorite
-                                    ? l10n.menuRemoveFavorite
-                                    : l10n.menuAddFavorite,
-                                onPressed: toggleFavorite,
-                              ),
-                              if (dua.isOwn)
-                                contextMenuAction(
-                                  controller: menuController,
-                                  icon: FLucideIcons.trash2,
-                                  label: l10n.fortressOwnDelete,
-                                  onPressed: () => unawaited(
-                                    deleteOwnDhikr(context, dua.contentId),
-                                  ),
-                                ),
-                              contextMenuAction(
-                                controller: menuController,
-                                icon: FLucideIcons.bookOpen,
-                                label: l10n.fortressStartReading,
-                                onPressed: () => controller.startFocusReading(
-                                  initialIndex: index,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        child: OwnContextMenu(
-                          child: FortressDuaPreviewCard(
-                            key: ValueKey(dua.contentId),
-                            index: index,
-                            dua: dua,
-                            isExpanded: isExpanded,
-                            actions: dua.isOwn
-                                ? OwnDhikrActions(
-                                    id: dua.contentId,
-                                    index: index,
-                                    total: duas.length,
-                                  )
-                                : null,
-                            onToggleExpanded: () {
-                              expandedContentId.value = isExpanded
-                                  ? null
-                                  : dua.contentId;
-                            },
-                          ),
+                            );
+                            showFToast(
+                              context: context,
+                              title: Text(l10n.fortressDhikrCopied),
+                            );
+                          },
                         ),
-                      );
-                    }),
+                        contextMenuAction(
+                          controller: menuController,
+                          icon: isFavorite
+                              ? FLucideIcons.bookmarkX
+                              : FLucideIcons.bookmark,
+                          label: isFavorite
+                              ? l10n.menuRemoveFavorite
+                              : l10n.menuAddFavorite,
+                          onPressed: toggleFavorite,
+                        ),
+                        if (dua.isOwn)
+                          contextMenuAction(
+                            controller: menuController,
+                            icon: FLucideIcons.trash2,
+                            label: l10n.fortressOwnDelete,
+                            onPressed: () => unawaited(
+                              deleteOwnDhikr(context, dua.contentId),
+                            ),
+                          ),
+                        contextMenuAction(
+                          controller: menuController,
+                          icon: FLucideIcons.bookOpen,
+                          label: l10n.fortressStartReading,
+                          onPressed: () =>
+                              controller.startFocusReading(initialIndex: index),
+                        ),
+                      ],
+                    ),
+                  ],
+                  child: OwnContextMenu(
+                    child: FortressDuaPreviewCard(
+                      key: ValueKey(dua.contentId),
+                      index: index,
+                      dua: dua,
+                      isExpanded: isExpanded,
+                      actions: dua.isOwn
+                          ? OwnDhikrActions(
+                              id: dua.contentId,
+                              index: index,
+                              total: duas.length,
+                            )
+                          : null,
+                      onToggleExpanded: () {
+                        expandedContentId.value = isExpanded
+                            ? null
+                            : dua.contentId;
+                      },
+                    ),
                   ),
+                );
+              }),
+            ),
     );
     return Stack(
       children: [
