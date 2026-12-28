@@ -41,13 +41,17 @@ FThemeData buildAppTheme({
             : ThemeMode.light)
       : themeMode;
   final base = resolveColorScheme(fallbackPalette, effectiveMode, touch: touch);
-  final colors =
+  final chosen =
       palette == AppPalette.omarchy && omarchyTheme?.isAvailable == true
       ? buildOmarchyColors(omarchyTheme!)
       : palette == AppPalette.neutral && effectiveMode == ThemeMode.light
       // Forui's own grey is too faint on a chosen row.
       ? base.colors.copyWith(mutedForeground: const Color(0xFF5E5E62))
       : base.colors;
+  // Forui brightens a button under the pointer so far that its label fades.
+  final colors = chosen.brightness == Brightness.light
+      ? chosen.copyWith(hoverLighten: 0.03)
+      : chosen;
   final typeface = FTypeface.inherit(
     colors: colors,
     touch: touch,

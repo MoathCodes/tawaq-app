@@ -110,6 +110,11 @@ void _expectPaletteContrast(FThemeData theme) {
     pair: 'primaryForeground/primary selected ayah',
   );
   _expectTextContrast(
+    colors.primaryForeground,
+    colors.hover(colors.primary),
+    pair: 'primaryForeground/primary button under the pointer',
+  );
+  _expectTextContrast(
     colors.secondaryForeground,
     colors.secondary,
     pair: 'secondaryForeground/secondary',

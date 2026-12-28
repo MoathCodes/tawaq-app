@@ -87,8 +87,8 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Fill of the open tab or chosen option, on any surface.
   final Color selected;
 
-  /// Fill of what the clock marks: today, and the prayer now or next. Lighter
-  /// than [selected], which is what the person picked.
+  /// Fill of what is current: today, the prayer now or next, the open card.
+  /// Lighter than [selected], because it lies under text that is read.
   final Color current;
 
   /// Divider between rows that share one card.

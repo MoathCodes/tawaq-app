@@ -89,7 +89,7 @@ class AppCard extends StatelessWidget {
     final surface = color ?? colors.card;
     return BoxDecoration(
       color: selected
-          ? Color.alphaBlend(theme.surfaces.selected, surface)
+          ? Color.alphaBlend(theme.surfaces.current, surface)
           : hovered
           ? Color.alphaBlend(colors.secondary.withValues(alpha: .4), surface)
           : surface,

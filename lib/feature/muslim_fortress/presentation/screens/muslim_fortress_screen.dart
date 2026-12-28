@@ -49,7 +49,8 @@ class MuslimFortressScreen extends HookConsumerWidget {
     );
 
     // The home has every chapter in it and takes long to build, so it stays
-    // while a chapter or the reading is open.
+    // while a chapter or the reading is open. Its header does not wait for the
+    // chapters.
     final homeSeen = useRef(false);
     // The bookmarks come with the chapters, not after them.
     final settled = ref.watch(
@@ -85,7 +86,7 @@ class MuslimFortressScreen extends HookConsumerWidget {
       );
     } else {
       view = null;
-      homeSeen.value = homeSeen.value || loaded != null;
+      homeSeen.value = homeSeen.value || chapterId == null;
     }
 
     return FortressStudyHost(
@@ -93,7 +94,7 @@ class MuslimFortressScreen extends HookConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (loaded != null && homeSeen.value)
+          if (homeSeen.value)
             AnimationEntry(
               key: const ValueKey('home'),
               shown: view == null,
