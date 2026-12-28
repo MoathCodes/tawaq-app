@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:desktop_tray/desktop_tray.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:tawaq/app/desktop/desktop_shutdown.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
-import 'package:tawaq/app/desktop/tray_menu.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
 
@@ -29,7 +27,8 @@ class DesktopTrayService with DesktopTrayListener {
   final Ref _ref;
   bool _initialized = false;
   Future<void>? _initialization;
-  String? _lastTooltip;
+  bool _alerting = false;
+  (String, String)? _lastTooltip;
 
   /// Whether the tray backend is active.
   bool get isAvailable => _initialized;
@@ -62,8 +61,7 @@ class DesktopTrayService with DesktopTrayListener {
 
     desktopTray.addListener(this);
     try {
-      await desktopTray.setIcon('assets/images/tray_icon.png');
-      await desktopTray.setToolTip('Tawaq');
+      await _setIcon();
       _initialized = true;
     } on Exception catch (error, stackTrace) {
       desktopTray.removeListener(this);
@@ -76,28 +74,51 @@ class DesktopTrayService with DesktopTrayListener {
     }
   }
 
+  /// Shows the icon of an alert while [alerting], else the usual one.
+  Future<void> applyIcon({required bool alerting}) async {
+    if (alerting == _alerting) return;
+    _alerting = alerting;
+    if (_initialized) await _setIcon();
+  }
+
+  /// Linux and macOS colour a plain shape to suit the panel. Windows shows the
+  /// picture as it is, so there it brings its own background.
+  Future<void> _setIcon() {
+    final name = switch (Platform.operatingSystem) {
+      'linux' when _alerting => 'tawaq_tray_alert-symbolic.svg',
+      'linux' => 'tawaq_tray-symbolic.svg',
+      'macos' when _alerting => 'tray_template_alert.png',
+      'macos' => 'tray_template.png',
+      _ when _alerting => 'tray_icon_alert.png',
+      _ => 'tray_icon.png',
+    };
+    return desktopTray.setIcon(
+      'assets/images/$name',
+      needsAttention: _alerting,
+      isTemplate: true,
+    );
+  }
+
   /// Applies the tray context menu.
   Future<void> applyMenu(TrayMenu menu) async {
     if (!_initialized) return;
     await desktopTray.setContextMenu(menu);
   }
 
-  /// Refreshes tray tooltip text (e.g. next prayer).
-  Future<void> applyTooltip(String tooltip) async {
-    if (!_initialized || tooltip == _lastTooltip) return;
-    _lastTooltip = tooltip;
-    await desktopTray.setToolTip(tooltip);
-  }
-
-  /// Tears down the tray and quits the app from a native menu callback.
-  Future<void> quitFromTray() async {
-    // Pass [this] so shutdown does not re-read [desktopTrayServiceProvider]
-    // through this provider's own [Ref] (self-dependency assertion).
-    await shutdownDesktop(_ref, tray: this);
+  /// Refreshes the tooltip, with [description] below it where panels show one.
+  Future<void> applyTooltip(String tooltip, {String description = ''}) async {
+    if (!_initialized || (tooltip, description) == _lastTooltip) return;
+    _lastTooltip = (tooltip, description);
+    await desktopTray.setToolTip(tooltip, description: description);
   }
 
   @override
   void onTrayIconMouseUp() {
+    // A menu bar icon on macOS opens its menu, whichever button is used.
+    if (Platform.isMacOS) {
+      unawaited(desktopTray.popUpContextMenu());
+      return;
+    }
     unawaited(_ref.read(desktopWindowControllerProvider).showMainWindow());
   }
 
@@ -106,17 +127,6 @@ class DesktopTrayService with DesktopTrayListener {
     // Linux panels display the exported dbusmenu themselves.
     if (Platform.isLinux) return;
     unawaited(desktopTray.popUpContextMenu());
-  }
-
-  @override
-  void onTrayMenuItemClick(TrayMenuItem item) {
-    if (item.key == 'quit') {
-      unawaited(quitFromTray());
-      return;
-    }
-    final entry = trayMenuEntryByKey[item.key];
-    if (entry == null) return;
-    unawaited(entry.handle(_ref));
   }
 
   /// Removes tray icon and listener.

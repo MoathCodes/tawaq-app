@@ -3,7 +3,11 @@
 ## Tawaq local changes
 
 - Linux primary activation reaches `onTrayIconMouseUp` through a direct StatusNotifierItem export. The GTK/dbusmenu context menu retains its lifetime and live-update fixes.
-- Linux tooltip text updates the native title. Tray registration recovers when the host restarts, and destruction releases exports and menus.
+- Linux menus are merged into the exported dbusmenu instead of replaced. Items with a key keep their id, so an open menu and submenu survive an update, and an unchanged menu sends nothing.
+- Linux icons can ask for attention, follow the panel colour as `-symbolic` icons, and carry a tooltip description. The title stays the app name.
+- Menus can read from right to left on every system. macOS icons can be templates. An update to an open Windows menu waits until it closes, and its old submenus are freed.
+- Menu items can carry their own `onSelected`.
+- Tray registration recovers when the host restarts, and destruction releases exports and menus.
 - Windows double-click activation reaches the same completion callback.
 - Native Linux contract tests and Dart event/cleanup regressions cover the fork.
 

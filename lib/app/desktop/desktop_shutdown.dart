@@ -34,13 +34,9 @@ class DesktopQuitFailure extends Notifier<bool> {
 /// Single-flight: concurrent quit callers await the same teardown. Force-shuts
 /// down prayer alerts, stops and disposes audio, removes the tray icon, then
 /// destroys the native window.
-///
-/// [tray] must be passed when called from [DesktopTrayService] itself —
-/// reading [desktopTrayServiceProvider] through that provider's [Ref]
-/// asserts ("A provider cannot depend on itself").
-Future<void> shutdownDesktop(Ref ref, {DesktopTrayService? tray}) {
+Future<void> shutdownDesktop(Ref ref) {
   if (!isDesktopPlatform) return Future<void>.value();
-  return _shutdownFuture ??= _runShutdownDesktop(ref, tray: tray).whenComplete(
+  return _shutdownFuture ??= _runShutdownDesktop(ref).whenComplete(
     () {
       // Only a quit that failed to save may be asked for again.
       if (!_readyToExit) _shutdownFuture = null;
@@ -60,7 +56,7 @@ AppExitResponse answerMacExitRequest(Ref ref) {
   return AppExitResponse.cancel;
 }
 
-Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
+Future<void> _runShutdownDesktop(Ref ref) async {
   ref.read(desktopQuitFailureProvider.notifier).setFailed(false);
   try {
     await ref.read(quranNotesStoreProvider.notifier).flush();
@@ -101,9 +97,7 @@ Future<void> _runShutdownDesktop(Ref ref, {DesktopTrayService? tray}) async {
   final audio = ref.read(tawaqAudioServiceProvider);
   await step('audio stop', () => audio.stop(force: true));
   await step('audio dispose', audio.dispose);
-  final DesktopTrayService trayService =
-      tray ?? ref.read(desktopTrayServiceProvider);
-  await step('tray', trayService.dispose);
+  await step('tray', ref.read(desktopTrayServiceProvider).dispose);
   _readyToExit = true;
   ref.read(nativeWindowStateProvider.notifier).close();
   await windowManager.destroy();

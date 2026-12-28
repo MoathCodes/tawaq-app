@@ -6,7 +6,7 @@ Built with zero third-party Dart dependencies — only native platform APIs:
 
 | Platform    | Backend                                             |
 |-------------|-----------------------------------------------------|
-| **Linux**   | StatusNotifierItem + GTK/dbusmenu  |
+| **Linux**   | StatusNotifierItem + dbusmenu      |
 | **macOS**   | NSStatusBar + NSMenu                                |
 | **Windows** | Win32 Shell_NotifyIcon + GDI+ (PNG/JPG/BMP/ICO)     |
 
@@ -15,7 +15,7 @@ Built with zero third-party Dart dependencies — only native platform APIs:
 ## Features
 
 - 🖨️ Set a tray icon from Flutter asset paths (`.png` / `.jpg` / `.bmp` / `.ico`)
-- 💬 Set a hover tooltip and native title
+- 💬 Set a hover tooltip
 - 📋 Build context menus with normal items, separators, checkboxes, and nested submenus
 - 🖱️ Receive left-click, right-click, and menu-item-click callbacks via a listener mixin
 - 🧩 Unique auto-incremented item IDs — no external ID generators needed
@@ -35,7 +35,7 @@ dependencies:
 
 ### Linux System Dependencies
 
-The Tawaq Linux implementation requires GTK 3 and `libdbusmenu-gtk3`:
+The Tawaq Linux implementation requires `libdbusmenu-glib`, which `libdbusmenu-gtk3` brings along:
 
 ```bash
 # Ubuntu / Debian
@@ -136,8 +136,8 @@ await desktopTray.destroy();
 | Method                                | Description                                             |
 |---------------------------------------|---------------------------------------------------------|
 | `checkAvailable()`                    | Probe the tray backend (Linux-only; `true` elsewhere)   |
-| `setIcon(String assetPath)`           | Set tray icon from a Flutter asset path                 |
-| `setToolTip(String toolTip)`          | Set hover tooltip text and Linux native title                 |
+| `setIcon(String assetPath, {bool needsAttention, bool isTemplate})` | Set tray icon from a Flutter asset path |
+| `setToolTip(String toolTip, {String description})` | Set hover tooltip text; Linux panels can show the description too |
 | `setContextMenu(TrayMenu menu)`       | Replace the right-click context menu                    |
 | `popUpContextMenu()`                  | Programmatically open the context menu (no-op on Linux) |
 | `destroy()`                           | Remove the tray icon and release native resources       |
@@ -156,7 +156,7 @@ await desktopTray.destroy();
 
 ## Platform Notes
 
-- **Linux (Tawaq fork)**: StatusNotifierItem `Activate` maps to `onTrayIconMouseUp`. `ItemIsMenu` is false, so primary activation and the right-click menu are distinct. The tray host renders the exported GTK/dbusmenu menu; `popUpContextMenu()` remains a no-op. Tooltip text also updates the native title. Registration is renewed when the tray host restarts.
+- **Linux (Tawaq fork)**: StatusNotifierItem `Activate` maps to `onTrayIconMouseUp`. `ItemIsMenu` is false, so primary activation and the right-click menu are distinct. The tray host renders the exported dbusmenu; `popUpContextMenu()` remains a no-op. The title stays the app name. A menu item with a key keeps its id, so a new menu updates an open one in place. Registration is renewed when the tray host restarts.
 - **macOS**: Icon data is sent as base64 to the native layer for `NSImage` construction.
 - **Windows**: `.ico`, `.png`, `.jpg`, `.bmp`, and `.gif` are all supported. `.ico` is loaded via `LoadImage`; other formats are decoded by GDI+ and scaled to the system small-icon size. If the file cannot be decoded the plugin throws a `PlatformException` with code `ICON_LOAD_FAILED` instead of registering an empty tray slot.
 
@@ -172,7 +172,7 @@ See [LICENSE](LICENSE).
 ## Tawaq fork validation
 
 Run `fvm flutter analyze --no-fatal-infos` and `fvm flutter test` from this package directory.
-On Linux with a desktop session, GTK/dbusmenu development files, and Python GObject bindings, run:
+On Linux with a desktop session, dbusmenu development files, and Python GObject bindings, run:
 
 ```bash
 bash linux/test/run.sh /absolute/path/to/tray_icon.png

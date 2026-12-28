@@ -27,6 +27,7 @@
 #include <cwctype>
 #include <codecvt>
 #include <memory>
+#include <optional>
 #include <string>
 
 #define WM_DESKTOP_TRAY (WM_USER + 100)
@@ -124,6 +125,11 @@ private:
   NOTIFYICONDATA nid_{};
   NOTIFYICONIDENTIFIER niif_{};
   HMENU hMenu_ = CreatePopupMenu();
+  bool menu_rtl_ = false;
+  // The menu runs its own message loop while it is open, so an update can come
+  // in under it. That one waits here until the menu closes.
+  bool menu_open_ = false;
+  std::optional<flutter::EncodableMap> waiting_menu_;
   bool icon_set_ = false;
   int window_proc_id_ = -1;
   UINT taskbar_created_msg_ = 0;
@@ -133,6 +139,7 @@ private:
   HWND GetMainWindow();
   void ApplyIcon();
   void BuildMenu(HMENU menu, const flutter::EncodableMap &args);
+  void ApplyMenu(const flutter::EncodableMap &menu);
 
   std::optional<LRESULT> HandleWindowProc(HWND hwnd, UINT message,
                                           WPARAM wparam, LPARAM lparam);
@@ -246,10 +253,10 @@ void DesktopTrayPlugin::BuildMenu(HMENU menu,
   auto items = std::get<flutter::EncodableList>(
       args.at(flutter::EncodableValue("items")));
 
-  // Clear existing items.
+  // Clear existing items, with their submenus.
   int count = GetMenuItemCount(menu);
   for (int i = 0; i < count; i++) {
-    RemoveMenu(menu, 0, MF_BYPOSITION);
+    DeleteMenu(menu, 0, MF_BYPOSITION);
   }
 
   for (const auto &item_value : items) {
@@ -286,6 +293,11 @@ void DesktopTrayPlugin::BuildMenu(HMENU menu,
       AppendMenuW(menu, uFlags, item_id, converter_.from_bytes(label).c_str());
     }
   }
+}
+
+void DesktopTrayPlugin::ApplyMenu(const flutter::EncodableMap &menu) {
+  menu_rtl_ = std::get<bool>(menu.at(flutter::EncodableValue("rtl")));
+  BuildMenu(hMenu_, menu);
 }
 
 std::optional<LRESULT> DesktopTrayPlugin::HandleWindowProc(HWND hWnd,
@@ -397,19 +409,36 @@ void DesktopTrayPlugin::SetToolTip(
 void DesktopTrayPlugin::SetContextMenu(
     const flutter::EncodableMap &args,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
-  BuildMenu(hMenu_, std::get<flutter::EncodableMap>(
-                        args.at(flutter::EncodableValue("menu"))));
+  auto menu = std::get<flutter::EncodableMap>(
+      args.at(flutter::EncodableValue("menu")));
+  if (menu_open_) {
+    waiting_menu_ = std::move(menu);
+  } else {
+    ApplyMenu(menu);
+  }
   result->Success(flutter::EncodableValue(true));
 }
 
 void DesktopTrayPlugin::PopUpContextMenu(
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  if (menu_open_) {
+    result->Success(flutter::EncodableValue(true));
+    return;
+  }
   HWND hWnd = GetMainWindow();
   POINT cursorPos;
   GetCursorPos(&cursorPos);
   SetForegroundWindow(hWnd);
-  TrackPopupMenu(hMenu_, TPM_BOTTOMALIGN | TPM_LEFTALIGN, cursorPos.x,
-                 cursorPos.y, 0, hWnd, NULL);
+  menu_open_ = true;
+  TrackPopupMenu(hMenu_,
+                 TPM_BOTTOMALIGN | TPM_LEFTALIGN |
+                     (menu_rtl_ ? TPM_LAYOUTRTL : 0),
+                 cursorPos.x, cursorPos.y, 0, hWnd, NULL);
+  menu_open_ = false;
+  if (waiting_menu_) {
+    ApplyMenu(*waiting_menu_);
+    waiting_menu_.reset();
+  }
   result->Success(flutter::EncodableValue(true));
 }
 

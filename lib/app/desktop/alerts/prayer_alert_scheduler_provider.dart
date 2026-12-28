@@ -4,6 +4,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show Locale;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:tawaq/app/desktop/alerts/muted_prayers_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_readiness.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
@@ -163,8 +164,14 @@ void prayerAlertScheduler(Ref ref) {
 
       if (!firedKeys.add(prayerAlertFireKey(target))) continue;
 
+      final muted =
+          mode == ScheduleAlertMode.sound &&
+          ref.read(mutedPrayersProvider).contains((
+            prayer: target.prayer,
+            dayKey: target.prayerDayKey,
+          ));
       final delivery = resolvePrayerAlertDelivery(
-        mode: mode,
+        mode: muted ? ScheduleAlertMode.notifyOnly : mode,
         kind: target.kind,
         settings: adhanSettings,
         prayer: target.prayer,
