@@ -40,20 +40,18 @@ class PrayerLogScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     useEffect(() {
-      final day = this.day;
-      if (day == null) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
+        final int target = day ?? ref.read(prayerClockDayKeyProvider);
+        if (target == 0) return;
         ref
             .read(scheduleSelectedDateProvider.notifier)
-            .select(dateFromCalendarDayKey(day));
+            .select(dateFromCalendarDayKey(target));
       });
       return null;
     }, [day]);
     // Keeps the chosen day while the list below it reloads.
     ref.listen(scheduleSelectedDateProvider, (_, _) {});
-    // A polar day without times has no prayers to list. The history stays.
-    final hasTimes = ref.watch(prayerTimesGapProvider) == null;
 
     return PrayerSubpage(
       title: context.l10n.prayerLog,
@@ -75,7 +73,7 @@ class PrayerLogScreen extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.lg,
               children: [
-                if (split && hasTimes)
+                if (split)
                   const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: AppSpacing.lg,
@@ -92,7 +90,7 @@ class PrayerLogScreen extends HookConsumerWidget {
                     ],
                   )
                 else ...[
-                  if (hasTimes) const PrayerScheduleList(),
+                  const PrayerScheduleList(),
                   const StreakCard(),
                   analysis,
                 ],

@@ -243,6 +243,23 @@ void main() {
     expect(find.text('at /quran?page=293'), findsOneWidget);
   }, variant: desktop);
 
+  testWidgets('an early Enter never sends the words to the hadith service', (
+    tester,
+  ) async {
+    await show(tester);
+    await press(tester, LogicalKeyboardKey.keyK);
+    await tester.enterText(find.byKey(const ValueKey('jump-field')), 'kahff');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pump(kJumpDebounce * 2);
+    await tester.pumpAndSettle();
+    expect(find.text('at /home'), findsOneWidget);
+    // Now the row is on screen, and Enter chooses it.
+    expect(find.text('Search hadith for “kahff”'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+    expect(find.text('at /hadith'), findsOneWidget);
+  }, variant: desktop);
+
   testWidgets('a chapter opens in the Fortress', (tester) async {
     await show(tester, language: 'ar');
     await press(tester, LogicalKeyboardKey.keyK);

@@ -22,7 +22,9 @@ import 'package:tawaq/feature/quran/presentation/widgets/selectors/tafsir_source
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/translation_source_selector.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
+import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/screens/quran_screen.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_header_widget.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/quran_search_field.dart';
@@ -54,6 +56,13 @@ class _LateSettings extends QuranScreenSettingsNotifier {
 
   @override
   Future<QuranScreenState> build() => saved;
+}
+
+/// Stopped on the Throne Verse, page 42.
+class _Paused extends RecitationController {
+  @override
+  RecitationState build() =>
+      const RecitationState(surah: 2, currentAyah: 255);
 }
 
 void main() {
@@ -225,10 +234,13 @@ void main() {
     WidgetTester tester,
     Widget child, {
     Future<QuranScreenState>? lateSettings,
+    RecitationController Function()? recitation,
   }) async {
     final container = ProviderContainer(
       overrides: [
         quranMushafControllerProvider.overrideWithValue(controller),
+        if (recitation != null)
+          recitationControllerProvider.overrideWith(recitation),
         quranScreenSettingsProvider.overrideWith(
           lateSettings == null
               ? _Settings.new
@@ -402,6 +414,25 @@ void main() {
     },
     semanticsEnabled: false,
   );
+  for (final (page, lands) in [(293, 293), (null, 42)]) {
+    testWidgets(
+      'with a paused recitation on page 42, page $page opens on $lands',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(1800, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        emptyPages();
+        await mount(
+          tester,
+          QuranScreen(page: page),
+          recitation: _Paused.new,
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        expect(controller.currentPage, lands);
+      },
+      semanticsEnabled: false,
+    );
+  }
   testWidgets(
     'late search responses cannot replace a newer query',
     (tester) async {

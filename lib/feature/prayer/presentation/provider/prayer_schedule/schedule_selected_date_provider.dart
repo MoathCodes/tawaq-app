@@ -15,7 +15,7 @@ class ScheduleSelectedDate extends _$ScheduleSelectedDate {
   bool _followingToday = true;
   @override
   DateTime build() {
-    ref.listen(prayerCalendarDayKeyProvider, (previous, next) {
+    ref.listen(prayerClockDayKeyProvider, (previous, next) {
       if (next == 0 || previous == next) return;
       if (_followingToday) state = dateFromCalendarDayKey(next);
     });
@@ -24,7 +24,7 @@ class ScheduleSelectedDate extends _$ScheduleSelectedDate {
   }
 
   DateTime _initialSelectedDate() {
-    final dayKey = ref.read(prayerCalendarDayKeyProvider);
+    final dayKey = ref.read(prayerClockDayKeyProvider);
     if (dayKey != 0) return dateFromCalendarDayKey(dayKey);
 
     final now = ref.read(prayerDayProvider).value?.now;
@@ -45,7 +45,7 @@ class ScheduleSelectedDate extends _$ScheduleSelectedDate {
   void select(DateTime date) {
     _followingToday = isSameCalendarDayKey(
       date,
-      ref.read(prayerCalendarDayKeyProvider),
+      ref.read(prayerClockDayKeyProvider),
     );
     state = DateTime(date.year, date.month, date.day);
   }

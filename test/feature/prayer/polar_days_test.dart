@@ -19,7 +19,9 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_fo
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/screens/prayer_log_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -155,6 +157,25 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
+
+  testWidgets('the log still opens days that had times', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1300, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final container = tromso(Stream.value(noon(1, 14)), []);
+    addTearDown(container.dispose);
+    Widget log(int? day) => PrayerLogScreen(
+      onBack: () {},
+      onSetLocation: () {},
+      onSetMethod: () {},
+      day: day,
+    );
+    await show(tester, container, log(20260113));
+    expect(find.byType(SchedulePrayerRow), findsNWidgets(5));
+    await show(tester, container, log(null));
+    expect(find.byType(SchedulePrayerRow), findsNothing);
+    expect(find.textContaining('At this latitude'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('setup can finish on a day without times', (tester) async {
     final container = tromso(Stream.value(noon(1, 14)), []);

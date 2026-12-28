@@ -29,7 +29,7 @@ class PrayerScheduleList extends ConsumerWidget {
     final theme = FTheme.of(context);
     final l10n = context.l10n;
     final selectedDate = ref.watch(scheduleSelectedDateProvider);
-    final todayKey = ref.watch(prayerCalendarDayKeyProvider);
+    final todayKey = ref.watch(prayerClockDayKeyProvider);
     final hijriAdjustment = ref.watch(hijriAdjustmentDaysProvider);
     // Wait for a stable calendar day — do not subscribe to the 1 Hz clock.
     if (todayKey == 0) {

@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/app/today/today_quran_card.dart';
+import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_log_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
 
@@ -129,6 +131,38 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('prayer-sidebar-log')));
     await pumpFrames(tester);
     expect(page.path, '/prayer/log');
+  });
+
+  testWidgets('the sidebar opens the log on today, from another day too', (
+    tester,
+  ) async {
+    final page = await PrayerPageHarness.pump(
+      tester,
+      path: '/prayer/log?day=20261224',
+      prayerPage: _page,
+    );
+    await pumpFrames(tester);
+    int day() => calendarDayKeyFromDate(
+      page.container.read(scheduleSelectedDateProvider),
+    );
+    expect(day(), 20261224);
+    await tester.tap(find.byKey(const ValueKey('prayer-sidebar-log')));
+    await pumpFrames(tester);
+    expect(day(), 20261226);
+  });
+
+  testWidgets('without a location the other cards stay', (tester) async {
+    await PrayerPageHarness.pump(
+      tester,
+      path: '/prayer',
+      settings: PrayerSettings.defaultSettings(),
+      prayerPage: _page,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PrayerSetupAlert), findsOneWidget);
+    expect(find.byKey(const ValueKey('companion')), findsOneWidget);
+    expect(find.byType(PrayerHeroHeader), findsNothing);
+    expect(find.byType(WeekGlanceCard), findsNothing);
   });
 
   testWidgets('a narrow window reaches the calendar and the log', (

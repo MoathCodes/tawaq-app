@@ -13,35 +13,6 @@ import 'package:tawaq/feature/prayer/presentation/widgets/today/today_prayers_ca
 import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
-class _PrayerSetupScreen extends StatelessWidget {
-  const new({required this.step, required this.onOpenSettings});
-  final PrayerSetupStep step;
-  final VoidCallback? onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const padding = EdgeInsets.all(AppSpacing.md);
-        final minHeight = constraints.maxHeight - padding.vertical;
-
-        return SingleChildScrollView(
-          padding: padding,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeight),
-            child: Center(
-              child: PrayerSetupAlert(
-                step: step,
-                onOpenSettings: onOpenSettings,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// Takes the place of the live times on the few polar days without them.
 class _NoLiveTimes extends StatelessWidget {
   const new({required this.gap, required this.onOpenCalendar});
@@ -107,21 +78,14 @@ class PrayerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(prayerSetupNeededProvider) case final step?) {
-      return _PrayerSetupScreen(
-        step: step,
-        onOpenSettings: switch (step) {
-          PrayerSetupStep.location => onSetLocation,
-          PrayerSetupStep.method => onSetMethod,
-        },
-      );
-    }
-
     final l10n = context.l10n;
+    final setup = ref.watch(prayerSetupNeededProvider);
     final gap = ref.watch(prayerTimesGapProvider);
     final cards = [
       ...companions,
-      WeekGlanceCard(onOpenDay: (day) => onOpenLog?.call(day)),
+      // The log lists prayer times, so it waits for the same settings.
+      if (setup == null)
+        WeekGlanceCard(onOpenDay: (day) => onOpenLog?.call(day)),
     ];
 
     return SingleChildScrollView(
@@ -133,7 +97,20 @@ class PrayerScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.lg,
             children: [
-              if (gap == null)
+              if (setup != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
+                  child: Center(
+                    child: PrayerSetupAlert(
+                      step: setup,
+                      onOpenSettings: switch (setup) {
+                        PrayerSetupStep.location => onSetLocation,
+                        PrayerSetupStep.method => onSetMethod,
+                      },
+                    ),
+                  ),
+                )
+              else if (gap == null)
                 const AnimationEntry(
                   animateOnce: true,
                   child: TodayPrayersCard(key: ValueKey('today_prayers_card')),
@@ -141,7 +118,7 @@ class PrayerScreen extends ConsumerWidget {
               else
                 _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
               // Wider windows list these pages in the sidebar.
-              if (isLessThan(context, FBreakpoint.sm))
+              if (setup == null && isLessThan(context, FBreakpoint.sm))
                 Row(
                   spacing: AppSpacing.sm,
                   children: [

@@ -31,7 +31,10 @@ class MuslimFortressScreen extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final compactReading = useState(false);
+    // A chapter chosen before this page opened is shown, not the list.
+    final compactReading = useState(
+      ref.read(fortressScreenControllerProvider).selectedChapterId != null,
+    );
     final sidebarKey = useMemoized(GlobalKey.new);
     final searchFocusNode = useFocusNode();
     final mainKey = useMemoized(GlobalKey.new);

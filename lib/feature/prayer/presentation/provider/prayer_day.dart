@@ -217,9 +217,9 @@ class PrayerDay extends _$PrayerDay {
   }
 }
 
-/// Prayer bundle for a calendar date via the shared computation engine.
+/// Prayer times of a calendar date, or null for a polar day without them.
 @riverpod
-PrayerDayBundle? prayerDayBundleForDate(Ref ref, DateTime date) {
+PrayerTimes? prayerTimesForDate(Ref ref, DateTime date) {
   final inputs = ref.watch(prayerTimeInputsProvider);
   if (inputs == null) return null;
 
@@ -227,18 +227,11 @@ PrayerDayBundle? prayerDayBundleForDate(Ref ref, DateTime date) {
   final todayKey = ref.watch(prayerCalendarDayKeyProvider);
   if (todayKey != 0 && calendarDayKeyFromDate(normalized) == todayKey) {
     // Day-key watch above already throttles; read cached bundle non-reactively.
-    return ref.watch(prayerDayProvider.select((day) => day.value?.bundle));
+    return ref.watch(prayerDayProvider.select((day) => day.value?.bundle.today));
   }
 
-  final anchor = TZDateTime(
-    inputs.location,
-    date.year,
-    date.month,
-    date.day,
-    12,
-  );
   return _orNull(
-    () => computePrayerDayBundle(inputs: inputs, anchorNow: anchor),
+    () => computePrayerDaySchedule(inputs: inputs, day: normalized).times,
   );
 }
 

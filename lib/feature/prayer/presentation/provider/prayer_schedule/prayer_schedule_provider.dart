@@ -25,7 +25,7 @@ Prayer? scheduleCurrentPrayer(Ref ref) {
 
 /// Pre-built schedule rows for obligatory prayers on [dayKey] (`yyyymmdd`).
 ///
-/// Call sites resolve “today” via [prayerCalendarDayKeyProvider] — there is no
+/// Call sites resolve “today” via [prayerClockDayKeyProvider] — there is no
 /// null/today dual cache on this family.
 @riverpod
 List<PrayerScheduleRow> prayerSchedule(Ref ref, int dayKey) {
@@ -34,7 +34,7 @@ List<PrayerScheduleRow> prayerSchedule(Ref ref, int dayKey) {
 
   final formatter = ref.watch(timeFormatterProvider);
   final targetDate = dateFromCalendarDayKey(dayKey);
-  final times = ref.watch(prayerDayBundleForDateProvider(targetDate))?.today;
+  final times = ref.watch(prayerTimesForDateProvider(targetDate));
   if (times == null) return [];
 
   return _buildRows(

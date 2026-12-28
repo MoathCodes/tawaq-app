@@ -5,6 +5,8 @@ import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/today/today_adhkar_card.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
 
 import '../../support/fortress_harness.dart';
@@ -42,6 +44,28 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
   }
+
+  testWidgets('a chapter chosen elsewhere shows on a narrow page', (
+    tester,
+  ) async {
+    final app = await FortressHarness.pump(
+      tester,
+      client: client,
+      path: '/prayer',
+      size: const Size(560, 850),
+      today: (_) => const SizedBox.shrink(),
+    );
+    app.container
+        .read(fortressScreenControllerProvider.notifier)
+        .openChapter(28);
+    app.router.go(kFortressPath);
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(FortressCategoryDetailView).hitTestable(),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('the counter opened from Today goes back there', (tester) async {
     final app = await FortressHarness.pump(

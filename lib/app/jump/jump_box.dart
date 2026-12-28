@@ -180,7 +180,13 @@ class JumpBox extends HookConsumerWidget {
       if (searching || enteredEarly.value != typed) return null;
       enteredEarly.value = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) enter();
+        // Hadith words leave this computer, so only a row that was on screen
+        // when it was chosen sends them.
+        if (context.mounted &&
+            items.isNotEmpty &&
+            items[current()].group != JumpGroup.hadith) {
+          enter();
+        }
       });
       return null;
     }, [searching, typed]);
