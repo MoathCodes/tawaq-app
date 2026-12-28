@@ -8,7 +8,7 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 - `theme.colors.background` is the page. `theme.colors.card` is paper on top of it.
 - `theme.surfaces.hairline` outlines a card and separates its rows.
 - `theme.surfaces.sky*` colours belong to the prayer sky, the Fortress card for
-  the current hour, and setup. Use them nowhere else.
+  the current hour, the listening view, and setup. Use them nowhere else.
 - The sky follows the real sun: `PrayerSkyTone.of` picks its colours from the
   day's prayer times. The upper half stays dark enough for white text, and
   `test/feature/prayer/prayer_sky_tone_test.dart` checks that for a whole day.
@@ -26,6 +26,28 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 - `TodayCard` is the card for Today. Cards from other features are put together
   in `lib/app/today/`, because features do not import each other.
 
+- Settings is one list of sections beside the open section. About is the last
+  of them. Under 760 px the list becomes a row on top.
+- The sidebar stays dim, so the page leads. Tooltips show there only when it is
+  collapsed and the names are hidden.
+
+## Reading the Quran
+
+- The Mushaf is an open book: two pages where there is room, one where there is
+  not. The bar above holds the contents, the open place and what can be done
+  with the page.
+- One panel at a time beside the book: the contents or the study panel. In a
+  narrow window the contents become a dialog and the study panel hangs from its
+  button. Everything in either panel must fit in 304 px.
+- The actions for an ayah float beside it (`BesideAyah`) and never resize the
+  book. While the study panel is open they sit under the page instead.
+- Focus mode (`F`) hides everything but the book. It ends with `F`, `Escape`,
+  its button, or by leaving the page.
+- The listening view follows a recitation as large text on the sky of the hour.
+  It is not a page: it lies over the shell and closes when another page opens.
+- `Escape` steps back one level at a time: focus mode, then a narrow study
+  panel, then the chosen ayah.
+
 ## Shape and spacing
 
 - Cards: `colors.card`, a `surfaces.hairline` border, `radii.lg`. No card inside
@@ -33,6 +55,10 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 - Both ends of a row have the same padding. A switch goes in `FlushSwitch`, and
   a ghost button that ends a row goes in `FlushEnd`, so the visible part lines
   up with the edges above and below.
+- On a card with a text, the text comes first and is the largest thing on it.
+  Its source and ruling follow in one small line, as on a hadith result.
+- A button label that can grow goes in `Flexible`, so it wraps in a narrow panel
+  or at a large text size.
 - Dialogs use `TawaqDialogShell` (24 px on both sides) or `ForuiDialogLayout`
   for a short question. Pickable lines in a dialog are `DialogOption`.
 
@@ -64,6 +90,8 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 
 - 150 to 250 ms for state changes, and none when `reduceMotion(context)` is true.
 - The sun is the one larger moment: on the prayer sky and in setup.
+- A prayer lights up when the person logs it, then settles. Opening a page that
+  already has logged prayers plays nothing.
 - A new page fades in and rises 10 px through `PageEntrance`. Only the page
   moves; the sidebar and title bar stay still.
 

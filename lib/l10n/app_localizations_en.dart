@@ -2194,9 +2194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyTabCurrentAyah => 'Current ayah';
 
   @override
-  String get studyTabMyReflections => 'My reflections';
-
-  @override
   String sunnahAlertTitle(String prayer) {
     return '$prayer';
   }
@@ -3400,9 +3397,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranBookmarkShortcutLabel => 'Bookmark';
-
-  @override
-  String get quranBookmarkLibraryShortcutLabel => 'Bookmarks and khatmah';
 
   @override
   String get khatmahTab => 'Khatmah';

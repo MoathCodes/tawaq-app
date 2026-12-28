@@ -155,7 +155,10 @@ class ErrorStatePanel extends StatelessWidget {
           ],
           if (onRetry != null && retryLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
-            FButton(onPress: onRetry, child: Text(retryLabel!)),
+            FButton(
+              onPress: onRetry,
+              child: Flexible(child: Text(retryLabel!)),
+            ),
           ],
         ],
       ),

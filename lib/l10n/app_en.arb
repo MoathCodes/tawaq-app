@@ -1069,7 +1069,6 @@
   },
   "studyMode": "Study mode",
   "studyTabCurrentAyah": "Current ayah",
-  "studyTabMyReflections": "My reflections",
   "sunnahAlertTitle": "{prayer}",
   "@sunnahAlertTitle": {
     "placeholders": {
@@ -1781,7 +1780,6 @@
   "quranBookmarkSaveFailed": "The bookmark could not be saved. Nothing changed.",
   "quranBookmarkOpenFailed": "This place could not be opened.",
   "quranBookmarkShortcutLabel": "Bookmark",
-  "quranBookmarkLibraryShortcutLabel": "Bookmarks and khatmah",
   "khatmahTab": "Khatmah",
   "khatmahSetupTitle": "Plan a khatmah",
   "khatmahSetupHint": "Opening a page never counts as reading it. You confirm each portion.",

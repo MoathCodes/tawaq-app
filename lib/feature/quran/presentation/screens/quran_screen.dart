@@ -6,10 +6,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
+import 'package:tawaq/core/widgets/smooth_size.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
@@ -154,11 +154,7 @@ class QuranScreen extends HookConsumerWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AnimatedSize(
-                    duration: reduceMotion(context)
-                        ? Duration.zero
-                        : context.theme.durations.normal,
-                    curve: Curves.easeOutCubic,
+                  SmoothSize(
                     alignment: Alignment.bottomCenter,
                     child: focusMode
                         ? const SizedBox(

@@ -199,7 +199,7 @@ class KhatmahSetup extends HookConsumerWidget {
             onPress: ends == null || today == null || starting.value
                 ? null
                 : () => begin(ends!),
-            child: Text(l10n.khatmahStart),
+            child: Flexible(child: Text(l10n.khatmahStart)),
           ),
         ),
       ],

@@ -3683,12 +3683,6 @@ abstract class AppLocalizations {
   /// **'Current ayah'**
   String get studyTabCurrentAyah;
 
-  /// No description provided for @studyTabMyReflections.
-  ///
-  /// In en, this message translates to:
-  /// **'My reflections'**
-  String get studyTabMyReflections;
-
   /// No description provided for @sunnahAlertTitle.
   ///
   /// In en, this message translates to:
@@ -5614,12 +5608,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bookmark'**
   String get quranBookmarkShortcutLabel;
-
-  /// No description provided for @quranBookmarkLibraryShortcutLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmarks and khatmah'**
-  String get quranBookmarkLibraryShortcutLabel;
 
   /// No description provided for @khatmahTab.
   ///

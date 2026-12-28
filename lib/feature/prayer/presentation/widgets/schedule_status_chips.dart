@@ -10,6 +10,7 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
+import 'package:tawaq/core/widgets/smooth_size.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
@@ -73,9 +74,7 @@ class ScheduleStatusChips extends HookConsumerWidget {
         ? Duration.zero
         : context.theme.durations.normal;
     // The choices shrink into the one that was picked, so the eye stays on it.
-    return AnimatedSize(
-      duration: duration,
-      curve: Curves.easeOutCubic,
+    return SmoothSize(
       alignment: AlignmentDirectional.centerEnd,
       child: AnimatedSwitcher(
         duration: duration,

@@ -11,7 +11,11 @@ class FocusMode extends _$FocusMode {
   bool build() => false;
 
   /// Hides or shows what surrounds the page.
-  void set({required bool on}) => state = on;
+  ///
+  /// A page also calls this on its way out, when the app may be closing.
+  void set({required bool on}) {
+    if (ref.mounted) state = on;
+  }
 
   /// Flips between the two.
   void toggle() => state = !state;

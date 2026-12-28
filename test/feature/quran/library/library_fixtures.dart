@@ -46,6 +46,9 @@ class FakeReader extends Mock implements MushafReaderController {
   Future<void> jumpToAyah(int ayahId, {bool select = false}) async =>
       jumpToPage(ayahId);
   @override
+  Future<void> jumpToSurah(int surahNumber) async =>
+      jumpToPage(getStartPageForSurahSync(surahNumber)!);
+  @override
   Future<MushafPageInfo> getPageInfo(int page) async => info(page);
   @override
   Future<int> getJuzStartPage(int juz) async =>
