@@ -428,7 +428,9 @@ class _JumpRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         textDirection: TextDirection.rtl,
                         style: TextStyle(
-                          fontFamily: FontFamily.uthmanicHafs,
+                          fontFamily: item.group == JumpGroup.adhkar
+                              ? FontFamily.uthmanTN
+                              : FontFamily.uthmanicHafs,
                           fontSize: 20,
                           height: 1.7,
                           color: colors.mutedForeground,

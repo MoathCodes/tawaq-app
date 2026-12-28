@@ -373,11 +373,9 @@ class _FocusState extends State<FortressFocusReadingSurface>
             autofocus: true,
             child: FortressStudyPanel(
               dua: widget.duas[session.index],
-              itemNumber: session.index + 1,
-              itemTotal: widget.duas.length,
               kind: _detail!,
               bucket: _bucket,
-              paused: false,
+              beside: !compact && !_expanded,
               expanded: _expanded,
               onKindChanged: (kind) {
                 setState(() => _detail = kind);
@@ -508,7 +506,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
                 420.0,
                 session.ended || widget.duas.isEmpty
                     ? 0.0
-                    : FortressStudyPanel.minimumTabWidth(
+                    : FortressStudyPanel.minimumWidth(
                         context,
                         widget.duas[session.index],
                       ),

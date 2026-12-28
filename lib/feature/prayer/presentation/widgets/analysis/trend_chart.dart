@@ -17,7 +17,10 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Stacked bar chart for prayer completion trends over a period.
 class TrendChart extends ConsumerWidget {
-  const new({super.key});
+  const new({this.fill = false, super.key});
+
+  /// Whether the chart is as high as the space it is given.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,7 +55,9 @@ class TrendChart extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final chartHeight = width < context.theme.breakpoints.sm
+        final chartHeight = fill
+            ? constraints.maxHeight
+            : width < context.theme.breakpoints.sm
             ? 180.0
             : width < context.theme.breakpoints.md
             ? 200.0

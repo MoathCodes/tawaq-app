@@ -684,7 +684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithBooks => 'الكتب';
 
   @override
-  String get hadithClearAllFilters => 'مسح جميع المرشّحات';
+  String get hadithClearAllFilters => 'مسح التصفية';
 
   @override
   String get hadithClearAllRecents => 'مسح الكل';
@@ -756,13 +756,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithNarrators => 'الرواة';
 
   @override
-  String get hadithOpenFilters => 'التصفية';
-
-  @override
   String get hadithRecentSearches => 'عمليات البحث الأخيرة';
 
   @override
-  String get hadithResetFilters => 'إعادة ضبط الفلاتر';
+  String get hadithResetFilters => 'إعادة ضبط التصفية';
 
   @override
   String hadithResultIdentity(int number) {
@@ -774,7 +771,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hadithScholars => 'المحدث';
+  String get hadithScholars => 'المحدثون';
 
   @override
   String get hadithScope => 'نطاق البحث';
@@ -1130,7 +1127,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReflection => 'الخاطرة';
 
   @override
-  String get noReflectionsYetHint => 'حدّد آية واكتب خاطرة لتظهر هنا.';
+  String get noReflectionsYetHint => 'حدّد آية لتكتب خاطرة.';
 
   @override
   String get noResults => 'لا توجد نتائج.';

@@ -1,8 +1,8 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Neutral placeholders in the shape of the cards that are on their way.
@@ -16,8 +16,7 @@ class HadithLoadingCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final line = (theme.typography.body.xl.fontSize ?? 20) * 1.9;
-    return Skeletonizer.zone(
-      effect: SolidColorEffect(color: theme.colors.muted),
+    return LoadingBones(
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         itemCount: 3,
@@ -35,38 +34,23 @@ class HadithLoadingCards extends StatelessWidget {
                     child: Row(
                       spacing: 18,
                       children: [
-                        Bone(width: 84, height: 30),
+                        LoadingBone(width: 84, height: 30),
                         Spacer(),
-                        Bone(width: 18, height: 18),
-                        Bone(width: 18, height: 18),
-                        Bone(width: 18, height: 18),
+                        LoadingBone(width: 18, height: 18),
+                        LoadingBone(width: 18, height: 18),
+                        LoadingBone(width: 18, height: 18),
                       ],
                     ),
                   ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      SizedBox(
-                        height: line,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: FractionallySizedBox(
-                            widthFactor: i == 2 ? .62 : 1,
-                            child: Bone(height: line * .55),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                LoadingLinesBody(count: 3, height: line),
                 if (record)
                   const Wrap(
                     spacing: AppSpacing.lg,
                     runSpacing: AppSpacing.sm,
                     children: [
-                      Bone(width: 130, height: 14),
-                      Bone(width: 110, height: 14),
-                      Bone(width: 160, height: 14),
+                      LoadingBone(width: 130, height: 14),
+                      LoadingBone(width: 110, height: 14),
+                      LoadingBone(width: 160, height: 14),
                     ],
                   ),
               ],

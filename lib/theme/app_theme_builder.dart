@@ -99,6 +99,10 @@ FThemeData buildAppTheme({
     tileStyles: .delta([
       .all(
         .delta(
+          // Marked like the chosen option of any other list.
+          contentDecoration: .delta([
+            .match({.selected}, .shapeDelta(color: surfaces.selected)),
+          ]),
           contentStyle: .delta(
             subtitleTextStyle: .delta([
               .all(.delta(fontSize: typography.body.xs.fontSize)),

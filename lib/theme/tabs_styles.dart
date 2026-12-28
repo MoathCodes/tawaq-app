@@ -41,8 +41,15 @@ class AppTabsStyles extends ThemeExtension<AppTabsStyles> {
 
     // One look at every density: a sunken track with the selected tab raised.
     final track = shape(colors.muted, colors.border);
+    // Raised means lighter than the track, in dark palettes too.
+    final light = colors.brightness == Brightness.light;
     final raised = shape(
-      colors.background,
+      light
+          ? colors.background
+          : Color.alphaBlend(
+              colors.foreground.withValues(alpha: 0.12),
+              colors.muted,
+            ),
       colors.border.faded(0.6),
       shadows: [
         BoxShadow(
@@ -57,8 +64,8 @@ class AppTabsStyles extends ThemeExtension<AppTabsStyles> {
       required Decoration decoration,
       required Decoration indicatorDecoration,
       required TextStyle labelTextStyle,
-      EdgeInsets padding = const EdgeInsets.all(4),
-      double minHeight = 36,
+      EdgeInsets padding = const EdgeInsets.all(3),
+      double minHeight = 30,
       double spacing = AppSpacing.md,
     }) => FTabsStyle(
       decoration: decoration,
@@ -90,9 +97,7 @@ class AppTabsStyles extends ThemeExtension<AppTabsStyles> {
       compact: build(
         decoration: track,
         indicatorDecoration: raised,
-        labelTextStyle: typography.body.xs,
-        padding: const EdgeInsets.all(3),
-        minHeight: 28,
+        labelTextStyle: typography.body.sm,
         // Compact tabs drive state that renders elsewhere, so their own
         // content slot is empty and needs no gap below the bar.
         spacing: 0,
@@ -103,8 +108,8 @@ class AppTabsStyles extends ThemeExtension<AppTabsStyles> {
   /// Tabs on a page or card surface. Also the app-wide default.
   final FTabsStyle standard;
 
-  /// [standard] at a smaller scale, for headers and dialogs where the bar is a
-  /// control rather than a section divider, and labels may be icon-only.
+  /// [standard] with no room for content below the bar, for headers and dialogs
+  /// where the bar changes something elsewhere.
   final FTabsStyle compact;
 
   @override

@@ -8,6 +8,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -47,7 +48,10 @@ class SurahIndex extends HookConsumerWidget {
       child: ListView.builder(
         key: const ValueKey('surah-index'),
         controller: scroll,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        // The text of a row starts where the cards of the other tabs do.
+        padding: const EdgeInsets.symmetric(
+          horizontal: TawaqDialogShell.gutter - AppSpacing.sm,
+        ),
         itemExtent: _rowHeight,
         itemCount: surahs.length,
         itemBuilder: (context, index) => _SurahRow(

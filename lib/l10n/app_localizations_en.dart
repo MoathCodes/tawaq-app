@@ -746,9 +746,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithNarrators => 'Narrators';
 
   @override
-  String get hadithOpenFilters => 'Filters';
-
-  @override
   String get hadithRecentSearches => 'Recent searches';
 
   @override
@@ -1111,8 +1108,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranReflection => 'Reflection';
 
   @override
-  String get noReflectionsYetHint =>
-      'Select an ayah and write one to see it here.';
+  String get noReflectionsYetHint => 'Select an ayah to write one.';
 
   @override
   String get noResults => 'No results found.';

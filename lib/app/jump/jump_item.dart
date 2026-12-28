@@ -52,7 +52,7 @@ class JumpItem {
   /// Where it is, at the end of the row.
   final String? detail;
 
-  /// Verse shown under [title], exactly as the mushaf has it.
+  /// Verse or dhikr shown under [title], exactly as its book has it.
   final String? arabicText;
 
   /// Goes there.

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
@@ -130,7 +131,7 @@ class StudyContentSection<T> extends StatelessWidget {
     // One frame for every state, so the picker stays where it is while the
     // text under it loads.
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
@@ -140,7 +141,7 @@ class StudyContentSection<T> extends StatelessWidget {
             child: sourceSelector,
           ),
           asyncValue.when(
-            loading: () => const FCircularProgress(),
+            loading: () => const LoadingLines(),
             error: (_, _) => _message(context, errorMessage),
             data: (data) {
               final missing = missingBuilder;

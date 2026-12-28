@@ -12,6 +12,7 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
@@ -252,6 +253,7 @@ class _HadithPageState extends ConsumerState<HadithPage> {
               );
             }
 
+            final results = HadithResultsColumn(focusNodes: _resultFocus);
             final main = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -275,9 +277,20 @@ class _HadithPageState extends ConsumerState<HadithPage> {
                                   child: HadithSearchColumn(onFilters: filters),
                                 ),
                               Expanded(
-                                child: HadithResultsColumn(
-                                  focusNodes: _resultFocus,
-                                ),
+                                child: switch (session.context) {
+                                  TopicsCollection() ||
+                                  CategoryCollection() => PageKeys(
+                                    bindings: {
+                                      const SingleActivator(
+                                        LogicalKeyboardKey.escape,
+                                      ): session.reader != null
+                                          ? controller.readerBack
+                                          : controller.leaveTopic,
+                                    },
+                                    child: results,
+                                  ),
+                                  _ => results,
+                                },
                               ),
                             ],
                           ),
@@ -541,7 +554,10 @@ class _Landing extends ConsumerWidget {
     ]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
     return ScrollEdgeFade(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(
+          top: AppSpacing.xs,
+          bottom: AppSpacing.xl,
+        ),
         child: PageColumn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

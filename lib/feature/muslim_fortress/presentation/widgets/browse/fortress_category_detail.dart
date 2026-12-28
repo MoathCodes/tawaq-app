@@ -25,7 +25,6 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.da
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_chapter_sky.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
@@ -321,12 +320,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final favoriteChapterIds = ref.watch(
-      fortressScreenSettingsProvider.select(
-        (v) => v.asData?.value.favoriteChapterIds ?? const [],
-      ),
-    );
-    final isFavorite = favoriteChapterIds.contains(category.chapterId);
     final controller = ref.read(fortressScreenControllerProvider.notifier);
     final l10n = context.l10n;
     final expandedContentId = useState<int?>(null);
@@ -350,10 +343,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
       scroll.addListener(place);
       return () => scroll.removeListener(place);
     }, [scroll]);
-
-    void toggleFavorite() => ref
-        .read(fortressScreenSettingsProvider.notifier)
-        .toggleFavorite(category.chapterId);
 
     final list = FSkeletonizer(
       enabled: isLoading,
@@ -384,16 +373,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                         title: Text(l10n.fortressDhikrCopied),
                       );
                     },
-                  ),
-                  contextMenuAction(
-                    controller: menuController,
-                    icon: isFavorite
-                        ? FLucideIcons.bookmarkX
-                        : FLucideIcons.bookmark,
-                    label: isFavorite
-                        ? l10n.menuRemoveFavorite
-                        : l10n.menuAddFavorite,
-                    onPressed: toggleFavorite,
                   ),
                   if (dua.isOwn)
                     contextMenuAction(

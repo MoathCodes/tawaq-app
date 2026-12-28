@@ -117,7 +117,8 @@ class ScheduleAlertPicker extends StatelessWidget {
   /// Called when an interactive mode is chosen.
   final ValueChanged<ScheduleAlertMode>? onChanged;
 
-  static const _triggerSize = 32.0;
+  /// Width and height of the button.
+  static const triggerSize = 32.0;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +132,7 @@ class ScheduleAlertPicker extends StatelessWidget {
         '${mode.label(l10n, alertKind: alertKind)}';
     // Quiet by default: five of these sit in a column beside the times.
     final trigger = SizedBox.square(
-      dimension: _triggerSize,
+      dimension: triggerSize,
       child: Icon(
         mode.icon,
         size: 16,
@@ -157,14 +158,6 @@ class ScheduleAlertPicker extends StatelessWidget {
         menuBuilder: (_, popover, _) => [
           FItemGroup(
             children: [
-              FItem(
-                title: Text(
-                  l10n.scheduleAlertPickerTitle(eventLabel),
-                  style: theme.typography.body.xs.copyWith(
-                    color: colors.mutedForeground,
-                  ),
-                ),
-              ),
               for (final option in modes)
                 FItem(
                   prefix: Icon(option.icon),

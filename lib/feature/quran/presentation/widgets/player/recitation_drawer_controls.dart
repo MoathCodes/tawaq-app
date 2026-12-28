@@ -95,8 +95,6 @@ class _DrawerHeader extends ConsumerWidget {
       recitationControllerProvider.select(
         (p) => (
           surah: p.surah,
-          rangeFrom: p.rangeFrom,
-          rangeTo: p.rangeTo,
           active: p.active,
           repeatsRemaining: p.repeatsRemaining,
           currentAyah: p.currentAyah,
@@ -105,27 +103,27 @@ class _DrawerHeader extends ConsumerWidget {
       ),
     );
     final settings = ref.watch(recitationSettingsProvider).value;
-    final mushaf = ref.read(quranMushafControllerProvider);
 
     final surah = header.surah;
     final isMetadataLoading = isInitializing || header.isInitializing;
-    final surahName = AyahReferenceLogic.surahName(
-      isMetadataLoading || surah == null ? null : mushaf.getSurahSync(surah),
-      surah ?? 0,
-      preferArabic: Localizations.localeOf(context).languageCode == 'ar',
-      fallbackName: '',
-    );
-    final rangeLabel = header.rangeFrom != null
-        ? formatAyahRangeLabel(
-            mushaf: mushaf,
-            l10n: l10n,
-            from: header.rangeFrom!,
-            to: header.rangeTo,
-          )
-        : surahName;
-    final ayahRepeat = settings?.ayahRepeatCount ?? 1;
     final rangeRepeat = settings?.rangeRepeatCount ?? 1;
-    final showPlaybackStatus = header.active && rangeLabel.isNotEmpty;
+    final ayah = header.currentAyah;
+    final progress = !header.active
+        ? ''
+        : localizedDigits(
+            l10n,
+            [
+              if (ayah != null) '${l10n.ayahLabel} $ayah',
+              if (rangeRepeat > 1)
+                l10n.quranRecitationSelectionLoopProgress(
+                  (rangeRepeat - header.repeatsRemaining + 1).clamp(
+                    1,
+                    rangeRepeat,
+                  ),
+                  rangeRepeat,
+                ),
+            ].join(' · '),
+          );
     final canListen =
         !isMetadataLoading &&
         surah != null &&
@@ -156,28 +154,28 @@ class _DrawerHeader extends ConsumerWidget {
                   color: colors.foreground,
                 ),
               ),
-              if (riwayah.isNotEmpty)
-                Text(
-                  riwayah,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: subtitleStyle,
+              // The range and its repeats are on their own tile below.
+              if (riwayah.isNotEmpty || progress.isNotEmpty)
+                Row(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    if (riwayah.isNotEmpty)
+                      Flexible(
+                        child: Text(
+                          riwayah,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: subtitleStyle,
+                        ),
+                      ),
+                    if (progress.isNotEmpty)
+                      Text(
+                        riwayah.isEmpty ? progress : '· $progress',
+                        maxLines: 1,
+                        style: subtitleStyle,
+                      ),
+                  ],
                 ),
-              if (showPlaybackStatus) ...[
-                const SizedBox(height: AppSpacing.xs),
-                _DrawerPlaybackStatus(
-                  rangeLabel: rangeLabel,
-                  rangeRepeatCount: rangeRepeat,
-                  repeatsRemaining: header.repeatsRemaining,
-                  ayahRepeatCount: ayahRepeat,
-                  // A range of one ayah already names it.
-                  currentAyah:
-                      header.rangeFrom != null &&
-                          header.rangeFrom == header.rangeTo
-                      ? null
-                      : header.currentAyah,
-                ),
-              ],
             ],
           );
 
@@ -187,7 +185,6 @@ class _DrawerHeader extends ConsumerWidget {
           ? null
           : () => _selectReciterAndListen(context, ref),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: identity),
           const SizedBox(width: AppSpacing.md),
@@ -247,90 +244,6 @@ class _DrawerHeader extends ConsumerWidget {
         ],
       ),
     );
-  }
-}
-
-/// Live playback status: range, current ayah, and repeat progress.
-class _DrawerPlaybackStatus extends HookWidget {
-  /// Creates a playback status line.
-  const new({
-    required this.rangeLabel,
-    required this.rangeRepeatCount,
-    required this.repeatsRemaining,
-    required this.ayahRepeatCount,
-    this.currentAyah,
-  });
-
-  final String rangeLabel;
-  final int rangeRepeatCount;
-  final int repeatsRemaining;
-  final int ayahRepeatCount;
-  final int? currentAyah;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final l10n = context.l10n;
-    final colors = theme.colors;
-    final subtitleStyle = theme.typography.body.xs.copyWith(
-      color: colors.mutedForeground,
-    );
-
-    final prevRepeats = useRef(repeatsRemaining);
-    final pulseTick = useState(0);
-    useEffect(() {
-      if (rangeRepeatCount > 1 &&
-          repeatsRemaining < prevRepeats.value &&
-          repeatsRemaining > 0) {
-        pulseTick.value++;
-      }
-      prevRepeats.value = repeatsRemaining;
-      return null;
-    }, [repeatsRemaining, rangeRepeatCount]);
-
-    final suffixParts = <String>[];
-    final ayah = currentAyah;
-    if (ayah != null) {
-      suffixParts.add('${l10n.ayahLabel} $ayah');
-    }
-    if (ayahRepeatCount > 1) {
-      suffixParts.add(
-        '${l10n.quranRangeRepeatChip(ayahRepeatCount)} '
-        '${l10n.quranRangeRepeatEachAyah}',
-      );
-    }
-    if (rangeRepeatCount > 1) {
-      final loopCurrent = rangeRepeatCount - repeatsRemaining + 1;
-      suffixParts.add(
-        l10n.quranRecitationSelectionLoopProgress(
-          loopCurrent.clamp(1, rangeRepeatCount),
-          rangeRepeatCount,
-        ),
-      );
-    }
-    final suffix = suffixParts.isEmpty
-        ? ''
-        : localizedDigits(l10n, ' · ${suffixParts.join(' · ')}');
-
-    final baseLabel = AyahRangeLabelText(
-      rangeLabel,
-      style: subtitleStyle,
-      suffix: suffix,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    );
-
-    if (pulseTick.value == 0) return baseLabel;
-
-    return baseLabel
-        .animate(key: ValueKey(pulseTick.value))
-        .fadeIn(duration: theme.durations.fast)
-        .scale(
-          begin: const Offset(0.98, 0.98),
-          end: const Offset(1, 1),
-          duration: theme.durations.normal,
-          curve: Curves.easeOutCubic,
-        );
   }
 }
 
@@ -967,7 +880,8 @@ class _DrawerSettingsSection extends ConsumerWidget {
     final nonHafs = moshaf != null && !isHafsRiwayah(moshaf.name);
     final highlightOn = settings?.highlightAyah ?? true;
     final showHighlightWarning = nonHafs && highlightOn;
-    final hasAyahTiming = ref.watch(recitationHasAyahTimingProvider);
+    // Off only for a reciter without ayah times, not while they still load.
+    final hasAyahTiming = moshaf?.hasTiming ?? true;
 
     final volumeSlider = PersistedVolumeSlider(
       persistedVolume: persistedVolume,

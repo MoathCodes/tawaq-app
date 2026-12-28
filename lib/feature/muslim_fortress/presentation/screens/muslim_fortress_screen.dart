@@ -9,6 +9,7 @@ import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/page_shell/use_whole_page.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_home.dart';
@@ -50,7 +51,11 @@ class MuslimFortressScreen extends HookConsumerWidget {
     // The home has every chapter in it and takes long to build, so it stays
     // while a chapter or the reading is open.
     final homeSeen = useRef(false);
-    final loaded = repository.value;
+    // The bookmarks come with the chapters, not after them.
+    final settled = ref.watch(
+      fortressScreenSettingsProvider.select((v) => v.hasValue || v.hasError),
+    );
+    final loaded = settled ? repository.value : null;
 
     final Widget? view;
     if (reading && chapterId != null) {

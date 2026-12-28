@@ -266,7 +266,7 @@
   "hadithActiveFilters": "مرشّحات البحث النشطة",
   "hadithBackToSearch": "العودة للبحث",
   "hadithBooks": "الكتب",
-  "hadithClearAllFilters": "مسح جميع المرشّحات",
+  "hadithClearAllFilters": "مسح التصفية",
   "hadithClearAllRecents": "مسح الكل",
   "hadithCopyFailed": "تعذر نسخ النص. حاول مرة أخرى.",
   "hadithCopied": "تم نسخ الحديث",
@@ -301,9 +301,8 @@
   "hadithMoreActions": "إجراءات الحديث الإضافية",
   "hadithNarrator": "الراوي",
   "hadithNarrators": "الرواة",
-  "hadithOpenFilters": "التصفية",
   "hadithRecentSearches": "عمليات البحث الأخيرة",
-  "hadithResetFilters": "إعادة ضبط الفلاتر",
+  "hadithResetFilters": "إعادة ضبط التصفية",
   "hadithResultIdentity": "النتيجة {number}",
   "@hadithResultIdentity": {
     "placeholders": {
@@ -313,7 +312,7 @@
       }
     }
   },
-  "hadithScholars": "المحدث",
+  "hadithScholars": "المحدثون",
   "hadithScope": "نطاق البحث",
   "hadithSearchAction": "بحث",
   "hadithSearchHint": "ابحث في الدرر السنية...",
@@ -472,7 +471,7 @@
   "noReflectionsMatchSearch": "لا توجد خواطر تطابق بحثك",
   "noReflectionsYet": "لا خواطر بعد",
   "quranReflection": "الخاطرة",
-  "noReflectionsYetHint": "حدّد آية واكتب خاطرة لتظهر هنا.",
+  "noReflectionsYetHint": "حدّد آية لتكتب خاطرة.",
   "noResults": "لا توجد نتائج.",
   "noResultsFound": "لا توجد نتائج",
   "northAmerica": "أمريكا الشمالية (ISNA)",

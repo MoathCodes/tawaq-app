@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_analytics.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
@@ -17,7 +17,10 @@ import 'package:tawaq/theme/theme.dart';
 /// Card showing period trends, rates, and a stacked activity chart.
 class TrendAnalysisCard extends ConsumerWidget {
   /// Creates a [TrendAnalysisCard].
-  const new({super.key});
+  const new({this.fill = false, super.key});
+
+  /// Whether the chart takes the height the card is given.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,26 +56,26 @@ class TrendAnalysisCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          FTabs(
-            style: theme.tabs.compact,
-            control: FTabControl.lifted(
-              index: selectedPeriod.index,
-              onChange: enabled
-                  ? (index) => ref
-                        .read(prayerAnalyticsSettingsProvider.notifier)
-                        .setPeriod(PrayerAnalyticsPeriod.values[index])
-                  : (_) {},
-            ),
-            children: [
+          SegmentedChoice<PrayerAnalyticsPeriod>(
+            value: selectedPeriod,
+            onChange: (period) {
+              if (!enabled) return;
+              ref
+                  .read(prayerAnalyticsSettingsProvider.notifier)
+                  .setPeriod(period);
+            },
+            options: [
               for (final period in PrayerAnalyticsPeriod.values)
-                FTabEntry(
-                  label: NonSelectable(child: Text(period.getLocaleName(l10n))),
-                  child: dataPeriod == period
-                      ? const _PeriodTrendBody()
-                      : const SizedBox.shrink(),
+                SegmentedOption(
+                  value: period,
+                  label: period.getLocaleName(l10n),
                 ),
             ],
           ),
+          if (dataPeriod == selectedPeriod)
+            fill
+                ? const Expanded(child: _PeriodTrendBody(fill: true))
+                : const _PeriodTrendBody(),
         ],
       ),
     );
@@ -80,7 +83,9 @@ class TrendAnalysisCard extends ConsumerWidget {
 }
 
 class _PeriodTrendBody extends ConsumerWidget {
-  const new();
+  const new({this.fill = false});
+
+  final bool fill;
 
   String _periodSubtitle(AppLocalizations l10n, PrayerAnalyticsPeriod period) {
     return switch (period) {
@@ -119,9 +124,12 @@ class _PeriodTrendBody extends ConsumerWidget {
     }
 
     if (!hasRecordedData) {
-      return _NoPrayerRecordsState(
-        title: l10n.prayerAnalyticsNoRecords,
-        hint: l10n.prayerAnalyticsNoRecordsHint,
+      return Center(
+        heightFactor: fill ? null : 1,
+        child: _NoPrayerRecordsState(
+          title: l10n.prayerAnalyticsNoRecords,
+          hint: l10n.prayerAnalyticsNoRecordsHint,
+        ),
       );
     }
 
@@ -136,7 +144,10 @@ class _PeriodTrendBody extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         _StatusShares(analytics: analytics),
         const SizedBox(height: AppSpacing.lg),
-        const TrendChart(),
+        if (fill)
+          const Expanded(child: TrendChart(fill: true))
+        else
+          const TrendChart(),
       ],
     );
   }

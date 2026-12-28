@@ -9,6 +9,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
@@ -91,23 +92,14 @@ class PrayerCalendarToolbar extends ConsumerWidget {
     final paging = Semantics(
       container: true,
       label: l10n.prayerCalendarPagingLabel,
-      child: SizedBox(
-        width: _tabsWidth(context, pagingLabels.values),
-        child: FTabs(
-          style: theme.tabs.compact,
-          control: .lifted(
-            index: month.paging.index,
-            onChange: (index) =>
-                controller.setPaging(PrayerCalendarPaging.values[index]),
-          ),
-          children: [
-            for (final paging in PrayerCalendarPaging.values)
-              .entry(
-                label: Text(pagingLabels[paging]!),
-                child: const SizedBox.shrink(),
-              ),
-          ],
-        ),
+      child: SegmentedChoice<PrayerCalendarPaging>(
+        shrink: true,
+        value: month.paging,
+        onChange: controller.setPaging,
+        options: [
+          for (final paging in PrayerCalendarPaging.values)
+            SegmentedOption(value: paging, label: pagingLabels[paging]!),
+        ],
       ),
     );
 
@@ -120,31 +112,6 @@ class PrayerCalendarToolbar extends ConsumerWidget {
         children: [pages, paging],
       ),
     );
-  }
-
-  /// Equal tabs wide enough for the longer label. FTabs itself always fills
-  /// the space it gets.
-  static double _tabsWidth(BuildContext context, Iterable<String> labels) {
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    );
-    var widest = 0.0;
-    for (final label in labels) {
-      painter
-        ..text = TextSpan(
-          text: label,
-          style: context.theme.typography.body.xs.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        )
-        ..layout();
-      if (painter.width > widest) widest = painter.width;
-    }
-    painter.dispose();
-    return (widest.ceilToDouble() + AppSpacing.xxl + AppSpacing.md) *
-        labels.length;
   }
 }
 

@@ -34,6 +34,9 @@ IconData _topicIcon(FortressTopic topic) => switch (topic) {
 };
 
 /// Every chapter, on one shelf for each situation it is looked up in.
+///
+/// A sliver, so only the rows on the screen are built: laying out all of them
+/// took a quarter of a second each time the page opened.
 class FortressLibrary extends ConsumerWidget {
   /// Creates the library of [chapters].
   const new({required this.chapters, super.key});
@@ -49,7 +52,15 @@ class FortressLibrary extends ConsumerWidget {
         (v) => v.value?.favoriteChapterIds ?? const <int>[],
       ),
     );
-    final byId = {for (final chapter in chapters) chapter.chapterId: chapter};
+    // The chapters of the day are always at the top of the page.
+    final daily = {
+      for (final chapter in ref.watch(fortressDailyCategoriesProvider))
+        chapter.chapterId,
+    };
+    final byId = {
+      for (final chapter in chapters)
+        if (!daily.contains(chapter.chapterId)) chapter.chapterId: chapter,
+    };
     final favorites = [for (final id in favoriteIds) ?byId[id]];
     final shelves = [
       if (favorites.isNotEmpty)
@@ -82,27 +93,42 @@ class FortressLibrary extends ConsumerWidget {
       ),
     ];
 
-    return LayoutBuilder(
+    return SliverLayoutBuilder(
       builder: (context, constraints) {
         final scale = (context.theme.typography.body.md.fontSize ?? 16) / 16;
         final count =
-            ((constraints.maxWidth + AppSpacing.lg) /
+            ((constraints.crossAxisExtent + AppSpacing.lg) /
                     (_shelfMinWidth * scale + AppSpacing.lg))
                 .floor()
                 .clamp(1, 3);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.lg,
-          children: [
-            for (final column in _columns(shelves, count))
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.lg,
-                  children: column,
-                ),
+        final columns = [
+          for (final (i, column) in _columns(shelves, count).indexed) ...[
+            if (i > 0)
+              const SliverConstrainedCrossAxis(
+                maxExtent: AppSpacing.lg,
+                sliver: SliverToBoxAdapter(),
               ),
+            SliverCrossAxisExpanded(
+              flex: 1,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  for (final (i, shelf) in column.indexed) ...[
+                    if (i > 0)
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: AppSpacing.lg),
+                      ),
+                    shelf,
+                  ],
+                ],
+              ),
+            ),
           ],
+        ];
+        return SliverCrossAxisGroup(
+          // The group always lays its columns out from the left.
+          slivers: Directionality.of(context) == TextDirection.rtl
+              ? columns.reversed.toList()
+              : columns,
         );
       },
     );
@@ -137,38 +163,40 @@ class _Shelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final heading = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.xs,
+      ),
+      child: Row(
+        spacing: AppSpacing.sm,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.sm,
-              AppSpacing.sm,
-              AppSpacing.sm,
-              AppSpacing.xs,
-            ),
-            child: Row(
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(icon, size: 18, color: theme.colors.mutedForeground),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: theme.typography.body.md.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+          Icon(icon, size: 18, color: theme.colors.mutedForeground),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: theme.typography.body.md.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
-              ],
+              ),
             ),
           ),
-          for (final chapter in chapters) _ChapterRow(chapter: chapter),
         ],
+      ),
+    );
+    return DecoratedSliver(
+      decoration: AppCard.decoration(theme),
+      sliver: SliverPadding(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        sliver: SliverList.builder(
+          itemCount: chapters.length + 1,
+          itemBuilder: (_, index) =>
+              index == 0 ? heading : _ChapterRow(chapter: chapters[index - 1]),
+        ),
       ),
     );
   }

@@ -57,18 +57,35 @@ void main() {
       );
     });
 
-    test('compact is denser than standard and adds no gap below the bar', () {
-      final theme = _theme();
+    test('every density has one size, and compact adds no gap below', () {
+      final tabs = _theme().tabs;
+      expect(tabs.compact.minHeight, tabs.standard.minHeight);
+      expect(tabs.compact.padding, tabs.standard.padding);
+      expect(
+        tabs.compact.labelTextStyle.resolve({}).fontSize,
+        tabs.standard.labelTextStyle.resolve({}).fontSize,
+      );
+      expect(tabs.compact.spacing, 0);
+    });
 
-      expect(
-        theme.tabs.compact.minHeight,
-        lessThan(theme.tabs.standard.minHeight),
-      );
-      expect(theme.tabs.compact.spacing, 0);
-      expect(
-        theme.tabs.compact.labelTextStyle.resolve({}).fontSize,
-        lessThan(theme.tabs.standard.labelTextStyle.resolve({}).fontSize!),
-      );
+    test('the chosen tab is lighter than its track, day and night', () {
+      for (final palette in AppPalette.values) {
+        for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+          final tabs = buildAppTheme(
+            palette: palette,
+            themeMode: mode,
+            touch: false,
+            textScale: 1,
+          ).tabs.standard;
+          double light(Decoration decoration) =>
+              (decoration as ShapeDecoration).color!.computeLuminance();
+          expect(
+            light(tabs.indicatorDecoration),
+            greaterThan(light(tabs.decoration)),
+            reason: '$palette $mode',
+          );
+        }
+      }
     });
 
     test('label styles follow the persisted app text scale', () {

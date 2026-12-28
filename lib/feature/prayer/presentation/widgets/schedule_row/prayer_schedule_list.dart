@@ -6,6 +6,7 @@ import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
@@ -72,62 +73,63 @@ class PrayerScheduleList extends ConsumerWidget {
       hijriAdjustment: hijriAdjustment,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) =>
-              constraints.maxWidth <
-                  520 * ((theme.typography.body.sm.fontSize ?? 14) / 14)
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.sm,
-                  children: [title, days],
-                )
-              : Row(
-                  spacing: AppSpacing.lg,
-                  children: [
-                    Expanded(child: title),
-                    days,
-                  ],
-                ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Material(
-          key: ValueKey(selectedDate),
-          color: theme.colors.card,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: theme.radii.lg,
-            side: BorderSide(color: theme.surfaces.hairline),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // A polar day of the past week without times.
-              if (scheduleRows.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Text(
-                    l10n.prayerCalendarNoTimesHint,
-                    style: theme.typography.body.sm.copyWith(
-                      color: theme.colors.mutedForeground,
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) =>
+                  constraints.maxWidth <
+                      520 * ((theme.typography.body.sm.fontSize ?? 14) / 14)
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.sm,
+                      children: [title, days],
+                    )
+                  : Row(
+                      spacing: AppSpacing.lg,
+                      children: [
+                        Expanded(child: title),
+                        days,
+                      ],
                     ),
-                  ),
-                ),
-              for (final (i, row) in scheduleRows.indexed) ...[
-                if (i > 0) Container(height: 1, color: theme.surfaces.hairline),
-                SchedulePrayerRow(
-                  row: row,
-                  compact: compact,
-                  isToday: isToday,
-                  currentPrayer: currentPrayer,
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
-      ],
+          // A polar day of the past week without times.
+          if (scheduleRows.isEmpty) ...[
+            Container(height: 1, color: theme.surfaces.hairline),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Text(
+                l10n.prayerCalendarNoTimesHint,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+            ),
+          ],
+          for (final row in scheduleRows) ...[
+            Container(height: 1, color: theme.surfaces.hairline),
+            SchedulePrayerRow(
+              // Another day has other choices, not the same ones changing.
+              key: ValueKey((selectedKey, row.prayer)),
+              row: row,
+              rows: scheduleRows,
+              compact: compact,
+              isToday: isToday,
+              currentPrayer: currentPrayer,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

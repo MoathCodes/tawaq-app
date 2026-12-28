@@ -1,4 +1,5 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
@@ -67,7 +68,6 @@ class PrayerLogScreen extends HookConsumerWidget {
             mainMin: kMainPaneMinExtent,
             spacer: AppSpacing.lg,
           );
-          const analysis = AnalysisSection();
           return ScrollEdgeFade(
             child: SingleChildScrollView(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
@@ -76,25 +76,11 @@ class PrayerLogScreen extends HookConsumerWidget {
                 spacing: AppSpacing.lg,
                 children: [
                   if (split)
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSpacing.lg,
-                      children: [
-                        Expanded(
-                          flex: 6,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: AppSpacing.lg,
-                            children: [PrayerScheduleList(), StreakCard()],
-                          ),
-                        ),
-                        Expanded(flex: 5, child: analysis),
-                      ],
-                    )
+                    const _SideBySide()
                   else ...[
                     const PrayerScheduleList(),
                     const StreakCard(),
-                    analysis,
+                    const AnalysisSection(),
                   ],
                   const PrayerYearGrid(),
                 ],
@@ -105,4 +91,43 @@ class PrayerLogScreen extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// The day and its streak beside the statistics, ending at one height.
+class _SideBySide extends StatelessWidget {
+  const new();
+
+  /// Least the statistics need above a chart that can still be read.
+  static const _least = 440.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final free = constraints.maxWidth - AppSpacing.lg;
+      final scale = (context.theme.typography.body.md.fontSize ?? 16) / 16;
+      return Stack(
+        children: [
+          // The day sets the height, and the chart takes what that leaves it.
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: _least * scale),
+            child: SizedBox(
+              width: free * 6 / 11,
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.lg,
+                children: [PrayerScheduleList(), StreakCard()],
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            bottom: 0,
+            width: free * 5 / 11,
+            child: const AnalysisSection(fill: true),
+          ),
+        ],
+      );
+    },
+  );
 }

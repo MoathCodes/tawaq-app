@@ -1355,12 +1355,6 @@ abstract class AppLocalizations {
   /// **'Narrators'**
   String get hadithNarrators;
 
-  /// No description provided for @hadithOpenFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'Filters'**
-  String get hadithOpenFilters;
-
   /// No description provided for @hadithRecentSearches.
   ///
   /// In en, this message translates to:
@@ -2006,7 +2000,7 @@ abstract class AppLocalizations {
   /// No description provided for @noReflectionsYetHint.
   ///
   /// In en, this message translates to:
-  /// **'Select an ayah and write one to see it here.'**
+  /// **'Select an ayah to write one.'**
   String get noReflectionsYetHint;
 
   /// No description provided for @noResults.

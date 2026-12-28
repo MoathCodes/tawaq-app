@@ -87,6 +87,7 @@ class _Prayers extends ConsumerWidget {
                   Container(height: 1, color: theme.surfaces.hairline),
                 SchedulePrayerRow(
                   row: row,
+                  rows: rows,
                   compact: short,
                   isToday: true,
                   currentPrayer: current,

@@ -10,7 +10,10 @@ import 'package:tawaq/feature/prayer/presentation/widgets/analysis/trend_analysi
 /// How the chosen period went.
 class AnalysisSection extends ConsumerWidget {
   /// Creates an [AnalysisSection].
-  const new({super.key});
+  const new({this.fill = false, super.key});
+
+  /// Whether the card fills the height it is given, and not only what it needs.
+  final bool fill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,11 +22,11 @@ class AnalysisSection extends ConsumerWidget {
     return analysisState.when(
       skipLoadingOnRefresh: false,
       data: (data) => data.isReady
-          ? const TrendAnalysisCard()
-          : const _AnalysisLoadingContent(),
+          ? TrendAnalysisCard(fill: fill)
+          : _AnalysisLoadingContent(fill: fill),
       loading: () => analysisState.value?.isReady ?? false
-          ? const TrendAnalysisCard()
-          : const _AnalysisLoadingContent(),
+          ? TrendAnalysisCard(fill: fill)
+          : _AnalysisLoadingContent(fill: fill),
       error: (_, _) => AppCard(
         child: ErrorStatePanel(
           message: context.l10n.prayerAnalyticsLoadFailed,
@@ -37,11 +40,13 @@ class AnalysisSection extends ConsumerWidget {
 }
 
 class _AnalysisLoadingContent extends StatelessWidget {
-  const new();
+  const new({required this.fill});
+
+  final bool fill;
 
   @override
   Widget build(BuildContext context) => Semantics(
     label: context.l10n.loadingAnalytics,
-    child: const FSkeletonizer(child: TrendAnalysisCard()),
+    child: FSkeletonizer(child: TrendAnalysisCard(fill: fill)),
   );
 }

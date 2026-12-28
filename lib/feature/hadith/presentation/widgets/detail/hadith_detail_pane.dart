@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_frame.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -272,8 +273,12 @@ class HadithAsyncDetailsSection<T> extends StatelessWidget {
     required this.dataBuilder,
     required this.onRetry,
     this.page = false,
+    this.loading = const LoadingLines(count: 5),
     super.key,
   });
+
+  /// The shape of what is coming.
+  final Widget loading;
 
   /// Whether this is all the page has to show, and not one part of it.
   final bool page;
@@ -284,12 +289,7 @@ class HadithAsyncDetailsSection<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (value) {
-      AsyncLoading() => Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: page ? AppSpacing.xxxl : AppSpacing.md,
-        ),
-        child: const Center(child: FCircularProgress.loader()),
-      ),
+      AsyncLoading() => loading,
       AsyncError() when page => Center(
         child: ErrorStatePanel(
           message: hadithFailureMessage(value.error, context.l10n),
