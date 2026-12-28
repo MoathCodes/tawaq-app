@@ -328,7 +328,6 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
     );
     final isFavorite = favoriteChapterIds.contains(category.chapterId);
     final controller = ref.read(fortressScreenControllerProvider.notifier);
-    final theme = context.theme;
     final l10n = context.l10n;
     final expandedContentId = useState<int?>(null);
     useEffect(() {
