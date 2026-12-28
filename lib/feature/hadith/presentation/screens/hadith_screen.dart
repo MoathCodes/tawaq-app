@@ -10,6 +10,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
+import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_persisted_settings.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_desk_layout.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -23,6 +24,8 @@ import 'package:tawaq/feature/hadith/presentation/widgets/hadith_inauthentic.dar
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_results_column.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_search_column.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_topics.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
+import 'package:tawaq/theme/theme.dart';
 
 class HadithPage extends ConsumerStatefulWidget {
   const HadithPage({super.key});
@@ -260,7 +263,9 @@ class _HadithPageState extends ConsumerState<HadithPage> {
                     child: Align(
                       alignment: Alignment.topCenter,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 880),
+                        constraints: BoxConstraints(
+                          maxWidth: landing ? 1040 : 880,
+                        ),
                         child: landing
                             ? _Landing(onFilters: filters)
                             : Column(
@@ -533,30 +538,92 @@ class _DeskReader extends ConsumerWidget {
   }
 }
 
-class _Landing extends StatelessWidget {
+class _Landing extends ConsumerWidget {
   const _Landing({required this.onFilters});
   final VoidCallback onFilters;
+
+  /// Five rows of four on a desktop window.
+  static const _topics = 20;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = context.theme;
+    final l10n = context.l10n;
+    final controller = ref.read(hadithSessionControllerProvider.notifier);
+    final saved = [
+      for (final entry
+          in ref.watch(hadithFavoritesStoreProvider).value?.values ??
+              const <SavedHadithEntry>[])
+        if (entry.hadith != null) entry,
+    ]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  HadithSearchColumn(onFilters: onFilters),
-                  const HadithRecentQueries(),
-                ],
-              ),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              color: theme.colors.card,
+              borderRadius: theme.radii.xl,
+              border: Border.all(color: theme.surfaces.hairline),
+              boxShadow: theme.surfaces.cardShadow,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HadithSearchColumn(onFilters: onFilters),
+                const HadithRecentQueries(),
+              ],
             ),
           ),
-          const SizedBox(height: 44),
-          const HadithTopics(),
+          const SizedBox(height: AppSpacing.xl),
+          const HadithTopics(limit: _topics),
+          if (saved.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.bookmarks,
+                      style: theme.typography.body.lg.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                if (saved.length > 3)
+                  FButton(
+                    variant: .ghost,
+                    size: .sm,
+                    mainAxisSize: MainAxisSize.min,
+                    onPress: () => unawaited(controller.openBookmarks()),
+                    child: Text(l10n.showAll),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            for (final entry in saved.take(3))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: NonSelectable(
+                  child: HadithResultCard(
+                    key: ValueKey('home-saved:${entry.key}'),
+                    hadith: entry.hadith!,
+                    isFavorite: true,
+                    hadithMaxLines: 2,
+                    onSelect: () {
+                      ref
+                          .read(hadithScreenSettingsProvider.notifier)
+                          .setReaderCollapsed(false);
+                      unawaited(controller.selectHadith(entry.hadith!));
+                    },
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

@@ -6742,6 +6742,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search or go to any page'**
   String get shortcutJumpLabel;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
 }
 
 class _AppLocalizationsDelegate

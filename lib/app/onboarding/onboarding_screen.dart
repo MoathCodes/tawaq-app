@@ -18,7 +18,9 @@ import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_sky_panel.dart';
 import 'package:tawaq/feature/settings/data/models/app_text_scale.dart';
 import 'package:tawaq/feature/settings/presentation/adhan_locale_extensions.dart';
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
@@ -371,15 +373,35 @@ class OnboardingWelcomeStep extends StatelessWidget {
         final columns = constraints.maxWidth >= 560 ? 4 : 2;
         final width =
             (constraints.maxWidth - AppSpacing.md * (columns - 1)) / columns;
-        return Wrap(
-          spacing: AppSpacing.md,
-          runSpacing: AppSpacing.md,
+        final theme = context.theme;
+        return Column(
+          spacing: AppSpacing.lg,
           children: [
-            for (final (icon, name) in sections)
-              SizedBox(
-                width: width.floorToDouble(),
-                child: _SectionTile(icon: icon, name: name),
+            Container(
+              // Leaves the tiles and the language in view on a small window.
+              height: (MediaQuery.sizeOf(context).height * 0.36).clamp(
+                150.0,
+                340.0,
               ),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(borderRadius: theme.radii.xl),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: theme.radii.xl,
+                border: Border.all(color: theme.surfaces.hairline),
+              ),
+              child: const PrayerSkyScene(tone: PrayerSkyTone.dawn),
+            ),
+            Wrap(
+              spacing: AppSpacing.md,
+              runSpacing: AppSpacing.md,
+              children: [
+                for (final (icon, name) in sections)
+                  SizedBox(
+                    width: width.floorToDouble(),
+                    child: _SectionTile(icon: icon, name: name),
+                  ),
+              ],
+            ),
           ],
         );
       },

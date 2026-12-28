@@ -21,6 +21,7 @@ import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/tasbih_screen.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
@@ -333,6 +334,18 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
   @override
   String localizedLabel(AppLocalizations? localization) =>
       _labelLocalization(localization?.muslimFortress, 'حصن المسلم');
+
+  @override
+  /// Comes back to the open chapter, or leaves it when already here.
+  void activate(BuildContext context) {
+    if (GoRouter.of(context).state.uri.path == path) {
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(fortressScreenControllerProvider.notifier).showHome();
+    }
+    go(context);
+  }
 
   @override
   Widget build(BuildContext context, GoRouterState state) {

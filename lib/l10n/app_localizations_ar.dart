@@ -4238,4 +4238,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortcutJumpLabel => 'البحث أو الانتقال إلى أي صفحة';
+
+  @override
+  String get showAll => 'عرض الكل';
 }

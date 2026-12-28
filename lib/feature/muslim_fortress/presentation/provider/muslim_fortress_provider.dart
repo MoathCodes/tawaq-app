@@ -63,6 +63,9 @@ class FortressScreenController extends _$FortressScreenController {
     );
   }
 
+  /// Closes the open chapter and any search, back to the first view.
+  void showHome() => state = const FortressFlowState();
+
   /// Enters focus-reading mode for the selected chapter.
   ///
   /// Callers must ensure the chapter has content; empty focus still exposes

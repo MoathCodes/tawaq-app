@@ -4176,4 +4176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutJumpLabel => 'Search or go to any page';
+
+  @override
+  String get showAll => 'Show all';
 }

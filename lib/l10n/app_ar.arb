@@ -1908,5 +1908,6 @@
   "jumpHint": "سورة، صفحة ٥٠، ٢:٢٥٥، أذكار، إعدادات",
   "jumpSearchHadith": "ابحث في الأحاديث عن «{query}»",
   "jumpNoMatches": "لا نتائج لـ«{query}»",
-  "shortcutJumpLabel": "البحث أو الانتقال إلى أي صفحة"
+  "shortcutJumpLabel": "البحث أو الانتقال إلى أي صفحة",
+  "showAll": "عرض الكل"
 }

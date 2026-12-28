@@ -86,6 +86,40 @@ class PrayerSkyPanel extends ConsumerWidget {
   }
 }
 
+/// The same landscape without a time: no path, no sun, just [tone]'s light.
+class PrayerSkyScene extends StatelessWidget {
+  /// Creates the scene.
+  const new({required this.tone, super.key});
+
+  /// Colours of the sky.
+  final PrayerSkyTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return ExcludeSemantics(
+      child: ClipRect(
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: PrayerSkyPainter(
+            sky: null,
+            showPath: false,
+            progress: 1,
+            colors: theme.surfaces,
+            tone: tone.inPalette(theme.surfaces),
+            ground: theme.colors.card,
+            next: null,
+            nameOf: (_) => '',
+            labelStyle: theme.typography.body.xs,
+            textDirection: Directionality.of(context),
+            textScaler: TextScaler.noScaling,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Paints [PrayerSkyPanel].
 class PrayerSkyPainter extends CustomPainter {
   /// Creates the painter.
@@ -154,7 +188,8 @@ class PrayerSkyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final sky = this.sky;
-    final horizon = size.height - (showPath ? kPrayerSkyGroundHeight : 22.0);
+    final horizon =
+        size.height - (showPath || sky == null ? kPrayerSkyGroundHeight : 22.0);
 
     canvas
       ..save()
@@ -284,7 +319,7 @@ class PrayerSkyPainter extends CustomPainter {
 
     final near = Color.lerp(ground, tone.top, 0.35)!;
     ridge(0.16, 0.26, 0.4, Color.lerp(tone.horizon, near, 0.34)!);
-    if (showPath) {
+    if (showPath || sky == null) {
       final t = textDirection == TextDirection.rtl ? 0.36 : 0.64;
       _paintMosque(
         canvas,

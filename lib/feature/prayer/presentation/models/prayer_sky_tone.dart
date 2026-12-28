@@ -31,10 +31,23 @@ class PrayerSkyTone {
       final span = time.difference(before).inSeconds;
       return span <= 0
           ? tone
-          : lerp(from, tone, now.difference(before).inSeconds / span);
+          : PrayerSkyTone.lerp(
+              from,
+              tone,
+              now.difference(before).inSeconds / span,
+            );
     }
     return keys.last.$2;
   }
+
+  /// Between [a] and [b].
+  factory lerp(PrayerSkyTone a, PrayerSkyTone b, double t) => PrayerSkyTone(
+    top: Color.lerp(a.top, b.top, t)!,
+    middle: Color.lerp(a.middle, b.middle, t)!,
+    horizon: Color.lerp(a.horizon, b.horizon, t)!,
+    glow: Color.lerp(a.glow, b.glow, t)!,
+    stars: a.stars + (b.stars - a.stars) * t,
+  );
 
   /// The dark sky between isha and the first light.
   static const night = PrayerSkyTone(
@@ -52,7 +65,9 @@ class PrayerSkyTone {
     glow: Color(0xFF9C8FD8),
     stars: 0.8,
   );
-  static const _dawn = PrayerSkyTone(
+
+  /// Between the first light and sunrise.
+  static const dawn = PrayerSkyTone(
     top: Color(0xFF1B2450),
     middle: Color(0xFF514877),
     horizon: Color(0xFFD98F8A),
@@ -145,16 +160,6 @@ class PrayerSkyTone {
     );
   }
 
-  /// Between [a] and [b].
-  static PrayerSkyTone lerp(PrayerSkyTone a, PrayerSkyTone b, double t) =>
-      PrayerSkyTone(
-        top: Color.lerp(a.top, b.top, t)!,
-        middle: Color.lerp(a.middle, b.middle, t)!,
-        horizon: Color.lerp(a.horizon, b.horizon, t)!,
-        glow: Color.lerp(a.glow, b.glow, t)!,
-        stars: a.stars + (b.stars - a.stars) * t,
-      );
-
   /// The day's turning points, in time order.
   static List<(DateTime, PrayerSkyTone)> _moments(PrayerDaySnapshot day) {
     final t = day.timeline;
@@ -167,7 +172,7 @@ class PrayerSkyTone {
       (t.ishaYesterday, night),
       (t.fajrToday.subtract(const Duration(minutes: 40)), night),
       (t.fajrToday, _firstLight),
-      (between(t.fajrToday, t.sunriseToday, 0.55), _dawn),
+      (between(t.fajrToday, t.sunriseToday, 0.55), dawn),
       (t.sunriseToday, _sunrise),
       (between(t.sunriseToday, t.dhuhrToday, 0.25), _morning),
       (t.dhuhrToday, _noon),

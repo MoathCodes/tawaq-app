@@ -1,5 +1,4 @@
 import 'package:forui/forui.dart';
-import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
@@ -7,6 +6,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/today_card.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_chapter_icon.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -41,7 +41,7 @@ class TodayAdhkarCard extends ConsumerWidget {
             Expanded(
               child: _Row(
                 key: ValueKey('today-adhkar-$index'),
-                icon: _iconOf(chapter),
+                icon: fortressChapterIcon(chapter),
                 label: chapter.title,
                 primary: index == 0,
                 onPress: () => read(chapter),
@@ -59,18 +59,6 @@ class TodayAdhkarCard extends ConsumerWidget {
       ),
     );
   }
-
-  static IconData _iconOf(FortressCategory chapter) => switch (chapter.title) {
-    final title when title.contains(HisnFeaturedTitles.morning) =>
-      FLucideIcons.sun,
-    final title when title.contains(HisnFeaturedTitles.evening) =>
-      FLucideIcons.sunset,
-    final title when title.contains(HisnFeaturedTitles.sleep) =>
-      FLucideIcons.moon,
-    final title when title.contains(HisnFeaturedTitles.waking) =>
-      FLucideIcons.sunrise,
-    _ => FLucideIcons.bookOpen,
-  };
 }
 
 /// One thing to recite. The first is what the hour calls for.

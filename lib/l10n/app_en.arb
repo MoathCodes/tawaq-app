@@ -2223,5 +2223,6 @@
       }
     }
   },
-  "shortcutJumpLabel": "Search or go to any page"
+  "shortcutJumpLabel": "Search or go to any page",
+  "showAll": "Show all"
 }
