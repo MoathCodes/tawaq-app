@@ -17,6 +17,8 @@ class HadithSourceRuling extends StatelessWidget {
   });
   final String hukm;
   final VerdictTone tone;
+
+  /// Names what [hukm] is, where nothing around it does.
   final String? label;
   final double? fontSize;
   final bool fitContent;
@@ -69,14 +71,18 @@ class HadithSourceRuling extends StatelessWidget {
     }
     return Container(
       key: ValueKey('hadith-ruling-${tone.name}'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: fitContent
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 3)
+          : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: background,
         borderRadius: theme.radii.md,
       ),
       child: Row(
         mainAxisSize: fitContent ? MainAxisSize.min : MainAxisSize.max,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: fitContent
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           if (tone != VerdictTone.unmarked) ...[
             ExcludeSemantics(
@@ -84,11 +90,11 @@ class HadithSourceRuling extends StatelessWidget {
                 tone == VerdictTone.negative
                     ? FLucideIcons.triangleAlert
                     : FLucideIcons.circleCheck,
-                size: 19,
+                size: fitContent ? 16 : 19,
                 color: foreground,
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: fitContent ? 6 : 10),
           ],
           Flexible(
             fit: fitContent ? FlexFit.loose : FlexFit.tight,
@@ -96,14 +102,16 @@ class HadithSourceRuling extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label ?? context.l10n.hadithScholarRuling,
-                  style: theme.typography.body.xs.copyWith(
-                    color: foreground,
-                    fontSize: fontSize == null ? null : 16,
+                if (label case final label?) ...[
+                  Text(
+                    label,
+                    style: theme.typography.body.xs.copyWith(
+                      color: foreground,
+                      fontSize: fontSize == null ? null : 16,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
+                  const SizedBox(height: 4),
+                ],
                 Text(
                   hukm,
                   softWrap: true,
@@ -148,7 +156,10 @@ class HadithRulingList extends StatelessWidget {
         HadithSourceRuling(
           hukm: ruling.text,
           tone: ruling.tone,
-          label: hadithRulingLabel(ruling, context.l10n),
+          // On a card the colour and the sign already say it is the ruling.
+          label: fitContent && ruling.field == RulingField.grade
+              ? null
+              : hadithRulingLabel(ruling, context.l10n),
           fitContent: fitContent,
           fontSize: fontSize,
         ),

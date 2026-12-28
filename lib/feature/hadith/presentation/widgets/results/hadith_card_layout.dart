@@ -76,27 +76,3 @@ class HadithSelectableCard extends StatelessWidget {
     );
   }
 }
-
-class HadithAttributionLayout extends StatelessWidget {
-  const HadithAttributionLayout({
-    required this.wide,
-    required this.compact,
-    super.key,
-  });
-  final List<Widget> wide;
-  final List<Widget> compact;
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (_, constraints) => constraints.maxWidth < 520
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: compact,
-          )
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
-            children: [for (final field in wide) Expanded(child: field)],
-          ),
-  );
-}
