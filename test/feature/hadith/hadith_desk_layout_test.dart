@@ -1,3 +1,4 @@
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
 // Fixture overrides belong to an independent root scope.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
@@ -108,7 +109,7 @@ void main() {
     tester,
   ) async {
     final items = [
-      for (var i = 0; i < 4; i++)
+      for (var i = 0; i < 6; i++)
         ThematicCategory(
           id: '$i',
           name: 'Fixture subtopic $i',
@@ -143,7 +144,7 @@ void main() {
       tester.getTopLeft(find.text(items[1].name)).dy,
     );
     expect(
-      tester.getTopLeft(find.text(items[2].name)).dy,
+      tester.getTopLeft(find.text(items.last.name)).dy,
       greaterThan(tester.getTopLeft(find.text(items[0].name)).dy),
     );
     await tester.binding.setSurfaceSize(const Size(500, 718));
@@ -181,7 +182,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.byType(HadithResultCard)).width,
-        lessThanOrEqualTo(880),
+        lessThanOrEqualTo(kPageWidth),
       );
       expect(
         tester
@@ -501,6 +502,18 @@ void main() {
       expect(find.byKey(const ValueKey('hadith-filter-column')), findsNothing);
       await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
       await tester.pumpAndSettle();
+      // The search box has a cross too, which only empties it.
+      final emptySearch = find.descendant(
+        of: find.byKey(const ValueKey('hadith-query')),
+        matching: find.byIcon(FLucideIcons.x),
+      );
+      final closeFilters = find.byWidgetPredicate(
+        (widget) =>
+            widget is Icon &&
+            widget.icon == FLucideIcons.x &&
+            widget.semanticLabel == null,
+      );
+      expect(emptySearch, findsOneWidget);
       final page = container.read(hadithSessionControllerProvider).searchPage;
       await tester.binding.setSurfaceSize(const Size(664, 718));
       await tester.pumpAndSettle();
@@ -521,14 +534,19 @@ void main() {
       await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
       await tester.pumpAndSettle();
       expect(find.text('Close'), findsNothing);
-      expect(find.byIcon(FLucideIcons.x).hitTestable(), findsOneWidget);
+      expect(closeFilters.hitTestable(), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(1440, 900));
       await tester.pumpAndSettle();
-      expect(find.byIcon(FLucideIcons.x).hitTestable(), findsOneWidget);
+      expect(closeFilters.hitTestable(), findsOneWidget);
       expect(
         find.byKey(const ValueKey('hadith-filter-column')),
         findsOneWidget,
       );
+      await tester.tap(emptySearch);
+      await tester.pumpAndSettle();
+      expect(emptySearch, findsNothing);
+      // The results stay until the next search.
+      expect(find.byType(HadithResultCard), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.linux),
@@ -647,7 +665,7 @@ void main() {
           .readerRatio;
       final readerRect = tester.getRect(reader);
       await tester.dragFrom(
-        Offset(rtl ? readerRect.right + 20 : readerRect.left - 20, 500),
+        Offset(rtl ? readerRect.right : readerRect.left, 500),
         Offset(rtl ? 40 : -40, 0),
       );
       await tester.pumpAndSettle();

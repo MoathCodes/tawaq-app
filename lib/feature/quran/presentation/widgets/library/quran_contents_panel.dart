@@ -1,9 +1,10 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
@@ -16,7 +17,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Opens the contents above the reader, for windows with no room beside it.
 ///
 /// Returns true when a reflection was chosen, which opens the study panel.
-Future<bool?> showQuranContents(BuildContext context) => showDialog<bool>(
+Future<bool?> showQuranContents(BuildContext context) => showAppDialog<bool>(
   context: context,
   builder: (context) => TawaqDialogShell(
     title: context.l10n.quranContents,
@@ -98,24 +99,16 @@ class QuranContentsPanel extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: AnimatedSwitcher(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : context.theme.durations.fast,
-            child: KeyedSubtree(
-              key: ValueKey(tab),
-              child: switch (tab) {
-                QuranContentsTab.surahs => SurahIndex(onOpened: onOpened),
-                QuranContentsTab.bookmarks => BookmarksView(onOpened: onOpened),
-                QuranContentsTab.reflections => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                  ),
-                  child: NotesBrowser(onSelected: onReflection),
-                ),
-                QuranContentsTab.khatmah => KhatmahView(onOpened: onOpened),
-              },
-            ),
+          child: AnimationEntry(
+            key: ValueKey(tab),
+            child: switch (tab) {
+              QuranContentsTab.surahs => SurahIndex(onOpened: onOpened),
+              QuranContentsTab.bookmarks => BookmarksView(onOpened: onOpened),
+              QuranContentsTab.reflections => NotesBrowser(
+                onSelected: onReflection,
+              ),
+              QuranContentsTab.khatmah => KhatmahView(onOpened: onOpened),
+            },
           ),
         ),
       ],
@@ -149,10 +142,8 @@ class _TabButton extends StatelessWidget {
       excludeSemantics: true,
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.sm,
             horizontal: 2,
@@ -160,7 +151,7 @@ class _TabButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
             color: selected
-                ? colors.primary.withValues(alpha: 0.12)
+                ? theme.surfaces.selected
                 : colors.foreground.withValues(
                     alpha: states.contains(FTappableVariant.hovered) ? 0.05 : 0,
                   ),

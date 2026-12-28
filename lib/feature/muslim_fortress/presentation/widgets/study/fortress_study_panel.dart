@@ -6,6 +6,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
@@ -336,26 +337,28 @@ class _DetailScrollBodyState extends State<_DetailScrollBody> {
   @override
   Widget build(BuildContext context) => Scrollbar(
     controller: _scroll,
-    child: SingleChildScrollView(
-      key: widget.storageKey,
-      controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-      child: DesktopSelectionArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Commentary joins its line breaks into prose. A reference keeps
-            // them, so the grading stays on its own line.
-            for (final part
-                in widget.source ? widget.text.split('\n') : [widget.text])
-              FortressCommentaryText(
-                text: part,
-                baseStyle: context.theme.typography.body.md.copyWith(
-                  fontSize: widget.source ? 16 : 18,
-                  height: 1.8,
+    child: ScrollEdgeFade(
+      child: SingleChildScrollView(
+        key: widget.storageKey,
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+        child: DesktopSelectionArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Commentary joins its line breaks into prose. A reference keeps
+              // them, so the grading stays on its own line.
+              for (final part
+                  in widget.source ? widget.text.split('\n') : [widget.text])
+                FortressCommentaryText(
+                  text: part,
+                  baseStyle: context.theme.typography.body.md.copyWith(
+                    fontSize: widget.source ? 16 : 18,
+                    height: 1.8,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

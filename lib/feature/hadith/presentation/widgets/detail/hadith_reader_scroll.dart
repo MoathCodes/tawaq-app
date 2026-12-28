@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
-import 'package:tawaq/theme/theme.dart';
+import 'package:forui/forui.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 
 /// Restores reading position after asynchronous content establishes its extent.
 class HadithReaderScroll extends StatefulWidget {
@@ -59,10 +60,13 @@ class _HadithReaderScrollState extends State<HadithReaderScroll> {
         if (event.direction != ScrollDirection.idle) _restored = true;
         return false;
       },
-      child: SingleChildScrollView(
-        controller: _controller,
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: widget.child,
+      child: ScrollEdgeFade(
+        color: context.theme.colors.card,
+        child: SingleChildScrollView(
+          controller: _controller,
+          padding: const EdgeInsets.all(20),
+          child: widget.child,
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_notes_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
@@ -62,15 +63,19 @@ class NotesSection extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         QuranSemantics.sectionHeader(
-          label: l10n.addReflection,
+          label: l10n.quranReflection,
           child: Row(
             children: [
               QuranSemantics.decorative(
-                Icon(FLucideIcons.penLine, size: 16, color: colors.primary),
+                Icon(
+                  FLucideIcons.penLine,
+                  size: 16,
+                  color: colors.mutedForeground,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(
-                l10n.addReflection,
+                l10n.quranReflection,
                 style: typography.body.sm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: colors.foreground,
@@ -81,7 +86,7 @@ class NotesSection extends HookConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         Semantics(
-          label: l10n.addReflection,
+          label: l10n.quranReflection,
           child: FTextField(
             contextMenuBuilder: TextMenu.field,
             control: FTextFieldControl.managed(
@@ -109,26 +114,21 @@ class NotesSection extends HookConsumerWidget {
           const SizedBox(height: AppSpacing.sm),
           Semantics(
             liveRegion: true,
-            child: Text(
-              switch (draft.status) {
-                QuranNoteSaveStatus.pending ||
-                QuranNoteSaveStatus.saving => l10n.notesSavePending,
-                QuranNoteSaveStatus.saved => l10n.notesSaveSucceeded,
-                QuranNoteSaveStatus.failed => l10n.notesSaveFailed,
-              },
-              style: typography.body.sm.copyWith(
-                color: draft.status == QuranNoteSaveStatus.failed
-                    ? colors.destructive
-                    : colors.mutedForeground,
-              ),
-            ),
+            child: draft.status == QuranNoteSaveStatus.failed
+                ? InlineError(
+                    message: l10n.notesSaveFailed,
+                    onRetry: () =>
+                        store.flushAyah(ayahId!).catchError((Object _) {}),
+                  )
+                : Text(
+                    draft.status == QuranNoteSaveStatus.saved
+                        ? l10n.notesSaveSucceeded
+                        : l10n.notesSavePending,
+                    style: typography.body.sm.copyWith(
+                      color: colors.mutedForeground,
+                    ),
+                  ),
           ),
-          if (draft.status == QuranNoteSaveStatus.failed)
-            FButton(
-              variant: .secondary,
-              onPress: () => store.flushAyah(ayahId!).catchError((Object _) {}),
-              child: Text(l10n.retryAction),
-            ),
         ],
       ],
     );

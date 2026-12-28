@@ -20,14 +20,14 @@ class ShortcutListRow extends StatelessWidget {
 
     final label = Text(
       shortcut.label(l10n),
-      style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w500),
+      style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w500),
     );
 
     final indicator = ShortcutIndicator(shortcut: shortcut, showAliases: true);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stack = constraints.maxWidth < context.theme.breakpoints.sm;
+        final stack = constraints.maxWidth < 420;
 
         if (stack) {
           return Column(

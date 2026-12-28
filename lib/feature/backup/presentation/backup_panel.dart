@@ -87,7 +87,7 @@ class BackupPanel extends HookConsumerWidget {
           title: Text(l10n.backupSaved),
           description: Text(p.basename(path)),
           suffixBuilder: (toastContext, _) => FButton(
-            variant: .secondary,
+            variant: .outline,
             onPress: () =>
                 unawaited(_openFolder(toastContext, p.dirname(path))),
             child: Text(l10n.openFolder),

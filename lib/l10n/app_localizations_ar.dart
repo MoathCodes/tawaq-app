@@ -117,9 +117,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'عن التطبيق';
 
   @override
-  String get addReflection => 'أضف خاطرة...';
-
-  @override
   String get adhan => 'الأذان';
 
   @override
@@ -523,7 +520,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressFakeHadithGuide => 'دليل الأحاديث الضعيفة والموضوعة';
 
   @override
-  String get fortressFavorites => 'المفضلة';
+  String get fortressFavorites => 'المحفوظات';
 
   @override
   String get fortressFilterAuthenticity => 'تصفية حسب الحكم';
@@ -574,7 +571,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressReadShort => 'قراءة قصيرة';
 
   @override
-  String get fortressRelatedHadith => 'حديث مرتبط';
+  String get fortressRelatedHadith => 'الحديث';
 
   @override
   String fortressRemainingCount(int count) {
@@ -666,7 +663,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gettingLocation => 'الحصول على الموقع';
 
   @override
-  String get goToPrayerPage => 'انتقل إلى صفحة الصلاة';
+  String get goToPrayerPage => 'الذهاب إلى صفحة اليوم';
 
   @override
   String get graphicalAnalysis => 'الرسوم البيانية';
@@ -679,9 +676,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hadithActiveFilters => 'مرشّحات البحث النشطة';
-
-  @override
-  String get hadithAlternateHadithSahih => 'حديث صحيح بديل';
 
   @override
   String get hadithBackToSearch => 'العودة للبحث';
@@ -1054,10 +1048,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get menuAddBookmark => 'إضافة إشارة مرجعية';
+  String get menuAddBookmark => 'إضافة إلى المحفوظات';
 
   @override
-  String get menuAddFavorite => 'إضافة إلى المفضلة';
+  String get menuAddFavorite => 'إضافة إلى المحفوظات';
 
   @override
   String get menuCopyText => 'نسخ النص';
@@ -1066,10 +1060,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuOpen => 'فتح';
 
   @override
-  String get menuRemoveBookmark => 'إزالة الإشارة المرجعية';
+  String get menuRemoveBookmark => 'إزالة من المحفوظات';
 
   @override
-  String get menuRemoveFavorite => 'إزالة من المفضلة';
+  String get menuRemoveFavorite => 'إزالة من المحفوظات';
 
   @override
   String get midnight => 'منتصف الليل';
@@ -1130,8 +1124,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noReflectionsMatchSearch => 'لا توجد خواطر تطابق بحثك';
 
   @override
-  String get noReflectionsYet =>
-      'لا خواطر بعد. حدّد آية واكتب خاطرة لتظهر هنا.';
+  String get noReflectionsYet => 'لا خواطر بعد';
+
+  @override
+  String get quranReflection => 'الخاطرة';
+
+  @override
+  String get noReflectionsYetHint => 'حدّد آية واكتب خاطرة لتظهر هنا.';
 
   @override
   String get noResults => 'لا توجد نتائج.';
@@ -1341,10 +1340,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageNotFound => 'الصفحة غير موجودة';
-
-  @override
-  String get pageNotFoundDescription =>
-      'هذه الصفحة غير موجودة. يرجى العودة إلى الصفحة الرئيسية.';
 
   @override
   String get parametersSavedTitle => 'حُفظت الإعدادات';
@@ -2150,9 +2145,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortcutQuranPageNextLabel => 'الصفحة التالية';
 
   @override
-  String get shortcutQuranPageNextSpaceLabel => 'الصفحة التالية (مسافة)';
-
-  @override
   String get shortcutQuranPagePrevLabel => 'الصفحة السابقة';
 
   @override
@@ -2514,6 +2506,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithDegreeOrder => 'الترتيب حسب درجة المصدر';
 
   @override
+  String get hadithSubtopics => 'الموضوعات الفرعية';
+
+  @override
   String get hadithTopicSearch => 'ابحث في الموضوعات';
 
   @override
@@ -2563,10 +2558,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithInauthenticRuling => 'حكم الدرر السنية';
 
   @override
-  String get hadithInauthenticHasAlternative => 'يوجد في الدرر حديث صحيح بديل';
+  String get hadithHasAuthenticAlternative => 'في الدرر حديث صحيح بديل عنه';
 
   @override
-  String get hadithInauthenticAlternatives => 'البديل الصحيح';
+  String get hadithAuthenticAlternative => 'البديل الصحيح';
 
   @override
   String get hadithOpenOnDorar => 'فتح في موقع الدرر';
@@ -3870,7 +3865,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupSectionHadithFavorites => 'الأحاديث المحفوظة';
 
   @override
-  String get backupSectionFortressFavorites => 'أبواب الحصن المفضلة';
+  String get backupSectionFortressFavorites => 'أبواب الحصن المحفوظة';
 
   @override
   String get backupMerge => 'دمج';

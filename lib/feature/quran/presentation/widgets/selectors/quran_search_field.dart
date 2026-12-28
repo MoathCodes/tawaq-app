@@ -10,6 +10,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
@@ -79,6 +80,17 @@ class QuranSearchField extends HookConsumerWidget {
         timer.cancel();
       };
     }, [controller, query.value, retry.value]);
+
+    // Left alone, it shows the open place again and not the last search.
+    void rest() {
+      final listed = popover.value?.status.isForwardOrCompleted ?? false;
+      if (!focus.hasFocus && !listed && !navigating.value) text.clear();
+    }
+
+    useEffect(() {
+      focus.addListener(rest);
+      return () => focus.removeListener(rest);
+    }, [focus]);
 
     void open() {
       focus.requestFocus();
@@ -189,17 +201,9 @@ class QuranSearchField extends HookConsumerWidget {
           if (results.value.hasError) {
             return Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.sm,
-                children: [
-                  Text(l10n.quranSearchFailed),
-                  FButton(
-                    onPress: () => retry.value++,
-                    child: Text(l10n.retryAction),
-                  ),
-                ],
+              child: InlineError(
+                message: l10n.quranSearchFailed,
+                onRetry: () => retry.value++,
               ),
             );
           }
@@ -260,7 +264,7 @@ class QuranSearchField extends HookConsumerWidget {
                                 .all(
                                   .shapeDelta(
                                     color: active.value == index
-                                        ? context.theme.colors.secondary
+                                        ? context.theme.surfaces.selected
                                         : Colors.transparent,
                                   ),
                                 ),
@@ -378,12 +382,18 @@ class QuranSearchField extends HookConsumerWidget {
         },
       ),
       builder: (context, popup, _) {
-        popover.value = popup;
+        if (popover.value != popup) {
+          popover.value = popup..addListener(rest);
+        }
         return Focus(
           onKeyEvent: (_, event) {
             if (event is! KeyDownEvent) return KeyEventResult.ignored;
             if (event.logicalKey == LogicalKeyboardKey.escape) {
-              unawaited(popup.hide());
+              if (popup.status.isForwardOrCompleted) {
+                unawaited(popup.hide());
+              } else {
+                focus.unfocus();
+              }
               return KeyEventResult.handled;
             }
             if (event.logicalKey == LogicalKeyboardKey.arrowDown ||

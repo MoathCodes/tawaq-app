@@ -20,7 +20,6 @@ import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/reading_swipe_viewport.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_text.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
@@ -150,7 +149,7 @@ Future<String> _review(String? payload) async {
               reader ??= e;
             }
           }
-        } else if (e.widget is HadithReaderText) {
+        } else if (e.widget is ScopedSelectableText) {
           reader = e;
         }
         e.visitChildren(findReader);

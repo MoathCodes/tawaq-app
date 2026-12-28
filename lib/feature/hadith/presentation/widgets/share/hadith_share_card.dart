@@ -102,7 +102,6 @@ class HadithShareCard extends StatelessWidget {
         HadithSharhContent(
           sharh: sharh!,
           origin: explanationOrigin,
-          commentaryOnly: true,
           selectedHadith: hadith,
           export: true,
         ),

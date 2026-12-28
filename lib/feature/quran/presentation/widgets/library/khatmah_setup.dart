@@ -5,7 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/calendar_day_provider.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/whole_number_field.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
@@ -224,9 +224,8 @@ class _Summary extends StatelessWidget {
     ];
     final least = sizes.reduce((a, b) => a < b ? a : b);
     final most = sizes.reduce((a, b) => a > b ? a : b);
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      backgroundColor: context.theme.colors.background,
+    return AppCard(
+      color: context.theme.colors.background,
       child: Semantics(
         liveRegion: true,
         child: Column(
@@ -310,15 +309,13 @@ class _Choice extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? colors.primary.withValues(alpha: 0.18)
+              ? theme.surfaces.selected
               : variants.contains(FTappableVariant.hovered)
               ? colors.secondary
               : colors.background,
           borderRadius: theme.radii.md,
           border: Border.all(
-            color: selected
-                ? colors.primary.withValues(alpha: 0.55)
-                : colors.border,
+            color: selected ? colors.primary : theme.surfaces.hairline,
           ),
         ),
         child: child,

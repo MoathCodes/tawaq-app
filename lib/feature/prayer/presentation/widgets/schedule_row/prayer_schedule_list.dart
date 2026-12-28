@@ -2,10 +2,10 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
@@ -193,7 +193,6 @@ class _WeekDay extends ConsumerWidget {
       ),
     );
     final total = Prayer.obligatoryPrayers.length;
-    final ink = selected ? colors.primaryForeground : colors.foreground;
 
     return FTappable(
       selected: selected,
@@ -205,16 +204,14 @@ class _WeekDay extends ConsumerWidget {
           ref.read(scheduleSelectedDateProvider.notifier).select(date),
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           width: 44,
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
             color: selected
-                ? colors.primary
+                ? theme.surfaces.selected
                 : states.contains(FTappableVariant.hovered)
                 ? colors.foreground.withValues(alpha: 0.06)
                 : Colors.transparent,
@@ -233,9 +230,7 @@ class _WeekDay extends ConsumerWidget {
                 overflow: TextOverflow.fade,
                 style: theme.typography.body.xs2.copyWith(
                   height: 1.3,
-                  color: selected
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
+                  color: colors.mutedForeground,
                 ),
               ),
               Text(
@@ -250,7 +245,7 @@ class _WeekDay extends ConsumerWidget {
                   fontWeight: isToday || selected
                       ? FontWeight.w700
                       : FontWeight.w500,
-                  color: ink,
+                  color: colors.foreground,
                 ),
               ),
               const SizedBox(height: 3),
@@ -261,15 +256,11 @@ class _WeekDay extends ConsumerWidget {
                 child: ClipRRect(
                   borderRadius: theme.radii.full,
                   child: ColoredBox(
-                    color: ink.withValues(alpha: 0.16),
+                    color: colors.foreground.withValues(alpha: 0.16),
                     child: FractionallySizedBox(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: (logged / total).clamp(0, 1),
-                      child: ColoredBox(
-                        color: selected
-                            ? colors.primaryForeground
-                            : colors.primary,
-                      ),
+                      child: ColoredBox(color: colors.primary),
                     ),
                   ),
                 ),

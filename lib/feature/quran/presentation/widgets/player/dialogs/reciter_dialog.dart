@@ -4,13 +4,13 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/services/reciter_tags.dart';
@@ -28,24 +28,12 @@ Future<ReciterPick?> showReciterDialog(
   RecitationPickIntent intent = RecitationPickIntent.general,
   bool pickOnly = false,
   bool initialTimedFilter = false,
-}) => showFDialog<ReciterPick>(
+}) => showAppDialog<ReciterPick>(
   context: context,
-  useRootNavigator: true,
-  builder: (context, style, animation) => FDialog(
-    style: style,
-    animation: animation,
-    constraints: dialogConstraints(
-      context,
-      preferredWidth: 560,
-      preferredHeight: 640,
-      minWidth: 360,
-    ),
-    clipBehavior: Clip.antiAlias,
-    builder: (context, _) => _ReciterDialog(
-      intent: intent,
-      pickOnly: pickOnly,
-      initialTimedFilter: initialTimedFilter,
-    ),
+  builder: (_) => _ReciterDialog(
+    intent: intent,
+    pickOnly: pickOnly,
+    initialTimedFilter: initialTimedFilter,
   ),
 );
 
@@ -64,7 +52,6 @@ class _ReciterDialog extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = context.theme;
-    final colors = theme.colors;
 
     final query = useState('');
     final filtersOpen = useState(initialTimedFilter);
@@ -236,92 +223,70 @@ class _ReciterDialog extends HookConsumerWidget {
               .where((r) => r.id == focusedReciterId.value)
               .firstOrNull;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PlayerDialogHeader(
-          title: l10n.quranReciterRiwayahTitle,
-          headerBottom: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return TawaqDialogShell(
+      title: l10n.quranReciterRiwayahTitle,
+      width: 560,
+      maxHeight: 640,
+      headerBottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: FTextField(
-                      contextMenuBuilder: TextMenu.field,
-                      hint: l10n.quranReciterSearchHint,
-                      control: FTextFieldControl.managed(
-                        onChange: (value) => query.value = value.text,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  FButton.icon(
-                    variant: filtersOpen.value || activeFilterCount > 0
-                        ? FButtonVariant.primary
-                        : FButtonVariant.outline,
-                    onPress: () => filtersOpen.value = !filtersOpen.value,
-                    child: Badge(
-                      isLabelVisible: activeFilterCount > 0,
-                      label: Text(localizedDigits(l10n, '$activeFilterCount')),
-                      backgroundColor: theme.colors.background,
-                      offset: const Offset(-12, -12),
-                      child: const Icon(
-                        FLucideIcons.slidersHorizontal,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (filtersOpen.value) ...[
-                const SizedBox(height: AppSpacing.sm),
-                _ReciterFilterBar(
-                  downloadedFilter: downloadedFilter,
-                  timedFilter: timedFilter,
-                  styleFilter: styleFilter,
-                  riwayahFilter: riwayahFilter,
-                  riwayahOptions: riwayahOptions,
+              Expanded(
+                child: AppSearchField(
+                  hint: l10n.quranReciterSearchHint,
+                  onChange: (value) => query.value = value,
                 ),
-              ],
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              FButton.icon(
+                variant: filtersOpen.value || activeFilterCount > 0
+                    ? FButtonVariant.primary
+                    : FButtonVariant.outline,
+                onPress: () => filtersOpen.value = !filtersOpen.value,
+                child: Badge(
+                  isLabelVisible: activeFilterCount > 0,
+                  label: Text(localizedDigits(l10n, '$activeFilterCount')),
+                  backgroundColor: theme.colors.background,
+                  offset: const Offset(-12, -12),
+                  child: const Icon(FLucideIcons.slidersHorizontal, size: 16),
+                ),
+              ),
             ],
           ),
-        ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              TawaqDialogShell.gutter,
-              AppSpacing.xs,
-              TawaqDialogShell.gutter,
-              TawaqDialogShell.gutter,
+          if (filtersOpen.value) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _ReciterFilterBar(
+              downloadedFilter: downloadedFilter,
+              timedFilter: timedFilter,
+              styleFilter: styleFilter,
+              riwayahFilter: riwayahFilter,
+              riwayahOptions: riwayahOptions,
             ),
-            child: recitersAsync.isLoading && reciters.isEmpty
-                ? const Center(child: FCircularProgress())
-                : visibleReciterList.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.quranNoMatchingReciters,
-                      textAlign: TextAlign.center,
-                      style: theme.typography.body.sm.copyWith(
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                  )
-                : _ReciterListPane(
-                    reciters: visibleReciterList,
-                    intent: intent,
-                    selectedReciterId: selectedReciterId,
-                    selectedMoshafId: selectedMoshafId,
-                    focusedReciterId: focusedReciterId.value,
-                    downloadedKeys: downloadedKeys,
-                    onReciterPress: onReciterPress,
-                    inlineRiwayahFor: focusedReciter,
-                    onPick: onPick,
-                    applyingReciterId: applyingReciterId.value,
-                  ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
+      child: recitersAsync.isLoading && reciters.isEmpty
+          ? const Center(child: FCircularProgress())
+          : visibleReciterList.isEmpty
+          ? Center(
+              child: EmptyStatePanel(
+                icon: FLucideIcons.searchX,
+                title: l10n.quranNoMatchingReciters,
+              ),
+            )
+          : _ReciterListPane(
+              reciters: visibleReciterList,
+              intent: intent,
+              selectedReciterId: selectedReciterId,
+              selectedMoshafId: selectedMoshafId,
+              focusedReciterId: focusedReciterId.value,
+              downloadedKeys: downloadedKeys,
+              onReciterPress: onReciterPress,
+              inlineRiwayahFor: focusedReciter,
+              onPick: onPick,
+              applyingReciterId: applyingReciterId.value,
+            ),
     );
   }
 }
@@ -349,14 +314,11 @@ const _riwayahTileStyle = FItemStyleDelta.delta(
   contentStyle: .delta(
     titleSpacing: 2,
     suffixedPadding: .value(
-      EdgeInsetsDirectional.only(
-        start: AppSpacing.xl,
-        end: AppSpacing.md,
-        top: AppSpacing.sm,
-        bottom: AppSpacing.sm,
-      ),
+      EdgeInsetsDirectional.fromSTEB(AppSpacing.xxl, 10, AppSpacing.lg, 10),
     ),
-    prefixIconSpacing: AppSpacing.sm,
+    unsuffixedPadding: .value(
+      EdgeInsetsDirectional.fromSTEB(AppSpacing.xxl, 10, AppSpacing.lg, 10),
+    ),
   ),
 );
 
@@ -374,17 +336,6 @@ String _moshafPrimaryLabel(Moshaf moshaf, AppLocalizations l10n) {
   return parts.isNotEmpty ? parts.join(' · ') : moshaf.name;
 }
 
-/// Secondary label for a moshaf row when it differs from the raw name.
-String? _moshafSubtitle({
-  required Moshaf moshaf,
-  required ({RecitationStyle? style, String? riwayah}) tags,
-  required AppLocalizations l10n,
-}) {
-  final primary = _moshafPrimaryLabel(moshaf, l10n);
-  if (primary != moshaf.name) return moshaf.name;
-  return null;
-}
-
 /// Icon-only meta badge with tooltip for reciter/moshaf rows.
 class _ReciterMetaIcon extends StatelessWidget {
   /// Creates a meta icon.
@@ -392,7 +343,6 @@ class _ReciterMetaIcon extends StatelessWidget {
     required this.message,
     required this.icon,
     required this.color,
-    this.size = 13,
   });
 
   /// Tooltip and semantics label.
@@ -404,8 +354,6 @@ class _ReciterMetaIcon extends StatelessWidget {
   /// Icon color.
   final Color color;
 
-  /// Icon size.
-  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -414,33 +362,9 @@ class _ReciterMetaIcon extends StatelessWidget {
       child: Semantics(
         label: message,
         tooltip: message,
-        child: Icon(icon, size: size, color: color),
+        child: Icon(icon, size: 16, color: color),
       ),
     );
-  }
-}
-
-/// Prefix icon for a moshaf row based on recitation style.
-class _MoshafPrefix extends StatelessWidget {
-  /// Creates a moshaf prefix icon.
-  const new({required this.style});
-
-  /// Parsed recitation style from the moshaf name.
-  final RecitationStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final (icon, tint) = switch (style) {
-      RecitationStyle.mujawwad => (FLucideIcons.sparkles, colors.primary),
-      RecitationStyle.murattal => (
-        FLucideIcons.audioLines,
-        colors.mutedForeground,
-      ),
-      null => (FLucideIcons.bookOpen, colors.mutedForeground),
-    };
-
-    return Icon(icon, size: 16, color: tint);
   }
 }
 
@@ -509,14 +433,12 @@ class _MoshafMetaRow extends StatelessWidget {
             message: l10n.quranReciterTimed,
             icon: FLucideIcons.audioLines,
             color: muted,
-            size: 12,
           ),
         if (downloaded)
           _ReciterMetaIcon(
             message: l10n.quranReciterFilterDownloaded,
-            icon: FLucideIcons.hardDriveDownload,
+            icon: FLucideIcons.download,
             color: muted,
-            size: 12,
           ),
       ],
     );
@@ -781,7 +703,7 @@ FTile _buildReciterTile(
       overflow: TextOverflow.ellipsis,
       style: context.theme.typography.body.md.copyWith(
         fontWeight: FontWeight.w600,
-        color: isApplied || isFocused ? colors.primary : colors.foreground,
+        color: isApplied ? colors.primary : colors.foreground,
       ),
     ),
     subtitle: Text(
@@ -812,7 +734,7 @@ FTile _buildReciterTile(
         : (isApplied
               ? Icon(FLucideIcons.check, size: 16, color: colors.primary)
               : null),
-    selected: isApplied || isFocused,
+    selected: isApplied,
     onPress: () => onReciterPress(reciter),
   );
 }
@@ -833,18 +755,13 @@ FTile _buildInlineMoshafTile(
   final selectable = !ayahIntent || moshaf.hasTiming;
   final isApplied =
       selectedReciterId == reciter.id && selectedMoshafId == moshaf.id;
-  final tags = moshafTags(moshaf.name);
-  final primary = _moshafPrimaryLabel(moshaf, l10n);
-  final subtitle = selectable
-      ? _moshafSubtitle(moshaf: moshaf, tags: tags, l10n: l10n)
-      : l10n.quranReciterSurahOnly;
 
   return FTile(
     style: _riwayahTileStyle,
     enabled: selectable,
-    prefix: _MoshafPrefix(style: tags.style),
-    title: Text(primary, maxLines: 2, overflow: TextOverflow.ellipsis),
-    subtitle: subtitle == null ? null : Text(subtitle),
+    // The source's own name: two readings can share their short label.
+    title: Text(moshaf.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+    subtitle: selectable ? null : Text(l10n.quranReciterSurahOnly),
     details: _MoshafMetaRow(
       moshaf: moshaf,
       downloaded: downloadedKeys.contains((reciter.id, moshaf.id)),

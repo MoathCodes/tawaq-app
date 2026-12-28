@@ -129,7 +129,10 @@ abstract final class AppShortcut {
     category: AppShortcutCategory.quran,
     scope: ShortcutScope.route,
     routePath: '/quran',
-    activators: [plainShortcut(LogicalKeyboardKey.arrowLeft)],
+    activators: [
+      plainShortcut(LogicalKeyboardKey.arrowLeft),
+      plainShortcut(LogicalKeyboardKey.space),
+    ],
   );
 
   static final quranPagePrev = ShortcutDef(
@@ -138,14 +141,6 @@ abstract final class AppShortcut {
     scope: ShortcutScope.route,
     routePath: '/quran',
     activators: [plainShortcut(LogicalKeyboardKey.arrowRight)],
-  );
-
-  static final quranPageNextSpace = ShortcutDef(
-    id: 'quranPageNextSpace',
-    category: AppShortcutCategory.quran,
-    scope: ShortcutScope.route,
-    routePath: '/quran',
-    activators: [plainShortcut(LogicalKeyboardKey.space)],
   );
 
   static final quranZoomIn = ShortcutDef(
@@ -314,7 +309,6 @@ abstract final class AppShortcut {
     focusSearch,
     quranPageNext,
     quranPagePrev,
-    quranPageNextSpace,
     quranZoomIn,
     quranZoomOut,
     quranZoomReset,

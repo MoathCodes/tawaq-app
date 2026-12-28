@@ -4,7 +4,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
@@ -43,12 +42,7 @@ class PrayerIqamahTile extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = !isContainerAtLeast(
-          context,
-          constraints,
-          FBreakpoint.sm,
-        );
-        if (compact) {
+        if (constraints.maxWidth < 420) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,
@@ -167,12 +161,13 @@ class _IqamahStepper extends HookConsumerWidget {
                 onPress: () => draft.applyDelta(prayer, -1),
               ),
               SizedBox(
-                width: 40,
+                width: 48,
                 child: FTextField(
                   contextMenuBuilder: TextMenu.field,
                   enabled: enabled,
                   control: .managed(controller: controller),
                   focusNode: focusNode,
+                  size: .sm,
                   textAlign: TextAlign.end,
                   keyboardType: TextInputType.number,
                   style: const .delta(
@@ -193,7 +188,7 @@ class _IqamahStepper extends HookConsumerWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               SizedBox(
-                width: 40,
+                width: 52,
                 child: Text(l10n.minute, maxLines: 1, style: unitStyle),
               ),
               _StepperIconButton(
@@ -232,6 +227,7 @@ class _StepperIconButton extends StatelessWidget {
       enabled: enabled,
       child: FButton.icon(
         variant: .ghost,
+        size: .sm,
         semanticsTooltip: semanticsTooltip,
         onPress: enabled ? onPress : null,
         child: Icon(icon, size: 16),

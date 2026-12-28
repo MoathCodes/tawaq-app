@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/progress_mark.dart';
 import 'package:tawaq/core/widgets/today_card.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
@@ -134,33 +134,34 @@ class _Row extends StatelessWidget {
         final hovered = states.contains(FTappableVariant.hovered);
         return FFocusedOutline(
           focused: states.contains(FTappableVariant.primaryFocused),
-          child: AnimatedContainer(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : theme.durations.fast,
+          child: AnimatedBox(
+            duration: theme.durations.fast,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             decoration: BoxDecoration(
               borderRadius: theme.radii.md,
               color: primary
-                  ? colors.primary.withValues(alpha: hovered ? 0.2 : 0.13)
+                  ? colors.primary.withValues(alpha: hovered ? 0.2 : 0.12)
                   : colors.foreground.withValues(alpha: hovered ? 0.08 : 0.04),
             ),
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                if (progress case final progress?)
-                  ProgressMark(
-                    value: progress,
-                    icon: icon,
-                    size: 28,
-                    emphasized: primary,
-                  )
-                else
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: primary ? colors.primary : colors.mutedForeground,
-                  ),
+                SizedBox.square(
+                  dimension: 28,
+                  child: switch (progress) {
+                    final progress? => ProgressMark(
+                      value: progress,
+                      icon: icon,
+                      size: 28,
+                      emphasized: primary,
+                    ),
+                    null => Icon(
+                      icon,
+                      size: 18,
+                      color: primary ? colors.primary : colors.mutedForeground,
+                    ),
+                  },
+                ),
                 Expanded(
                   child: Text(
                     label,

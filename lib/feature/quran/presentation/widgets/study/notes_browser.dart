@@ -5,17 +5,15 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
-import 'package:tawaq/core/widgets/animation_entry.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -26,9 +24,6 @@ import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
-
-/// Max note cards that play staggered entrance animation.
-const kNotesBrowserStaggerCap = 8;
 
 /// Filters [entries] by [query] against note text, ayah preview, and surah
 /// name.
@@ -89,22 +84,19 @@ class _SurahHeaderItem extends _NotesListItem {
 }
 
 class _NoteCardItem extends _NotesListItem {
-  const new(this.entry, this.staggerIndex);
+  const new(this.entry);
   final QuranNoteEntry entry;
-  final int staggerIndex;
 }
 
 List<_NotesListItem> _buildGroupedItems(List<QuranNoteEntry> entries) {
   final items = <_NotesListItem>[];
   var lastSurah = -1;
-  var stagger = 0;
   for (final entry in entries) {
     if (entry.surahNumber != lastSurah) {
       lastSurah = entry.surahNumber;
       items.add(_SurahHeaderItem(entry.surahNumber));
     }
-    items.add(_NoteCardItem(entry, stagger));
-    stagger++;
+    items.add(_NoteCardItem(entry));
   }
   return items;
 }
@@ -171,76 +163,77 @@ class NotesBrowser extends HookConsumerWidget {
         if (allEntries.isEmpty) {
           body = KeyedSubtree(
             key: const ValueKey('empty'),
-            child: _NotesEmptyState(
-              icon: FLucideIcons.penLine,
-              message: l10n.noReflectionsYet,
+            child: Center(
+              child: EmptyStatePanel(
+                icon: FLucideIcons.penLine,
+                title: l10n.noReflectionsYet,
+                hint: l10n.noReflectionsYetHint,
+                padding: const EdgeInsets.all(AppSpacing.xl),
+              ),
             ),
           );
         } else if (filtered.isEmpty) {
           body = KeyedSubtree(
             key: const ValueKey('no-match'),
-            child: _NotesEmptyState(
-              icon: FLucideIcons.searchX,
-              message: l10n.noReflectionsMatchSearch,
+            child: Center(
+              child: EmptyStatePanel(
+                icon: FLucideIcons.searchX,
+                title: l10n.noReflectionsMatchSearch,
+              ),
             ),
           );
         } else {
           body = KeyedSubtree(
             key: const ValueKey('list'),
-            child: ListView.builder(
-              padding: hoverCardListPadding(bottom: AppSpacing.lg),
-              itemCount: grouped.length,
-              itemBuilder: (context, index) {
-                final item = grouped[index];
-                return switch (item) {
-                  _SurahHeaderItem(:final surahNumber) => Padding(
-                    padding: EdgeInsets.only(
-                      top: index == 0 ? 0 : AppSpacing.md,
-                      bottom: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        SurahNameText(
-                          surahNameOf(surahNumber),
-                          style: typography.body.md.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colors.primary,
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Divider(
-                            height: 1,
-                            color: colors.primary.withValues(alpha: 0.25),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Gap >= the glow's downward reach so the next card does not
-                  // paint over a hovered card's glow.
-                  _NoteCardItem(:final entry, :final staggerIndex) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: staggerIndex < kNotesBrowserStaggerCap
-                        ? AnimationEntry(
-                            key: ValueKey(entry.ayahId),
-                            animateOnce: true,
-                            delay: Duration(milliseconds: staggerIndex * 40),
-                            child: _NoteCard(
-                              onSelected: onSelected,
-                              entry: entry,
-                              surahName: surahNameOf(entry.surahNumber),
+            child: ScrollEdgeFade(
+              color: context.theme.colors.card,
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(
+                  TawaqDialogShell.gutter,
+                  AppSpacing.md,
+                  TawaqDialogShell.gutter,
+                  AppSpacing.xl,
+                ),
+                itemCount: grouped.length,
+                itemBuilder: (context, index) {
+                  final item = grouped[index];
+                  return switch (item) {
+                    _SurahHeaderItem(:final surahNumber) => Padding(
+                      padding: EdgeInsets.only(
+                        top: index == 0 ? 0 : AppSpacing.md,
+                        bottom: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          SurahNameText(
+                            surahNameOf(surahNumber),
+                            style: typography.body.md.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
                             ),
-                          )
-                        : _NoteCard(
-                            key: ValueKey(entry.ayahId),
-                            onSelected: onSelected,
-                            entry: entry,
-                            surahName: surahNameOf(entry.surahNumber),
                           ),
-                  ),
-                };
-              },
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Divider(
+                              height: 1,
+                              color: colors.primary.withValues(alpha: 0.25),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _NoteCardItem(:final entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: _NoteCard(
+                        key: ValueKey(entry.ayahId),
+                        onSelected: onSelected,
+                        entry: entry,
+                        surahName: surahNameOf(entry.surahNumber),
+                      ),
+                    ),
+                  };
+                },
+              ),
             ),
           );
         }
@@ -248,103 +241,24 @@ class NotesBrowser extends HookConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Matches the list's glow gutter so the field lines up with cards.
             if (allEntries.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: kHoverCardGlowGutter,
+                  horizontal: TawaqDialogShell.gutter,
                 ),
-                // The panel card is `secondary`; a recessed fill keeps the field
-                // from melting into it.
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.background,
-                    borderRadius: theme.radii.md,
-                  ),
-                  child: FTextField(
-                    contextMenuBuilder: TextMenu.field,
-                    control: FTextFieldControl.managed(
-                      controller: searchController,
-                      onChange: (value) {
-                        query.value = value.text;
-                        debouncedCommit();
-                      },
-                    ),
-                    hint: l10n.searchYourReflections,
-                    prefixBuilder: (context, style, states) => Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: AppSpacing.sm,
-                      ),
-                      child: Icon(
-                        FLucideIcons.search,
-                        size: 16,
-                        color: colors.mutedForeground,
-                      ),
-                    ),
-                    style: const .delta(
-                      contentPadding: .value(EdgeInsets.all(AppSpacing.md)),
-                    ),
-                  ),
+                child: AppSearchField(
+                  controller: searchController,
+                  hint: l10n.searchYourReflections,
+                  onChange: (value) {
+                    query.value = value;
+                    debouncedCommit();
+                  },
                 ),
               ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: reduceMotion(context)
-                    ? Duration.zero
-                    : theme.durations.fast,
-                switchInCurve: Curves.easeOut,
-                switchOutCurve: Curves.easeIn,
-                // Default layout builder stacks with Clip.hardEdge, which is a
-                // second clip on top of the viewport's for card glows.
-                layoutBuilder: (currentChild, previousChildren) => Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.topCenter,
-                  children: [...previousChildren, ?currentChild],
-                ),
-                child: body,
-              ),
-            ),
+            Expanded(child: body),
           ],
         );
       },
-    );
-  }
-}
-
-class _NotesEmptyState extends StatelessWidget {
-  const new({required this.icon, required this.message});
-
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final typography = theme.typography;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 28, color: colors.mutedForeground),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: typography.body.sm.copyWith(
-                color: Color.lerp(
-                  colors.mutedForeground,
-                  colors.foreground,
-                  0.25,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -397,46 +311,13 @@ class _NoteCard extends HookConsumerWidget {
       if (deleteState.value != _DeleteState.idle) return;
       deleteState.value = _DeleteState.confirming;
       try {
-        final confirmed = await showFDialog<bool>(
-          context: context,
-          builder: (dialogContext, style, animation) {
-            final constraints = dialogConstraints(
-              dialogContext,
-              preferredWidth: 400,
-              preferredHeight: 220,
-              minWidth: 280,
-            );
-            return FDialog(
-              style: style,
-              animation: animation,
-              constraints: constraints,
-              builder: (context, dialogStyle) => ForuiDialogLayout(
-                style: dialogStyle,
-                title: Text(l10n.deleteReflection),
-                expandActions: true,
-                body: Text(l10n.deleteReflectionConfirm),
-                actions: [
-                  FButton(
-                    variant: .secondary,
-                    onPress: () => Navigator.of(dialogContext).pop(false),
-                    child: Text(l10n.cancel),
-                  ),
-                  FButton(
-                    variant: .destructive,
-                    onPress: () => Navigator.of(dialogContext).pop(true),
-                    child: Flexible(
-                      child: Text(
-                        l10n.deleteReflection,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+        final confirmed = await confirmDestructive(
+          context,
+          title: l10n.deleteReflection,
+          body: l10n.deleteReflectionConfirm,
+          action: l10n.deleteReflection,
         );
-        if (confirmed != true || !context.mounted) return;
+        if (!confirmed || !context.mounted) return;
         deleteState.value = _DeleteState.deleting;
         await ref.read(quranNotesStoreProvider.notifier).delete(entry.ayahId);
       } on Object {
@@ -460,14 +341,11 @@ class _NoteCard extends HookConsumerWidget {
     final semanticsLabel =
         '$surahName, $ayahBadge, $timeLabel, ${entry.note.text}';
 
-    return HoverCard(
+    return AppCard(
       onPress: () => unawaited(openAyah()),
       semanticsLabel: semanticsLabel,
       padding: const EdgeInsets.all(AppSpacing.md),
-      // The panel card already uses `secondary`; recess the note cards so the
-      // list reads as distinct rows instead of one flat block.
-      backgroundColor: colors.background,
-      borderColor: colors.border,
+      color: colors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -505,11 +383,7 @@ class _NoteCard extends HookConsumerWidget {
                         ? const FCircularProgress(
                             size: FCircularProgressSizeVariant.sm,
                           )
-                        : Icon(
-                            FLucideIcons.trash2,
-                            size: 16,
-                            color: colors.destructive,
-                          ),
+                        : Icon(FLucideIcons.trash2, size: 16),
                   ),
                 ),
               ),

@@ -10,9 +10,9 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_actions.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
@@ -158,6 +158,33 @@ void main() {
     expect(inside('negative', 'Fixture summary'), findsOneWidget);
   });
 
+  testWidgets('the actions of an open hadith fit beside back and close', (
+    tester,
+  ) async {
+    final hadith = _fixtureHadith(_unknownFixture).copyWith(
+      hadithId: 'fixture',
+      categories: const [HadithCategory(id: 'fixture', name: 'Topic')],
+    );
+    await tester.pumpWidget(
+      _wrapCard(
+        // What a 320 px phone leaves between the two.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: 180,
+            child: HadithRecordActions(hadith: hadith, inReader: true),
+          ),
+        ),
+        themeMode: ThemeMode.light,
+        locale: const Locale('en'),
+        textScale: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(HadithOpenOnDorar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('long source category remains reachable from compact card menu', (
     tester,
   ) async {
@@ -179,7 +206,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(hadith.categories.single.name), findsNothing);
-    final trigger = find.text(
+    final trigger = find.bySemanticsLabel(
       lookupAppLocalizations(const Locale('en')).hadithTopics,
     );
     await tester.ensureVisible(trigger);
@@ -421,7 +448,6 @@ void main() {
             isFavorite: false,
             isSelected: true,
             onSelect: () {},
-            showFavoriteAction: false,
           ),
           themeMode: ThemeMode.light,
           locale: const Locale('en'),
@@ -460,7 +486,6 @@ void main() {
                 isFavorite: false,
                 isSelected: selected,
                 onSelect: () {},
-                showFavoriteAction: false,
               ),
               themeMode: mode,
               locale: locale,
@@ -471,13 +496,14 @@ void main() {
           final surface = find
               .descendant(
                 of: find.byType(HadithResultCard).first,
-                matching: find.byType(Container),
+                matching: find.byType(AnimatedContainer),
               )
               .first;
           BoxDecoration decoration() =>
-              tester.widget<Container>(surface).decoration! as BoxDecoration;
+              tester.widget<AnimatedContainer>(surface).decoration!
+                  as BoxDecoration;
           final before = decoration();
-          await mouse.moveTo(tester.getCenter(find.byType(MouseClick).first));
+          await mouse.moveTo(tester.getCenter(find.byType(HadithResultCard)));
           await tester.pumpAndSettle();
           final after = decoration();
           expect(before.boxShadow, isNull);
@@ -545,7 +571,7 @@ void main() {
       );
       expect(find.text(l10n.menuOpen), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel(l10n.close));
+      await tester.tap(find.bySemanticsLabel(l10n.close).last);
       await tester.pumpAndSettle();
       await tester.pumpWidget(
         _wrapCard(
@@ -554,7 +580,6 @@ void main() {
             isFavorite: false,
             isSelected: false,
             onSelect: () {},
-            showFavoriteAction: false,
           ),
           themeMode: ThemeMode.light,
           locale: const Locale('en'),
@@ -605,7 +630,6 @@ void main() {
                 isFavorite: false,
                 isSelected: false,
                 onSelect: () {},
-                showFavoriteAction: false,
               ),
               themeMode: themeMode,
               locale: locale,

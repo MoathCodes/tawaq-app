@@ -210,7 +210,7 @@ class CustomParametersContent extends ConsumerWidget {
             maxColumns: 2,
             children: [
               FButton(
-                variant: .secondary,
+                variant: .outline,
                 onPress: enabled ? reset : null,
                 prefix: const Icon(FLucideIcons.rotateCcw, size: 16),
                 child: Flexible(

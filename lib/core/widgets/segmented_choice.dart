@@ -1,6 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// One option of a [SegmentedChoice].
@@ -94,10 +94,8 @@ class _Segment extends StatelessWidget {
             : colors.mutedForeground;
         return FFocusedOutline(
           focused: states.contains(FTappableVariant.primaryFocused),
-          child: AnimatedContainer(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : theme.durations.fast,
+          child: AnimatedBox(
+            duration: theme.durations.fast,
             constraints: const BoxConstraints(minHeight: 30),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             decoration: selected ? theme.tabsStyle.indicatorDecoration : null,

@@ -19,7 +19,7 @@ const _maxDetailLength = 1000;
 
 /// Writes a new dhikr, or edits [dhikr]. Returns what was saved, or null.
 Future<OwnDhikr?> showOwnDhikrEditor(BuildContext context, {OwnDhikr? dhikr}) =>
-    showDialog<OwnDhikr>(
+    showAppDialog<OwnDhikr>(
       context: context,
       builder: (_) => _OwnDhikrEditor(dhikr: dhikr),
     );
@@ -181,37 +181,10 @@ class _OwnDhikrEditor extends HookConsumerWidget {
   }
 }
 
-Future<bool> _confirmDiscard(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (context) => TawaqDialogShell(
-        title: context.l10n.fortressOwnDiscardTitle,
-        width: 440,
-        scrollableBody: true,
-        action: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            FButton(
-              variant: .outline,
-              mainAxisSize: MainAxisSize.min,
-              autofocus: true,
-              onPress: () => Navigator.of(context).pop(false),
-              child: Text(context.l10n.fortressOwnKeepEditing),
-            ),
-            FButton(
-              variant: .destructive,
-              mainAxisSize: MainAxisSize.min,
-              onPress: () => Navigator.of(context).pop(true),
-              child: Text(context.l10n.fortressOwnDiscard),
-            ),
-          ],
-        ),
-        child: Text(
-          context.l10n.fortressOwnDiscardBody,
-          style: context.theme.typography.body.sm,
-        ),
-      ),
-    ) ??
-    false;
+Future<bool> _confirmDiscard(BuildContext context) => confirmDestructive(
+  context,
+  title: context.l10n.fortressOwnDiscardTitle,
+  body: context.l10n.fortressOwnDiscardBody,
+  action: context.l10n.fortressOwnDiscard,
+  cancel: context.l10n.fortressOwnKeepEditing,
+);

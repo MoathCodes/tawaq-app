@@ -33,7 +33,7 @@ Future<RestoreOutcome?> showRestoreDialog(
   BuildContext context,
   BackupService service,
   RestorePlan plan,
-) => showDialog<RestoreOutcome>(
+) => showAppDialog<RestoreOutcome>(
   context: context,
   builder: (_) => RestoreDialog(service: service, plan: plan),
 );

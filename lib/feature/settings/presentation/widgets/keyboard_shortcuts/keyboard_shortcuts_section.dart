@@ -25,7 +25,7 @@ class KeyboardShortcutsSection extends StatelessWidget {
       children: [
         for (final category in AppShortcutCategory.values)
           if (grouped[category]?.isNotEmpty ?? false)
-            SettingsGroup(
+            SettingsSection(
               title: category.title(l10n),
               child: SettingsRows(
                 children: [

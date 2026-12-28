@@ -1,3 +1,4 @@
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_tag.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
 import 'package:dorar_hadith/dorar_hadith.dart';
@@ -122,36 +123,26 @@ class HadithLookupSection extends HookConsumerWidget {
           },
           contentErrorBuilder: (_, _, _) => Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: AppSpacing.md,
-              children: [
-                Text(
-                  context.l10n.hadithLookupFailed,
-                  textAlign: TextAlign.center,
-                ),
-                FButton(
-                  onPress: () {
-                    ref
-                        .read(hadithSessionControllerProvider.notifier)
-                        .retryInitialization();
-                    ref.invalidate(
-                      hadithLookupProvider(
-                        kind,
-                        lookupController.value.text.trim(),
-                      ),
-                    );
-                    // Forui reruns the filter when its search controller changes.
-                    // Keep the query and selection while retrying the same request.
-                    final next = TextEditingController.fromValue(
-                      lookupController.value.value,
-                    );
-                    ui.replaceLookup(kind, next);
-                    lookupController.value = next;
-                  },
-                  child: Text(context.l10n.retryAction),
-                ),
-              ],
+            child: InlineError(
+              message: context.l10n.hadithLookupFailed,
+              onRetry: () {
+                ref
+                    .read(hadithSessionControllerProvider.notifier)
+                    .retryInitialization();
+                ref.invalidate(
+                  hadithLookupProvider(
+                    kind,
+                    lookupController.value.text.trim(),
+                  ),
+                );
+                // Forui reruns the filter when its search controller changes.
+                // Keep the query and selection while retrying the same request.
+                final next = TextEditingController.fromValue(
+                  lookupController.value.value,
+                );
+                ui.replaceLookup(kind, next);
+                lookupController.value = next;
+              },
             ),
           ),
           contentBuilder: (_, _, data) => [

@@ -103,8 +103,11 @@ class AppBootstrap extends ConsumerWidget {
 
     // Forui 0.24 widgets (FScaffold, FCircularProgress, …) read
     // FAccessibilityScope via FTheme — wrap splash/error shells too.
-    Widget foruiShell({required Widget child}) =>
-        FTheme(data: themeapp, child: child);
+    Widget foruiShell({required Widget child}) => FTheme(
+      data: themeapp,
+      motion: const FThemeMotion(duration: Duration.zero),
+      child: child,
+    );
 
     Widget splash() => MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -271,7 +274,7 @@ class TawaqApp extends ConsumerWidget {
   }
 }
 
-/// Keeps the animated Forui theme mounted while app theme data changes.
+/// Keeps the Forui theme mounted while app theme data changes.
 class _AppTextScaleScope extends ConsumerWidget {
   const new({required this.child});
 
@@ -280,7 +283,13 @@ class _AppTextScaleScope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(appThemeWithTextScaleProvider);
-    return FTheme(data: theme, child: child);
+    // Between light and dark lies a grey on which no text can be read, so the
+    // colours change at once.
+    return FTheme(
+      data: theme,
+      motion: const FThemeMotion(duration: Duration.zero),
+      child: child,
+    );
   }
 }
 

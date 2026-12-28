@@ -1,9 +1,8 @@
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
@@ -71,11 +70,7 @@ class StudySectionTitle extends StatelessWidget {
     return Row(
       children: [
         QuranSemantics.decorative(
-          Icon(
-            icon,
-            size: 16,
-            color: muted ? colors.mutedForeground : colors.primary,
-          ),
+          Icon(icon, size: 16, color: colors.mutedForeground),
         ),
         const SizedBox(width: AppSpacing.sm),
         Text(
@@ -132,90 +127,44 @@ class StudyContentSection<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final typography = theme.typography;
-
-    return asyncValue.when(
-      loading: () => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [_selectorHeader(sourceSelector), const FCircularProgress()],
-      ),
-      error: (_, _) => _statusColumn(
-        context,
-        _messagePlaceholder(typography, colors, errorMessage),
-      ),
-      data: (data) {
-        final missing = missingBuilder;
-        if (data == null && missing != null) {
-          return _statusColumn(
-            context,
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: missing(),
-            ),
-          );
-        }
-        if (data == null || (isEmpty?.call(data) ?? false)) {
-          return _statusColumn(
-            context,
-            _messagePlaceholder(typography, colors, emptyMessage),
-          );
-        }
-
-        final content = Padding(
-          key: ValueKey(contentKey),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [_selectorHeader(sourceSelector), contentBuilder(data)],
-          ),
-        );
-        if (reduceMotion(context)) return content;
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          child: content
-              .animate()
-              .fadeIn(duration: 250.ms, curve: Curves.easeOut)
-              .slideY(
-                begin: 0.02,
-                end: 0,
-                duration: 250.ms,
-                curve: Curves.easeOut,
-              ),
-        );
-      },
-    );
-  }
-
-  Widget _messagePlaceholder(
-    FTypography typography,
-    FColors colors,
-    String message,
-  ) {
+    // One frame for every state, so the picker stays where it is while the
+    // text under it loads.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Text(
-        message,
-        style: typography.body.sm.copyWith(color: colors.mutedForeground),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: sourceSelector,
+          ),
+          asyncValue.when(
+            loading: () => const FCircularProgress(),
+            error: (_, _) => _message(context, errorMessage),
+            data: (data) {
+              final missing = missingBuilder;
+              if (data == null && missing != null) return missing();
+              if (data == null || (isEmpty?.call(data) ?? false)) {
+                return _message(context, emptyMessage);
+              }
+              return AnimationEntry(
+                key: ValueKey(contentKey),
+                child: contentBuilder(data),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
 
-  Widget _statusColumn(BuildContext context, Widget status) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [_selectorHeader(sourceSelector), status],
+  Widget _message(BuildContext context, String message) => Text(
+    message,
+    style: context.theme.typography.body.sm.copyWith(
+      color: context.theme.colors.mutedForeground,
+    ),
   );
-
-  Widget _selectorHeader(Widget selector) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: selector,
-      ),
-    );
-  }
 }
 
 /// Translation accordion body: source selector, loading states, and text.

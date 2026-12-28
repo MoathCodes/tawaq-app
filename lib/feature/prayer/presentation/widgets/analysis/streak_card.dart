@@ -3,7 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -23,8 +23,7 @@ class StreakCard extends ConsumerWidget {
     );
     if (analytics == null) return const SizedBox.shrink();
 
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: Semantics(
         label: PrayerSemantics.streakSummary(
           l10n: l10n,

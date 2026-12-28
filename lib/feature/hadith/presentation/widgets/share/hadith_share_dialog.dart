@@ -6,9 +6,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
 import 'package:tawaq/core/widgets/share_card_drag_surface.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_share_include.dart';
@@ -22,24 +22,16 @@ Future<void> showHadithShareDialog(
   BuildContext context,
   DetailedHadith hadith,
 ) {
-  return showFDialog<void>(
+  return showAppDialog<void>(
     context: context,
-    builder: (context, style, animation) =>
-        HadithShareDialog(hadith: hadith, style: style, animation: animation),
+    builder: (_) => HadithShareDialog(hadith: hadith),
   );
 }
 
 class HadithShareDialog extends HookConsumerWidget {
-  const new({
-    required this.hadith,
-    required this.style,
-    this.animation,
-    super.key,
-  });
+  const new({required this.hadith, super.key});
 
   final DetailedHadith hadith;
-  final FDialogStyle style;
-  final Animation<double>? animation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,30 +104,19 @@ class HadithShareDialog extends HookConsumerWidget {
     }
 
     final busy = isCapturing.value || loading;
-    final Widget preview = DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colors.secondary.withAlpha(60),
-        borderRadius: theme.radii.md,
-        border: Border.all(color: theme.colors.border),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.topCenter,
-            child: ShareCardDragSurface(
-              boundaryKey: boundaryKey,
-              enabled: !busy && !error,
-              child: HadithShareCard(
-                boundaryKey: boundaryKey,
-                hadith: hadith,
-                options: options.value,
-                sharh: sharh,
-                explanationOrigin: hadith.explanationReference,
-                usul: usul,
-              ),
-            ),
+    final preview = SingleChildScrollView(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ShareCardDragSurface(
+          boundaryKey: boundaryKey,
+          enabled: !busy && !error,
+          child: HadithShareCard(
+            boundaryKey: boundaryKey,
+            hadith: hadith,
+            options: options.value,
+            sharh: sharh,
+            explanationOrigin: hadith.explanationReference,
+            usul: usul,
           ),
         ),
       ),
@@ -202,120 +183,69 @@ class HadithShareDialog extends HookConsumerWidget {
       ],
     );
 
-    return FDialog(
-      style: style,
-      animation: animation,
-      constraints: dialogConstraints(
-        context,
-        preferredWidth: 920,
-        preferredHeight: 620,
-        minWidth: 320,
-      ),
-      builder: (context, dialogStyle) => ForuiDialogLayout(
-        style: dialogStyle,
-        expandActions: true,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(l10n.hadithShare),
-            FButton.icon(
-              semanticsLabel: l10n.close,
-              onPress: () => Navigator.of(context).pop(),
-              variant: .ghost,
-              child: const Icon(FLucideIcons.x),
+    return ShareCardDialog(
+      title: l10n.hadithShare,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: ShareCardDialogLayout(preview: preview, settings: settings),
+          ),
+          if (error) ...[
+            const SizedBox(height: AppSpacing.md),
+            InlineError(
+              message: l10n.hadithShareDetailsFailed(
+                failedSections.join(' • '),
+              ),
+              onRetry: retryDetails,
             ),
           ],
-        ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ShareCardDialogLayout(
-                preview: preview,
-                settings: settings,
-              ),
-            ),
-            if (error) ...[
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.md,
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.hadithShareDetailsFailed(failedSections.join(' • ')),
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.foreground,
-                        height: 1.6,
-                      ),
-                    ),
-                  ),
-                  FButton(
-                    variant: .secondary,
-                    onPress: retryDetails,
-                    child: Text(l10n.retryAction),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          FButton(
-            variant: .secondary,
-            onPress: isCapturing.value
-                ? null
-                : () async {
-                    try {
-                      await Clipboard.setData(
-                        ClipboardData(text: hadithShareText(hadith, l10n)),
-                      );
-                      if (context.mounted) {
-                        showFToast(
-                          context: context,
-                          title: Text(l10n.hadithCopied),
-                        );
-                      }
-                    } on Object {
-                      if (context.mounted) {
-                        showFToast(
-                          context: context,
-                          title: Text(l10n.hadithCopyFailed),
-                        );
-                      }
-                    }
-                  },
-            child: Flexible(
-              child: Text(l10n.menuCopyText, textAlign: TextAlign.center),
-            ),
-          ),
-          FButton(
-            variant: .secondary,
-            onPress: busy || error
-                ? null
-                : () => unawaited(export(copy: false)),
-            child: busy
-                ? const FCircularProgress.loader()
-                : Flexible(
-                    child: Text(
-                      l10n.shareSaveImage,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-          ),
-          FButton(
-            onPress: busy || error ? null : () => unawaited(export(copy: true)),
-            child: busy
-                ? const FCircularProgress.loader()
-                : Flexible(
-                    child: Text(
-                      l10n.shareCopyImage,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-          ),
         ],
       ),
+      actions: [
+        FButton(
+          variant: .ghost,
+          mainAxisSize: MainAxisSize.min,
+          onPress: isCapturing.value
+              ? null
+              : () async {
+                  try {
+                    await Clipboard.setData(
+                      ClipboardData(text: hadithShareText(hadith, l10n)),
+                    );
+                    if (context.mounted) {
+                      showFToast(
+                        context: context,
+                        title: Text(l10n.hadithCopied),
+                      );
+                    }
+                  } on Object {
+                    if (context.mounted) {
+                      showFToast(
+                        context: context,
+                        title: Text(l10n.hadithCopyFailed),
+                      );
+                    }
+                  }
+                },
+          child: Text(l10n.menuCopyText),
+        ),
+        FButton(
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          onPress: busy || error ? null : () => unawaited(export(copy: false)),
+          child: busy
+              ? const FCircularProgress.loader()
+              : Text(l10n.shareSaveImage),
+        ),
+        FButton(
+          mainAxisSize: MainAxisSize.min,
+          onPress: busy || error ? null : () => unawaited(export(copy: true)),
+          child: busy
+              ? const FCircularProgress.loader()
+              : Text(l10n.shareCopyImage),
+        ),
+      ],
     );
   }
 

@@ -1,10 +1,8 @@
 import 'package:flutter/services.dart';
-import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/layout/page_width.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
@@ -52,8 +50,6 @@ class PrayerSubpage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
-    final l10n = context.l10n;
     final setup = ref.watch(prayerSetupNeededProvider);
 
     return PageKeys(
@@ -70,51 +66,19 @@ class PrayerSubpage extends ConsumerWidget {
         ),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1400),
+            constraints: const BoxConstraints(maxWidth: kWidePageWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.md,
               children: [
-                Row(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    MergedActionSemantics(
-                      label: l10n.back,
-                      child: AppTooltip(
-                        tipBuilder: (_, _) => Text('${l10n.back} (Esc)'),
-                        child: FButton.icon(
-                          variant: .ghost,
-                          onPress: onBack,
-                          // The icon mirrors itself in right-to-left layouts.
-                          child: const Icon(FLucideIcons.arrowLeft),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: theme.typography.body.xl.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (subtitle case final subtitle?)
-                            Text(
-                              subtitle,
-                              style: theme.typography.body.sm.copyWith(
-                                color: theme.colors.mutedForeground,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (setup == null) ?trailing,
-                  ],
+                PageHeader(
+                  title: title,
+                  subtitle: switch (subtitle) {
+                    final subtitle? => Text(subtitle),
+                    null => null,
+                  },
+                  onBack: onBack,
+                  trailing: setup == null ? trailing : null,
                 ),
                 Expanded(
                   child: setup == null

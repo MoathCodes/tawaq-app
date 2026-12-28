@@ -6,8 +6,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/core/widgets/smooth_size.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
@@ -187,7 +187,7 @@ class QuranScreen extends HookConsumerWidget {
                       onClose: closeStudy,
                       closeButton: !contentsOpen,
                       side: contentsOpen
-                          ? StaticCard(
+                          ? AppCard(
                               padding: EdgeInsets.zero,
                               child: QuranContentsPanel(
                                 onOpened: () {},

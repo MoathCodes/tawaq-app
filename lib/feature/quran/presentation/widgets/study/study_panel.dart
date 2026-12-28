@@ -6,9 +6,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/reading_swipe_viewport.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
@@ -77,7 +78,7 @@ class StudyPanel extends HookConsumerWidget {
                 ),
               if (selectedId != null && !selection.isLoading)
                 FButton(
-                  variant: .secondary,
+                  variant: .outline,
                   onPress: () => ref.invalidate(quranSelectedAyahProvider),
                   child: Text(l10n.retryAction),
                 ),
@@ -93,22 +94,23 @@ class StudyPanel extends HookConsumerWidget {
     }
     final panelContent = QuranSemantics.landmark(
       label: l10n.studyMode,
-      child: StaticCard(
+      child: AppCard(
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const StudyPanelHeader(),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: ScrollEdgeFade(
+                color: context.theme.colors.card,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final narrowPanel =
-                        constraints.maxWidth < context.theme.breakpoints.sm;
+                        constraints.maxWidth - AppSpacing.lg * 2 <
+                        context.theme.breakpoints.sm;
                     return ReadingSwipeViewport(
                       viewportMinHeight: constraints.maxHeight,
-                      horizontalPadding: 0,
+                      horizontalPadding: AppSpacing.lg,
                       topPadding: 0,
                       bottomPadding: AppSpacing.lg + AppSpacing.xl,
                       textDirection: kReadingPageTurnDirection,

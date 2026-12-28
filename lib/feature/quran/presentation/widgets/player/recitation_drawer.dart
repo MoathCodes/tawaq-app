@@ -16,10 +16,13 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/format_byte_size.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky_backdrop.dart';
 import 'package:tawaq/core/widgets/volume_slider.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
@@ -117,7 +120,11 @@ class RecitationDrawerSurface extends StatefulWidget {
 class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _fade;
+  late final CurvedAnimation _fade;
+
+  /// How far above its place the panel starts.
+  static const _drop = 10.0;
+
   bool _reducedMotion = false;
 
   @override
@@ -131,8 +138,8 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
     );
     _fade = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOut,
-      reverseCurve: Curves.easeIn,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     );
   }
 
@@ -173,6 +180,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    _fade.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -201,19 +209,16 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
             ),
             Align(
               alignment: Alignment.topCenter,
-              child: FadeTransition(
-                opacity: _fade,
-                child: _reducedMotion
-                    ? (widget.open ? widget.child : const SizedBox.shrink())
-                    : AnimatedSize(
-                        duration: widget.duration,
-                        curve: Curves.easeOut,
-                        alignment: Alignment.topCenter,
-                        child: _controller.value > 0
-                            ? widget.child
-                            : const SizedBox.shrink(),
+              // Built only while it is seen. It drops from the title bar.
+              child: _controller.isDismissed
+                  ? const SizedBox.shrink()
+                  : FadeTransition(
+                      opacity: _fade,
+                      child: Transform.translate(
+                        offset: Offset(0, _drop * (_fade.value - 1)),
+                        child: widget.child,
                       ),
-              ),
+                    ),
             ),
           ],
         );
@@ -327,35 +332,38 @@ class _DrawerPanel extends HookConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: needsReciter
-                          ? [
-                              // The reciter list is empty until this is
-                              // solved, so the retry takes its place.
-                              if (meta.failed)
-                                const RecitationInitializationAlert()
-                              else
-                                const _DrawerIdle(),
-                              const SizedBox(height: AppSpacing.xl),
-                              actions,
-                            ]
-                          : [
-                              if (meta.failed) ...[
-                                const RecitationInitializationAlert(),
-                                const SizedBox(height: AppSpacing.lg),
+                  child: ScrollEdgeFade(
+                    color: colors.card,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: needsReciter
+                            ? [
+                                // The reciter list is empty until this is
+                                // solved, so the retry takes its place.
+                                if (meta.failed)
+                                  const RecitationInitializationAlert()
+                                else
+                                  const _DrawerIdle(),
+                                const SizedBox(height: AppSpacing.xl),
+                                actions,
+                              ]
+                            : [
+                                if (meta.failed) ...[
+                                  const RecitationInitializationAlert(),
+                                  const SizedBox(height: AppSpacing.lg),
+                                ],
+                                const _DrawerTransportSection(),
+                                const SizedBox(height: AppSpacing.xl),
+                                actions,
+                                const SizedBox(height: AppSpacing.xl),
+                                _DrawerSettingsSection(
+                                  isNarrow: isNarrow,
+                                  persistedVolume: persistedVolume,
+                                ),
                               ],
-                              const _DrawerTransportSection(),
-                              const SizedBox(height: AppSpacing.xl),
-                              actions,
-                              const SizedBox(height: AppSpacing.xl),
-                              _DrawerSettingsSection(
-                                isNarrow: isNarrow,
-                                persistedVolume: persistedVolume,
-                              ),
-                            ],
+                      ),
                     ),
                   ),
                 ),

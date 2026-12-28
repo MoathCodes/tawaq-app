@@ -10,7 +10,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/clipboard_image.dart';
@@ -30,31 +29,25 @@ Future<void> showFortressShareDialog(
   FortressDuaItem dua, {
   List<FortressDuaItem>? chapter,
   bool entireChapter = false,
-}) => showFDialog<void>(
+}) => showAppDialog<void>(
   context: context,
-  builder: (context, style, animation) => FortressShareDialog(
+  builder: (_) => FortressShareDialog(
     dua: dua,
     chapter: chapter,
     entireChapter: entireChapter,
-    style: style,
-    animation: animation,
   ),
 );
 
 class FortressShareDialog extends ConsumerStatefulWidget {
   const FortressShareDialog({
     required this.dua,
-    required this.style,
     this.chapter,
     this.entireChapter = false,
-    this.animation,
     super.key,
   });
   final FortressDuaItem dua;
   final List<FortressDuaItem>? chapter;
   final bool entireChapter;
-  final FDialogStyle style;
-  final Animation<double>? animation;
   @override
   ConsumerState<FortressShareDialog> createState() => _ShareState();
 }
@@ -415,6 +408,18 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
               unawaited(_prepare());
             },
           ),
+        choices(
+          [l10n.fortressImages, 'PDF'],
+          _pdf ? 1 : 0,
+          (index) => setState(() => _pdf = index == 1),
+        ),
+        if (_pdf)
+          Text(
+            l10n.fortressPdfVisualNote,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
         FSelectTileGroup<FortressShareInclude>(
           enabled: !_busy,
           label: Text(l10n.shareIncludeInImage),
@@ -481,23 +486,11 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
             ),
           ],
         ),
-        choices(
-          [l10n.fortressImages, 'PDF'],
-          _pdf ? 1 : 0,
-          (index) => setState(() => _pdf = index == 1),
-        ),
-        if (_pdf)
-          Text(
-            l10n.fortressPdfVisualNote,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
         if (_saved != null)
           FButton(
             mainAxisSize: MainAxisSize.min,
             prefix: const Icon(FLucideIcons.folderOpen, size: 16),
-            variant: .secondary,
+            variant: .outline,
             onPress: () async {
               if (!await revealFolderInFileManager(_saved!.path) &&
                   context.mounted)
@@ -514,27 +507,24 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
     final preview = Column(
       children: [
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: _loading
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 12,
-                      children: [
-                        const FCircularProgress.loader(),
-                        Text(l10n.fortressPreparingPages),
-                      ],
-                    ),
-                  )
-                : plan == null || plan.pages.isEmpty
-                ? _error != null
-                      ? const SizedBox.shrink()
-                      : Center(child: Text(l10n.fortressNoAdhkarInChapter))
-                : FortressBookletPreview(plan: plan, index: _page),
-          ),
+          child: _loading
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 12,
+                    children: [
+                      const FCircularProgress.loader(),
+                      Text(l10n.fortressPreparingPages),
+                    ],
+                  ),
+                )
+              : plan == null || plan.pages.isEmpty
+              ? _error != null
+                    ? const SizedBox.shrink()
+                    : Center(child: Text(l10n.fortressNoAdhkarInChapter))
+              : FortressBookletPreview(plan: plan, index: _page),
         ),
-        if (plan != null && plan.pages.isNotEmpty)
+        if (plan != null && plan.pages.length > 1)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 8,
@@ -564,35 +554,14 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
           ),
       ],
     );
-    return FDialog(
-      style: widget.style,
-      animation: widget.animation,
-      constraints: dialogConstraints(
-        context,
-        preferredWidth: 1000,
-        preferredHeight: 720,
-        minWidth: 320,
-      ),
-      builder: (context, style) => ForuiDialogLayout(
-        style: style,
-        expandActions: true,
-        title: Row(
-          children: [
-            Expanded(
-              child: Text(_chapter ? l10n.fortressBooklet : l10n.fortressShare),
-            ),
-            FButton.icon(
-              variant: .ghost,
-              onPress: () {
-                _cancel();
-                Navigator.of(context).pop();
-              },
-              semanticsLabel: l10n.close,
-              child: const Icon(FLucideIcons.x),
-            ),
-          ],
-        ),
-        body: Column(
+    return PopScope(
+      // Closing also stops an export that is still running.
+      onPopInvokedWithResult: (popped, _) {
+        if (popped && _busy) _cancel();
+      },
+      child: ShareCardDialog(
+        title: _chapter ? l10n.fortressBooklet : l10n.fortressShare,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
@@ -638,75 +607,51 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
               ),
           ],
         ),
-        actions: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final actions = _busy
-                  ? [
-                      FButton(
-                        mainAxisSize: MainAxisSize.min,
-                        variant: .secondary,
-                        prefix: const Icon(FLucideIcons.x, size: 16),
-                        onPress: _cancel,
-                        child: Text(l10n.cancel),
-                      ),
-                    ]
-                  : [
-                      FButton(
-                        mainAxisSize: MainAxisSize.min,
-                        prefix: Icon(
-                          _pdf ? FLucideIcons.fileDown : FLucideIcons.download,
-                          size: 16,
-                        ),
-                        onPress: disabled ? null : _save,
-                        child: Flexible(
-                          child: Text(
-                            _pdf
-                                ? l10n.fortressSavePdf
-                                : (plan?.pages.length ?? 1) == 1
-                                ? l10n.shareSaveImage
-                                : l10n.fortressSavePages,
-                          ),
-                        ),
-                      ),
-                      FButton(
-                        variant: .secondary,
-                        mainAxisSize: MainAxisSize.min,
-                        prefix: const Icon(FLucideIcons.image, size: 16),
-                        onPress: disabled ? null : _copyImage,
-                        child: Flexible(child: Text(l10n.shareCopyImage)),
-                      ),
-                      FButton(
-                        mainAxisSize: MainAxisSize.min,
-                        prefix: const Icon(FLucideIcons.copy, size: 16),
-                        variant: .ghost,
-                        onPress: disabled
-                            ? null
-                            : () async {
-                                await Clipboard.setData(
-                                  ClipboardData(text: plan.plainText),
-                                );
-                                if (context.mounted)
-                                  showFToast(
-                                    context: context,
-                                    title: Text(l10n.fortressDhikrCopied),
-                                  );
-                              },
-                        child: Flexible(child: Text(l10n.fortressCopyText)),
-                      ),
-                    ];
-              return Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Wrap(
-                  alignment: WrapAlignment.start,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: actions,
+        actions: _busy
+            ? [
+                FButton(
+                  variant: .outline,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: _cancel,
+                  child: Text(l10n.cancel),
                 ),
-              );
-            },
-          ),
-        ],
+              ]
+            : [
+                FButton(
+                  variant: .ghost,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: disabled
+                      ? null
+                      : () async {
+                          await Clipboard.setData(
+                            ClipboardData(text: plan.plainText),
+                          );
+                          if (context.mounted)
+                            showFToast(
+                              context: context,
+                              title: Text(l10n.fortressDhikrCopied),
+                            );
+                        },
+                  child: Text(l10n.menuCopyText),
+                ),
+                FButton(
+                  variant: .outline,
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: disabled ? null : _save,
+                  child: Text(
+                    _pdf
+                        ? l10n.fortressSavePdf
+                        : (plan?.pages.length ?? 1) == 1
+                        ? l10n.shareSaveImage
+                        : l10n.fortressSavePages,
+                  ),
+                ),
+                FButton(
+                  mainAxisSize: MainAxisSize.min,
+                  onPress: disabled ? null : _copyImage,
+                  child: Text(l10n.shareCopyImage),
+                ),
+              ],
       ),
     );
   }

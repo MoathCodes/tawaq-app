@@ -16,6 +16,23 @@ void main() {
     ]);
   });
 
+  // One frame, one backdrop and one entrance for every dialog.
+  test('every dialog opens with showAppDialog', () {
+    expect(
+      filesWith(
+        RegExp(
+          r'\b(showDialog|showFDialog|showGeneralDialog|FDialog|AlertDialog)'
+          r'(\.\w+)?[<(]',
+        ).hasMatch,
+      ),
+      unorderedEquals([
+        'lib/core/widgets/dialog_shell.dart',
+        // The jump box is a search, not a framed dialog.
+        'lib/app/jump/jump_box.dart',
+      ]),
+    );
+  });
+
   // Without a builder, Flutter draws its own menu, unlike the app's others.
   test('text fields and reading text share one right-click menu', () {
     final field = RegExp(

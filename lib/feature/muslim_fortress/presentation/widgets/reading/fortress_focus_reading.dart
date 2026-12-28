@@ -173,7 +173,6 @@ class _FocusState extends State<FortressFocusReadingSurface>
     );
   }
 
-
   final _bucket = PageStorageBucket();
   final _stageFocus = FocusNode();
   bool _onTop = false;
@@ -529,9 +528,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
                       ? _dockWidth
                       : 0,
                 ),
-                child: LayoutBuilder(
-                  builder: _reader,
-                ),
+                child: LayoutBuilder(builder: _reader),
               );
               return CallbackShortcuts(
                 bindings: {
@@ -850,7 +847,8 @@ class _FocusState extends State<FortressFocusReadingSurface>
                         dua: dua,
                         mode: FortressDuaContentMode.focusReading,
                         proseStyle: _stageStyle,
-                        textAlign: _stageShort
+                        // Words beside a Mushaf passage share its middle.
+                        textAlign: _stageShort || dua.isQuranicPassage
                             ? TextAlign.center
                             : TextAlign.start,
                       ),
@@ -1227,7 +1225,9 @@ class _Counter extends StatelessWidget {
       child: FortressCounterDial(
         size: size,
         progress: session.progress,
-        count: session.targets.reduce((a, b) => a + b) - session.remainingCounts.reduce((a, b) => a + b),
+        count:
+            session.targets.reduce((a, b) => a + b) -
+            session.remainingCounts.reduce((a, b) => a + b),
         semanticsLabel: l10n.fortressCountProgress(
           session.completed,
           session.targets[session.index],

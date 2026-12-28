@@ -1,17 +1,17 @@
 import 'dart:math' as math;
 
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
-import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/settings_screen_settings_provider.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -111,34 +111,35 @@ class SettingsScreen extends HookConsumerWidget {
               children: [
                 SizedBox(
                   width: _navWidth + AppSpacing.xl,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.xl,
-                      // Puts the title on one line with the first heading.
-                      top: AppSpacing.lg,
-                      bottom: AppSpacing.xl,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: AppSpacing.md,
-                            bottom: AppSpacing.md,
-                          ),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.settings,
-                              style: context.theme.typography.body.xl2.copyWith(
-                                fontWeight: FontWeight.w700,
+                  child: ScrollEdgeFade(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xl,
+                        // Puts the title on one line with the first heading.
+                        top: AppSpacing.lg + 6,
+                        bottom: AppSpacing.xl,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.xs,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: AppSpacing.md,
+                              bottom: AppSpacing.md,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.settings,
+                                style: context.theme.typography.body.xl
+                                    .copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
-                        ),
-                        ...items,
-                      ],
+                          ...items,
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -205,10 +206,8 @@ class _SectionButton extends HookWidget {
           excludeSemantics: true,
           builder: (context, states, _) => FFocusedOutline(
             focused: states.contains(FTappableVariant.primaryFocused),
-            child: AnimatedContainer(
-              duration: reduceMotion(context)
-                  ? Duration.zero
-                  : theme.durations.fast,
+            child: AnimatedBox(
+              duration: theme.durations.fast,
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               decoration: BoxDecoration(
@@ -248,20 +247,13 @@ class _SectionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = ScrollOverflowHintViewport(
-      builder: (controller) => CenteredViewportShell.scrollTab(
-        maxContentWidth: SettingsScreen._contentWidth + AppSpacing.xl * 2,
-        controller: controller,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: child,
+    return AnimationEntry(
+      child: ScrollEdgeFade(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          child: PageColumn(width: SettingsScreen._contentWidth, child: child),
         ),
       ),
-    );
-    if (reduceMotion(context)) return body;
-    return body.animate().fadeIn(
-      duration: context.theme.durations.fast,
-      curve: Curves.easeOut,
     );
   }
 }

@@ -203,10 +203,18 @@ class _HeaderAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = this.text;
-    final FButtonVariant variant = selected ? .secondary : .ghost;
+    // The same fill as every other open tab and chosen row.
+    final FButtonStyleDelta style = selected
+        ? .delta(
+            decoration: .delta([
+              .all(.shapeDelta(color: context.theme.surfaces.selected)),
+            ]),
+          )
+        : const .context();
     if (text != null) {
       return FButton(
-        variant: variant,
+        variant: .ghost,
+        style: style,
         mainAxisSize: MainAxisSize.min,
         semanticsLabel: label,
         selected: selected,
@@ -221,7 +229,8 @@ class _HeaderAction extends StatelessWidget {
         label: label,
         selected: selected,
         child: FButton.icon(
-          variant: variant,
+          variant: .ghost,
+          style: style,
           onPress: onPress,
           child: Icon(icon, size: 18),
         ),

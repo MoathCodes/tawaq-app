@@ -218,10 +218,9 @@ RangeRepeatSeed resolveRangeRepeatSeed({
 Future<void> showRangeRepeatDialog(
   BuildContext context, {
   RangeRepeatInit? initial,
-}) => showFDialog<void>(
+}) => showAppDialog<void>(
   context: context,
-  useRootNavigator: true,
-  builder: (context, style, animation) => _RangeRepeatDialog(initial: initial),
+  builder: (_) => _RangeRepeatDialog(initial: initial),
 );
 
 class _RangeRepeatDialog extends HookConsumerWidget {
@@ -261,8 +260,7 @@ class _RangeRepeatDialog extends HookConsumerWidget {
         settings: settings,
         selectedAyah: selectedAyah,
         ayahCount: (surah) =>
-            mushaf.getSurahSync(surah)?.ayahCount ??
-            _ayahCount(surah),
+            mushaf.getSurahSync(surah)?.ayahCount ?? _ayahCount(surah),
       );
 
       return (
@@ -708,8 +706,7 @@ _useRangePresetResolver({
   }
 
   int surahAyahCount(int surah) =>
-      mushaf.getSurahSync(surah)?.ayahCount ??
-      _ayahCount(surah);
+      mushaf.getSurahSync(surah)?.ayahCount ?? _ayahCount(surah);
 
   void clampFromAyahToSurah() {
     final max = surahAyahCount(fromSurah.value);

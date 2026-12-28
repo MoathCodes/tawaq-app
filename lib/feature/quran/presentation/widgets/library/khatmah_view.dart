@@ -6,10 +6,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/domain/services/khatmah_schedule.dart';
@@ -48,25 +49,28 @@ class KhatmahView extends HookConsumerWidget {
     if (value == null || (active != null && status == null)) {
       return const Center(child: FCircularProgress());
     }
-    return SingleChildScrollView(
-      controller: scroll,
-      padding: const EdgeInsets.fromLTRB(
-        TawaqDialogShell.gutter,
-        0,
-        TawaqDialogShell.gutter,
-        TawaqDialogShell.gutter,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xl,
-        children: [
-          if (active == null)
-            const KhatmahSetup()
-          else
-            _ActiveKhatmah(plan: active, status: status!, onOpened: onOpened),
-          if (value.completed.isNotEmpty)
-            _CompletedKhatmahs(khatmahs: value.completed),
-        ],
+    return ScrollEdgeFade(
+      color: context.theme.colors.card,
+      child: SingleChildScrollView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(
+          TawaqDialogShell.gutter,
+          0,
+          TawaqDialogShell.gutter,
+          TawaqDialogShell.gutter,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xl,
+          children: [
+            if (active == null)
+              const KhatmahSetup()
+            else
+              _ActiveKhatmah(plan: active, status: status!, onOpened: onOpened),
+            if (value.completed.isNotEmpty)
+              _CompletedKhatmahs(khatmahs: value.completed),
+          ],
+        ),
       ),
     );
   }
@@ -102,9 +106,8 @@ class _ActiveKhatmah extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.lg,
       children: [
-        StaticCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          backgroundColor: colors.background,
+        AppCard(
+          color: colors.background,
           child: plan.allRead
               ? _FinishCard(plan: plan)
               : _PortionCard(plan: plan, status: status, onOpened: onOpened),
@@ -196,7 +199,7 @@ class _ActiveKhatmah extends ConsumerWidget {
   Future<void> _restart(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final store = ref.read(khatmahStoreProvider.notifier);
-    final confirmed = await confirmKhatmahChange(
+    final confirmed = await confirmDestructive(
       context,
       title: l10n.khatmahRestartTitle,
       body: l10n.khatmahRestartBody(plan.startPage),
@@ -213,7 +216,7 @@ class _ActiveKhatmah extends ConsumerWidget {
     final store = ref.read(khatmahStoreProvider.notifier);
     // This view gives way to the setup form, so the toast needs another host.
     final host = Navigator.of(context).context;
-    final confirmed = await confirmKhatmahChange(
+    final confirmed = await confirmDestructive(
       context,
       title: l10n.khatmahDeleteTitle,
       body: l10n.khatmahDeleteBody,
@@ -311,13 +314,12 @@ class _PortionCard extends ConsumerWidget {
         ),
         _SurahSpan(pages: pages),
         const SizedBox(height: AppSpacing.lg),
-        Wrap(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
           children: [
             FButton(
               variant: portion != null ? .primary : .outline,
-              mainAxisSize: MainAxisSize.min,
               prefix: const Icon(FLucideIcons.check, size: 16),
               onPress: () => unawaited(
                 _change(context, () => store.markThrough(pages.to)),
@@ -332,7 +334,6 @@ class _PortionCard extends ConsumerWidget {
             ),
             FButton(
               variant: .outline,
-              mainAxisSize: MainAxisSize.min,
               onPress: () {
                 setQuranSelectedAyah(ref, null);
                 controller.jumpToPage(pages.from);
@@ -343,7 +344,6 @@ class _PortionCard extends ConsumerWidget {
             if (offersPageOnScreen)
               FButton(
                 variant: .outline,
-                mainAxisSize: MainAxisSize.min,
                 onPress: () => unawaited(
                   _change(context, () => store.markThrough(onScreen)),
                 ),

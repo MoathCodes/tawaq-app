@@ -130,7 +130,7 @@ class EditionSelect extends ConsumerWidget {
           AppTooltip(
             tipBuilder: (_, _) => Text(moreLabel),
             child: FButton.icon(
-              variant: .secondary,
+              variant: .outline,
               onPress: () =>
                   openQuranStudyRoute(context, editionLibraryLocation(kind)),
               child: Icon(FLucideIcons.libraryBig, semanticLabel: moreLabel),

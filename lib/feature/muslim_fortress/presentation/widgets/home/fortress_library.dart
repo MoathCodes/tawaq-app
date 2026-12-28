@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_topics.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
@@ -135,13 +137,8 @@ class _Shelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: theme.colors.card,
-        borderRadius: theme.radii.lg,
-        border: Border.all(color: theme.surfaces.hairline),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -155,14 +152,14 @@ class _Shelf extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.sm,
               children: [
-                Icon(icon, size: 18, color: theme.colors.primary),
+                Icon(icon, size: 18, color: theme.colors.mutedForeground),
                 Expanded(
                   child: Semantics(
                     header: true,
                     child: Text(
                       title,
                       style: theme.typography.body.md.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -232,10 +229,8 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                   .openChapter(id),
               builder: (context, states, _) => FFocusedOutline(
                 focused: states.contains(FTappableVariant.primaryFocused),
-                child: AnimatedContainer(
-                  duration: reduceMotion(context)
-                      ? Duration.zero
-                      : theme.durations.instant,
+                child: AnimatedBox(
+                  duration: theme.durations.instant,
                   constraints: const BoxConstraints(minHeight: 38),
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.sm,

@@ -43,7 +43,7 @@ class EditionDownloadControl extends ConsumerWidget {
       excludeSemantics: true,
       child: FButton(
         size: .sm,
-        variant: .secondary,
+        variant: .outline,
         mainAxisSize: .min,
         prefix: const Icon(FLucideIcons.download),
         onPress: library.hasValue ? () => notifier.download(edition) : null,

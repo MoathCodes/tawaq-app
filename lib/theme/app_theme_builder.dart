@@ -44,6 +44,9 @@ FThemeData buildAppTheme({
   final colors =
       palette == AppPalette.omarchy && omarchyTheme?.isAvailable == true
       ? buildOmarchyColors(omarchyTheme!)
+      : palette == AppPalette.neutral && effectiveMode == ThemeMode.light
+      // Forui's own grey is too faint on a chosen row.
+      ? base.colors.copyWith(mutedForeground: const Color(0xFF5E5E62))
       : base.colors;
   final typeface = FTypeface.inherit(
     colors: colors,
@@ -68,7 +71,9 @@ FThemeData buildAppTheme({
     radii: radii,
   );
 
-  return FThemeData(
+  final surfaces = AppSurfaces.inherit(colors: colors, palette: palette);
+
+  final theme = FThemeData(
     colors: colors,
     touch: touch,
     typography: typography,
@@ -76,12 +81,32 @@ FThemeData buildAppTheme({
     icons: base.icons,
     tabsStyle: tabs.standard,
     switchStyle: _switchStyle(colors, style),
-    extensions: [
-      radii,
-      const AppDurations.standard(),
-      tabs,
-      AppSurfaces.inherit(colors: colors, palette: palette),
-    ],
+    extensions: [radii, const AppDurations.standard(), tabs, surfaces],
+  );
+  // Forui sets the second line of a row in 10 px, below every other text.
+  return theme.copyWith(
+    // The open page of a list is marked like any other chosen option.
+    paginationStyle: .delta(
+      itemDecoration: .delta([
+        .match({.selected}, .shapeDelta(color: surfaces.selected)),
+      ]),
+      itemTextStyle: .delta([
+        .match({
+          .selected,
+        }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
+      ]),
+    ),
+    tileStyles: .delta([
+      .all(
+        .delta(
+          contentStyle: .delta(
+            subtitleTextStyle: .delta([
+              .all(.delta(fontSize: typography.body.xs.fontSize)),
+            ]),
+          ),
+        ),
+      ),
+    ]),
   );
 }
 

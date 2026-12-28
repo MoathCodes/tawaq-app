@@ -121,9 +121,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get addReflection => 'Add a reflection...';
-
-  @override
   String get adhan => 'Adhan';
 
   @override
@@ -522,7 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressFakeHadithGuide => 'Weak & fabricated hadith guide';
 
   @override
-  String get fortressFavorites => 'Favorites';
+  String get fortressFavorites => 'Bookmarks';
 
   @override
   String get fortressFilterAuthenticity => 'Filter by grading';
@@ -574,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressReadShort => 'Short reading';
 
   @override
-  String get fortressRelatedHadith => 'Related hadith';
+  String get fortressRelatedHadith => 'Hadith';
 
   @override
   String fortressRemainingCount(int count) {
@@ -660,7 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gettingLocation => 'Getting location';
 
   @override
-  String get goToPrayerPage => 'Go to Prayer Page';
+  String get goToPrayerPage => 'Go to Today';
 
   @override
   String get graphicalAnalysis => 'Graphical analysis';
@@ -673,9 +670,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hadithActiveFilters => 'Active filters';
-
-  @override
-  String get hadithAlternateHadithSahih => 'Alternate authentic Hadith';
 
   @override
   String get hadithBackToSearch => 'Back to search';
@@ -803,7 +797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithNumberOrPage => 'Number or page';
 
   @override
-  String get hadithSimilarHadith => 'Similar Hadith';
+  String get hadithSimilarHadith => 'Similar';
 
   @override
   String get hadithSource => 'Source';
@@ -1038,7 +1032,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuAddBookmark => 'Add bookmark';
 
   @override
-  String get menuAddFavorite => 'Add to favorites';
+  String get menuAddFavorite => 'Add to bookmarks';
 
   @override
   String get menuCopyText => 'Copy text';
@@ -1050,7 +1044,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuRemoveBookmark => 'Remove bookmark';
 
   @override
-  String get menuRemoveFavorite => 'Remove from favorites';
+  String get menuRemoveFavorite => 'Remove from bookmarks';
 
   @override
   String get midnight => 'Midnight';
@@ -1111,8 +1105,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReflectionsMatchSearch => 'No reflections match your search';
 
   @override
-  String get noReflectionsYet =>
-      'No reflections yet. Select an ayah and write one to see it here.';
+  String get noReflectionsYet => 'No reflections yet';
+
+  @override
+  String get quranReflection => 'Reflection';
+
+  @override
+  String get noReflectionsYetHint =>
+      'Select an ayah and write one to see it here.';
 
   @override
   String get noResults => 'No results found.';
@@ -1315,10 +1315,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageNotFound => 'Page not found';
-
-  @override
-  String get pageNotFoundDescription =>
-      'This page doesn\'t exist. Please go back to the home page.';
 
   @override
   String get parametersSavedTitle => 'Parameters saved';
@@ -1971,7 +1967,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectVerseToAddReflection =>
-      'Please select a verse to add a reflection';
+      'Select an ayah to write a reflection';
 
   @override
   String get settings => 'Settings';
@@ -2063,14 +2059,14 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString verses',
-      one: '1 verse',
+      other: '$countString ayahs',
+      one: '1 ayah',
     );
     return '$_temp0';
   }
 
   @override
-  String get shareVerses => 'Share verses';
+  String get shareVerses => 'Share ayahs';
 
   @override
   String get shortcutCategoryFortress => 'Muslim Fortress';
@@ -2113,9 +2109,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutQuranPageNextLabel => 'Next page';
-
-  @override
-  String get shortcutQuranPageNextSpaceLabel => 'Next page (Space)';
 
   @override
   String get shortcutQuranPagePrevLabel => 'Previous page';
@@ -2474,6 +2467,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithDegreeOrder => 'Order by source degree';
 
   @override
+  String get hadithSubtopics => 'Subtopics';
+
+  @override
   String get hadithTopicSearch => 'Search topics';
 
   @override
@@ -2524,11 +2520,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithInauthenticRuling => 'Dorar’s ruling';
 
   @override
-  String get hadithInauthenticHasAlternative =>
-      'Dorar gives an authentic hadith instead';
+  String get hadithHasAuthenticAlternative =>
+      'Dorar gives an authentic hadith in its place';
 
   @override
-  String get hadithInauthenticAlternatives => 'The authentic hadith instead';
+  String get hadithAuthenticAlternative => 'Authentic alternative';
 
   @override
   String get hadithOpenOnDorar => 'Open on Dorar';
@@ -2780,7 +2776,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable in-app alerts to use this position.';
 
   @override
-  String get hadithSavedEmptyTitle => 'No saved hadith yet';
+  String get hadithSavedEmptyTitle => 'No bookmarks yet';
 
   @override
   String get hadithSavedEmptyHint =>
@@ -3803,10 +3799,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSectionKhatmahs => 'Khatmah plans';
 
   @override
-  String get backupSectionHadithFavorites => 'Saved hadiths';
+  String get backupSectionHadithFavorites => 'Hadith bookmarks';
 
   @override
-  String get backupSectionFortressFavorites => 'Favorite Fortress chapters';
+  String get backupSectionFortressFavorites => 'Fortress bookmarks';
 
   @override
   String get backupMerge => 'Merge';

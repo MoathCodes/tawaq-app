@@ -198,5 +198,7 @@ Future<List<PrayerCalendarDay>> prayerCalendarYear(
       ),
     );
   }
+  // The strip shows at once when the calendar opens again.
+  ref.keepAlive();
   return days;
 }

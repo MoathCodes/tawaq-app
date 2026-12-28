@@ -1,8 +1,8 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_schedule_row.dart';
@@ -148,17 +148,17 @@ class _PrayerColumn extends StatelessWidget {
     final iqamah = row.formattedIqamahTime;
     final day = row.completionDate ?? row.prayerTime;
 
-    return AnimatedContainer(
-      duration: reduceMotion(context) ? Duration.zero : theme.durations.normal,
+    return AnimatedBox(
+      duration: theme.durations.normal,
       padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.sm,
         AppSpacing.md,
       ),
-      color: active
-          ? colors.primary.withValues(alpha: 0.08)
-          : colors.primary.withValues(alpha: 0),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: active ? 0.08 : 0),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

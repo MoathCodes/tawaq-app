@@ -4,14 +4,17 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderBase;
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The printed editions, explanation books and scholars Dorar relies on.
@@ -33,6 +36,7 @@ class HadithReferences extends HookConsumerWidget {
       required String Function(T) searchText,
       required Widget Function(T) card,
     }) => HadithAsyncDetailsSection<List<T>>(
+      page: true,
       value: ref.watch(provider),
       onRetry: () {
         ref
@@ -56,43 +60,34 @@ class HadithReferences extends HookConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(
-            l10n.hadithReferences,
-            style: theme.typography.body.lg.copyWith(
-              fontWeight: FontWeight.w600,
+        PageColumn(
+          child: PageHeader(
+            title: l10n.hadithReferences,
+            search: AppSearchField(
+              controller: search,
+              hint: l10n.hadithReferencesSearch,
             ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        FTabs(
-          control: .lifted(
-            index: tab.value,
-            onChange: (index) => tab.value = index,
-          ),
-          children: [
-            for (final label in [
-              l10n.hadithEditions,
-              l10n.hadithExplanationSources,
-              l10n.hadithReferenceScholars,
-            ])
-              FTabEntry(label: Text(label), child: const SizedBox.shrink()),
-          ],
-        ),
-        FTextField(
-          contextMenuBuilder: TextMenu.field,
-          control: .managed(controller: search),
-          hint: l10n.hadithReferencesSearch,
-          clearable: (value) => value.text.isNotEmpty,
-          prefixBuilder: (_, _, _) => const Padding(
-            padding: EdgeInsetsDirectional.only(start: AppSpacing.md),
-            child: Icon(FLucideIcons.search, size: 16),
+        PageColumn(
+          child: FTabs(
+            control: .lifted(
+              index: tab.value,
+              onChange: (index) => tab.value = index,
+            ),
+            children: [
+              for (final label in [
+                l10n.hadithEditions,
+                l10n.hadithExplanationSources,
+                l10n.hadithReferenceScholars,
+              ])
+                FTabEntry(label: Text(label), child: const SizedBox.shrink()),
+            ],
           ),
         ),
         if (tab.value == 0)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
+          PageColumn(
             child: Text(
               l10n.hadithEditionsHint,
               style: theme.typography.body.sm.copyWith(
@@ -100,7 +95,6 @@ class HadithReferences extends HookConsumerWidget {
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: switch (tab.value) {
             2 => section(
@@ -192,12 +186,14 @@ class _ReferenceList<T> extends HookWidget {
           ),
         ),
       );
-    return ListView.separated(
-      key: ValueKey(needle),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      itemCount: shown.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, index) => card(shown[index]),
+    return ScrollEdgeFade(
+      child: ListView.separated(
+        key: ValueKey(needle),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        itemCount: shown.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, index) => PageColumn(child: card(shown[index])),
+      ),
     );
   }
 }
@@ -208,8 +204,7 @@ class _ReferenceCard extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => HadithCardFrame(
-    border: context.theme.surfaces.hairline,
+  Widget build(BuildContext context) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
@@ -217,6 +212,10 @@ class _ReferenceCard extends StatelessWidget {
         Text(
           title,
           textDirection: TextDirection.rtl,
+          // A name, so it starts where the interface does.
+          textAlign: Directionality.of(context) == TextDirection.ltr
+              ? TextAlign.left
+              : TextAlign.right,
           style: context.theme.typography.body.lg.copyWith(
             fontWeight: FontWeight.w600,
           ),

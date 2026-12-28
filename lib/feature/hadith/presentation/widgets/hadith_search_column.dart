@@ -7,8 +7,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
-import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_form.dart';
@@ -65,13 +65,12 @@ class HadithSearchColumn extends HookConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: FTextField(
-                contextMenuBuilder: TextMenu.field,
+              child: AppSearchField(
                 key: const ValueKey('hadith-query'),
-                control: .managed(controller: query),
+                controller: query,
                 focusNode: focus,
                 hint: l10n.hadithSearchHint,
-                prefixBuilder: (_, _, _) => PopoverFocus(
+                leading: PopoverFocus(
                   builder: (focus) => FPopoverMenu(
                     focusNode: focus,
                     menuBuilder: (_, popover, _) => [

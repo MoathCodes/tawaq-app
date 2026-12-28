@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Centered empty-state placeholder with icon, title, and optional hint.
@@ -126,17 +127,17 @@ class ErrorStatePanel extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(FLucideIcons.circleAlert, size: 48, color: theme.colors.error),
-          const SizedBox(height: AppSpacing.lg),
+          Icon(FLucideIcons.circleAlert, size: 40, color: theme.colors.error),
+          const SizedBox(height: AppSpacing.md),
           Text(
             message,
-            style: theme.typography.body.lg.copyWith(
+            style: theme.typography.body.md.copyWith(
               fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,
           ),
           if (detail != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: maxWidth ?? 400,
@@ -156,10 +157,45 @@ class ErrorStatePanel extends StatelessWidget {
           if (onRetry != null && retryLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
             FButton(
+              mainAxisSize: MainAxisSize.min,
               onPress: onRetry,
               child: Flexible(child: Text(retryLabel!)),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A failed part of a page that still shows the rest, with a way to retry.
+class InlineError extends StatelessWidget {
+  /// Creates an [InlineError].
+  const new({required this.message, required this.onRetry, super.key});
+
+  /// What failed.
+  final String message;
+
+  /// Tries again.
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        spacing: AppSpacing.sm,
+        children: [
+          Icon(FLucideIcons.circleAlert, size: 18, color: theme.colors.error),
+          Expanded(child: Text(message, style: theme.typography.body.sm)),
+          FButton(
+            variant: .outline,
+            size: .sm,
+            mainAxisSize: MainAxisSize.min,
+            onPress: onRetry,
+            child: Text(context.l10n.retryAction),
+          ),
         ],
       ),
     );

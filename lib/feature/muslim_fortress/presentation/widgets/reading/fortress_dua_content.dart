@@ -4,13 +4,15 @@ import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/text/card_text.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_mushaf_style.dart';
@@ -18,7 +20,6 @@ import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const _kFortressAyahBaseFontSize = 32.0;
@@ -87,7 +88,10 @@ class FortressDuaContent extends ConsumerWidget {
           _ThikrPreviewText(dua: dua, isExpanded: false),
           if (dua.hasDistinctVirtue) ...[
             const SizedBox(height: AppSpacing.md),
-            FortressDuaVirtueLine(virtue: dua.virtue!),
+            FortressDuaVirtueLine(
+              virtue: dua.virtue!,
+              textAlign: TextAlign.start,
+            ),
           ],
         ],
       ),
@@ -96,27 +100,17 @@ class FortressDuaContent extends ConsumerWidget {
         children: [
           _ThikrPreviewText(dua: dua, isExpanded: true),
           if (dua.hasVirtue) ...[
-            const SizedBox(height: 18),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.theme.colors.primary.withValues(alpha: .07),
-                borderRadius: BorderRadius.circular(12),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              context.l10n.fortressVirtue,
+              style: context.theme.typography.body.sm.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    context.l10n.fortressVirtue,
-                    style: context.theme.typography.body.sm.copyWith(
-                      color: context.theme.colors.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  FortressDuaVirtueLine(virtue: dua.virtue!),
-                ],
-              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            FortressDuaVirtueLine(
+              virtue: dua.virtue!,
+              textAlign: TextAlign.start,
             ),
           ],
           if (dua.isOwn) ...[
@@ -142,15 +136,27 @@ class FortressDuaContent extends ConsumerWidget {
                   dua,
                   kind: FortressDetailKind.source,
                 ),
-                builder: (_, _, _) => Text(
-                  '${context.l10n.fortressSourceReference}: $source',
-                  textDirection: dhikrDirection(source),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.theme.typography.body.sm.copyWith(
-                    color: context.theme.colors.mutedForeground,
-                    height: 1.65,
-                  ),
+                builder: (context, _, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Text(
+                      context.l10n.fortressSourceReference,
+                      style: context.theme.typography.body.sm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      source,
+                      textDirection: dhikrDirection(source),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.theme.typography.body.sm.copyWith(
+                        color: context.theme.colors.mutedForeground,
+                        height: 1.65,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -215,7 +221,7 @@ class _ThikrPreviewText extends StatelessWidget {
     return DefaultTextStyle(
       style: DefaultTextStyle.of(context).style,
       child: FortressDhikrText(
-        dua.text,
+        isExpanded ? dua.text : cardText(dua.text),
         style: style,
         textAlign: TextAlign.start,
         maxLines: isExpanded ? null : 4,

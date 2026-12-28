@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
@@ -12,8 +13,10 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_numbers.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_locale_extensions.dart';
@@ -22,11 +25,12 @@ import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.da
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_desk_breadcrumbs.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_inauthentic.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_loading_cards.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_references.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_topics.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -125,83 +129,58 @@ class HadithResultsColumn extends HookConsumerWidget {
       ),
     );
 
+    // Every collection is the same list of the same card. A card opens the
+    // hadith, whose text can be selected there.
+    Widget list(int count, Widget Function(int index) card) => ScrollEdgeFade(
+      child: ListView.separated(
+        controller: scroll,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        itemCount: count,
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, index) =>
+            PageColumn(child: NonSelectable(child: card(index))),
+      ),
+    );
+
     Widget records(List<DetailedHadith> items) => items.isEmpty
         ? empty()
-        : ListView.separated(
-            controller: scroll,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            // A card opens the hadith, whose text can be selected there.
-            itemBuilder: (_, index) => NonSelectable(
-              child: HadithResultCard(
-                key: ValueKey('record:${items[index].recordKey}'),
-                focusNode: nodeFor(items[index].recordKey),
-                hadith: items[index],
-                query: session.isSearchMode
-                    ? (session.committedQuery ?? session.query)
-                    : '',
-                resultOrdinal: index + 1,
-                onSelect: () => select(items[index]),
-              ),
+        : list(
+            items.length,
+            (index) => HadithResultCard(
+              key: ValueKey('record:${items[index].recordKey}'),
+              focusNode: nodeFor(items[index].recordKey),
+              hadith: items[index],
+              query: session.isSearchMode
+                  ? (session.committedQuery ?? session.query)
+                  : '',
+              resultOrdinal: index + 1,
+              onSelect: () => select(items[index]),
             ),
           );
     Widget saved(Map<String, SavedHadithEntry> entries) => entries.isEmpty
         ? empty(saved: true)
-        : ListView.separated(
-            controller: scroll,
-            itemCount: entries.length,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, index) {
-              final entry = entries.values.elementAt(index);
-              if (entry.hadith case final record?)
-                return Column(
-                  key: ValueKey('saved:${entry.key}'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    HadithResultCard(
-                      hadith: record,
-                      resultOrdinal: index + 1,
-                      isFavorite: true,
-                      isSelected: session.selectedHadithKey == entry.key,
-                      focusNode: nodeFor(entry.key),
-                      onSelect: () {
-                        ref
-                            .read(hadithScreenSettingsProvider.notifier)
-                            .setReaderCollapsed(false);
-                        controller.selectSavedEntry(entry.key);
-                      },
-                      onToggleFavorite: () async {
-                        try {
-                          await controller.removeSavedEntry(entry.key);
-                        } catch (_) {
-                          if (context.mounted)
-                            showFToast(
-                              context: context,
-                              title: Text(l10n.hadithBookmarkFailed),
-                            );
-                        }
-                      },
-                    ),
-                    if (entry.richContentUnavailable)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        child: Text(l10n.hadithRichContentUnavailable),
-                      ),
-                  ],
-                );
+        : list(entries.length, (index) {
+            final entry = entries.values.elementAt(index);
+            if (entry.hadith case final record?)
               return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                key: ValueKey('saved:${entry.key}'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.hadithUnreadableSaved),
-                  FButton(
-                    variant: .outline,
-                    onPress: () async {
+                  HadithResultCard(
+                    hadith: record,
+                    resultOrdinal: index + 1,
+                    isFavorite: true,
+                    isSelected: session.selectedHadithKey == entry.key,
+                    focusNode: nodeFor(entry.key),
+                    onSelect: () {
+                      ref
+                          .read(hadithScreenSettingsProvider.notifier)
+                          .setReaderCollapsed(false);
+                      controller.selectSavedEntry(entry.key);
+                    },
+                    onToggleFavorite: () async {
                       try {
-                        await ref
-                            .read(hadithFavoritesStoreProvider.notifier)
-                            .remove(entry.key);
+                        await controller.removeSavedEntry(entry.key);
                       } catch (_) {
                         if (context.mounted)
                           showFToast(
@@ -210,76 +189,91 @@ class HadithResultsColumn extends HookConsumerWidget {
                           );
                       }
                     },
-                    child: Text(l10n.menuRemoveBookmark),
                   ),
+                  if (entry.richContentUnavailable)
+                    Padding(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: Text(l10n.hadithRichContentUnavailable),
+                    ),
                 ],
               );
-            },
-          );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.hadithUnreadableSaved),
+                FButton(
+                  variant: .outline,
+                  onPress: () async {
+                    try {
+                      await ref
+                          .read(hadithFavoritesStoreProvider.notifier)
+                          .remove(entry.key);
+                    } catch (_) {
+                      if (context.mounted)
+                        showFToast(
+                          context: context,
+                          title: Text(l10n.hadithBookmarkFailed),
+                        );
+                    }
+                  },
+                  child: Text(l10n.menuRemoveBookmark),
+                ),
+              ],
+            );
+          });
     Widget renderPage(HadithSearchPage page) => switch (page) {
       HadithProsePage(:final snippets) =>
         snippets.isEmpty
             ? empty()
-            : ListView.separated(
-                controller: scroll,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                itemCount: snippets.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.md),
-                itemBuilder: (_, index) {
-                  final snippet = snippets[index];
-                  // The excerpt ends with the blank lines of its page.
-                  final text = snippet.text.trim();
-                  return HadithSelectableCard(
-                    key: ValueKey('prose:${snippet.id}'),
-                    selected: session.selectedSharhId == snippet.id,
-                    semanticsLabel: text,
-                    onSelect: () {
-                      ref
-                          .read(hadithScreenSettingsProvider.notifier)
-                          .setReaderCollapsed(false);
-                      controller.selectSharh(snippet);
-                    },
-                    child: Text(
-                      text,
-                      style: context.theme.typography.body.lg.copyWith(
-                        height: 1.8,
-                      ),
-                      maxLines: 5,
-                      overflow: TextOverflow.ellipsis,
-                      textDirection: TextDirection.rtl,
-                    ),
-                  );
-                },
-              ),
+            : list(snippets.length, (index) {
+                final snippet = snippets[index];
+                // The excerpt ends with the blank lines of its page.
+                final text = snippet.text.trim();
+                return HadithCard(
+                  key: ValueKey('prose:${snippet.id}'),
+                  text: text,
+                  semanticsLabel: text,
+                  query: session.committedQuery ?? session.query,
+                  focusNode: nodeFor('prose:${snippet.id}'),
+                  selected: session.selectedSharhId == snippet.id,
+                  onSelect: () {
+                    ref
+                        .read(hadithScreenSettingsProvider.notifier)
+                        .setReaderCollapsed(false);
+                    controller.selectSharh(snippet);
+                  },
+                );
+              }),
       HadithInauthenticPage(:final narrations) =>
         narrations.isEmpty
             ? empty()
-            : ListView.separated(
-                controller: scroll,
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                itemCount: narrations.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(height: AppSpacing.md),
-                itemBuilder: (_, index) {
-                  final narration = narrations[index];
-                  final key = InauthenticSelection.keyFor(narration);
-                  return HadithInauthenticCard(
-                    key: ValueKey(key),
-                    narration: narration,
-                    focusNode: nodeFor(key),
-                    selected: session.selectedHadithKey == key,
-                    onSelect: () {
-                      ref
-                          .read(hadithScreenSettingsProvider.notifier)
-                          .setReaderCollapsed(false);
-                      controller.selectInauthentic(narration);
-                    },
-                  );
-                },
-              ),
+            : list(narrations.length, (index) {
+                final narration = narrations[index];
+                final key = InauthenticSelection.keyFor(narration);
+                return HadithInauthenticCard(
+                  key: ValueKey(key),
+                  narration: narration,
+                  focusNode: nodeFor(key),
+                  selected: session.selectedHadithKey == key,
+                  onSelect: () {
+                    ref
+                        .read(hadithScreenSettingsProvider.notifier)
+                        .setReaderCollapsed(false);
+                    controller.selectInauthentic(narration);
+                  },
+                );
+              }),
       _ => records(page.results),
     };
+    Widget failed(String message, VoidCallback retry) => Center(
+      child: SingleChildScrollView(
+        child: ErrorStatePanel(
+          message: message,
+          onRetry: retry,
+          retryLabel: l10n.retryAction,
+        ),
+      ),
+    );
     Widget body;
     if (session.context is SavedCollection) {
       body = ref
@@ -287,15 +281,13 @@ class HadithResultsColumn extends HookConsumerWidget {
           .when(
             data: saved,
             loading: () => const Center(child: FCircularProgress.loader()),
-            error: (_, _) => _Retry(
-              onRetry: () => ref.invalidate(hadithFavoritesStoreProvider),
+            error: (_, _) => failed(
+              l10n.hadithRequestFailed,
+              () => ref.invalidate(hadithFavoritesStoreProvider),
             ),
           );
     } else if (session.context is TopicsCollection) {
-      body = SingleChildScrollView(
-        controller: scroll,
-        child: const HadithTopics(),
-      );
+      return HadithTopicsPage(controller: scroll);
     } else if (session.context is ReferencesCollection) {
       return const HadithReferences();
     } else {
@@ -304,41 +296,44 @@ class HadithResultsColumn extends HookConsumerWidget {
           : session.searchOutcome.when(
               skipLoadingOnRefresh: true,
               skipError: session.searchPage != null,
-              loading: () => session.target == HadithSearchTarget.prose
-                  ? const HadithProseLoading()
-                  : const HadithLoadingCards(),
-              error: (error, _) => _Retry(
-                message: hadithFailureMessage(error, l10n),
-                onRetry: controller.search,
+              loading: () => HadithLoadingCards(
+                record: session.target != HadithSearchTarget.prose,
               ),
+              error: (error, _) =>
+                  failed(hadithFailureMessage(error, l10n), controller.search),
               data: renderPage,
             );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (session.context case CategoryCollection(:final category))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Text(category.name, style: context.theme.typography.body.lg),
-          ),
-        if (session.context is InauthenticCollection) ...[
-          Semantics(
-            header: true,
-            child: Text(
-              l10n.hadithInauthentic,
-              style: context.theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+        ?switch (session.context) {
+          CategoryCollection(:final category) => PageColumn(
+            child: PageHeader(
+              title: category.name.trim(),
+              subtitle: const HadithDeskBreadcrumbs(),
+              onBack: () => controller.navigateTopics(session.topicPath),
+              trailing: const NonSelectable(child: _ResultTools()),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        if (session.isPaged) const NonSelectable(child: _ResultTools()),
+          InauthenticCollection() => PageColumn(
+            child: PageHeader(title: l10n.hadithInauthentic),
+          ),
+          SavedCollection() => PageColumn(
+            child: PageHeader(title: l10n.bookmarks),
+          ),
+          _ when session.supportsFilters => const PageColumn(
+            child: NonSelectable(child: _ResultTools()),
+          ),
+          _ => null,
+        },
+        if (session.isPaged) const _Refreshing(),
         if (session.searchOutcome.hasError && session.searchPage != null)
-          _Retry(
-            message: hadithFailureMessage(session.searchOutcome.error, l10n),
-            onRetry: controller.search,
+          PageColumn(
+            child: InlineError(
+              message: hadithFailureMessage(session.searchOutcome.error, l10n),
+              onRetry: controller.search,
+            ),
           ),
         Expanded(
           key: const ValueKey('hadith-collection-body'),
@@ -363,13 +358,15 @@ class HadithResultsColumn extends HookConsumerWidget {
           ),
         ),
         if (session.paginationError != null)
-          _Retry(
-            message: hadithFailureMessage(session.paginationError, l10n),
-            onRetry: () => controller.goToPage(
-              session.paginationRequestedPage ?? session.page + 1,
+          PageColumn(
+            child: InlineError(
+              message: hadithFailureMessage(session.paginationError, l10n),
+              onRetry: () => controller.goToPage(
+                session.paginationRequestedPage ?? session.page + 1,
+              ),
             ),
           ),
-        if (session.isPaged) _Pager(),
+        if (session.isPaged) PageColumn(child: _Pager()),
       ],
     );
   }
@@ -394,109 +391,105 @@ class _ResultTools extends ConsumerWidget {
           ? controller.setCategoryFilters(next)
           : controller.setFilters(next),
     );
-    final refreshing = session.searchBusy && session.searchPage != null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Row(
+      mainAxisSize: inTopic ? MainAxisSize.min : MainAxisSize.max,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        if (inTopic || session.supportsFilters)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (inTopic) _TopicFilters(filters: filters, onChange: update),
-                PopoverFocus(
-                  builder: (focus) => FPopoverMenu(
-                    focusNode: focus,
-                    menuBuilder: (_, popover, _) => [
-                      FItemGroup(
-                        children: [
-                          for (final degreeOrder in [false, true])
-                            FItem(
-                              prefix: Icon(
-                                filters.sort ==
-                                        (degreeOrder ? HadithSort.degree : null)
-                                    ? FLucideIcons.check
-                                    : FLucideIcons.arrowDownWideNarrow,
-                                size: 16,
-                              ),
-                              title: Text(
-                                degreeOrder
-                                    ? l10n.hadithDegreeOrder
-                                    : l10n.hadithDorarOrder,
-                              ),
-                              onPress: () {
-                                popover.hide();
-                                update(
-                                  filters.copyWith(
-                                    sort: degreeOrder
-                                        ? HadithSort.degree
-                                        : null,
-                                  ),
-                                );
-                              },
-                            ),
-                          FItem(
-                            prefix: Icon(
-                              filters.specialist
-                                  ? FLucideIcons.check
-                                  : FLucideIcons.link,
-                              size: 16,
-                            ),
-                            title: Text(l10n.hadithSpecialist),
-                            onPress: () {
-                              popover.hide();
-                              update(
-                                filters.copyWith(
-                                  specialist: !filters.specialist,
-                                ),
-                              );
-                            },
+        if (inTopic) _TopicFilters(filters: filters, onChange: update),
+        PopoverFocus(
+          builder: (focus) => FPopoverMenu(
+            focusNode: focus,
+            menuBuilder: (_, popover, _) => [
+              FItemGroup(
+                children: [
+                  for (final degreeOrder in [false, true])
+                    FItem(
+                      prefix: Icon(
+                        filters.sort == (degreeOrder ? HadithSort.degree : null)
+                            ? FLucideIcons.check
+                            : FLucideIcons.arrowDownWideNarrow,
+                        size: 16,
+                      ),
+                      title: Text(
+                        degreeOrder
+                            ? l10n.hadithDegreeOrder
+                            : l10n.hadithDorarOrder,
+                      ),
+                      onPress: () {
+                        popover.hide();
+                        update(
+                          filters.copyWith(
+                            sort: degreeOrder ? HadithSort.degree : null,
                           ),
-                        ],
-                      ),
-                    ],
-                    builder: (_, popover, _) => FlushEnd(
-                      child: FButton(
-                        variant: .ghost,
-                        size: .sm,
-                        mainAxisSize: MainAxisSize.min,
-                        prefix: const Icon(
-                          FLucideIcons.arrowDownWideNarrow,
-                          size: 16,
-                        ),
-                        onPress: () => focus.toggle(popover),
-                        child: Text(
-                          filters.sort == HadithSort.degree
-                              ? l10n.hadithDegreeOrder
-                              : filters.specialist
-                              ? l10n.hadithSpecialist
-                              : l10n.hadithDorarOrder,
-                        ),
-                      ),
+                        );
+                      },
                     ),
+                  FItem(
+                    prefix: Icon(
+                      filters.specialist
+                          ? FLucideIcons.check
+                          : FLucideIcons.link,
+                      size: 16,
+                    ),
+                    title: Text(l10n.hadithSpecialist),
+                    onPress: () {
+                      popover.hide();
+                      update(filters.copyWith(specialist: !filters.specialist));
+                    },
                   ),
+                ],
+              ),
+            ],
+            builder: (_, popover, _) => FlushEnd(
+              child: FButton(
+                variant: .ghost,
+                size: .sm,
+                mainAxisSize: MainAxisSize.min,
+                prefix: const Icon(FLucideIcons.arrowDownWideNarrow, size: 16),
+                onPress: () => focus.toggle(popover),
+                child: Text(
+                  filters.sort == HadithSort.degree
+                      ? l10n.hadithDegreeOrder
+                      : filters.specialist
+                      ? l10n.hadithSpecialist
+                      : l10n.hadithDorarOrder,
                 ),
-              ],
+              ),
             ),
           ),
-        SizedBox(
-          height: 4,
-          child: refreshing
-              ? Semantics(
-                  liveRegion: true,
-                  label: l10n.hadithUpdating,
-                  excludeSemantics: true,
-                  child: FProgress(
-                    key: const ValueKey('hadith-refresh-progress'),
-                    style: .delta(
-                      constraints: const BoxConstraints.tightFor(height: 2),
-                    ),
-                  ),
-                )
-              : const SizedBox.shrink(),
         ),
       ],
+    );
+  }
+}
+
+/// A thin line while the open page is fetched again.
+class _Refreshing extends ConsumerWidget {
+  const _Refreshing();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final refreshing = ref.watch(
+      hadithSessionControllerProvider.select(
+        (s) => s.searchBusy && s.searchPage != null,
+      ),
+    );
+    return PageColumn(
+      child: SizedBox(
+        height: 4,
+        child: refreshing
+            ? Semantics(
+                liveRegion: true,
+                label: context.l10n.hadithUpdating,
+                excludeSemantics: true,
+                child: FProgress(
+                  key: const ValueKey('hadith-refresh-progress'),
+                  style: .delta(
+                    constraints: const BoxConstraints.tightFor(height: 2),
+                  ),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
     );
   }
 }
@@ -667,27 +660,6 @@ class _Pager extends ConsumerWidget {
   }
 }
 
-class _Retry extends StatelessWidget {
-  const _Retry({required this.onRetry, this.message});
-  final String? message;
-  final VoidCallback onRetry;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.sm,
-      children: [
-        Text(message ?? context.l10n.hadithRequestFailed),
-        FButton(
-          variant: .secondary,
-          onPress: onRetry,
-          child: Text(context.l10n.retryAction),
-        ),
-      ],
-    ),
-  );
-}
-
 class HadithRecentQueries extends ConsumerWidget {
   const HadithRecentQueries({super.key});
   @override
@@ -695,7 +667,7 @@ class HadithRecentQueries extends ConsumerWidget {
       .watch(hadithRecentSearchesStoreProvider)
       .when(
         loading: () => const SizedBox.shrink(),
-        error: (_, _) => _Retry(
+        error: (_, _) => InlineError(
           message: context.l10n.hadithRecentsLoadFailed,
           onRetry: () => ref.invalidate(hadithRecentSearchesStoreProvider),
         ),
@@ -797,32 +769,12 @@ class _RecentQuery extends ConsumerWidget {
 
 Future<void> _clearRecents(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
-  final confirmed = await showFDialog<bool>(
-    context: context,
-    builder: (dialogContext, style, animation) => FDialog(
-      style: style,
-      animation: animation,
-      builder: (context, dialogStyle) => ForuiDialogLayout(
-        style: dialogStyle,
-        expandActions: true,
-        title: Text(l10n.hadithClearRecentsConfirm),
-        body: const SizedBox.shrink(),
-        actions: [
-          FButton(
-            variant: .secondary,
-            onPress: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FButton(
-            variant: .destructive,
-            onPress: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.hadithClearAllRecents),
-          ),
-        ],
-      ),
-    ),
+  final confirmed = await confirmDestructive(
+    context,
+    title: l10n.hadithClearRecentsConfirm,
+    action: l10n.hadithClearAllRecents,
   );
-  if (confirmed != true || !context.mounted) return;
+  if (!confirmed || !context.mounted) return;
   try {
     await ref.read(hadithRecentSearchesStoreProvider.notifier).clearAll();
   } catch (_) {

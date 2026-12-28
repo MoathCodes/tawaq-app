@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
@@ -46,6 +47,7 @@ class AboutView extends ConsumerWidget {
       ),
       if (ref.watch(newVersionProvider).value case final update?)
         FTileGroup(
+          divider: .indented,
           children: [
             _linkTile(
               context,
@@ -62,6 +64,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.links.resolve(context),
           child: FTileGroup(
+            divider: .indented,
             children: [
               for (final link in content.links) _linkTile(context, link),
             ],
@@ -71,6 +74,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.credits.resolve(context),
           child: FTileGroup(
+            divider: .indented,
             children: [
               for (final credit in content.credits)
                 _creditTile(context, credit),
@@ -81,6 +85,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.acknowledgements.resolve(context),
           child: FTileGroup(
+            divider: .indented,
             children: [
               for (final ack in content.acknowledgements)
                 _acknowledgementTile(context, ack),
@@ -107,18 +112,20 @@ class AboutView extends ConsumerWidget {
 
   FTile _linkTile(BuildContext context, AboutLink link) => FTile(
     prefix: Icon(link.icon),
-    title: Text(link.label.resolve(context)),
+    title: _rowTitle(context, link.label.resolve(context)),
     subtitle: link.description == null
         ? null
-        : Text(link.description!.resolve(context)),
+        : _rowSubtitle(context, link.description!.resolve(context)),
     suffix: const Icon(FLucideIcons.arrowUpRight),
     onPress: () => unawaited(_openAboutLink(context, link.url)),
   );
 
   FTile _creditTile(BuildContext context, AboutCredit credit) => FTile(
     prefix: Icon(credit.icon),
-    title: Text(credit.name.resolve(context)),
-    subtitle: credit.role == null ? null : Text(credit.role!.resolve(context)),
+    title: _rowTitle(context, credit.name.resolve(context)),
+    subtitle: credit.role == null
+        ? null
+        : _rowSubtitle(context, credit.role!.resolve(context)),
     suffix: credit.url == null ? null : const Icon(FLucideIcons.arrowUpRight),
     onPress: credit.url == null
         ? null
@@ -128,16 +135,29 @@ class AboutView extends ConsumerWidget {
   FTile _acknowledgementTile(BuildContext context, AboutAcknowledgement ack) =>
       FTile(
         prefix: const Icon(FLucideIcons.layers),
-        title: Text(ack.name),
+        title: _rowTitle(context, ack.name),
         subtitle: ack.description == null
             ? null
-            : Text(ack.description!.resolve(context)),
+            : _rowSubtitle(context, ack.description!.resolve(context)),
         suffix: ack.url == null ? null : const Icon(FLucideIcons.arrowUpRight),
         onPress: ack.url == null
             ? null
             : () => unawaited(_openAboutLink(context, ack.url!)),
       );
 }
+
+// The sizes of a settings row.
+Text _rowTitle(BuildContext context, String text) => Text(
+  text,
+  style: context.theme.typography.body.md.copyWith(fontWeight: FontWeight.w500),
+);
+
+Text _rowSubtitle(BuildContext context, String text) => Text(
+  text,
+  style: context.theme.typography.body.sm.copyWith(
+    color: context.theme.colors.mutedForeground,
+  ),
+);
 
 class _AboutHeader extends StatelessWidget {
   const new({required this.content, required this.version});
@@ -191,27 +211,22 @@ Future<void> _openAboutLink(BuildContext context, String url) async {
         .w('Could not open external link', error: error, stackTrace: stack);
   }
   if (!context.mounted) return;
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(AboutStrings.linkFailed.resolve(context)),
-      content: ScopedSelectableText(
-        url,
-        style: context.theme.typography.body.md,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(AboutStrings.close.resolve(context)),
-        ),
-        TextButton(
-          onPressed: () async {
+    builder: (dialogContext) => TawaqDialogShell(
+      title: AboutStrings.linkFailed.resolve(context),
+      width: 440,
+      action: DialogActions([
+        FButton(
+          mainAxisSize: MainAxisSize.min,
+          onPress: () async {
             await _copyAboutLink(context, url);
             if (dialogContext.mounted) Navigator.of(dialogContext).pop();
           },
           child: Text(AboutStrings.copyLink.resolve(context)),
         ),
-      ],
+      ]),
+      child: ScopedSelectableText(url, style: context.theme.typography.body.md),
     ),
   );
 }
@@ -238,11 +253,16 @@ class _AboutSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
+      spacing: AppSpacing.md,
       children: [
-        Text(
-          title,
-          style: theme.typography.body.md.copyWith(fontWeight: FontWeight.w600),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: theme.typography.body.lg.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
         child,
       ],

@@ -82,7 +82,7 @@ Finder _option(FortressShareInclude value) => find.byWidgetPredicate(
 void main() {
   for (final locale in [const Locale('ar'), const Locale('en')]) {
     testWidgets(
-      'export actions follow logical start in ${locale.languageCode}',
+      'export actions run from start to end in ${locale.languageCode}',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(1200, 850));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -92,27 +92,18 @@ void main() {
         await tester.tap(find.text('Open fixture share'));
         await tester.pumpAndSettle();
         final l10n = lookupAppLocalizations(locale);
-        final save = tester.getRect(find.text(l10n.shareSaveImage));
-        final copy = tester.getRect(find.text(l10n.fortressCopyText));
+        // The main button is the last one, at the dialog's end.
+        final buttons = [
+          for (final label in [
+            l10n.menuCopyText,
+            l10n.shareSaveImage,
+            l10n.shareCopyImage,
+          ])
+            tester.getRect(find.text(label)).center.dx,
+        ];
         expect(
-          save.center.dx,
-          locale.languageCode == 'ar'
-              ? greaterThan(copy.center.dx)
-              : lessThan(copy.center.dx),
-        );
-        final footer = tester.getRect(
-          find
-              .ancestor(
-                of: find.text(l10n.shareSaveImage),
-                matching: find.byType(Align),
-              )
-              .first,
-        );
-        expect(
-          locale.languageCode == 'ar'
-              ? footer.right - save.right
-              : save.left - footer.left,
-          lessThan(80),
+          locale.languageCode == 'ar' ? buttons.reversed.toList() : buttons,
+          [...buttons]..sort(),
         );
         expect(tester.takeException(), isNull);
       },
@@ -430,7 +421,9 @@ void main() {
       await tester.tap(_option(FortressShareInclude.sharh));
       await tester.pump();
       await tester.tap(
-        find.bySemanticsLabel(lookupAppLocalizations(const Locale('en')).close),
+        find
+            .bySemanticsLabel(lookupAppLocalizations(const Locale('en')).close)
+            .last,
       );
       await tester.pumpAndSettle();
       gate.complete(repository);

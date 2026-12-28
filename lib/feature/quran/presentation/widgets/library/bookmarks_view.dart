@@ -7,11 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_display.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -82,43 +83,43 @@ class BookmarksView extends HookConsumerWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: TawaqDialogShell.gutter,
           ),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: NonSelectable(
-              child: IntrinsicWidth(
-                child: FTabs(
-                  style: theme.tabs.compact,
-                  control: FTabControl.lifted(
-                    index: newestFirst.value ? 1 : 0,
-                    onChange: (index) => newestFirst.value = index == 1,
-                  ),
-                  children: [
-                    FTabEntry(
-                      label: Text(l10n.quranBookmarkOrderMushaf),
-                      child: const SizedBox.shrink(),
-                    ),
-                    FTabEntry(
-                      label: Text(l10n.quranBookmarkOrderNewest),
-                      child: const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
+          child: NonSelectable(
+            child: FTabs(
+              style: theme.tabs.compact,
+              control: FTabControl.lifted(
+                index: newestFirst.value ? 1 : 0,
+                onChange: (index) => newestFirst.value = index == 1,
               ),
+              children: [
+                FTabEntry(
+                  label: Text(l10n.quranBookmarkOrderMushaf),
+                  child: const SizedBox.shrink(),
+                ),
+                FTabEntry(
+                  label: Text(l10n.quranBookmarkOrderNewest),
+                  child: const SizedBox.shrink(),
+                ),
+              ],
             ),
           ),
         ),
         Expanded(
-          child: ListView.separated(
-            padding: hoverCardListPadding(
-              horizontal: TawaqDialogShell.gutter,
-              bottom: AppSpacing.sm,
-            ),
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) => _BookmarkCard(
-              key: ValueKey(shown[index].bookmark.key),
-              entry: shown[index],
-              onOpened: onOpened,
+          child: ScrollEdgeFade(
+            color: context.theme.colors.card,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                TawaqDialogShell.gutter,
+                AppSpacing.md,
+                TawaqDialogShell.gutter,
+                AppSpacing.xl,
+              ),
+              itemCount: shown.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (context, index) => _BookmarkCard(
+                key: ValueKey(shown[index].bookmark.key),
+                entry: shown[index],
+                onOpened: onOpened,
+              ),
             ),
           ),
         ),
@@ -188,7 +189,7 @@ class _BookmarkCard extends ConsumerWidget {
       }
     }
 
-    return HoverCard(
+    return AppCard(
       onPress: () => unawaited(open()),
       semanticsLabel: [
         place,
@@ -197,8 +198,7 @@ class _BookmarkCard extends ConsumerWidget {
         l10n.quranBookmarkOpen,
       ].join(', '),
       padding: const EdgeInsets.all(AppSpacing.md),
-      backgroundColor: colors.background,
-      borderColor: theme.surfaces.hairline,
+      color: colors.background,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.md,

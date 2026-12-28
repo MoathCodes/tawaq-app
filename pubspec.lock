@@ -1098,8 +1098,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "3ba66723ef6225a0b4fe5efaed85832c7598ccd7"
-      resolved-ref: "3ba66723ef6225a0b4fe5efaed85832c7598ccd7"
+      ref: e1e5387c2fda39c80ca7bd835b692e67258e417f
+      resolved-ref: e1e5387c2fda39c80ca7bd835b692e67258e417f
       url: "https://github.com/MoathCodes/mushaf_reader.git"
     source: git
     version: "0.4.1"

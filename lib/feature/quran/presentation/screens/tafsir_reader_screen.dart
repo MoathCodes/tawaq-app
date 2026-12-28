@@ -6,16 +6,18 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
+import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/widgets/custom_cards.dart';
+import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
-import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
@@ -29,7 +31,6 @@ import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_search_r
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/edition_select.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/surah_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/tafsir_text.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -100,14 +101,21 @@ class TafsirReaderScreen extends HookConsumerWidget {
       child: PageKeys(
         bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.lg,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final canCompare = constraints.maxWidth >= _compareWidth;
               final compare = comparing.value && canCompare;
               return Center(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: compare ? 1400 : 860),
+                  constraints: BoxConstraints(
+                    maxWidth: compare ? kWidePageWidth : kPageWidth,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.md,
@@ -117,15 +125,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
                         runSpacing: AppSpacing.sm,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          FButton.icon(
-                            variant: .ghost,
-                            onPress: onBack,
-                            child: Icon(
-                              // Mirrors itself in right-to-left layouts.
-                              FLucideIcons.arrowLeft,
-                              semanticLabel: l10n.back,
-                            ),
-                          ),
+                          PageBackButton(onPress: onBack),
                           SizedBox(
                             width: 200,
                             child: SurahSearchSelect(
@@ -203,7 +203,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
   }
 }
 
-class _AyahCard extends ConsumerWidget {
+class _AyahCard extends StatelessWidget {
   const new(this.ayah, {required this.maxHeight});
 
   final Ayah ayah;
@@ -212,46 +212,23 @@ class _AyahCard extends ConsumerWidget {
   final double maxHeight;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = context.theme;
-    final surah = ref
-        .watch(quranMushafControllerProvider)
-        .getSurahSync(ayah.surahNumber);
-    final name = AyahReferenceLogic.surahName(
-      surah,
-      ayah.surahNumber,
-      preferArabic: context.isArabic,
-      fallbackName: '',
-    );
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              ScopedSelectableText(
-                ayahSearchPreviewText(ayah),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.center,
-                style: theme.typography.body.xl2.copyWith(
-                  fontFamily: FontFamily.uthmanicHafs,
-                  height: 1.9,
-                ),
+        child: ScrollEdgeFade(
+          color: context.theme.colors.card,
+          child: SingleChildScrollView(
+            child: ScopedSelectableText(
+              ayahSearchPreviewText(ayah),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xl2.copyWith(
+                fontFamily: FontFamily.uthmanicHafs,
+                height: 1.9,
               ),
-              SurahNameWithSuffix(
-                surahName: name,
-                suffix: localizedDigits(
-                  context.l10n,
-                  ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
-                ),
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -276,8 +253,7 @@ class _TafsirColumn extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final documents = ref.watch(tafsirForAyahProvider(edition, sura, aya));
-    return StaticCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
@@ -298,7 +274,7 @@ class _TafsirColumn extends HookConsumerWidget {
               AsyncValue(isLoading: true) => const Center(
                 child: FCircularProgress(),
               ),
-              AsyncError() => _Status(
+              AsyncError() => InlineError(
                 message: context.l10n.errorLoadingTafsir,
                 onRetry: () =>
                     ref.invalidate(editionPassagesProvider(edition, sura, aya)),
@@ -306,42 +282,18 @@ class _TafsirColumn extends HookConsumerWidget {
               AsyncValue(value: null) => SingleChildScrollView(
                 child: EditionDownloadPrompt(edition: edition),
               ),
-              _ => _Status(message: context.l10n.noTafsirAvailable),
+              _ => Text(
+                context.l10n.noTafsirAvailable,
+                style: context.theme.typography.body.sm.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
             },
           ),
         ],
       ),
     );
   }
-}
-
-class _Status extends StatelessWidget {
-  const new({required this.message, this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.md,
-    children: [
-      Text(
-        message,
-        style: context.theme.typography.body.sm.copyWith(
-          color: context.theme.colors.mutedForeground,
-        ),
-      ),
-      if (onRetry != null)
-        FButton(
-          size: .sm,
-          variant: .secondary,
-          mainAxisSize: .min,
-          onPress: onRetry,
-          child: Text(context.l10n.retryAction),
-        ),
-    ],
-  );
 }
 
 class _TafsirList extends HookWidget {
@@ -361,13 +313,15 @@ class _TafsirList extends HookWidget {
           containerWidth: constraints.maxWidth,
         ),
         child: DesktopSelectionArea(
-          child: ListView.builder(
-            padding: const EdgeInsetsDirectional.only(
-              end: AppSpacing.md,
-              bottom: AppSpacing.xl,
+          child: ScrollEdgeFade(
+            child: ListView.builder(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.md,
+                bottom: AppSpacing.xl,
+              ),
+              itemCount: parts.length,
+              itemBuilder: (_, index) => TafsirPartView(parts[index]),
             ),
-            itemCount: parts.length,
-            itemBuilder: (_, index) => TafsirPartView(parts[index]),
           ),
         ),
       ),

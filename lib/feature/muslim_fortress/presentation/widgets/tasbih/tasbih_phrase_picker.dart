@@ -14,7 +14,7 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Lets the user pick or write a phrase. Returns its content id, or null.
 Future<int?> showTasbihPhrasePicker(BuildContext context, {int? selected}) =>
-    showDialog<int>(
+    showAppDialog<int>(
       context: context,
       builder: (_) => _PhrasePicker(selected: selected),
     );
@@ -55,7 +55,7 @@ class _PhrasePicker extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             suffix: item.contentId == selected
-                ? const Icon(FLucideIcons.check)
+                ? Icon(FLucideIcons.check, color: theme.colors.primary)
                 : null,
             onPress: () => Navigator.of(context).pop(item.contentId),
           ),
@@ -67,17 +67,15 @@ class _PhrasePicker extends ConsumerWidget {
       width: 560,
       maxHeight: 720,
       scrollableBody: true,
-      action: Align(
-        alignment: AlignmentDirectional.centerStart,
-        heightFactor: 1,
-        child: FButton(
+      action: DialogActions([
+        FButton(
           variant: .outline,
           mainAxisSize: MainAxisSize.min,
           prefix: const Icon(FLucideIcons.plus),
           onPress: () => unawaited(write()),
           child: Text(l10n.fortressTasbihWrite),
         ),
-      ),
+      ]),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,

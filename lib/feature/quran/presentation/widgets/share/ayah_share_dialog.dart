@@ -5,10 +5,9 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/feature/quran/presentation/extensions/ayah_reference_formatter.dart';
 import 'package:tawaq/feature/quran/presentation/models/ayah_share_include.dart';
@@ -65,30 +64,18 @@ Future<AyahSharePageReferences> _loadPageAyahReferences(
 
 /// Opens the ayah share dialog for exporting verses as an image.
 Future<void> showAyahShareDialog(BuildContext context, {required Ayah ayah}) {
-  return showFDialog<void>(
+  return showAppDialog<void>(
     context: context,
-    builder: (context, style, animation) =>
-        AyahShareDialog(ayah: ayah, style: style, animation: animation),
+    builder: (_) => AyahShareDialog(ayah: ayah),
   );
 }
 
 /// Dialog for configuring and exporting a verse range as a shareable image.
 class AyahShareDialog extends HookConsumerWidget {
   /// Creates the share dialog.
-  const new({
-    required this.ayah,
-    required this.style,
-    this.animation,
-    super.key,
-  });
+  const new({required this.ayah, super.key});
 
   final Ayah ayah;
-
-  /// Resolved dialog style from [showFDialog].
-  final FDialogStyle style;
-
-  /// Route entrance/exit animation from [showFDialog].
-  final Animation<double>? animation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -216,13 +203,6 @@ class AyahShareDialog extends HookConsumerWidget {
       }
     }
 
-    final dialogSize = dialogConstraints(
-      context,
-      preferredWidth: isDesktopPlatform ? 920 : 680,
-      preferredHeight: isDesktopPlatform ? 500 : 560,
-      minWidth: 320,
-    );
-
     Widget buildDialogBody() {
       if (pageSnapshot.connectionState == ConnectionState.waiting) {
         return const Center(child: FCircularProgress.loader());
@@ -256,42 +236,26 @@ class AyahShareDialog extends HookConsumerWidget {
       );
     }
 
-    return FDialog(
-      style: style,
-      animation: animation,
-      constraints: dialogSize,
-      builder: (context, dialogStyle) => ForuiDialogLayout(
-        style: dialogStyle,
-        expandActions: true,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: Text(l10n.shareVerses)),
-            FButton.icon(
-              semanticsLabel: l10n.close,
-              onPress: () => Navigator.of(context).pop(),
-              variant: .ghost,
-              child: const Icon(FLucideIcons.x),
-            ),
-          ],
+    return ShareCardDialog(
+      title: l10n.shareVerses,
+      child: buildDialogBody(),
+      actions: [
+        FButton(
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          onPress: isCapturing.value || !pageReady
+              ? null
+              : () => unawaited(exportImage(copyToClipboard: false)),
+          child: Text(l10n.shareSaveImage),
         ),
-        body: buildDialogBody(),
-        actions: [
-          FButton(
-            variant: .secondary,
-            onPress: isCapturing.value || !pageReady
-                ? null
-                : () => unawaited(exportImage(copyToClipboard: false)),
-            child: Flexible(child: Text(l10n.shareSaveImage)),
-          ),
-          FButton(
-            onPress: isCapturing.value || !pageReady
-                ? null
-                : () => unawaited(exportImage(copyToClipboard: true)),
-            child: Flexible(child: Text(l10n.shareCopyImage)),
-          ),
-        ],
-      ),
+        FButton(
+          mainAxisSize: MainAxisSize.min,
+          onPress: isCapturing.value || !pageReady
+              ? null
+              : () => unawaited(exportImage(copyToClipboard: true)),
+          child: Text(l10n.shareCopyImage),
+        ),
+      ],
     );
   }
 }

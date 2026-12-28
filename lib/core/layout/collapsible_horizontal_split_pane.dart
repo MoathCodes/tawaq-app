@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/persisted_horizontal_split_pane.dart';
@@ -33,7 +34,7 @@ enum CollapsePlacement {
 /// animates the side content out with [FCollapsible] (horizontal) and leaves a
 /// slim, vertically-centred peek tab to bring it back. Both affordances are
 /// mirrored for the physical side the pane lives on (via [sideRegionIndex]).
-class CollapsibleHorizontalSplitPane extends StatelessWidget {
+class CollapsibleHorizontalSplitPane extends HookWidget {
   /// Creates a collapsible horizontal split pane.
   const new({
     required this.sidePanelRatio,
@@ -165,13 +166,17 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
   bool get _showOverlayCollapse =>
       collapsePlacement == CollapsePlacement.overlay;
 
-  Widget _wrapSidePane(Widget side) {
-    if (!_showOverlayCollapse) return side;
-    return _sideWithCollapseButton(side);
-  }
-
   @override
   Widget build(BuildContext context) {
+    // The sliding pane and the resizable one are different widgets. With a key
+    // the content moves between them, and does not start again.
+    final sideKey = useMemoized(GlobalKey.new);
+    final side = KeyedSubtree(
+      key: sideKey,
+      child: _showOverlayCollapse
+          ? _sideWithCollapseButton(sidePane)
+          : sidePane,
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final totalWidth = constraints.maxWidth;
@@ -185,9 +190,9 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
             end: collapsed ? 0 : 1,
           ),
           builder: (context, t, _) {
-            if (t >= 1) return _buildExpanded(context);
+            if (t >= 1) return _buildExpanded(context, side);
             if (t <= 0) return _buildCollapsed(context);
-            return _buildCollapsing(context, totalWidth, t);
+            return _buildCollapsing(side, totalWidth, t);
           },
         );
       },
@@ -222,19 +227,19 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
     );
   }
 
-  Widget _buildExpanded(BuildContext context) {
+  Widget _buildExpanded(BuildContext context, Widget side) {
     return PersistedHorizontalSplitPane(
       sidePanelRatio: sidePanelRatio,
       resolve: resolve,
       onSidePanelRatioChanged: onSidePanelRatioChanged,
-      sidePane: _wrapSidePane(sidePane),
+      sidePane: side,
       mainPane: mainPane,
       sideRegionIndex: sideRegionIndex,
       style: style ?? splitPaneDividerStyle(context),
     );
   }
 
-  Widget _buildCollapsing(BuildContext context, double totalWidth, double t) {
+  Widget _buildCollapsing(Widget side, double totalWidth, double t) {
     final resolved = resolve(
       totalWidth: totalWidth,
       sideWidth: sidePanelRatio * totalWidth,
@@ -242,10 +247,7 @@ class CollapsibleHorizontalSplitPane extends StatelessWidget {
     final sideContent = FCollapsible(
       axis: Axis.horizontal,
       value: t,
-      child: SizedBox(
-        width: resolved.sideExtent,
-        child: _wrapSidePane(sidePane),
-      ),
+      child: SizedBox(width: resolved.sideExtent, child: side),
     );
 
     return _besideMainPane(sideContent);
@@ -300,24 +302,17 @@ class _CollapseHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
     return AppTooltip(
       tipBuilder: (_, _) => Text(semanticLabel),
       childAnchor: sideOnLeft ? Alignment.centerRight : Alignment.centerLeft,
       tipAnchor: sideOnLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.secondary.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-        ),
-        child: FButton.icon(
-          variant: .ghost,
-          size: .sm,
-          semanticsTooltip: semanticLabel,
-          semanticsLabel: semanticLabel,
-          onPress: onPress,
-          child: Icon(icon, size: 18),
-        ),
+      child: FButton.icon(
+        variant: .ghost,
+        size: .sm,
+        semanticsTooltip: semanticLabel,
+        semanticsLabel: semanticLabel,
+        onPress: onPress,
+        child: Icon(icon, size: 18),
       ),
     );
   }

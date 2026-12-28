@@ -20,11 +20,11 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/theme/theme.dart';
 
-Future<void> showOfflineFilesDialog(BuildContext context) => showFDialog<void>(
-  context: context,
-  useRootNavigator: true,
-  builder: (context, style, animation) => const _OfflineFilesDialog(),
-);
+Future<void> showOfflineFilesDialog(BuildContext context) =>
+    showAppDialog<void>(
+      context: context,
+      builder: (_) => const _OfflineFilesDialog(),
+    );
 
 class _OfflineFilesDialog extends HookConsumerWidget {
   const new();
@@ -405,38 +405,15 @@ class _OfflineFilesDialog extends HookConsumerWidget {
     BuildContext context,
     List<CachedRecitation> files,
     bool stopsPlayback,
-  ) async {
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      builder: (dialogContext, style, animation) => FDialog(
-        style: style,
-        animation: animation,
-        builder: (context, dialogStyle) => ForuiDialogLayout(
-          style: dialogStyle,
-          title: Text(context.l10n.quranRecitationOfflineDeleteTitle),
-          body: Text(
-            localizedDigits(
-              context.l10n,
-              '${context.l10n.quranRecitationOfflineDeleteConfirm(files.length, formatByteSize(context.l10n, files.fold(0, (sum, file) => sum + file.sizeBytes)))}${stopsPlayback ? ' ${context.l10n.quranRecitationOfflinePlaybackStops}' : ''}',
-            ),
-          ),
-          actions: [
-            FButton(
-              variant: .secondary,
-              onPress: () => Navigator.of(dialogContext).pop(false),
-              child: Text(context.l10n.cancel),
-            ),
-            FButton(
-              variant: .destructive,
-              onPress: () => Navigator.of(dialogContext).pop(true),
-              child: Text(context.l10n.quranRecitationOfflineDelete),
-            ),
-          ],
-        ),
-      ),
-    );
-    return confirmed == true;
-  }
+  ) => confirmDestructive(
+    context,
+    title: context.l10n.quranRecitationOfflineDeleteTitle,
+    body: localizedDigits(
+      context.l10n,
+      '${context.l10n.quranRecitationOfflineDeleteConfirm(files.length, formatByteSize(context.l10n, files.fold(0, (sum, file) => sum + file.sizeBytes)))}${stopsPlayback ? ' ${context.l10n.quranRecitationOfflinePlaybackStops}' : ''}',
+    ),
+    action: context.l10n.quranRecitationOfflineDelete,
+  );
 
   static Future<void> _reveal(BuildContext context, WidgetRef ref) async {
     final opened = await revealFolderInFileManager(

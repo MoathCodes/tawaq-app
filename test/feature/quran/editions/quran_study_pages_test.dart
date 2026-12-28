@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
@@ -44,7 +45,7 @@ void main() {
       expect(_inRow(_mujahid, find.text('In use')), findsOneWidget);
 
       final delete = _inRow(_mujahid, find.byIcon(FLucideIcons.trash2));
-      final dialog = find.byType(FDialog);
+      final dialog = find.byType(TawaqDialogShell);
       Future<void> open() async {
         await tester.tap(delete);
         await tester.pumpAndSettle();

@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
@@ -21,16 +22,20 @@ void main() {
         );
         await tester.pumpWidget(
           MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: FTheme(
               data: theme,
               child: Center(
                 child: SizedBox(
                   width: width,
                   height: 480,
-                  child: ForuiDialogLayout(
-                    style: theme.dialogStyle,
-                    title: const Text('Share'),
-                    body: ShareCardDialogLayout(
+                  child: ShareCardDialog(
+                    title: 'Share',
+                    actions: [
+                      FButton(onPress: () {}, child: const Text('Copy')),
+                    ],
+                    child: ShareCardDialogLayout(
                       preview: const Column(
                         children: [
                           Text('Preview'),
@@ -50,9 +55,6 @@ void main() {
                         ],
                       ),
                     ),
-                    actions: [
-                      FButton(onPress: () {}, child: const Text('Copy')),
-                    ],
                   ),
                 ),
               ),
@@ -63,9 +65,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.text('Preview').hitTestable(), findsOneWidget);
         expect(find.text('Choose range').hitTestable(), findsOneWidget);
-        if (width == 580) {
-          await tester.scrollUntilVisible(find.text('Last setting'), 120);
-        }
+        await tester.scrollUntilVisible(find.text('Last setting'), 120);
         expect(find.text('Last setting').hitTestable(), findsOneWidget);
         expect(find.text('Copy').hitTestable(), findsOneWidget);
       },

@@ -28,6 +28,7 @@ import 'prayer_page_harness.dart';
 const _wide = Size(1600, 1000);
 const _narrow = Size(900, 760);
 final _monthButton = find.byKey(const ValueKey('prayer-calendar-month'));
+
 /// A month in the picker. The year below names the months too.
 Finder _inPicker(String month) => find.text(month).first;
 
@@ -215,6 +216,33 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, LogicalKeyboardKey.pageDown);
     expect(view(page).month.month, 2);
+  });
+
+  testWidgets('the next month never shows at the last one\'s scroll place', (
+    tester,
+  ) async {
+    await PrayerPageHarness.pump(tester, size: _narrow);
+    double offset() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(PrayerCalendarTable),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position
+        .pixels;
+    // Today is late in the month, so its page opens scrolled.
+    expect(offset(), greaterThan(0));
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.text('15 Jan').evaluate().isNotEmpty) break;
+    }
+    expect(find.text('15 Jan'), findsOneWidget);
+    expect(offset(), 0);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('paging by Hijri months stays around the same day', (

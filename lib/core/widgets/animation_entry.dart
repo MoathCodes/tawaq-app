@@ -1,99 +1,80 @@
-import 'package:flutter_animate/flutter_animate.dart';
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/theme/theme.dart';
 
-/// Total duration of [AnimationEntry] entrance effects after [delay].
-const Duration kAnimationEntryEffectDuration = Duration(milliseconds: 620);
-
-/// A widget that applies a staggered fade-in and
-/// slide-up animation to its child.
+/// Lets [child] settle in when it appears.
 ///
-/// This widget is useful for creating a visually appealing entrance animation
-/// for a list of items.
-///
-/// Honors [FAccessibility.motion] (and skips motion when reduced/disabled)
-/// unless [forceAnimation] is true.
-class AnimationEntry extends StatefulWidget {
+/// It fades and rises a little, in one movement and in the time a page takes.
+/// What it replaces leaves at once, so two texts never lie over each other.
+/// Give it a new [key] to play it for new content.
+class AnimationEntry extends HookWidget {
   /// Creates an animation entry.
   const new({
     required this.child,
-    super.key,
     this.delay = Duration.zero,
-    this.forceAnimation = false,
-    this.animateOnce = false,
-    this.onEntranceComplete,
+    this.shown = true,
+    super.key,
   });
 
-  /// The widget below this widget in the tree.
+  /// What appears.
   final Widget child;
 
-  /// The delay before the animation starts.
+  /// How long to wait, so the items of a list can follow one another.
   final Duration delay;
 
-  /// Whether to force the animation to play even if motion is reduced/disabled.
-  final bool forceAnimation;
+  /// Whether [child] is seen. Hidden, it keeps its state, and it settles in
+  /// again when it comes back.
+  final bool shown;
 
-  /// When true, the entrance animation runs only once for this [State] object.
-  ///
-  /// Pair with a stable [Key] (e.g. [ValueKey] on an id) in lists so rebuilds
-  /// do not replay the animation.
-  final bool animateOnce;
-
-  /// Called once when [animateOnce] finishes (after all effects complete).
-  final VoidCallback? onEntranceComplete;
-
-  @override
-  State<AnimationEntry> createState() => _AnimationEntryState();
-}
-
-class _AnimationEntryState extends State<AnimationEntry> {
-  bool _finished = false;
-
-  /// Keeps the child's state when the finished animation is taken off, or
-  /// anything the child plays on opening would start again.
-  final _childKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.animateOnce) {
-      Future<void>.delayed(
-        widget.delay + kAnimationEntryEffectDuration,
-        () {
-          if (!mounted) return;
-          setState(() => _finished = true);
-          widget.onEntranceComplete?.call();
-        },
-      );
-    }
-  }
+  /// How far below its place [child] starts.
+  static const _rise = 10.0;
 
   @override
   Widget build(BuildContext context) {
-    final child = KeyedSubtree(key: _childKey, child: widget.child);
-    if (widget.animateOnce && _finished) return child;
+    final still = reduceMotion(context);
+    final controller = useAnimationController(
+      duration: context.theme.durations.normal,
+      initialValue: still ? 1 : 0,
+    );
+    useEffect(() {
+      if (still) {
+        controller.value = 1;
+        return null;
+      }
+      controller.value = 0;
+      if (!shown) return null;
+      final timer = Timer(delay, controller.forward);
+      return timer.cancel;
+    }, [controller, shown]);
+    final eased = useMemoized(
+      () => CurvedAnimation(parent: controller, curve: Curves.easeOutCubic),
+      [controller],
+    );
+    useEffect(() => eased.dispose, [eased]);
 
-    final skipMotion = !widget.forceAnimation &&
-        context.accessibility.motion != FAccessibilityMotion.all;
-    return skipMotion
-        ? child
-        : RepaintBoundary(
-            child: child
-                .animate(delay: widget.delay)
-                .fadeIn(duration: 280.ms, curve: Curves.easeOut)
-                .moveY(
-                  begin: 20,
-                  end: 0,
-                  duration: 420.ms,
-                  curve: Curves.easeOutCubic,
-                )
-                .then()
-                .scale(
-                  begin: const Offset(0.98, 0.98),
-                  end: const Offset(1, 1),
-                  duration: 200.ms,
-                  curve: Curves.easeOutBack,
-                ),
-          );
+    return Offstage(
+      offstage: !shown,
+      child: TickerMode(
+        enabled: shown,
+        child: ExcludeFocus(
+          excluding: !shown,
+          child: FadeTransition(
+            opacity: eased,
+            child: AnimatedBuilder(
+              animation: eased,
+              builder: (context, child) => Transform.translate(
+                offset: Offset(0, _rise * (1 - eased.value)),
+                child: child,
+              ),
+              child: RepaintBoundary(child: child),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

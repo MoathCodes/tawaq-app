@@ -57,12 +57,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       chrome: dark
           ? Color.lerp(colors.background, Colors.black, 0.24)!
           : Color.lerp(colors.background, colors.secondary, 0.5)!,
-      selected: Color.alphaBlend(
-        colors.primary.withValues(alpha: dark ? 0.16 : 0.12),
-        dark
-            ? Color.lerp(colors.background, Colors.black, 0.24)!
-            : Color.lerp(colors.background, colors.secondary, 0.5)!,
-      ),
+      selected: colors.primary.withValues(alpha: dark ? 0.16 : 0.12),
       hairline: colors.border.faded(dark ? 0.7 : 0.75),
       skyTop: skyTop,
       skyBottom: skyBottom,
@@ -87,7 +82,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Window frame: title bar and sidebar. Sits behind the page canvas.
   final Color chrome;
 
-  /// Selected row on [chrome], such as the open destination in the sidebar.
+  /// Fill of the open tab, chosen option or current row, on any surface.
   final Color selected;
 
   /// Divider between rows that share one card.

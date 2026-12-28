@@ -32,18 +32,11 @@ class ListeningViewOverlay extends HookConsumerWidget {
       duration: reduceMotion(context)
           ? Duration.zero
           : context.theme.durations.normal,
+      reverseDuration: reduceMotion(context)
+          ? Duration.zero
+          : context.theme.durations.fast,
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0, 0.04),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
       child: open && readable
           ? _ListeningView(
               key: const ValueKey('listening-view'),
@@ -117,52 +110,59 @@ class _ListeningView extends HookConsumerWidget {
           child: SkyBackdrop(
             borderRadius: BorderRadius.zero,
             light: Alignment.topCenter,
-            child: Stack(
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: _RecitedText(
-                        surah: surah,
-                        firstAyah: firstAyah,
-                        lastAyah: lastAyah,
-                      ),
-                    ),
-                    if (!context.isArabic && !short)
-                      _RecitedMeaning(surah: surah),
-                    Center(
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 680),
-                        margin: const EdgeInsets.all(AppSpacing.lg),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xl,
-                          vertical: AppSpacing.lg,
+            // The sky covers the page first, so the ayat never lie over it.
+            child: AnimationEntry(
+              delay: theme.durations.fast,
+              child: Stack(
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _RecitedText(
+                          surah: surah,
+                          firstAyah: firstAyah,
+                          lastAyah: lastAyah,
                         ),
-                        decoration: BoxDecoration(
-                          color: theme.colors.card,
-                          border: Border.all(
-                            color: theme.surfaces.skyInk.withValues(alpha: 0.1),
+                      ),
+                      if (!context.isArabic && !short)
+                        _RecitedMeaning(surah: surah),
+                      Center(
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 680),
+                          margin: const EdgeInsets.all(AppSpacing.lg),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                            vertical: AppSpacing.lg,
                           ),
-                          borderRadius: theme.radii.xl,
+                          decoration: BoxDecoration(
+                            color: theme.colors.card,
+                            border: Border.all(
+                              color: theme.surfaces.skyInk.withValues(
+                                alpha: 0.1,
+                              ),
+                            ),
+                            borderRadius: theme.radii.xl,
+                          ),
+                          child: const _DrawerTransportSection(),
                         ),
-                        child: const _DrawerTransportSection(),
                       ),
-                    ),
-                  ],
-                ),
-                PositionedDirectional(
-                  top: AppSpacing.md,
-                  end: AppSpacing.md,
-                  child: FButton.icon(
-                    key: const ValueKey('listening-view-close'),
-                    variant: .ghost,
-                    semanticsLabel: l10n.close,
-                    onPress: close,
-                    child: const Icon(FLucideIcons.x),
+                    ],
                   ),
-                ),
-              ],
+                  PositionedDirectional(
+                    // Where the adhkar and tasbih readers have theirs.
+                    top: AppSpacing.md,
+                    start: AppSpacing.lg,
+                    child: FButton.icon(
+                      key: const ValueKey('listening-view-close'),
+                      variant: .ghost,
+                      semanticsLabel: l10n.close,
+                      onPress: close,
+                      child: const Icon(FLucideIcons.x),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -622,7 +622,9 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
       repeatLabel: l10n.quranRecitationRepeatProgress,
       remainingLabel: l10n.quranRecitationPlaysRemaining,
       semanticsLabel: l10n.quranRecitationSeekBarLabel,
-      unavailableLabel: l10n.quranRecitationUnavailable,
+      unavailableLabel: playback.reciter == null
+          ? l10n.quranRecitationUnavailable
+          : localizedDigits(l10n, formatPlaybackDuration(position)),
     );
   }
 }
@@ -675,7 +677,7 @@ class _DrawerDownloadProgress extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: colors.border),
               ),
-              child: Icon(FLucideIcons.x, size: 16, color: colors.destructive),
+              child: const Icon(FLucideIcons.x, size: 16),
             ),
           ),
         ),
@@ -896,10 +898,8 @@ class _DrawerAction extends StatelessWidget {
       onPress: onPress,
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: 10,

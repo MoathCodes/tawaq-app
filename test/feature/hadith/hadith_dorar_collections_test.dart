@@ -1,6 +1,7 @@
 // Independent fixture scope; no app storage or remote requests.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'package:dorar_hadith/dorar_hadith.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -229,11 +230,18 @@ void main() {
     for (final saying in sayings.evaluate()) {
       expect(SelectionContainer.maybeOf(saying), isNull);
     }
-    await tester.tap(find.text(l10n.menuCopyText));
+    await tester.tap(
+      find
+          .descendant(
+            of: pane,
+            matching: find.bySemanticsLabel(l10n.menuCopyText),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(copied, contains('Fixture ruling 1'));
     expect(find.text(l10n.hadithInauthenticCopied), findsOneWidget);
-    await tester.tap(find.text(l10n.hadithOpenOnDorar));
+    await tester.tap(find.bySemanticsLabel(l10n.hadithOpenOnDorar));
     expect(opened.single.path, '/fake-hadith/1');
 
     // The authentic hadith opens on top, and Back returns to the saying.
@@ -252,7 +260,7 @@ void main() {
     await controller.goToPage(2);
     verify(() => repository.browseInauthentic(2)).called(1);
     await tester.pumpAndSettle(const Duration(seconds: 6));
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a topic is narrowed by its own filters and can be widened', (
     tester,
@@ -336,7 +344,7 @@ void main() {
         expect(find.textContaining('بدون'), findsNothing);
         switch (close) {
           case 'x':
-            await tester.tap(find.bySemanticsLabel(l10n.close));
+            await tester.tap(find.bySemanticsLabel(l10n.close).last);
           case 'escape':
             await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           case _:

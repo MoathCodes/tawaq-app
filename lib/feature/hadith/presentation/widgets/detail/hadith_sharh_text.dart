@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart' hide TextRange;
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
+import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 
@@ -79,21 +81,21 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
         )) {
           recognizer = TapGestureRecognizer()
             ..onTap = () {
-              showFDialog<void>(
+              showAppDialog<void>(
                 context: context,
-                builder: (context, style, animation) => FDialog(
-                  style: style,
-                  animation: animation,
-                  builder: (context, dialogStyle) => ForuiDialogLayout(
-                    style: dialogStyle,
-                    title: Text(label ?? token.text),
-                    body: Text(definition),
-                    actions: [
-                      FButton(
-                        onPress: () => Navigator.of(context).pop(),
-                        child: Text(context.l10n.close),
+                builder: (context) => TawaqDialogShell(
+                  title: label ?? token.text,
+                  width: 440,
+                  scrollableBody: true,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      definition,
+                      textDirection: TextDirection.rtl,
+                      style: context.theme.typography.body.md.copyWith(
+                        height: 1.8,
                       ),
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -151,80 +153,81 @@ class HadithSharhContent extends StatelessWidget {
     required this.sharh,
     this.origin,
     this.selectedHadith,
-    this.commentaryOnly = false,
     this.export = false,
     super.key,
   });
   final Sharh sharh;
   final ExplanationReference? origin;
   final DetailedHadith? selectedHadith;
+
+  /// Whether this is drawn on a share card, which already has the hadith.
   final bool export;
-  final bool commentaryOnly;
 
   Widget _record(BuildContext context, String label, DetailedHadith record) =>
-      Container(
-        padding: export
-            ? const EdgeInsets.symmetric(vertical: 8)
-            : const EdgeInsets.all(14),
-        decoration: export
-            ? null
-            : BoxDecoration(
-                color: context.theme.colors.secondary,
-                borderRadius: context.theme.radii.md,
-              ),
-        child: Column(
+      export
+      ? _exported(context, label, record)
+      : Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 6,
+          spacing: AppSpacing.sm,
           children: [
             Text(
               label,
               style: context.theme.typography.body.sm.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: export ? 18 : null,
+                color: context.theme.colors.mutedForeground,
               ),
             ),
-            if (!commentaryOnly)
-              Text(
-                record.hadith,
-                textDirection: TextDirection.rtl,
-                style: context.theme.typography.body.md.copyWith(
-                  height: 1.8,
-                  fontSize: export ? 20 : null,
-                ),
+            Consumer(
+              builder: (_, ref, _) => HadithResultCard(
+                hadith: record,
+                isSelected: false,
+                onSelect: () => ref
+                    .read(hadithSessionControllerProvider.notifier)
+                    .pushReader(record),
               ),
-            HadithMetaField(
-              label: context.l10n.hadithNarrator,
-              value: record.rawi,
-              layout: HadithMetaFieldLayout.inline,
-              fontSize: export ? 18 : null,
             ),
-            HadithMetaField(
-              label: context.l10n.hadithMuhaddith,
-              value: record.mohdith,
-              layout: HadithMetaFieldLayout.inline,
-              fontSize: export ? 18 : null,
+          ],
+        );
+
+  Widget _exported(BuildContext context, String label, DetailedHadith record) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Text(
+            label,
+            style: context.theme.typography.body.sm.copyWith(
+              fontWeight: FontWeight.w600,
+              fontSize: 18,
             ),
-            HadithMetaField(
-              label: context.l10n.hadithSource,
-              value: context.l10n.hadithSourceCitation(
-                record.book,
-                record.numberOrPage,
-              ),
-              layout: HadithMetaFieldLayout.inline,
-              fontSize: export ? 18 : null,
+          ),
+          for (final (label, value) in [
+            (l10n.hadithNarrator, record.rawi),
+            (l10n.hadithMuhaddith, record.mohdith),
+            (
+              l10n.hadithSource,
+              l10n.hadithSourceCitation(record.book, record.numberOrPage),
             ),
             for (final ruling in record.rulings)
-              HadithMetaField(
-                label: ruling.field == RulingField.summary
-                    ? context.l10n.hadithGradeExplanation
-                    : context.l10n.hadithGrade,
-                value: ruling.text,
-                layout: HadithMetaFieldLayout.inline,
-                fontSize: export ? 18 : null,
+              (
+                ruling.field == RulingField.summary
+                    ? l10n.hadithGradeExplanation
+                    : l10n.hadithGrade,
+                ruling.text,
               ),
-          ],
-        ),
-      );
+          ])
+            HadithMetaField(
+              label: label,
+              value: value,
+              layout: HadithMetaFieldLayout.inline,
+              fontSize: 18,
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
