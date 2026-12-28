@@ -48,9 +48,10 @@ void main() {
 
   test('a file is saved in Downloads without a question', () async {
     PathProviderPlatform.instance = _Downloads(folder.path);
-    final fake = FileSelectorPlatform.instance = _Picker(null);
+    final fake = _Picker(null);
+    FileSelectorPlatform.instance = fake;
     expect((await save()).parent.path, folder.path);
-    expect((fake as _Picker).asked, 0);
+    expect(fake.asked, 0);
   });
 
   test('another folder can be chosen when Downloads refuses', () async {

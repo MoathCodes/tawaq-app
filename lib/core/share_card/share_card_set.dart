@@ -1366,8 +1366,9 @@ class _Layout {
   }
 
   bool _breaksWord(TextPainter painter, ShareBlock block) {
-    // In the mushaf's fonts every glyph is a word.
-    if (block.plain != null) return false;
+    // In the mushaf's fonts every glyph of an ayah is a word. The basmalah has
+    // no ayah end: its glyphs are one drawing and stay on one line.
+    if (block.plain != null && block.stops.isNotEmpty) return false;
     final text = block.text;
     var offset = 0;
     while (offset < text.length) {

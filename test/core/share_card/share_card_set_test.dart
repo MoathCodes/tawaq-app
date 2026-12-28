@@ -269,6 +269,40 @@ void main() {
     );
   });
 
+  test('the basmalah is never broken over lines', () async {
+    // Its glyphs are one drawing, which would come apart in the wrong order.
+    final basmalah = ShareBlock(
+      id: 'basmalah',
+      runs: [ShareRun('x' * 14)],
+      role: ShareTextRole.hero,
+      plain: 'words',
+    );
+    for (final ayah in [1, 6, 20]) {
+      final set = await compose(
+        ShareCardContent(
+          name: 'Fixture',
+          source: source,
+          blocks: [
+            basmalah,
+            ShareBlock(
+              id: 'ayah',
+              runs: [ShareRun('x' * ayah)],
+              role: ShareTextRole.hero,
+              plain: 'words',
+              stops: [ayah],
+            ),
+          ],
+        ),
+      );
+      final slice = set.pages.first.slices.first;
+      expect(
+        slice.height,
+        lessThan(slice.size * basmalah.lineHeight * 1.5),
+        reason: '$ayah glyphs under it',
+      );
+    }
+  });
+
   test('an item of a booklet stays with its source', () async {
     for (var before = 1; before < 40; before += 3) {
       final set = await compose(
