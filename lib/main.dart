@@ -23,6 +23,7 @@ import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/storage/settings_storage.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
+import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/tawaq_scroll_behavior.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
@@ -33,6 +34,7 @@ import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:window_manager/window_manager.dart';
 
 /// The entry point of the application.
 Future<void> main() async {
@@ -126,17 +128,36 @@ class AppBootstrap extends ConsumerWidget {
       home: foruiShell(
         child: Builder(
           builder: (context) => FScaffold(
-            child: Center(
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: ErrorStatePanel(
-                    message: message(AppLocalizations.of(context)!),
-                    retryLabel: AppLocalizations.of(context)!.retryAction,
-                    onRetry: onRetry,
+            child: Stack(
+              children: [
+                Center(
+                  child: SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: ErrorStatePanel(
+                        message: message(AppLocalizations.of(context)!),
+                        retryLabel: AppLocalizations.of(context)!.retryAction,
+                        onRetry: onRetry,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                // The system title bar is hidden, and the app's own one is not
+                // there yet. macOS keeps its window buttons.
+                if (defaultTargetPlatform != TargetPlatform.macOS)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: FButton.icon(
+                      variant: .ghost,
+                      semanticsLabel: ShellA11y.windowClose(
+                        AppLocalizations.of(context)!,
+                      ),
+                      onPress: windowManager.close,
+                      child: const Icon(FLucideIcons.x),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

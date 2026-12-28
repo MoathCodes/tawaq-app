@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,6 +110,22 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Could not start Tawaq. Try again.'), findsOneWidget);
       expect(find.textContaining('private init diagnostic'), findsNothing);
+      final calls = <String>[];
+      const window = MethodChannel('window_manager');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(window, (
+        call,
+      ) async {
+        calls.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          window,
+          null,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Close window'));
+      expect(calls, ['close']);
       await tester.tap(find.text('Retry'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
