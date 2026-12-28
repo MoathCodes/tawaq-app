@@ -2435,23 +2435,53 @@ abstract class AppLocalizations {
   /// **'{preview}...'**
   String quranAyahSearchPreviewTruncated(String preview);
 
-  /// No description provided for @quranDoublePageWidthFallback.
+  /// No description provided for @quranLayoutOnePage.
   ///
   /// In en, this message translates to:
-  /// **'The window is too narrow for two pages.'**
-  String get quranDoublePageWidthFallback;
+  /// **'One page'**
+  String get quranLayoutOnePage;
+
+  /// No description provided for @quranContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get quranContents;
+
+  /// No description provided for @quranReflectionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflections'**
+  String get quranReflectionsTab;
+
+  /// No description provided for @quranFocusMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus mode'**
+  String get quranFocusMode;
+
+  /// No description provided for @quranFocusModeLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave focus mode'**
+  String get quranFocusModeLeave;
+
+  /// No description provided for @quranListeningView.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening view'**
+  String get quranListeningView;
+
+  /// No description provided for @quranBackToPlayingAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the ayah being recited'**
+  String get quranBackToPlayingAyah;
 
   /// No description provided for @quranLayoutDoublePage.
   ///
   /// In en, this message translates to:
-  /// **'Double page'**
+  /// **'Two pages'**
   String get quranLayoutDoublePage;
-
-  /// No description provided for @quranLayoutStudyMode.
-  ///
-  /// In en, this message translates to:
-  /// **'Study mode'**
-  String get quranLayoutStudyMode;
 
   /// No description provided for @quranStudyDismissSelection.
   ///
@@ -3920,7 +3950,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranNavigation.
   ///
   /// In en, this message translates to:
-  /// **'More Quran controls'**
+  /// **'Page display'**
   String get quranNavigation;
 
   /// No description provided for @backToReading.

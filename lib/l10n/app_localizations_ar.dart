@@ -1429,13 +1429,28 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get quranDoublePageWidthFallback => 'النافذة أضيق من أن تعرض صفحتين.';
+  String get quranLayoutOnePage => 'صفحة واحدة';
+
+  @override
+  String get quranContents => 'الفهرس';
+
+  @override
+  String get quranReflectionsTab => 'الخواطر';
+
+  @override
+  String get quranFocusMode => 'وضع التركيز';
+
+  @override
+  String get quranFocusModeLeave => 'الخروج من وضع التركيز';
+
+  @override
+  String get quranListeningView => 'عرض الاستماع';
+
+  @override
+  String get quranBackToPlayingAyah => 'العودة إلى الآية المتلوّة';
 
   @override
   String get quranLayoutDoublePage => 'صفحتان';
-
-  @override
-  String get quranLayoutStudyMode => 'وضع الدراسة';
 
   @override
   String get quranStudyDismissSelection => 'إلغاء تحديد الآية';
@@ -2376,7 +2391,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notesSaveFailed => 'تعذّر حفظ التأمل. حاول مرة أخرى.';
 
   @override
-  String get quranNavigation => 'المزيد من أدوات القرآن';
+  String get quranNavigation => 'عرض الصفحة';
 
   @override
   String get backToReading => 'العودة إلى القراءة';

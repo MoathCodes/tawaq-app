@@ -9,11 +9,11 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/bookmark_actions.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/library/quran_library_dialog.dart';
 
 /// Turns one page, or one spread when two pages are shown. A positive [delta]
 /// goes forward.
@@ -26,12 +26,15 @@ void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
 /// One reading scope for the header, Mushaf, and study pane. Editable fields
 /// and separate dialog/popover focus scopes keep their own keyboard behavior.
 class QuranReadingShortcuts extends HookConsumerWidget {
-  const new({required this.child, this.onEscape, super.key});
+  const new({required this.child, this.onEscape, this.onContents, super.key});
 
   final Widget child;
 
   /// Closes what floats over the reader while the reader keeps the keyboard.
   final VoidCallback? onEscape;
+
+  /// Opens or closes the contents, on the bookmarks.
+  final VoidCallback? onContents;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +42,7 @@ class QuranReadingShortcuts extends HookConsumerWidget {
     final selecting = useRef(false);
     final focus = useFocusNode(debugLabel: 'Quran reading');
     final escape = useRef(onEscape)..value = onEscape;
+    final contents = useRef(onContents)..value = onContents;
 
     void movePage(int delta) => turnMushafPage(controller, delta);
 
@@ -69,7 +73,8 @@ class QuranReadingShortcuts extends HookConsumerWidget {
         AppShortcut.quranAyahPrev: () => unawaited(moveAyah(-1)),
         AppShortcut.quranBookmark: () =>
             unawaited(toggleReadingBookmark(context, ref)),
-        AppShortcut.quranLibrary: () => unawaited(showQuranLibrary(context)),
+        AppShortcut.quranLibrary: () => contents.value?.call(),
+        AppShortcut.quranFocusMode: ref.read(focusModeProvider.notifier).toggle,
       };
       KeyEventResult handle(KeyEvent event) {
         if ((event is! KeyDownEvent && event is! KeyRepeatEvent) ||

@@ -214,6 +214,14 @@ abstract final class AppShortcut {
     ),
   );
 
+  static final quranFocusMode = ShortcutDef(
+    id: 'quranFocusMode',
+    category: AppShortcutCategory.quran,
+    scope: ShortcutScope.route,
+    routePath: '/quran',
+    activators: [plainShortcut(LogicalKeyboardKey.keyF)],
+  );
+
   static final fortressCount = ShortcutDef(
     id: 'fortressCount',
     category: AppShortcutCategory.fortress,
@@ -314,6 +322,7 @@ abstract final class AppShortcut {
     quranAyahPrev,
     quranBookmark,
     quranLibrary,
+    quranFocusMode,
     fortressCount,
     fortressUndo,
     fortressThikrNext,
