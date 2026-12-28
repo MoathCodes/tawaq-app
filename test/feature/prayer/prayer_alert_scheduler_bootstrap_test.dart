@@ -4,6 +4,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tawaq/app/desktop/alerts/muted_prayers_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_readiness.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_scheduler_provider.dart';
@@ -201,5 +202,38 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('a prayer muted in the tray is announced without sound, once', () async {
+    await container.read(adhanSettingsProvider.future);
+    final day = container.read(prayerDayProvider.notifier) as _ManualPrayerDay;
+    container
+      ..listen(prayerAlertSchedulerProvider, (_, _) {})
+      ..read(mutedPrayersProvider.notifier).toggle((
+        prayer: Prayer.dhuhr,
+        dayKey: 20260618,
+      ));
+    final timeline = snapshotAt(
+      TZDateTime(location, 2026, 6, 18, 12),
+    ).timeline;
+    Future<void> cross(DateTime time) async {
+      for (final side in [-1, 1]) {
+        day.push(
+          snapshotAt(
+            TZDateTime.from(time.add(Duration(seconds: side)), location),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await cross(timeline.dhuhrToday);
+    await cross(timeline.asrToday);
+    final adhans = dispatcher.fired.where((e) => e.kind.name == 'adhan');
+    expect(
+      {for (final event in adhans) event.prayer: event.playSound},
+      {Prayer.dhuhr: false, Prayer.asr: true},
+    );
+    expect(adhans.first.showInApp, isTrue);
   });
 }

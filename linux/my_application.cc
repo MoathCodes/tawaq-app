@@ -68,6 +68,22 @@ static void single_instance_method_call_cb(FlMethodChannel* channel,
   fl_method_call_respond(method_call, response, nullptr);
 }
 
+// Flutter looks for the window's Wayland surface when the widget it draws in is
+// mapped, but GTK makes that surface only after the widgets, so a window shown
+// again after it was hidden stays blank until it is resized. Mapping the widget
+// once more, now that the surface is there, lets Flutter find it.
+static void window_mapped_cb(GtkWidget*, GtkWidget* view) {
+  GtkWidget* widget = view;
+  while (GTK_IS_CONTAINER(widget)) {
+    g_autoptr(GList) children =
+        gtk_container_get_children(GTK_CONTAINER(widget));
+    if (children == nullptr) return;
+    widget = GTK_WIDGET(children->data);
+  }
+  gtk_widget_set_child_visible(widget, FALSE);
+  gtk_widget_set_child_visible(widget, TRUE);
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -125,6 +141,9 @@ static void my_application_activate(GApplication* application) {
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  // After the plugins: window_manager removes the first handler that has the
+  // view as its data, which must be the close handler of Flutter.
+  g_signal_connect(window, "map", G_CALLBACK(window_mapped_cb), view);
 
   // Flutter can leave a timer behind that uses the engine after closing the
   // window has freed it, which crashes. Keep the engine until the main loop has

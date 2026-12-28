@@ -2237,8 +2237,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayHideApp => 'Hide Tawaq';
 
   @override
-  String trayNextPrayerStatus(String prayer, String time, String remaining) {
-    return 'Next: $prayer · $time · in $remaining';
+  String trayLogPrayer(String prayer) {
+    return 'Log $prayer';
+  }
+
+  @override
+  String trayMuteAdhan(String prayer) {
+    return 'Mute $prayer adhan';
+  }
+
+  @override
+  String trayPauseRecitation(String surah) {
+    return 'Pause $surah';
+  }
+
+  @override
+  String trayPlayRecitation(String surah) {
+    return 'Play $surah';
   }
 
   @override

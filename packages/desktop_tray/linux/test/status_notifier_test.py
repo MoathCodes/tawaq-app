@@ -75,15 +75,55 @@ try:
         return call("/StatusNotifierItem/Menu", "com.canonical.dbusmenu", "GetLayout",
                     xml("(iias)", (0, -1, [])))[1]
 
-    row = layout()[2][0]
-    assert row[1]["label"] == "Show Tawaq"
+    def property(row, key, default=None):
+        return row[1].get(key, default)
+
+    def ids(row):
+        return [child[0] for child in row[2]]
+
+    before = layout()
+    times, _, separator, show = before[2]
+    assert ids(before) == [1, 7, 4, 5] and ids(times) == [2, 3]
+    assert property(times, "children-display") == "submenu"
+    assert property(separator, "type") == "separator"
+    assert property(times[2][1], "toggle-type") == "checkmark"
     call("/StatusNotifierItem/Menu", "com.canonical.dbusmenu", "Event",
-         xml("(isvu)", (row[0], "clicked", xml("i", 0), 0)))
-    assert call("/Test", "me.tawaq.TrayTest", "Counts") == (2, 1)
+         xml("(isvu)", (3, "clicked", xml("i", 0), 0)))
+    assert call("/Test", "me.tawaq.TrayTest", "Counts") == (2, 3)
+
+    signals = []
+    bus.signal_subscribe(name, "com.canonical.dbusmenu", None, "/StatusNotifierItem/Menu", None,
+                         Gio.DBusSignalFlags.NONE,
+                         lambda *args: signals.append((args[4], args[5].unpack())))
     call("/Test", "me.tawaq.TrayTest", "Update")
-    assert property_value("Title") == "Next prayer · updated"
-    assert property_value("ToolTip")[2] == "Next prayer · updated"
-    assert layout()[2][0][1]["label"] == "Hide Tawaq"
+    assert property_value("Title") == "Tawaq"
+    assert property_value("ToolTip")[2:] == ("Next prayer · updated", "<b>Asr</b>")
+    assert property_value("Status") == "NeedsAttention"
+    assert property_value("AttentionIconName") == property_value("IconName")
+
+    # What is still there keeps its id, so a panel leaves the open menu alone.
+    after = layout()
+    assert ids(after) == [1, 6, 4, 5], ids(after)
+    assert ids(after[2][0]) == [2, 3]
+    assert property(after[2][0], "label") == "Asr in 37m"
+    assert property(after[2][3], "label") == "Hide Tawaq"
+    assert property(after[2][0][2][0], "enabled", True) is False
+    assert property(after[2][0][2][1], "toggle-state") == 1
+    pump_until(lambda: any(kind == "ItemsPropertiesUpdated" for kind, _ in signals))
+    direction = call("/StatusNotifierItem/Menu", "org.freedesktop.DBus.Properties", "Get",
+                     xml("(ss)", ("com.canonical.dbusmenu", "TextDirection")))[0]
+    assert direction == "rtl"
+
+    # The same menu again says nothing at all.
+    time.sleep(0.1)
+    while context.pending():
+        context.iteration(False)
+    signals.clear()
+    call("/Test", "me.tawaq.TrayTest", "Update")
+    time.sleep(0.2)
+    while context.pending():
+        context.iteration(False)
+    assert signals == [], signals
 
     # A restarted panel must receive the existing item without creating another.
     while context.pending():

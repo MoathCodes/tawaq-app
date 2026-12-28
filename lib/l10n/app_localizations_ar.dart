@@ -2276,8 +2276,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trayHideApp => 'إخفاء تَوَّاق';
 
   @override
-  String trayNextPrayerStatus(String prayer, String time, String remaining) {
-    return 'التالي: $prayer · $time · بعد $remaining';
+  String trayLogPrayer(String prayer) {
+    return 'تسجيل صلاة $prayer';
+  }
+
+  @override
+  String trayMuteAdhan(String prayer) {
+    return 'كتم أذان $prayer';
+  }
+
+  @override
+  String trayPauseRecitation(String surah) {
+    return 'إيقاف $surah مؤقتًا';
+  }
+
+  @override
+  String trayPlayRecitation(String surah) {
+    return 'تشغيل $surah';
   }
 
   @override

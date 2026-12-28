@@ -107,15 +107,47 @@ void main() {
     });
   });
 
-  group('formatTrayRemaining', () {
-    test('formats hours and minutes', () {
-      expect(
-        formatTrayRemaining(const Duration(hours: 2, minutes: 14)),
-        '2h 14m',
+  group('resolveLatestPrayer', () {
+    ({Prayer prayer, int dayKey}) latest(int day, int hour, [int minute = 0]) {
+      final location = getLocation('Asia/Riyadh');
+      final found = resolveLatestPrayer(
+        _buildSnapshot(
+          now: TZDateTime(location, 2026, 6, day, hour, minute),
+          location: location,
+        ),
       );
-      expect(formatTrayRemaining(const Duration(hours: 1)), '1h');
-      expect(formatTrayRemaining(const Duration(minutes: 14)), '14m');
-      expect(formatTrayRemaining(const Duration(seconds: 30)), '<1m');
+      return (prayer: found.prayer, dayKey: found.dayKey);
+    }
+
+    test('after midnight it is the isha of the day before', () {
+      expect(latest(9, 23), (prayer: Prayer.isha, dayKey: 20260609));
+      expect(latest(10, 0), (prayer: Prayer.isha, dayKey: 20260609));
+      expect(latest(10, 2), (prayer: Prayer.isha, dayKey: 20260609));
+    });
+
+    test('from its first second a prayer is the latest one', () {
+      final location = getLocation('Asia/Riyadh');
+      final day = _buildSnapshot(
+        now: TZDateTime(location, 2026, 6, 10, 3),
+        location: location,
+      );
+      final fajr = day.timeline.fajrToday;
+      ({Prayer prayer, int dayKey}) at(DateTime now) {
+        final found = resolveLatestPrayer(
+          _buildSnapshot(now: TZDateTime.from(now, location)),
+        );
+        return (prayer: found.prayer, dayKey: found.dayKey);
+      }
+
+      expect(
+        at(fajr.subtract(const Duration(seconds: 1))),
+        (prayer: Prayer.isha, dayKey: 20260609),
+      );
+      expect(at(fajr), (prayer: Prayer.fajr, dayKey: 20260610));
+    });
+
+    test('between sunrise and dhuhr it is still fajr', () {
+      expect(latest(10, 9), (prayer: Prayer.fajr, dayKey: 20260610));
     });
   });
 }

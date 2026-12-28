@@ -1,45 +1,61 @@
 /// Self-contained menu item model for the desktop system tray.
 ///
-/// Each item is assigned a unique auto-incremented [id] so the native layer
-/// can identify which item was clicked without depending on any external
-/// package (e.g. `menu_base`, `shortid`).
+/// An item with a [key] has the same [id] every time a menu is built, so the
+/// native menu can be updated while it is open and a click always finds the
+/// current item. Keys must be unique within a menu. An item without a key gets
+/// a new [id] each time.
 class TrayMenuItem {
-  TrayMenuItem({required this.label, this.key, this.disabled = false, this.checked, this.children})
-      : type = TrayMenuItemType.normal,
-        id = _nextId++;
+  TrayMenuItem({
+    required this.label,
+    this.key,
+    this.disabled = false,
+    this.onSelected,
+  }) : type = TrayMenuItemType.normal,
+       id = _idOf(key),
+       checked = null,
+       children = null;
 
-  TrayMenuItem.separator()
-      : type = TrayMenuItemType.separator,
-        id = _nextId++,
-        label = '',
-        key = null,
-        disabled = false,
-        checked = null,
-        children = null;
+  TrayMenuItem.separator({this.key})
+    : type = TrayMenuItemType.separator,
+      id = _idOf(key),
+      label = '',
+      disabled = false,
+      checked = null,
+      onSelected = null,
+      children = null;
 
   TrayMenuItem.checkbox({
     required this.label,
     this.key,
     this.checked = false,
     this.disabled = false,
-  })  : type = TrayMenuItemType.checkbox,
-        id = _nextId++,
-        children = null;
+    this.onSelected,
+  }) : type = TrayMenuItemType.checkbox,
+       id = _idOf(key),
+       children = null;
 
   TrayMenuItem.submenu({
     required this.label,
     required List<TrayMenuItem> this.children,
     this.key,
     this.disabled = false,
-  })  : type = TrayMenuItemType.submenu,
-        id = _nextId++,
-        checked = null;
+  }) : type = TrayMenuItemType.submenu,
+       id = _idOf(key),
+       onSelected = null,
+       checked = null;
 
-  /// Global auto-increment counter shared across all instances.
-  static int _nextId = 0;
+  // Zero is the root of the menu on Linux.
+  static int _lastId = 0;
+  static final Map<String, int> _idByKey = {};
+
+  static int _idOf(String? key) =>
+      key == null ? ++_lastId : _idByKey[key] ??= ++_lastId;
 
   /// Unique numeric id used by the native layer for callback matching.
   final int id;
+
+  /// Called when the item is chosen.
+  final void Function()? onSelected;
 
   /// Item type: normal, separator, checkbox, or submenu.
   final TrayMenuItemType type;
@@ -60,14 +76,14 @@ class TrayMenuItem {
   final List<TrayMenuItem>? children;
 
   /// Serialise to a map understood by the native method-channel codec.
-  Map<String, dynamic> toJson() {
+  Map<String, dynamic> toJson({bool rtl = false}) {
     return {
       'id': id,
       'type': type.name,
       'label': label,
       'disabled': disabled,
       if (checked != null) 'checked': checked,
-      if (children != null) 'submenu': {'items': children!.map((e) => e.toJson()).toList()},
+      if (children != null) 'submenu': TrayMenu(items: children!, rtl: rtl).toJson(),
     };
   }
 }
@@ -77,9 +93,12 @@ enum TrayMenuItemType { normal, separator, checkbox, submenu }
 
 /// A complete tray context-menu consisting of a flat list of [TrayMenuItem]s.
 class TrayMenu {
-  const TrayMenu({required this.items});
+  const TrayMenu({required this.items, this.rtl = false});
 
   final List<TrayMenuItem> items;
+
+  /// Whether the menu reads from right to left.
+  final bool rtl;
 
   /// Find the first item whose [TrayMenuItem.key] equals [key], or `null`.
   TrayMenuItem? findByKey(String key) {
@@ -123,6 +142,6 @@ class TrayMenu {
 
   /// Serialise for the platform channel.
   Map<String, dynamic> toJson() {
-    return {'items': items.map((e) => e.toJson()).toList()};
+    return {'items': items.map((e) => e.toJson(rtl: rtl)).toList(), 'rtl': rtl};
   }
 }

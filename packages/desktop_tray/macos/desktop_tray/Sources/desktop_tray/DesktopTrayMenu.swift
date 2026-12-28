@@ -7,6 +7,8 @@ public class DesktopTrayMenu: NSMenu, NSMenuDelegate {
 
     public init(_ args: [String: Any]) {
         super.init(title: "")
+        userInterfaceLayoutDirection =
+            args["rtl"] as? Bool ?? false ? .rightToLeft : .leftToRight
 
         guard let items = args["items"] as? [[String: Any]] else { return }
 

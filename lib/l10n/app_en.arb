@@ -1105,16 +1105,35 @@
   "total": "Total",
   "translation": "Translation",
   "trayHideApp": "Hide Tawaq",
-  "trayNextPrayerStatus": "Next: {prayer} · {time} · in {remaining}",
-  "@trayNextPrayerStatus": {
+  "trayLogPrayer": "Log {prayer}",
+  "@trayLogPrayer": {
     "placeholders": {
       "prayer": {
         "type": "String"
-      },
-      "time": {
+      }
+    }
+  },
+  "trayMuteAdhan": "Mute {prayer} adhan",
+  "@trayMuteAdhan": {
+    "description": "Silences only the next adhan, not every day's.",
+    "placeholders": {
+      "prayer": {
         "type": "String"
-      },
-      "remaining": {
+      }
+    }
+  },
+  "trayPauseRecitation": "Pause {surah}",
+  "@trayPauseRecitation": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "trayPlayRecitation": "Play {surah}",
+  "@trayPlayRecitation": {
+    "placeholders": {
+      "surah": {
         "type": "String"
       }
     }

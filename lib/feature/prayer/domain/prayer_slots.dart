@@ -2,6 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_card_decision.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:timezone/timezone.dart';
 
 /// Normalizes sunnah times that fall before their isha anchor to the next day.
@@ -302,26 +303,41 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
   return Prayer.obligatoryPrayers[currentIdx + 1];
 }
 
-/// Next upcoming obligatory adhan after [snapshot.now].
+/// Next upcoming obligatory adhan after [snapshot.now], and the calendar day it
+/// belongs to.
 ///
 /// Starts from last night's Isha and wraps to tomorrow's Fajr.
-({Prayer prayer, DateTime adhanTime})? resolveNextAdhanGlance(
+({Prayer prayer, DateTime adhanTime, int dayKey})? resolveNextAdhanGlance(
   PrayerDaySnapshot snapshot,
 ) {
-  final now = snapshot.now;
-  final timeline = snapshot.timeline;
-  final candidates = <({Prayer prayer, DateTime adhanTime})>[
+  final PrayerDaySnapshot(:now, :timeline, :location) = snapshot;
+  final yesterday = completionDayKey(snapshot.yesterday.date, location);
+  final today = completionDayKey(snapshot.today.date, location);
+  final tomorrow = nextCalendarDayKey(today);
+  final candidates = [
     // At high latitudes last night's isha can still be ahead after midnight.
     if (timeline.ishaYesterday.isBefore(timeline.fajrToday))
-      (prayer: Prayer.isha, adhanTime: timeline.ishaYesterday),
-    (prayer: Prayer.fajr, adhanTime: timeline.fajrToday),
-    (prayer: Prayer.dhuhr, adhanTime: timeline.dhuhrToday),
-    (prayer: Prayer.asr, adhanTime: timeline.asrToday),
-    (prayer: Prayer.maghrib, adhanTime: timeline.maghribToday),
+      (
+        prayer: Prayer.isha,
+        adhanTime: timeline.ishaYesterday,
+        dayKey: yesterday,
+      ),
+    (prayer: Prayer.fajr, adhanTime: timeline.fajrToday, dayKey: today),
+    (prayer: Prayer.dhuhr, adhanTime: timeline.dhuhrToday, dayKey: today),
+    (prayer: Prayer.asr, adhanTime: timeline.asrToday, dayKey: today),
+    (
+      prayer: Prayer.maghrib,
+      adhanTime: timeline.maghribToday,
+      dayKey: today,
+    ),
     // Under the middle-of-the-night rule isha can meet fajr, which then wins.
     if (timeline.ishaToday.isBefore(timeline.fajrTomorrow))
-      (prayer: Prayer.isha, adhanTime: timeline.ishaToday),
-    (prayer: Prayer.fajr, adhanTime: timeline.fajrTomorrow),
+      (prayer: Prayer.isha, adhanTime: timeline.ishaToday, dayKey: today),
+    (
+      prayer: Prayer.fajr,
+      adhanTime: timeline.fajrTomorrow,
+      dayKey: tomorrow,
+    ),
   ];
 
   for (final candidate in candidates) {
@@ -330,14 +346,33 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
   return null;
 }
 
-/// Compact remaining label for tray status (e.g. `2h 14m`, `14m`, `<1m`).
-String formatTrayRemaining(Duration remaining) {
-  final totalMinutes = remaining.inMinutes;
-  if (totalMinutes < 1) return '<1m';
-  final hours = totalMinutes ~/ 60;
-  final minutes = totalMinutes % 60;
-  if (hours > 0) {
-    return minutes > 0 ? '${hours}h ${minutes}m' : '${hours}h';
+/// The obligatory prayer that began last, and the calendar day it belongs to.
+///
+/// Before fajr that is last night's isha, which is logged on the day before. At
+/// high latitudes isha can still be ahead after midnight, and tomorrow's fajr
+/// can begin before it.
+({Prayer prayer, DateTime time, int dayKey}) resolveLatestPrayer(
+  PrayerDaySnapshot snapshot,
+) {
+  final PrayerDaySnapshot(:now, :location, :today, :yesterday) = snapshot;
+  final fajrTomorrow = snapshot.timeline.fajrTomorrow;
+  if (!fajrTomorrow.isAfter(now)) {
+    return (
+      prayer: Prayer.fajr,
+      time: fajrTomorrow,
+      dayKey: nextCalendarDayKey(completionDayKey(today.date, location)),
+    );
   }
-  return '${minutes}m';
+  for (final times in [today, yesterday]) {
+    for (final prayer in Prayer.obligatoryPrayers.reversed) {
+      final time = times.getTimesForPrayer(prayer, location);
+      if (time.isAfter(now)) continue;
+      return (
+        prayer: prayer,
+        time: time,
+        dayKey: completionDayKey(times.date, location),
+      );
+    }
+  }
+  throw StateError('Yesterday has no prayer before $now');
 }
