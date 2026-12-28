@@ -16,15 +16,19 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortres
 import 'package:tawaq/l10n/app_localizations.dart';
 
 /// Opens the share window on [dua], or on its whole [chapter].
+///
+/// [number] is the place of [dua] in its chapter, counted from 1.
 Future<void> showFortressShareDialog(
   BuildContext context,
   FortressDuaItem dua, {
+  required int number,
   List<FortressDuaItem>? chapter,
   bool entireChapter = false,
 }) => showAppDialog<void>(
   context: context,
   builder: (_) => FortressShareWindow(
     dua: dua,
+    number: number,
     chapter: chapter,
     entireChapter: entireChapter,
   ),
@@ -35,6 +39,7 @@ class FortressShareWindow extends HookConsumerWidget {
   /// Creates a [FortressShareWindow].
   const new({
     required this.dua,
+    required this.number,
     this.chapter,
     this.entireChapter = false,
     super.key,
@@ -42,6 +47,10 @@ class FortressShareWindow extends HookConsumerWidget {
 
   /// The dhikr the window opened on.
   final FortressDuaItem dua;
+
+  /// The place of [dua] in its chapter. It keeps the files of one dhikr apart
+  /// from those of the next, and from those of the chapter.
+  final int number;
 
   /// All of its chapter, when that can be shared too.
   final List<FortressDuaItem>? chapter;
@@ -90,8 +99,8 @@ class FortressShareWindow extends HookConsumerWidget {
     final loading = loaded.connectionState != ConnectionState.done;
 
     return ShareCardWindow(
-      title: booklet.value ? l10n.fortressBooklet : l10n.fortressShare,
-      fileName: dua.category,
+      title: booklet.value ? l10n.fortressShareChapter : l10n.fortressShare,
+      fileName: booklet.value ? dua.category : '${dua.category} $number',
       look: _lookOf(dua.category),
       content: items.isEmpty ? null : loaded.data,
       loading: loading,

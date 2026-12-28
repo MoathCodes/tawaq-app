@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/share_card/share_card_content.dart';
 import 'package:tawaq/theme/sky_tone.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -44,7 +45,8 @@ class ShareCardColors {
     required this.groundMuted,
     required this.groundAccent,
     required this.positive,
-    required this.negative,
+    required this.positiveFill,
+    required this.negativeFill,
   });
 
   /// Resolves [look] in the palette of [theme].
@@ -76,6 +78,8 @@ class ShareCardColors {
     // The lowest lines lie where the horizon's light is just beginning.
     final behind = Color.lerp(tone.stageFloor, tone.horizon, 0.14)!;
     final accent = _readable(gold, behind, 4.5);
+    const green = Color(0xFF8FD6B0);
+    final greenFill = Color.lerp(ground, green, 0.16)!;
     return ShareCardColors._(
       look: look,
       tone: tone,
@@ -88,8 +92,9 @@ class ShareCardColors {
       groundInk: surfaces.skyInk,
       groundMuted: surfaces.skyInkMuted,
       groundAccent: _readable(gold, ground, 4.5),
-      positive: _readable(const Color(0xFF8FD6B0), ground, 4.5),
-      negative: _readable(const Color(0xFFFFA79A), ground, 4.5),
+      positive: _readable(green, greenFill, 4.5),
+      positiveFill: greenFill,
+      negativeFill: const Color(0xFFC23B31),
     );
   }
 
@@ -110,6 +115,8 @@ class ShareCardColors {
     final muted = light ? own.mutedForeground : tint(0.34, 0.4);
     final accent = _readable(light ? own.primary : tint(0.3), paper, 4.5);
     final ground = Color.lerp(paper, accent, 0.14)!;
+    const green = Color(0xFF1F6B45);
+    final greenFill = Color.lerp(paper, green, 0.16)!;
     return ShareCardColors._(
       look: ShareCardLook.paper,
       tone: SkyTone(
@@ -134,8 +141,9 @@ class ShareCardColors {
       groundInk: ink,
       groundMuted: _readable(muted, ground, 4.5),
       groundAccent: _readable(accent, ground, 4.5),
-      positive: _readable(const Color(0xFF1F6B45), ground, 4.5),
-      negative: _readable(const Color(0xFFA3302A), ground, 4.5),
+      positive: _readable(green, greenFill, 4.5),
+      positiveFill: greenFill,
+      negativeFill: const Color(0xFFA9322A),
     );
   }
 
@@ -175,8 +183,24 @@ class ShareCardColors {
   /// A ruling Dorar marks as accepted.
   final Color positive;
 
-  /// A ruling Dorar marks as rejected.
-  final Color negative;
+  /// Behind a ruling Dorar marks as accepted.
+  final Color positiveFill;
+
+  /// Behind a ruling Dorar marks as rejected.
+  final Color negativeFill;
+
+  /// The box of a ruling, and the words in it. A rejected one is a solid red
+  /// on every look, so that no palette can make it blend in.
+  ({Color fill, Color ink}) ruling(ShareSourceTone tone) => switch (tone) {
+    ShareSourceTone.negative => (fill: negativeFill, ink: Colors.white),
+    ShareSourceTone.positive => (fill: positiveFill, ink: positive),
+    ShareSourceTone.unmarked ||
+    ShareSourceTone.strong ||
+    ShareSourceTone.plain => (
+      fill: Color.lerp(ground, groundInk, 0.1)!,
+      ink: groundInk,
+    ),
+  };
 
   /// Whether the text lies on a sky.
   bool get isSky => look != ShareCardLook.paper;

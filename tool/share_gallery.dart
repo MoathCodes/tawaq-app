@@ -37,6 +37,8 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
 import 'package:tawaq/feature/prayer/presentation/export/prayer_calendar_print_page.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
+import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
+import 'package:tawaq/feature/quran/presentation/providers/translation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/share/ayah_share_content.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -47,6 +49,7 @@ import 'package:timezone/timezone.dart' show getLocation;
 final _out = Platform.environment['SHOTS'] ?? '/tmp/share-gallery';
 late final HisnClient _hisn;
 late final MushafReaderController _mushaf;
+final _providers = ProviderContainer();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -159,6 +162,7 @@ Future<void> drawGallery() async {
     int to, {
     AppLocalizations? l10n,
     int? toSurah,
+    bool translated = false,
   }) async {
     final repository = BundledQuranRepository.shared;
     final list = [
@@ -170,6 +174,29 @@ Future<void> drawGallery() async {
         )
           await repository.getAyahBySurah(s, i),
     ];
+    const edition = kDefaultTranslation;
+    final translation = !translated
+        ? null
+        : AyahShareTranslation(
+            texts: [
+              for (final meaning
+                  in (await _providers
+                      .listen(
+                        ayatTranslationProvider(
+                          edition,
+                          surah,
+                          from,
+                          to,
+                        ).future,
+                        (_, _) {},
+                      )
+                      .read())!)
+                (text: meaning.text, notes: meaning.notes),
+            ],
+            credit: edition.label(isArabic: l10n?.localeName != 'en'),
+            label: (l10n ?? ar).hadithFieldLabel((l10n ?? ar).translation),
+            direction: edition.isRtl ? TextDirection.rtl : TextDirection.ltr,
+          );
     return ayahShareContent(
       ayat: list,
       surahs: {
@@ -184,6 +211,7 @@ Future<void> drawGallery() async {
       showSurahName: true,
       showBasmalah: true,
       showAppName: true,
+      translation: translation,
     );
   }
 
@@ -195,6 +223,34 @@ Future<void> drawGallery() async {
   await _save('quran-long', await ayat(2, 1, 286), .paper, most: 1);
   await _save('quran-short', await ayat(55, 1, 1), .paper);
   await _save('quran-debt', await ayat(2, 282, 282), .paper);
+  await _save(
+    'quran-fatihah-meaning',
+    await ayat(1, 2, 4, translated: true),
+    .night,
+  );
+  await _save('quran-opening', await ayat(36, 1, 12), .dawn);
+  await _save('quran-page', await ayat(18, 1, 10), .dusk, most: 9);
+  await _save('quran-baqarah', await ayat(2, 1, 40), .night, most: 9);
+  await _save(
+    'quran-meaning',
+    await ayat(94, 5, 6, l10n: en, translated: true),
+    .day,
+    language: 'en',
+  );
+  await _save(
+    'quran-meanings',
+    await ayat(17, 23, 30, l10n: en, translated: true),
+    .paper,
+    language: 'en',
+    most: 9,
+  );
+  await _save(
+    'quran-debt-meaning',
+    await ayat(2, 282, 282, l10n: en, translated: true),
+    .night,
+    language: 'en',
+    most: 9,
+  );
   await _save(
     'quran-range-en',
     await ayat(17, 105, 109, l10n: en),
@@ -209,16 +265,41 @@ Future<void> drawGallery() async {
       for (final json in jsonDecode(File(file).readAsStringSync()) as List)
         DetailedHadith.fromJson(json as Map<String, dynamic>),
     ];
-    ShareCardContent hadith(int index, [AppLocalizations? l10n]) =>
-        hadithShareContent(
-          hadith: all[index],
-          includes: const {HadithShareInclude.appName},
-          l10n: l10n ?? ar,
-        );
+    ShareCardContent hadith(
+      int index, [
+      AppLocalizations? l10n,
+      bool takhrij = false,
+    ]) => hadithShareContent(
+      hadith: all[index],
+      includes: {
+        HadithShareInclude.appName,
+        if (takhrij) HadithShareInclude.takhrij,
+      },
+      l10n: l10n ?? ar,
+    );
     await _save('hadith-intentions', hadith(20), .paper);
-    await _save('hadith-weak', hadith(65), .night);
+    for (final look in ShareCardLook.values) {
+      await _save('hadith-weak-${look.name}', hadith(65), look);
+      for (final palette in AppPalette.values) {
+        await _save(
+          'hadith-ruling-${palette.name}-${look.name}',
+          hadith(80),
+          look,
+          palette: palette,
+        );
+      }
+    }
+    await _save('hadith-weak-en', hadith(63, en), .dusk, language: 'en');
+    await _save('hadith-takhrij', hadith(65, null, true), .paper);
+    await _save('hadith-verdict-long', hadith(67), .dusk);
+    await _save('hadith-verdict-longest', hadith(89), .day);
+    await _save('hadith-unmarked', hadith(33), .dawn);
+    await _save('hadith-fabricated', hadith(55), .dusk);
+    await _save('hadith-fabricated-long', hadith(40), .night, most: 9);
+    await _save('hadith-weakest', hadith(44), .paper, most: 40);
+    await _save('hadith-two', hadith(97), .day);
     await _save('hadith-long', hadith(62), .day);
-    await _save('hadith-longest', hadith(58), .paper);
+    await _save('hadith-longest', hadith(58), .paper, most: 40);
     await _save('hadith-en', hadith(48, en), .dawn, language: 'en');
   }
 
@@ -235,17 +316,24 @@ Future<void> drawGallery() async {
     List<FortressDuaItem> items,
     String title, {
     bool booklet = false,
+    AppLocalizations? l10n,
+    Set<FortressShareInclude> more = const {},
   }) => fortressShareContent(
     items: items,
     title: title,
     booklet: booklet,
-    includes: const {
+    includes: {
       FortressShareInclude.repetition,
       FortressShareInclude.virtue,
       FortressShareInclude.appName,
+      ...more,
     },
-    commentary: const {},
-    l10n: ar,
+    commentary: {
+      if (more.isNotEmpty)
+        for (final item in items)
+          item.contentId: repository.loadCommentaryForContent(item.contentId),
+    },
+    l10n: l10n ?? ar,
   );
   await _save(
     'adhkar-short',
@@ -264,6 +352,61 @@ Future<void> drawGallery() async {
     'adhkar-longest',
     adhkar([every.last], every.last.category),
     .night,
+  );
+  await _save(
+    'adhkar-en',
+    adhkar([items[5]], morning.title, l10n: en),
+    .day,
+    language: 'en',
+  );
+  await _save(
+    'adhkar-sharh',
+    adhkar([items[3]], morning.title, more: const {.sharh, .hadith}),
+    .paper,
+    most: 9,
+  );
+  for (final look in ShareCardLook.values) {
+    await _save(
+      'booklet-look-${look.name}',
+      adhkar(items, morning.title, booklet: true),
+      look,
+      most: 3,
+    );
+  }
+  final sleep = chapters.firstWhere(
+    (chapter) => chapter.title.contains(HisnFeaturedTitles.sleep),
+  );
+  await _save(
+    'adhkar-surahs',
+    adhkar([repository.loadDuas(sleep.chapterId).first], sleep.title),
+    .night,
+    most: 9,
+  );
+  await _save(
+    'booklet-sleep-en',
+    adhkar(
+      repository.loadDuas(sleep.chapterId),
+      sleep.title,
+      booklet: true,
+      l10n: en,
+    ),
+    .night,
+    language: 'en',
+    most: 40,
+  );
+  await _save(
+    'booklet-small',
+    adhkar(items, morning.title, booklet: true),
+    .paper,
+    most: 40,
+    textScale: 0.8,
+  );
+  await _save(
+    'booklet-bigger',
+    adhkar(items, morning.title, booklet: true),
+    .day,
+    most: 60,
+    textScale: 1.3,
   );
   await _save(
     'booklet',
@@ -323,7 +466,8 @@ Future<void> drawGallery() async {
     final png = File('$_out/$name.png');
     await png.writeAsBytes(await page.png());
     await ImagePdfExport().run(
-      pages: [png.path],
+      count: 1,
+      draw: (_) => page.image(),
       destination: '$_out/$name.pdf',
       pageSize: PrayerCalendarPrintPage.pageSize,
       onProgress: (_) {},
@@ -361,6 +505,17 @@ Future<void> drawGallery() async {
         '${PrayerCalendarLabels(en).hijriAdjustment(-2)} '
         '${en.prayerCalendarEstimatedHint}',
   );
+  for (final palette in AppPalette.values) {
+    await calendar(
+      'calendar-palette-${palette.name}',
+      'ar',
+      .gregorian,
+      2027,
+      3,
+      palette: palette,
+      place: 'مكة المكرمة، منطقة مكة المكرمة · أم القرى',
+    );
+  }
   await calendar('calendar-dec-ar', 'ar', .gregorian, 2026, 12);
   await calendar('calendar-feb-en', 'en', .gregorian, 2026, 2, palette: .sage);
   await calendar('calendar-hijri', 'ar', .hijri, 1448, 9);

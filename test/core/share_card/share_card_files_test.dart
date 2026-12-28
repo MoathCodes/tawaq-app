@@ -81,11 +81,19 @@ void main() {
       ),
       throwsA(isA<FileSystemException>()),
     );
+    final one = ShareCardFiles(await cards(2), name: 'Fixture')..cancel();
+    await expectLater(one.images(folder), throwsA(isA<ShareCardCancelled>()));
+    final booklet = ShareCardFiles(set, name: 'Fixture');
+    await expectLater(
+      booklet.pdf(folder, onProgress: (_) => booklet.cancel()),
+      throwsA(isA<ShareCardCancelled>()),
+    );
     expect(names(folder), isEmpty);
   });
 
   test('a name suits every file system', () {
     expect(ShareCardFiles.safeName('أَذْكَارُ الصَّبَاحِ'), 'أذكار الصباح');
+    expect(ShareCardFiles.safeName('سُورَةُ ٱلۡكَافِرُونَ'), 'سورة الكافرون');
     expect(ShareCardFiles.safeName('Book (2/430): a?'), 'Book (2-430)- a-');
     expect(ShareCardFiles.safeName(' \u064B '), 'Tawaq');
     expect(ShareCardFiles.safeName('س' * 300).length, 80);

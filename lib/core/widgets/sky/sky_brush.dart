@@ -106,6 +106,10 @@ class SkyBrush {
         )
         ..restore();
 
+  /// Where the mosque of [dunes] stands across the width, from 0 to 1.
+  static double mosqueAt(TextDirection direction) =>
+      direction == TextDirection.rtl ? 0.36 : 0.64;
+
   /// Three ridges, each nearer and closer to [ground], with a mosque on the
   /// middle one if [mosque] is true. The sun sets behind them.
   void dunes(
@@ -151,7 +155,7 @@ class SkyBrush {
     )!;
     ridge(0.16, 0.26, 0.4, Color.lerp(tone.horizon, near, 0.34)!);
     if (mosque) {
-      final t = textDirection == TextDirection.rtl ? 0.36 : 0.64;
+      final t = mosqueAt(textDirection);
       _paintMosque(
         canvas,
         Offset(size.width * t, crest(t, 0.44, 0.24, 2.5) + 3),

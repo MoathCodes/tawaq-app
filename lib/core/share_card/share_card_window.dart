@@ -318,13 +318,15 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final set = _set;
-    final busy = _progress != null;
+    final many = set != null && set.pages.length > 1;
+    // One card is done in a moment. To swap the buttons for that long would
+    // only make them flicker.
+    final busy = _progress != null && many && _job != null;
     final ready =
         set != null && !_composing && !widget.loading && widget.problem == null;
     final hasText =
         widget.plainText != null ||
         (widget.content != null && !widget.loading && widget.problem == null);
-    final many = set != null && set.pages.length > 1;
     final problem =
         widget.problem ??
         (_failed
@@ -344,7 +346,7 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
         onKeyEvent: _onKey,
         child: ShareCardDialog(
           title: widget.title,
-          actions: busy && _job != null
+          actions: busy
               ? [
                   FButton(
                     variant: .outline,
@@ -363,17 +365,13 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
                   FButton(
                     variant: .outline,
                     mainAxisSize: MainAxisSize.min,
-                    onPress: ready && !busy
-                        ? () => unawaited(_save(pdf: true))
-                        : null,
+                    onPress: ready ? () => unawaited(_save(pdf: true)) : null,
                     child: Text(l10n.fortressSavePdf),
                   ),
                   FButton(
                     variant: .outline,
                     mainAxisSize: MainAxisSize.min,
-                    onPress: ready && !busy
-                        ? () => unawaited(_save(pdf: false))
-                        : null,
+                    onPress: ready ? () => unawaited(_save(pdf: false)) : null,
                     child: Text(
                       many
                           ? l10n.shareSaveImages(set.pages.length)
@@ -382,7 +380,7 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
                   ),
                   FButton(
                     mainAxisSize: MainAxisSize.min,
-                    onPress: ready && !busy ? _copyImage : null,
+                    onPress: ready ? _copyImage : null,
                     child: Text(l10n.shareCopyImage),
                   ),
                 ],
@@ -402,7 +400,7 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
                     ),
                     // In the margin under the card, so that nothing moves when
                     // an export starts.
-                    if (busy && _job != null)
+                    if (busy)
                       Positioned(
                         left: 0,
                         right: 0,
@@ -433,7 +431,6 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
       children: [
         ?widget.lead,
         ShareLookPicker(value: _look, onChange: busy ? null : _pick),
-        ?widget.options,
         if (widget.content?.isBooklet ?? false)
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -463,6 +460,8 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
               ),
             ],
           ),
+        // Last, since it is the one that may be too long for the window.
+        ?widget.options,
       ],
     );
   }
@@ -484,8 +483,11 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
     final page = _page.clamp(0, total - 1);
     final card = AnimatedSwitcher(
       duration: reduceMotion(context) ? Duration.zero : theme.durations.fast,
+      // The new card appears over the old one. If both faded, the window would
+      // shine through for a moment.
+      switchOutCurve: const Threshold(0),
       child: DecoratedBox(
-        key: ValueKey(page),
+        key: ValueKey((set, page)),
         decoration: const BoxDecoration(
           boxShadow: [
             BoxShadow(

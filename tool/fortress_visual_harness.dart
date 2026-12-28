@@ -911,7 +911,8 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   });
   final after = await measure(
     () => ImagePdfExport().run(
-      pages: paths,
+      count: plan.pages.length,
+      draw: plan.image,
       destination: '${measurement.path}/after.pdf',
       pageSize: (width: 432, height: 540),
       onProgress: (_) {},

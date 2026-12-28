@@ -7,6 +7,7 @@ import 'package:forui/forui.dart' show FThemeData;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:tawaq/core/share_card/share_card_look.dart';
 import 'package:tawaq/core/share_card/tawaq_mark.dart';
+import 'package:tawaq/core/utils/share_card_export.dart';
 import 'package:tawaq/core/widgets/sky/sky_brush.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/dated_occasion.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
@@ -71,7 +72,7 @@ class PrayerCalendarPrintPage {
 
   /// Weekday, day of the month, date in the other calendar. The six times
   /// share the rest.
-  static const _lead = [56.0, 34.0, 128.0];
+  static const _lead = [60.0, 34.0, 126.0];
 
   /// Space after a Friday, so that weeks stand apart.
   static const _weekGap = 5.0;
@@ -83,24 +84,23 @@ class PrayerCalendarPrintPage {
       ? DateFormat('h:mm', timeFormat.locale)
       : timeFormat;
 
-  /// Draws the page and encodes it as PNG.
-  Future<Uint8List> png() async {
+  /// The pixels of the page.
+  Future<ui.Image> image() async {
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder)..scale(_scale));
     final picture = recorder.endRecording();
-    final image = await picture.toImage(
-      (pageSize.width * _scale).round(),
-      (pageSize.height * _scale).round(),
-    );
     try {
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (bytes == null) throw StateError('PNG encoding failed');
-      return bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+      return await picture.toImage(
+        (pageSize.width * _scale).round(),
+        (pageSize.height * _scale).round(),
+      );
     } finally {
-      image.dispose();
       picture.dispose();
     }
   }
+
+  /// Draws the page and encodes it as PNG.
+  Future<Uint8List> png() async => pngOf(await image());
 
   TextPainter _text(
     String value, {
@@ -142,13 +142,19 @@ class PrayerCalendarPrintPage {
     );
     _paintSky(canvas);
 
-    final foot = height - 34;
-    _paintSignature(canvas, foot);
+    final foot = height - TawaqMark.signatureFoot;
+    TawaqMark.sign(
+      canvas,
+      Offset(_rtl ? _margin : width - _margin, foot),
+      name: labels.l10n.appName,
+      color: _accent,
+      direction: _rtl ? TextDirection.rtl : TextDirection.ltr,
+    );
     final note = _text(
       notes,
-      size: 8,
+      size: 9,
       color: _muted,
-      maxWidth: _inner - 90,
+      maxWidth: _inner - 96,
       maxLines: 4,
     );
     note.paint(canvas, Offset(_x(0, note.width), foot - note.height / 2));
@@ -179,13 +185,13 @@ class PrayerCalendarPrintPage {
     );
     final other = _text(
       labels.otherCalendarSpan(month.paging, days),
-      size: 13,
+      size: 14.5,
       weight: FontWeight.w500,
       color: _sky.accent,
       maxWidth: 400,
     );
     final below = 24 + title.height + 1;
-    final where = _text(place, size: 10.5, color: _sky.muted, maxWidth: 400);
+    final where = _text(place, size: 12, color: _sky.muted, maxWidth: 400);
     final words = [
       (title, Offset(_x(0, title.width), 24)),
       (other, Offset(_x(0, other.width), below)),
@@ -216,26 +222,8 @@ class PrayerCalendarPrintPage {
     }
   }
 
-  void _paintSignature(Canvas canvas, double center) {
-    final name = _text(
-      labels.l10n.appName,
-      size: 12,
-      weight: FontWeight.w600,
-      color: _accent,
-    );
-    const mark = 16.0;
-    final markWidth = TawaqMark.widthAt(mark);
-    final whole = markWidth + 6 + name.width;
-    final markAt = _x(_inner - whole, markWidth);
-    TawaqMark.paint(canvas, Offset(markAt, center - mark / 2), mark, _accent);
-    name.paint(
-      canvas,
-      Offset(_x(_inner - name.width, name.width), center - name.height / 2),
-    );
-  }
-
   void _paintTable(Canvas canvas, double top, double bottom) {
-    const header = 22.0;
+    const header = 24.0;
     final lead = _lead.fold<double>(0, (a, b) => a + b);
     final timeWidth = (_inner - lead) / kPrayerCalendarTimes.length;
 
@@ -257,7 +245,7 @@ class PrayerCalendarPrintPage {
       at(
         _text(
           labels.prayer(prayer),
-          size: 10,
+          size: 11,
           weight: FontWeight.w600,
           color: prayer == Prayer.sunrise ? _muted : _accent,
         ),
@@ -279,6 +267,8 @@ class PrayerCalendarPrintPage {
     final start = top + header + 4;
     final row = (bottom - start - weeks.length * _weekGap) / days.length;
     final clock = _clock;
+    // The sign before an estimated time takes room of its own.
+    final timeSize = days.any((day) => day.estimated.isNotEmpty) ? 11.0 : 12.0;
     final hijri = month.paging == PrayerCalendarPaging.hijri;
     var y = start;
     double? railFrom;
@@ -300,6 +290,7 @@ class PrayerCalendarPrintPage {
       from(
         _text(
           labels.weekday(day),
+          size: 10.5,
           weight: weight,
           color: day.isFriday ? _accent : _muted,
         ),
@@ -309,7 +300,7 @@ class PrayerCalendarPrintPage {
       at(
         _text(
           labels.number(hijri ? day.hijriDay : day.date.day),
-          size: 12.5,
+          size: 13.5,
           weight: FontWeight.w700,
         ),
         _lead[0],
@@ -318,7 +309,7 @@ class PrayerCalendarPrintPage {
       );
 
       final before = index == 0 ? null : days[index - 1];
-      const dateStart = 56.0 + 34.0 + 12;
+      final dateStart = _lead[0] + _lead[1] + 12;
       final room = _lead[2] - 24;
 
       bool marked(PrayerCalendarDay? other) =>
@@ -335,22 +326,31 @@ class PrayerCalendarPrintPage {
                   .where((occasion) => occasion.id != DatedOccasionId.ramadan)
                   .map(labels.occasion)
                   .join(' · '),
-              size: 8,
+              size: 8.5,
               weight: FontWeight.w600,
               color: _accent,
               maxWidth: room,
             )
           : null;
-      var date = _text(_otherDate(day, before, hijri: hijri), color: _muted);
+      var date = _text(
+        _otherDate(day, before, hijri: hijri),
+        size: 10.5,
+        color: _muted,
+      );
       if (index == 0 && date.width + (name?.width ?? 0) > room) {
         // The first row need not name the month: the header does.
         date = _text(
           labels.number(hijri ? day.date.day : day.hijriDay),
+          size: 10.5,
           color: _muted,
         );
       }
-      from(date, dateStart, center);
-      if (name != null) from(name, dateStart + date.width + 6, center);
+      // Some names begin with the date itself, such as the ninth of Muharram.
+      final named = name?.plainText.startsWith(date.plainText) ?? false;
+      if (!named) from(date, dateStart, center);
+      if (name != null) {
+        from(name, named ? dateStart : dateStart + date.width + 6, center);
+      }
       if (occasion) {
         if (!marked(before)) railFrom = y + 3;
         final next = index + 1 < days.length ? days[index + 1] : null;
@@ -371,7 +371,7 @@ class PrayerCalendarPrintPage {
         at(
           _text(
             labels.time(day, prayer, clock),
-            size: 10.5,
+            size: timeSize,
             weight: day.isFriday ? FontWeight.w600 : FontWeight.w500,
             color: prayer == Prayer.sunrise ? _muted : _ink,
           ),

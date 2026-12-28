@@ -232,14 +232,14 @@ void main() {
     final set = await ShareCardSet.compose(
       content: content([
         for (var i = 1; i <= 3; i++) _ayah(i),
-        for (var i = 1; i <= 4; i++) _ayah(i, surah: 3),
+        for (var i = 1; i <= 3; i++) _ayah(i, surah: 3),
       ]),
       colors: _paper,
       l10n: l10n,
     );
     expect(set.pages, hasLength(2));
     expect(set.sourceOf(0).first.text, 'Fixture English • Ayat 1–3');
-    expect(set.sourceOf(1).first.text, 'Next English • Ayat 1–4');
+    expect(set.sourceOf(1).first.text, 'Next English • Ayat 1–3');
   });
 
   testWidgets(

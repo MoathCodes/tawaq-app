@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,6 +10,7 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/share_card/share_card_content.dart';
 import 'package:tawaq/core/share_card/share_card_look.dart';
 import 'package:tawaq/core/share_card/tawaq_mark.dart';
+import 'package:tawaq/core/utils/share_card_export.dart';
 import 'package:tawaq/core/widgets/sky/sky_brush.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -29,6 +31,7 @@ class ShareSlice {
     required this.opensItem,
     required this.gap,
     required this.closes,
+    this.width = ShareCardSet._bodyWidth,
     this.isRepeat = false,
   });
 
@@ -68,6 +71,10 @@ class ShareSlice {
   /// Whether the repetition count stands under it.
   final bool closes;
 
+  /// Longest line it may have. A centred text is set narrower than the card
+  /// when that leaves no word alone on its last line.
+  final double width;
+
   /// Whether this is a source said again, on a page that has only a part of its
   /// item.
   final bool isRepeat;
@@ -75,11 +82,11 @@ class ShareSlice {
   /// The words on this card.
   String get text => block.text.substring(start, end);
 
-  ShareSlice _at(double y) => ShareSlice._(
+  ShareSlice _with({double? y, double? width}) => ShareSlice._(
     block: block,
     start: start,
     end: end,
-    y: y,
+    y: y ?? this.y,
     height: height,
     size: size,
     align: align,
@@ -88,6 +95,7 @@ class ShareSlice {
     opensItem: opensItem,
     gap: gap,
     closes: closes,
+    width: width ?? this.width,
     isRepeat: isRepeat,
   );
 
@@ -218,12 +226,16 @@ class ShareCardSet {
   double bodyTopOf(int index) {
     final page = pages[index];
     if (page.slices.isEmpty) return _frame.bodyTop;
-    // A single card is a poster. Pages that go on read from the top.
-    if (!content.isBooklet && pages.length > 1 && !page._isWhole) {
+    final spare = math.max(0.0, _frame.capacity - page.slices.last.bottom);
+    // A single card is a poster. Pages that go on read from the top, unless
+    // there is little on them.
+    if (!content.isBooklet &&
+        pages.length > 1 &&
+        !page._isWhole &&
+        spare < _frame.capacity * 0.4) {
       return _frame.bodyTop;
     }
-    final spare = math.max(0.0, _frame.capacity - page.slices.last.bottom);
-    return _frame.bodyTop + spare * (content.isBooklet ? 0.36 : 0.46);
+    return _frame.bodyTop + spare * (content.isBooklet ? 0.42 : 0.46);
   }
 
   /// Draws the card at [index].
@@ -268,10 +280,6 @@ class ShareCardSet {
     final along = last == first
         ? 0.81
         : 0.14 + 0.72 * (index - first) / (last - first);
-    final light = Offset(
-      size.width * (_rtl ? 1 - along : along),
-      horizon - (content.isBooklet ? 3 : 7),
-    );
     // The sky stays dark down to the lowest line of the set. Only below it does
     // the light of the horizon begin.
     var low = 0.0;
@@ -279,6 +287,13 @@ class ShareCardSet {
       if (page.slices.isEmpty) continue;
       low = math.max(low, bodyTopOf(i) + page.slices.last.bottom);
     }
+    final light = Offset(
+      content.isBooklet
+          ? size.width * (_rtl ? 1 - along : along)
+          : _besideMosque(size.width * (_rtl ? 1 - along : along)),
+      // Under a full card it sets behind the hills, to stay clear of the text.
+      horizon - (content.isBooklet ? 3 : 7 - (low - horizon + 70).clamp(0, 15)),
+    );
     sky
       ..backdrop(
         canvas,
@@ -315,7 +330,7 @@ class ShareCardSet {
       ],
     );
     title?.dispose();
-    _paintLight(canvas, sky, light, content.isBooklet ? 1 : 1.9);
+    _paintLight(canvas, sky, light, content.isBooklet ? 1 : 1.75);
     _land.dunes(
       canvas,
       Size(size.width, horizon + _frame.dunes),
@@ -332,6 +347,14 @@ class ShareCardSet {
       ),
       Paint()..color = colors.ground,
     );
+  }
+
+  /// [x], moved off the minarets when the light would stand behind them.
+  double _besideMosque(double x) {
+    const room = 66.0;
+    final mosque = size.width * SkyBrush.mosqueAt(_direction);
+    if ((x - mosque).abs() >= room) return x;
+    return x < mosque ? mosque - room : mosque + room;
   }
 
   void _paintLight(Canvas canvas, SkyBrush sky, Offset at, double scale) {
@@ -385,7 +408,8 @@ class ShareCardSet {
           canvas,
           _Layout.heading(
             slice.heading,
-            _direction,
+            // On the side its text begins at.
+            slice.block.direction,
             colors.accent,
             align: slice.align == TextAlign.center
                 ? TextAlign.center
@@ -411,8 +435,8 @@ class ShareCardSet {
           slice.align,
           color,
         ),
-        Offset(_margin, y),
-        _bodyWidth,
+        Offset((size.width - slice.width) / 2, y),
+        slice.width,
       );
       if (slice.closes) {
         _paintCount(canvas, slice.block.count, y + slice.height + 16);
@@ -449,7 +473,8 @@ class ShareCardSet {
 
   void _paintItemNumber(Canvas canvas, ShareBlock block, double y) {
     const radius = 12.5;
-    final x = _rtl ? size.width - _margin - radius : _margin + radius;
+    final rtl = block.direction == TextDirection.rtl;
+    final x = rtl ? size.width - _margin - radius : _margin + radius;
     final center = Offset(x, y + radius);
     canvas.drawCircle(
       center,
@@ -477,7 +502,7 @@ class ShareCardSet {
       ..paint(
         canvas,
         Offset(
-          _rtl ? x - edge - count.width : x + edge,
+          rtl ? x - edge - count.width : x + edge,
           center.dy - count.height / 2,
         ),
       )
@@ -507,97 +532,61 @@ class ShareCardSet {
   }
 
   void _paintFoot(Canvas canvas, int index) {
-    final center = (_frame.groundTop + size.height - 8) / 2;
     final number = index + (content.isBooklet ? 0 : 1);
     final total = pages.length - (content.isBooklet ? 1 : 0);
+    _paintSignature(
+      canvas,
+      total > 1 ? l10n.sharePosition(number, total) : null,
+    );
     if (content.isBooklet) {
-      _paintSignature(canvas, center, null);
-      final page = _label(
-        localizedDigits(l10n, '$number'),
-        12.5,
-        colors.groundMuted,
-      )..layout();
-      page
-        ..paint(
-          canvas,
-          Offset((size.width - page.width) / 2, center - page.height / 2),
-        )
-        ..dispose();
-      final title = _label(content.name, 12.5, colors.groundMuted)
-        ..maxLines = 1
-        ..layout(maxWidth: 190);
+      final title =
+          _label(content.name, 15, colors.groundMuted, align: TextAlign.start)
+            ..maxLines = 1
+            ..layout(maxWidth: _Foot.width);
       title
         ..paint(
           canvas,
           Offset(
             _rtl ? size.width - _margin - title.width : _margin,
-            center - title.height / 2,
+            _Foot.markY - title.height / 2,
           ),
         )
         ..dispose();
       return;
     }
-    _paintSignature(
-      canvas,
-      center,
-      total > 1 ? l10n.sharePosition(number, total) : null,
-    );
-    final source = _frame.source(colors, pages[index].of ?? content);
-    if (source == null) return;
-    source
-      ..paint(
+    _frame.foot(pages[index].of ?? content).paint(canvas, colors);
+  }
+
+  /// The app's mark, always in the same corner, with the number of the card
+  /// above it.
+  void _paintSignature(Canvas canvas, String? position) {
+    final place = position == null
+        ? null
+        : (_label(position, 14, colors.groundMuted)..layout());
+    final edge = _rtl ? _margin : size.width - _margin;
+    var center = 0.0;
+    var above = 0.0;
+    if (content.appName) {
+      center = TawaqMark.sign(
+        canvas,
+        Offset(edge, _Foot.markY),
+        name: l10n.appName,
+        color: colors.groundAccent,
+        direction: _direction,
+      ).center.dx;
+      above = 24;
+    } else if (place != null) {
+      center = edge + place.width / 2 * (_rtl ? 1 : -1);
+    }
+    place
+      ?..paint(
         canvas,
         Offset(
-          _rtl ? size.width - _margin - source.width : _margin,
-          center - source.height / 2,
+          center - place.width / 2,
+          _Foot.markY - above - place.height / 2,
         ),
       )
       ..dispose();
-  }
-
-  void _paintSignature(Canvas canvas, double center, String? position) {
-    final place = position == null
-        ? null
-        : (_label(position, 13, colors.groundMuted)..layout());
-    if (content.appName) {
-      final name = _label(
-        l10n.appName,
-        content.isBooklet ? 12.5 : 15,
-        colors.groundAccent,
-        weight: FontWeight.w600,
-      )..layout();
-      final mark = content.isBooklet ? 15.0 : 20.0;
-      final markWidth = TawaqMark.widthAt(mark);
-      const gap = 7.0;
-      final width = markWidth + gap + name.width;
-      final left = _rtl ? _margin : size.width - _margin - width;
-      final y = place == null ? center : center - 11;
-      TawaqMark.paint(
-        canvas,
-        Offset(_rtl ? left + name.width + gap : left, y - mark / 2),
-        mark,
-        colors.groundAccent,
-      );
-      name
-        ..paint(
-          canvas,
-          Offset(_rtl ? left : left + markWidth + gap, y - name.height / 2),
-        )
-        ..dispose();
-      place?.paint(
-        canvas,
-        Offset(left + (width - place.width) / 2, center + 3),
-      );
-    } else {
-      place?.paint(
-        canvas,
-        Offset(
-          _rtl ? _margin : size.width - _margin - place.width,
-          center - place.height / 2,
-        ),
-      );
-    }
-    place?.dispose();
   }
 
   void _paintCover(Canvas canvas) {
@@ -666,27 +655,26 @@ class ShareCardSet {
         _bodyWidth,
       );
     }
-    _paintSignature(canvas, 638, null);
+    _paintSignature(canvas, null);
   }
 
-  /// Encodes the card at [index].
-  Future<Uint8List> png(int index, {double scale = scale}) async {
+  /// The pixels of the card at [index].
+  Future<ui.Image> image(int index) async {
     final recorder = ui.PictureRecorder();
     paint(Canvas(recorder)..scale(scale), index);
     final picture = recorder.endRecording();
-    final image = await picture.toImage(
-      (size.width * scale).round(),
-      (size.height * scale).round(),
-    );
     try {
-      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      if (bytes == null) throw StateError('PNG encoding failed');
-      return bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes);
+      return await picture.toImage(
+        (size.width * scale).round(),
+        (size.height * scale).round(),
+      );
     } finally {
-      image.dispose();
       picture.dispose();
     }
   }
+
+  /// Encodes the card at [index].
+  Future<Uint8List> png(int index) async => pngOf(await image(index));
 }
 
 /// Where the parts of a card stand. The same on every card of a set.
@@ -696,30 +684,26 @@ class _Frame {
     required this.l10n,
     required this.titleTop,
     required this.titleSize,
-    required this.sourceScale,
     required this.bodyTop,
     required this.horizon,
     required this.dunes,
-    required this.groundTop,
   });
 
   final ShareCardContent content;
   final AppLocalizations l10n;
   final double titleTop;
   final double titleSize;
-  final double sourceScale;
   final double bodyTop;
   final double horizon;
   final double dunes;
-  final double groundTop;
 
-  /// Ends above the moon, which stands highest of the lights.
-  double get capacity => horizon - 48 - bodyTop;
+  /// Ends above the moon, which stands highest of the lights. The light over a
+  /// booklet page is a small one.
+  double get capacity => horizon - (content.isBooklet ? 38 : 54) - bodyTop;
 
   TextPainter? title(Color color) => _title(content, titleSize, color);
 
-  TextPainter? source(ShareCardColors colors, ShareCardContent of) =>
-      _source(of, l10n, sourceScale, colors);
+  _Foot foot(ShareCardContent of) => _Foot(of, l10n);
 
   static TextPainter? _title(
     ShareCardContent content,
@@ -747,83 +731,228 @@ class _Frame {
           : TextDirection.ltr,
     )..layout(maxWidth: ShareCardSet._bodyWidth);
   }
+}
 
-  static TextPainter? _source(
-    ShareCardContent content,
-    AppLocalizations l10n,
-    double scale,
-    ShareCardColors? colors,
-  ) {
-    if (content.source.isEmpty || content.isBooklet) return null;
-    const none = Color(0xFF000000);
+/// The source, on the land of a card: the ruling in a box of its own, then the
+/// other lines. The corner across from them belongs to the app's mark.
+class _Foot {
+  const new(this.content, this.l10n);
+
+  final ShareCardContent content;
+  final AppLocalizations l10n;
+
+  /// Middle of the app's mark and of the last line of the source.
+  static const markY = 675 - TawaqMark.signatureFoot;
+
+  /// Room for the lines beside the mark.
+  static const width = ShareCardSet._bodyWidth - 96;
+
+  static const _gap = 12.0;
+  static const _none = Color(0xFF000000);
+
+  bool get _rtl => Bidi.isRtlLanguage(l10n.localeName);
+
+  TextDirection get _direction => _rtl ? TextDirection.rtl : TextDirection.ltr;
+
+  static bool _isRuling(ShareSourceLine line) => switch (line.tone) {
+    .positive || .negative || .unmarked => true,
+    .strong || .plain => false,
+  };
+
+  List<_RulingBox> _rulings() => [
+    for (final line in content.source.where(_isRuling))
+      _RulingBox(line, _direction),
+  ];
+
+  /// Height of the land it needs.
+  double get height {
+    final rulings = _rulings();
+    final lines = _lines(null);
+    var height = 0.0;
+    for (final ruling in rulings) {
+      height += ruling.height + _gap;
+      ruling.dispose();
+    }
+    height += lines.height;
+    final last = lines.computeLineMetrics().lastOrNull?.height ?? 0;
+    lines.dispose();
+    final below = ShareCardSet.size.height - markY;
+    return math.max(80, 16 + height - last / 2 + below);
+  }
+
+  void paint(Canvas canvas, ShareCardColors colors) {
+    final lines = _lines(colors);
+    final last = lines.computeLineMetrics().lastOrNull?.height ?? 0;
+    var y = markY + last / 2 - lines.height;
+    lines
+      ..paint(
+        canvas,
+        Offset(
+          _rtl
+              ? ShareCardSet.size.width - ShareCardSet._margin - lines.width
+              : ShareCardSet._margin,
+          y,
+        ),
+      )
+      ..dispose();
+    for (final ruling in _rulings().reversed) {
+      y -= _gap + ruling.height;
+      ruling
+        ..paint(canvas, y, colors)
+        ..dispose();
+    }
+  }
+
+  /// Everything but the rulings. Two short details share a line.
+  TextPainter _lines(ShareCardColors? colors) {
+    final lines = [...content.source.where((line) => !_isRuling(line))];
+    final words = lines.fold(0, (sum, line) => sum + line.text.length);
+    // A very long reference is set a little smaller.
+    final scale = words > 230 ? 0.86 : 1.0;
     TextStyle style(double size, FontWeight weight, Color? color) => TextStyle(
       fontFamily: FontFamily.iBMPlexSansArabic,
       fontSize: size * scale,
       fontWeight: weight,
-      height: 1.62,
-      color: color ?? none,
+      height: 1.5,
+      color: color ?? _none,
     );
-    TextSpan icon(IconData data, Color? color) => TextSpan(
-      text: '${String.fromCharCode(data.codePoint)}\u00A0',
-      style: TextStyle(
-        fontFamily: data.fontFamily,
-        package: data.fontPackage,
-        fontSize: 17.5 * scale,
-        color: color ?? none,
+    TextPainter painter(Iterable<InlineSpan> spans) => TextPainter(
+      text: TextSpan(children: [...spans]),
+      textDirection: _direction,
+    )..layout(maxWidth: width);
+    List<TextSpan> spans(ShareSourceLine line) => [
+      if (line.label case final label?)
+        TextSpan(
+          text: '$label ',
+          style: style(16, FontWeight.w400, colors?.groundMuted),
+        ),
+      TextSpan(
+        // Isolated, so an Arabic name stays in order in an English line.
+        text: '\u2068${_Layout.tied(line.text)}\u2069',
+        style: line.tone == ShareSourceTone.strong
+            ? style(19, FontWeight.w600, colors?.groundInk)
+            : style(16, FontWeight.w500, colors?.groundInk),
       ),
-    );
-    final rtl = Bidi.isRtlLanguage(l10n.localeName);
-    return TextPainter(
-      text: TextSpan(
-        children: [
-          for (final (index, line) in content.source.indexed) ...[
-            if (index > 0) const TextSpan(text: '\n'),
-            if (line.tone == ShareSourceTone.positive)
-              icon(FLucideIcons.circleCheck, colors?.positive)
-            else if (line.tone == ShareSourceTone.negative)
-              icon(FLucideIcons.triangleAlert, colors?.negative),
-            if (line.label case final label?)
-              TextSpan(
-                text: '$label ',
-                style: style(13.5, FontWeight.w400, colors?.groundMuted),
-              ),
-            TextSpan(
-              // Isolated, so an Arabic name stays in order in an English line.
-              text: '\u2068${line.text}\u2069',
-              style: switch (line.tone) {
-                ShareSourceTone.strong => style(
-                  16,
-                  FontWeight.w600,
-                  colors?.groundInk,
-                ),
-                ShareSourceTone.plain => style(
-                  13.5,
-                  FontWeight.w500,
-                  colors?.groundInk,
-                ),
-                ShareSourceTone.unmarked => style(
-                  18,
-                  FontWeight.w700,
-                  colors?.groundInk,
-                ),
-                ShareSourceTone.positive => style(
-                  18,
-                  FontWeight.w700,
-                  colors?.positive,
-                ),
-                ShareSourceTone.negative => style(
-                  18,
-                  FontWeight.w700,
-                  colors?.negative,
-                ),
-              },
-            ),
-          ],
-        ],
-      ),
-      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-    )..layout(maxWidth: ShareCardSet._bodyWidth - 112);
+    ];
+    final result = <TextSpan>[];
+    var row = <TextSpan>[];
+    ShareSourceLine? before;
+    for (final line in lines) {
+      final joined = [
+        ...row,
+        TextSpan(
+          text: '  •  ',
+          style: style(16, FontWeight.w400, colors?.groundMuted),
+        ),
+        ...spans(line),
+      ];
+      if (before?.label != null && line.label != null) {
+        final tried = painter(joined);
+        final fits = tried.computeLineMetrics().length == 1;
+        tried.dispose();
+        if (fits) {
+          row = joined;
+          before = line;
+          continue;
+        }
+      }
+      if (before != null) result.addAll([...row, const TextSpan(text: '\n')]);
+      row = spans(line);
+      before = line;
+    }
+    return painter([...result, ...row]);
   }
+}
+
+/// A ruling in the words of its source, as large as it can be and never on a
+/// line with anything else: someone who sees the card small in a chat must not
+/// miss that a hadith is weak.
+class _RulingBox {
+  new(this.line, this.direction) {
+    for (final (size, most) in const [(27.0, 1), (22.0, 2), (18.5, 3)]) {
+      _layout(size);
+      if (_text.computeLineMetrics().length <= most) return;
+    }
+    _layout(16);
+  }
+
+  final ShareSourceLine line;
+  final TextDirection direction;
+
+  TextPainter? _laid;
+  TextPainter get _text => _laid!;
+  late double _size;
+
+  static const _side = 16.0;
+  static const _top = 7.0;
+
+  bool get _hasIcon => line.tone != ShareSourceTone.unmarked;
+  double get _iconSize => _size * 0.92;
+  double get _indent => _hasIcon ? _iconSize + _size * 0.42 : 0;
+  double get height => _text.height + _top * 2;
+
+  void _layout(double size, [Color color = _Foot._none]) {
+    _size = size;
+    _laid?.dispose();
+    _laid = TextPainter(
+      text: TextSpan(
+        text: _Layout.tied(line.text),
+        style: TextStyle(
+          fontFamily: FontFamily.iBMPlexSansArabic,
+          fontSize: size,
+          fontWeight: FontWeight.w700,
+          height: 1.45,
+          color: color,
+        ),
+      ),
+      textDirection: Bidi.detectRtlDirectionality(line.text)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
+    )..layout(maxWidth: ShareCardSet._bodyWidth - _side * 2 - _indent);
+  }
+
+  void paint(Canvas canvas, double y, ShareCardColors colors) {
+    final (:fill, :ink) = colors.ruling(line.tone);
+    _layout(_size, ink);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(ShareCardSet._margin, y, ShareCardSet._bodyWidth, height),
+        const Radius.circular(12),
+      ),
+      Paint()..color = fill,
+    );
+    final rtl = direction == TextDirection.rtl;
+    double at(double start, double width) => rtl
+        ? ShareCardSet.size.width - ShareCardSet._margin - _side - start - width
+        : ShareCardSet._margin + _side + start;
+    _text.paint(canvas, Offset(at(_indent, _text.width), y + _top));
+    if (!_hasIcon) return;
+    final data = line.tone == ShareSourceTone.positive
+        ? FLucideIcons.circleCheck
+        : FLucideIcons.triangleAlert;
+    final icon = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(data.codePoint),
+        style: TextStyle(
+          fontFamily: data.fontFamily,
+          package: data.fontPackage,
+          fontSize: _iconSize,
+          height: 1,
+          color: ink,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final first = _text.computeLineMetrics().first.height;
+    icon
+      ..paint(
+        canvas,
+        Offset(at(0, icon.width), y + _top + (first - icon.height) / 2),
+      )
+      ..dispose();
+  }
+
+  void dispose() => _text.dispose();
 }
 
 class _Layout {
@@ -839,21 +968,29 @@ class _Layout {
   final double textScale;
   final bool Function()? cancelled;
 
-  /// Smallest size of the shared text on a card, and its size in a set.
+  /// Smallest size of the shared text on a card, and its usual size in a set.
   static const _smallest = 23.0;
-  static const _inSet = 25.0;
+  static const _inSet = 26.0;
 
   /// For a text that would fill more than eight cards.
-  static const _dense = 21.0;
+  static const _dense = 22.0;
+
+  /// For one part, such as an ayah with its meaning, that would be split
+  /// otherwise.
+  static const _whole = 20.0;
   static const _largest = 60.0;
   static const _inBooklet = 23.0;
 
   /// Longest stretch measured at once. More than any card can hold.
-  static const _window = 2600;
+  static int _window(double size) =>
+      (2600 * math.pow(_smallest / math.max(_smallest, size), 2)).round();
 
   static final _sentence = RegExp(r'[.؛؟!:»]\s|،\s|\n');
 
   late final _Frame frame = _frame();
+
+  /// Heights that were measured before, by text and size.
+  final _heights = <(ShareBlock, double), double>{};
 
   /// How many lines the foot of a card with several parts may have: the source
   /// of one part, and of two more that name something else.
@@ -872,11 +1009,9 @@ class _Layout {
         l10n: l10n,
         titleTop: 0,
         titleSize: 0,
-        sourceScale: 1,
-        bodyTop: 36,
-        horizon: 611,
+        bodyTop: 32,
+        horizon: 575,
         dunes: 24,
-        groundTop: 635,
       );
     }
     const top = 34.0;
@@ -892,50 +1027,87 @@ class _Layout {
       titleSize -= 2;
     }
     final titleHeight = heightAt(titleSize);
-    double sourceAt(double scale) {
-      var height = 0.0;
-      for (final of in [
-        if (content.parts == 1 || content.source.length <= _footLines)
-          content
-        else
-          ShareCardContent(
-            name: content.name,
-            blocks: const [],
-            source: content.source.sublist(0, _footLines),
-          ),
-        // The last cards of a set can have the longest numbers.
-        if (content.parts > 1)
-          content.part!(content.parts - 2, content.parts - 1),
-      ]) {
-        final painter = _Frame._source(of, l10n, scale, null);
-        height = math.max(height, painter?.height ?? 0);
-        painter?.dispose();
-      }
-      return height;
+    var ground = 0.0;
+    for (final of in [
+      if (content.parts == 1 || content.source.length <= _footLines)
+        content
+      else
+        ShareCardContent(
+          name: content.name,
+          blocks: const [],
+          source: content.source.sublist(0, _footLines),
+        ),
+      // The last cards of a set can have the longest numbers.
+      if (content.parts > 1)
+        content.part!(content.parts - 2, content.parts - 1),
+    ]) {
+      ground = math.max(ground, _Foot(of, l10n).height);
     }
-
-    final sourceScale = sourceAt(1) > 130 ? 0.86 : 1.0;
-    final ground = math.max(68.0, sourceAt(sourceScale) + 34);
-    const dunes = 52.0;
+    const dunes = 46.0;
     return _Frame(
       content: content,
       l10n: l10n,
       titleTop: top,
       titleSize: titleSize,
-      sourceScale: sourceScale,
-      bodyTop: titleHeight == 0 ? 52 : top + titleHeight + 20,
+      bodyTop: titleHeight == 0 ? 42 : top + titleHeight + 20,
       horizon: ShareCardSet.size.height - ground - dunes,
       dunes: dunes,
-      groundTop: ShareCardSet.size.height - ground,
     );
   }
 
-  Future<List<SharePage>> pages() async {
+  Future<List<SharePage>> pages() async => [
+    for (final page in await _pages()) _balanced(page),
+  ];
+
+  /// [page] with its centred texts in lines of about one length, so that no
+  /// word is left alone at the end.
+  SharePage _balanced(SharePage page) => SharePage._([
+    for (final slice in page.slices)
+      slice.align == TextAlign.center
+          ? slice._with(width: _evenWidth(slice))
+          : slice,
+  ], of: page.of);
+
+  double _evenWidth(ShareSlice slice) {
+    const whole = ShareCardSet._bodyWidth;
+    final painter = text(
+      slice.block,
+      slice.start,
+      slice.end,
+      slice.size,
+      slice.align,
+      const Color(0xFF000000),
+    )..layout(maxWidth: whole);
+    final height = painter.height;
+    // The mushaf's glyphs have no spaces, so to the engine a line is one word.
+    final least = slice.block.plain == null
+        ? math.min(painter.minIntrinsicWidth.ceilToDouble(), whole)
+        : whole / 4;
+    // As narrow as it can be in as many lines.
+    var low = least;
+    var high = whole;
+    while (high - low > 2) {
+      final middle = (low + high) / 2;
+      painter.layout(maxWidth: middle);
+      if (painter.height > height + 0.5) {
+        low = middle;
+      } else {
+        high = middle;
+      }
+    }
+    painter.dispose();
+    // The marker of an ayah never opens a line.
+    for (var width = high; width < whole; width += 8) {
+      if (!_hasLooseMarker(slice._with(width: width))) return width;
+    }
+    return whole;
+  }
+
+  Future<List<SharePage>> _pages() async {
     if (content.blocks.isEmpty) return const [];
     if (content.isBooklet) {
-      final size = _inBooklet * textScale;
-      final pages = await _flow(size, frame.capacity);
-      return [for (final page in pages) _filled(page, size)];
+      final pages = await _flow(_inBooklet * textScale, frame.capacity);
+      return [for (final page in pages) _filled(page)];
     }
     // The largest size that still fits one card.
     var low = _smallest;
@@ -975,6 +1147,13 @@ class _Layout {
         size = _dense;
         result = await _flow(size, frame.capacity);
       }
+    }
+    // A little smaller, when that saves a card.
+    for (var smaller = size - 1; smaller >= _smallest; smaller--) {
+      final tried = await _flow(smaller, frame.capacity);
+      if (tried.length >= result.length) continue;
+      result = tried;
+      size = smaller;
     }
     // Fill the cards that are needed anyway.
     if (result.length < 9) {
@@ -1068,7 +1247,7 @@ class _Layout {
     for (final (index, unit) in units.indexed) {
       _check();
       if (index % 40 == 39) await Future<void>.delayed(Duration.zero);
-      tooLong.add(_onOneCard(_dense, unit) == null);
+      tooLong.add(_onOneCard(_whole, unit) == null);
     }
 
     double room(double size) => frame.capacity * (size > 30 ? 0.88 : 1);
@@ -1206,9 +1385,8 @@ class _Layout {
     // text must stay larger than what explains it.
     if (units.last.blocks.every((b) => b.role != ShareTextRole.prose)) {
       if (cards > 6) cards = plan(size = _smallest, usual).cards;
-      if (cards > 8) cards = plan(size = _dense, usual).cards;
       // A little smaller, when every card can then begin with a title.
-      for (final smaller in const [_inSet, 24.0, _smallest, 22.0, _dense]) {
+      for (final smaller in const [_inSet, 25.0, 24.0, _smallest]) {
         if (smaller > size || plan(size, usual).midway == 0) continue;
         final tried = plan(smaller, usual);
         if (tried.midway == 0 && tried.cards <= cards) size = smaller;
@@ -1222,13 +1400,13 @@ class _Layout {
       if (await laid(tried.starts, larger) case final pages?) return pages;
     }
     for (final fill in const [usual, 0.88, 0.8]) {
-      final tried = await laid(plan(size, fill).starts, size, least: _dense);
+      final tried = await laid(plan(size, fill).starts, size, least: _whole);
       if (tried != null) return tried;
     }
     return (await laid(
       plan(size, 0.7).starts,
       size,
-      least: _dense,
+      least: _whole,
       anyway: true,
     ))!;
   }
@@ -1237,14 +1415,22 @@ class _Layout {
   ///
   /// Only when its texts all begin and end there. A text that runs on keeps
   /// one size.
-  SharePage _filled(SharePage page, double size) {
+  SharePage _filled(SharePage page) {
     if (page.slices.any(
       (slice) => slice.start > 0 || slice.end < slice.block.text.length,
     )) {
       return page;
     }
+    final size = page.slices
+        .where((slice) => slice.block.role == ShareTextRole.hero)
+        .firstOrNull
+        ?.size;
+    if (size == null) return page;
     var best = page;
-    for (var tried = size + 1; tried <= size * 1.45; tried++) {
+    final usual = _inBooklet * textScale * 1.45;
+    // One short dhikr on a page of its own is a poster, too.
+    final most = math.max(usual, 46);
+    for (var tried = size + 1; tried <= most; tried++) {
       final slices = <ShareSlice>[];
       var y = 0.0;
       for (final old in page.slices) {
@@ -1259,7 +1445,7 @@ class _Layout {
             y: y,
             height: height,
             size: own,
-            align: old.align,
+            align: _alignOf(block, own, short: false),
             heading: old.heading,
             headingHeight: old.headingHeight,
             opensItem: old.opensItem,
@@ -1270,7 +1456,7 @@ class _Layout {
         );
         y = slices.last.bottom;
       }
-      if (y > frame.capacity) break;
+      if (y > frame.capacity * (tried > usual ? 0.6 : 1)) break;
       best = SharePage._(slices);
     }
     return best;
@@ -1279,8 +1465,17 @@ class _Layout {
   double _sizeOf(ShareBlock block, double hero) => switch (block.role) {
     ShareTextRole.hero => hero,
     ShareTextRole.title => 28,
-    ShareTextRole.prose => 17 * textScale,
-    ShareTextRole.source => 13 * textScale,
+    // In a booklet it gets smaller together with a text that is set smaller to
+    // stay on its page.
+    ShareTextRole.prose =>
+      content.isBooklet
+          ? math.min(18 * textScale, math.max(17, hero * 0.76))
+          : 18,
+    // A reference is looked up, not read: it grows half as much as the text.
+    ShareTextRole.source => math.min(
+      15 + 7.5 * math.max(-0.1, textScale - 1),
+      content.isBooklet ? math.max(14, hero * 0.72) : 15,
+    ),
   };
 
   double _gapBefore(ShareBlock block, {required bool opensItem}) => opensItem
@@ -1289,14 +1484,16 @@ class _Layout {
           ShareTextRole.hero => 10,
           ShareTextRole.title => 26,
           ShareTextRole.prose => 18,
-          ShareTextRole.source => 10,
+          ShareTextRole.source => 12,
         };
 
-  TextAlign _alignOf(ShareBlock block, {required bool short}) =>
+  TextAlign _alignOf(ShareBlock block, double size, {required bool short}) =>
       block.centered ?? short
       ? TextAlign.center
       : block.direction == TextDirection.rtl &&
-            block.role != ShareTextRole.source
+            block.role != ShareTextRole.source &&
+            // Few large words on a line would be torn apart.
+            size <= 28
       ? TextAlign.justify
       : TextAlign.start;
 
@@ -1329,8 +1526,8 @@ class _Layout {
     var y = 0.0;
     for (final block in (of ?? content).blocks) {
       final length = block.text.length;
-      if (length > _window) return null;
       final size = _sizeOf(block, hero);
+      if (length > _window(size)) return null;
       final painter = text(
         block,
         0,
@@ -1353,7 +1550,7 @@ class _Layout {
         y: y,
         height: height,
         size: size,
-        align: _alignOf(block, short: lines <= 7),
+        align: _alignOf(block, size, short: lines <= 7),
         heading: heading,
         headingHeight: _headingHeight(heading, opensItem: false),
         opensItem: false,
@@ -1378,7 +1575,7 @@ class _Layout {
       slice.size,
       slice.align,
       const Color(0xFF000000),
-    )..layout(maxWidth: ShareCardSet._bodyWidth);
+    )..layout(maxWidth: slice.width);
     var loose = false;
     for (var at = 0; at < slice.end - slice.start;) {
       final line = painter.getLineBoundary(TextPosition(offset: at));
@@ -1414,6 +1611,7 @@ class _Layout {
     double hero,
     double capacity, [
     ShareCardContent? of,
+    bool sized = false,
   ]) async {
     final pages = <SharePage>[];
     var slices = <ShareSlice>[];
@@ -1424,17 +1622,12 @@ class _Layout {
 
     // Every page of a booklet says where each of its texts is from, also when
     // the rest of the item is on another page.
-    final sources = <int, ({ShareSlice slice, double room})>{
-      if (content.isBooklet)
-        for (final block in blocks)
-          if (block.role == ShareTextRole.source)
-            block.item: ?_repeated(block, capacity),
-    };
+    final sources = <int, ({ShareSlice slice, double room})>{};
     final sourced = <int>{};
     void closeItem() {
       final source = sources[lastItem];
       if (source == null || !sourced.add(lastItem)) return;
-      slices.add(source.slice._at(y));
+      slices.add(source.slice._with(y: y));
       y = slices.last.bottom;
     }
 
@@ -1452,7 +1645,7 @@ class _Layout {
       _check();
       if (block.item != lastItem) closeItem();
       // Keep an item with its virtue and its source while a page can hold it.
-      if (block.item > 0 && !seen.contains(block.item)) {
+      if (!sized && block.item > 0 && !seen.contains(block.item)) {
         double group(double size) {
           var height = 0.0;
           for (final other in blocks.skip(index)) {
@@ -1473,17 +1666,31 @@ class _Layout {
         final page = capacity + _gapBefore(block, opensItem: true);
         own = hero;
         var height = group(own);
-        // An item just too long for a page is set a little smaller.
-        for (var tried = hero - 1; height > page; tried--) {
-          if (tried < hero * 0.78) {
-            own = hero;
-            break;
-          }
-          own = tried;
+        // An item too long for a page is set smaller, so that nobody has to
+        // turn the page in the middle of it.
+        final least = 18 * math.pow(textScale, 0.3).toDouble();
+        if (height > page) {
+          final whole = await _largestSize(
+            hero - 1,
+            least,
+            (size) => group(size) <= page,
+          );
+          // One that is longer still is as large as its pages have room for.
+          own = whole ?? await _sizeOver(blocks, block.item, hero, least);
           height = group(own);
+          if (whole == null && y > capacity * 0.4) turn();
         }
         if (slices.isNotEmpty && height > capacity - y && height <= page) {
           turn();
+        }
+      }
+      if (content.isBooklet && !seen.contains(block.item)) {
+        final source = blocks
+            .where((b) => b.item == block.item && b.role == .source)
+            .firstOrNull;
+        if (source != null) {
+          final kept = _repeated(source, capacity, own);
+          if (kept != null) sources[block.item] = kept;
         }
       }
       final size = _sizeOf(block, own);
@@ -1512,7 +1719,7 @@ class _Layout {
             ? 0.0
             : sources[block.item]?.room ?? 0.0;
         final available = capacity - y - gap - headingHeight - reserved;
-        final align = _alignOf(block, short: false);
+        final align = _alignOf(block, size, short: false);
         // The source is as large as the room that was kept for it, and whole.
         final source = isSource ? sources[block.item]?.slice : null;
         final cut = source == null
@@ -1561,14 +1768,62 @@ class _Layout {
     return pages;
   }
 
+  /// The largest size at which the item numbered [item] still takes only two
+  /// pages. When it needs more than that even at [least], it keeps to [most],
+  /// or a little less when that saves a page.
+  Future<double> _sizeOver(
+    List<ShareBlock> blocks,
+    int item,
+    double most,
+    double least,
+  ) async {
+    final own = ShareCardContent(
+      name: content.name,
+      blocks: [...blocks.where((block) => block.item == item)],
+    );
+    Future<int> pagesAt(double size) async =>
+        (await _flow(size, frame.capacity, own, true)).length;
+    final long = await pagesAt(least) > 2;
+    final pages = long ? await pagesAt(most) - 1 : 2;
+    return await _largestSize(
+          most,
+          long ? math.max(least, most * 0.88) : least,
+          (size) async => await pagesAt(size) <= pages,
+        ) ??
+        (long ? most : least);
+  }
+
+  /// The largest of [most], one less, and so on down to [least] that [fits].
+  /// Null when none does.
+  static Future<double?> _largestSize(
+    double most,
+    double least,
+    FutureOr<bool> Function(double size) fits,
+  ) async {
+    double? best;
+    var low = 0;
+    var high = (most - least).floor();
+    while (low <= high) {
+      final middle = (low + high) ~/ 2;
+      if (await fits(most - middle)) {
+        best = most - middle;
+        high = middle - 1;
+      } else {
+        low = middle + 1;
+      }
+    }
+    return best;
+  }
+
   /// [block] as it is said again on a page, and the room it takes there. A very
   /// long one is set smaller. Null when it would leave too little for the text.
   ({ShareSlice slice, double room})? _repeated(
     ShareBlock block,
     double capacity,
+    double hero,
   ) {
     const smallest = 10;
-    for (var size = _sizeOf(block, 0); size >= smallest; size--) {
+    for (var size = _sizeOf(block, hero); size >= smallest; size--) {
       final height = _measure(block, size);
       final most = size - 1 < smallest ? 0.7 : 0.45;
       if (height > capacity * most) continue;
@@ -1581,7 +1836,7 @@ class _Layout {
           y: 0,
           height: height,
           size: size,
-          align: _alignOf(block, short: false),
+          align: _alignOf(block, size.toDouble(), short: false),
           heading: '',
           headingHeight: 0,
           opensItem: false,
@@ -1595,11 +1850,14 @@ class _Layout {
     return null;
   }
 
-  double _measure(ShareBlock block, double size) {
+  double _measure(ShareBlock block, double size) =>
+      _heights[(block, size)] ??= _heightOf(block, size);
+
+  double _heightOf(ShareBlock block, double size) {
     final painter = text(
       block,
       0,
-      math.min(block.text.length, _window),
+      math.min(block.text.length, _window(size)),
       size,
       TextAlign.start,
       const Color(0xFF000000),
@@ -1619,7 +1877,7 @@ class _Layout {
     double tail,
   ) {
     final whole = block.text;
-    final to = math.min(whole.length, from + _window);
+    final to = math.min(whole.length, from + _window(size));
     TextPainter measured(int end) =>
         text(block, from, end, size, align, const Color(0xFF000000))
           ..layout(maxWidth: ShareCardSet._bodyWidth);
@@ -1653,8 +1911,15 @@ class _Layout {
       if (end < to && whole[end] == '\n') end++;
     }
     painter.dispose();
-    end = _betterEnd(block, from, beforeLast, end);
-    painter = measured(end);
+    end =
+        _passageEnd(block, from, end, size) ??
+        _betterEnd(block, from, beforeLast, end);
+    // The empty lines between two passages stay behind where a card ends.
+    var shown = end;
+    while (shown > from + 1 && whole[shown - 1] == '\n') {
+      shown--;
+    }
+    painter = measured(shown);
     final result = (
       end: end,
       lines: painter.computeLineMetrics().length,
@@ -1662,6 +1927,28 @@ class _Layout {
     );
     painter.dispose();
     return result;
+  }
+
+  /// The end of the last whole passage before [end], such as a short surah
+  /// inside a dhikr, when the one that [end] would cut fits on a card.
+  int? _passageEnd(ShareBlock block, int from, int end, double size) {
+    final whole = block.text;
+    if (block.stops.isEmpty || end >= whole.length) return null;
+    final cut = whole.lastIndexOf('\n', end - 1) + 1;
+    // Without this a card could hold little more than an opening line.
+    if (cut <= from + (end - from) * 0.3) return null;
+    final next = whole.indexOf('\n', end);
+    final painter = text(
+      block,
+      cut,
+      next < 0 ? whole.length : next,
+      size,
+      TextAlign.start,
+      const Color(0xFF000000),
+    )..layout(maxWidth: ShareCardSet._bodyWidth);
+    final fits = painter.height <= frame.capacity * 0.8;
+    painter.dispose();
+    return fits ? cut : null;
   }
 
   int _betterEnd(ShareBlock block, int from, int beforeLast, int end) {
@@ -1676,6 +1963,26 @@ class _Layout {
     return stop == null ? end : least + stop.end;
   }
 
+  static final _paragraphEnd = RegExp(
+    r'^.*\S[^\S\n]+\S.*[^\S\n]+\S.*\S$',
+    multiLine: true,
+  );
+  static final _lastSpaces = RegExp(
+    r' (?=[^\p{L}\p{N}\n]*[^ \n]*[^\p{L}\p{N}\n]*$)',
+    unicode: true,
+  );
+  static final _tied = Expando<String>();
+
+  /// [text] with the last two words of each paragraph kept on one line. Only
+  /// for drawing: the letters and their places stay the same.
+  static String tied(String text) => text.replaceAllMapped(
+    _paragraphEnd,
+    (paragraph) => paragraph[0]!.replaceAll(_lastSpaces, '\u00A0'),
+  );
+
+  static String _tiedTextOf(ShareBlock block) =>
+      _tied[block] ??= block.plain == null ? tied(block.text) : block.text;
+
   static TextPainter heading(
     String text,
     TextDirection direction,
@@ -1686,7 +1993,7 @@ class _Layout {
       text: text,
       style: TextStyle(
         fontFamily: FontFamily.iBMPlexSansArabic,
-        fontSize: 14,
+        fontSize: 16,
         height: 1.5,
         fontWeight: FontWeight.w600,
         color: color,
@@ -1705,6 +2012,7 @@ class _Layout {
     Color color,
   ) {
     final spans = <TextSpan>[];
+    final words = _tiedTextOf(block);
     var offset = 0;
     for (final run in block.runs) {
       final from = math.max(start, offset);
@@ -1712,7 +2020,7 @@ class _Layout {
       if (from < to) {
         spans.add(
           TextSpan(
-            text: run.text.substring(from - offset, to - offset),
+            text: words.substring(from, to),
             style: TextStyle(
               fontFamily: run.family ?? block.family,
               package: run.package,

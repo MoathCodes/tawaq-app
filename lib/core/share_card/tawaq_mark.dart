@@ -1,4 +1,5 @@
-import 'dart:ui';
+import 'package:flutter/painting.dart';
+import 'package:tawaq/gen/fonts.gen.dart';
 
 /// The Turning ت of the app icon, as an outline that takes any colour.
 ///
@@ -35,4 +36,52 @@ abstract final class TawaqMark {
         ..translate(-_box.left, -_box.top)
         ..drawPath(_path, Paint()..color = color)
         ..restore();
+
+  /// How far the middle of the signature is from the bottom of what it signs.
+  static const signatureFoot = 39.0;
+
+  /// Signs a card, a booklet page or a calendar: the mark and the app's [name],
+  /// always this large, up against [edge] on the side where a line ends.
+  ///
+  /// Returns where it stands.
+  static Rect sign(
+    Canvas canvas,
+    Offset edge, {
+    required String name,
+    required Color color,
+    required TextDirection direction,
+  }) {
+    const height = 20.0;
+    const gap = 7.0;
+    final text = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: TextStyle(
+          fontFamily: FontFamily.iBMPlexSansArabic,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          height: 1.35,
+          color: color,
+        ),
+      ),
+      textDirection: direction,
+    )..layout();
+    final rtl = direction == TextDirection.rtl;
+    final mark = widthAt(height);
+    final width = mark + gap + text.width;
+    final left = rtl ? edge.dx : edge.dx - width;
+    paint(
+      canvas,
+      Offset(rtl ? left + text.width + gap : left, edge.dy - height / 2),
+      height,
+      color,
+    );
+    text
+      ..paint(
+        canvas,
+        Offset(rtl ? left : left + mark + gap, edge.dy - text.height / 2),
+      )
+      ..dispose();
+    return Rect.fromLTWH(left, edge.dy - height / 2, width, height);
+  }
 }

@@ -28,7 +28,7 @@ class ShareCardDialog extends StatelessWidget {
   Widget build(BuildContext context) => TawaqDialogShell(
     title: title,
     width: 960,
-    maxHeight: 680,
+    maxHeight: 740,
     action: DialogActions(actions),
     child: child,
   );

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tawaq/core/share_card/share_card_content.dart';
 import 'package:tawaq/core/share_card/share_card_look.dart';
+import 'package:tawaq/core/share_card/share_card_window.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_share_include.dart';
@@ -73,7 +74,8 @@ void main() {
     useWindow(tester, const Size(1440, 900));
     await tester.pumpWidget(
       shareWindowApp(
-        (context) => showFortressShareDialog(context, dua, chapter: chapter),
+        (context) =>
+            showFortressShareDialog(context, dua, number: 7, chapter: chapter),
         container: container,
       ),
     );
@@ -159,10 +161,16 @@ void main() {
 
   testWidgets('one dhikr and its chapter are one choice apart', (tester) async {
     await show(tester, chapter: const [_dua, _bare]);
+    String fileName() =>
+        tester.widget<ShareCardWindow>(find.byType(ShareCardWindow)).fileName;
     expect(shownContent(tester).isBooklet, isFalse);
+    expect(find.text(l10n.fortressShare), findsOneWidget);
+    expect(fileName(), '${_dua.category} 7');
     await tester.tap(find.text(l10n.fortressEntireChapter));
     await tester.pumpAndSettle();
     expect(shownContent(tester).isBooklet, isTrue);
+    expect(find.text(l10n.fortressShareChapter), findsOneWidget);
+    expect(fileName(), _dua.category);
     expect(shownSet(tester).pages.first.isCover, isTrue);
     expect(shareButton(tester, l10n.fortressSavePdf).onPress, isNotNull);
 

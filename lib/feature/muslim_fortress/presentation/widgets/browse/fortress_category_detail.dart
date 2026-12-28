@@ -502,6 +502,7 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                     showFortressShareDialog(
                       context,
                       duas.first,
+                      number: 1,
                       chapter: duas,
                       entireChapter: true,
                     ),
@@ -573,7 +574,8 @@ class FortressDuaPreviewCard extends StatelessWidget {
             size: .sm,
             variant: .ghost,
             semanticsLabel: l10n.fortressShare,
-            onPress: () => showFortressShareDialog(context, dua),
+            onPress: () =>
+                showFortressShareDialog(context, dua, number: index + 1),
             child: const Icon(FLucideIcons.share2, size: 16),
           ),
         ),
