@@ -502,6 +502,18 @@ void main() {
       expect(find.byKey(const ValueKey('hadith-filter-column')), findsNothing);
       await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
       await tester.pumpAndSettle();
+      // The search box has a cross too, which only empties it.
+      final emptySearch = find.descendant(
+        of: find.byKey(const ValueKey('hadith-query')),
+        matching: find.byIcon(FLucideIcons.x),
+      );
+      final closeFilters = find.byWidgetPredicate(
+        (widget) =>
+            widget is Icon &&
+            widget.icon == FLucideIcons.x &&
+            widget.semanticLabel == null,
+      );
+      expect(emptySearch, findsOneWidget);
       final page = container.read(hadithSessionControllerProvider).searchPage;
       await tester.binding.setSurfaceSize(const Size(664, 718));
       await tester.pumpAndSettle();
@@ -522,14 +534,19 @@ void main() {
       await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
       await tester.pumpAndSettle();
       expect(find.text('Close'), findsNothing);
-      expect(find.byIcon(FLucideIcons.x).hitTestable(), findsOneWidget);
+      expect(closeFilters.hitTestable(), findsOneWidget);
       await tester.binding.setSurfaceSize(const Size(1440, 900));
       await tester.pumpAndSettle();
-      expect(find.byIcon(FLucideIcons.x).hitTestable(), findsOneWidget);
+      expect(closeFilters.hitTestable(), findsOneWidget);
       expect(
         find.byKey(const ValueKey('hadith-filter-column')),
         findsOneWidget,
       );
+      await tester.tap(emptySearch);
+      await tester.pumpAndSettle();
+      expect(emptySearch, findsNothing);
+      // The results stay until the next search.
+      expect(find.byType(HadithResultCard), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.linux),

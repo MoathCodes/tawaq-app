@@ -358,119 +358,93 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
 
     final list = FSkeletonizer(
       enabled: isLoading,
-      child: duas.isEmpty && !isLoading
-          ? category.collection == FortressCollection.own
-                ? EmptyStatePanel(
-                    icon: FLucideIcons.notebookPen,
-                    title: l10n.fortressOwnEmptyTitle,
-                    padding: const EdgeInsets.all(AppSpacing.xl),
-                  )
-                : Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.xxl,
-                      ),
-                      child: Text(
-                        l10n.noResultsFound,
-                        style: theme.typography.body.md.copyWith(
-                          color: theme.colors.mutedForeground,
-                        ),
-                      ),
-                    ),
-                  )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
-              children: List.generate(isLoading ? 4 : duas.length, (index) {
-                if (isLoading) {
-                  return FortressDuaPreviewPlaceholder(index: index);
-                }
-                final dua = duas[index];
-                final isExpanded = expandedContentId.value == dua.contentId;
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: List.generate(isLoading ? 4 : duas.length, (index) {
+          if (isLoading) {
+            return FortressDuaPreviewPlaceholder(index: index);
+          }
+          final dua = duas[index];
+          final isExpanded = expandedContentId.value == dua.contentId;
 
-                return FContextMenu(
-                  menuBuilder: (context, menuController, _) => [
-                    FItemGroup(
-                      children: [
-                        contextMenuAction(
-                          controller: menuController,
-                          icon: FLucideIcons.copy,
-                          label: l10n.menuCopyText,
-                          onPressed: () {
-                            unawaited(
-                              Clipboard.setData(
-                                ClipboardData(text: dua.text.trim()),
-                              ),
-                            );
-                            showFToast(
-                              context: context,
-                              title: Text(l10n.fortressDhikrCopied),
-                            );
-                          },
-                        ),
-                        contextMenuAction(
-                          controller: menuController,
-                          icon: isFavorite
-                              ? FLucideIcons.bookmarkX
-                              : FLucideIcons.bookmark,
-                          label: isFavorite
-                              ? l10n.menuRemoveFavorite
-                              : l10n.menuAddFavorite,
-                          onPressed: toggleFavorite,
-                        ),
-                        if (dua.isOwn)
-                          contextMenuAction(
-                            controller: menuController,
-                            icon: FLucideIcons.trash2,
-                            label: l10n.fortressOwnDelete,
-                            onPressed: () => unawaited(
-                              deleteOwnDhikr(context, dua.contentId),
-                            ),
-                          ),
-                        contextMenuAction(
-                          controller: menuController,
-                          icon: FLucideIcons.bookOpen,
-                          label: l10n.fortressStartReading,
-                          onPressed: () =>
-                              controller.startFocusReading(initialIndex: index),
-                        ),
-                      ],
-                    ),
-                  ],
-                  child: OwnContextMenu(
-                    child: FortressDuaPreviewCard(
-                      key: ValueKey(dua.contentId),
-                      index: index,
-                      dua: dua,
-                      isExpanded: isExpanded,
-                      actions: dua.isOwn
-                          ? OwnDhikrActions(
-                              id: dua.contentId,
-                              index: index,
-                              total: duas.length,
-                            )
-                          : null,
-                      onToggleExpanded: () {
-                        expandedContentId.value = isExpanded
-                            ? null
-                            : dua.contentId;
-                      },
-                    ),
+          return FContextMenu(
+            menuBuilder: (context, menuController, _) => [
+              FItemGroup(
+                children: [
+                  contextMenuAction(
+                    controller: menuController,
+                    icon: FLucideIcons.copy,
+                    label: l10n.menuCopyText,
+                    onPressed: () {
+                      unawaited(
+                        Clipboard.setData(ClipboardData(text: dua.text.trim())),
+                      );
+                      showFToast(
+                        context: context,
+                        title: Text(l10n.fortressDhikrCopied),
+                      );
+                    },
                   ),
-                );
-              }),
+                  contextMenuAction(
+                    controller: menuController,
+                    icon: isFavorite
+                        ? FLucideIcons.bookmarkX
+                        : FLucideIcons.bookmark,
+                    label: isFavorite
+                        ? l10n.menuRemoveFavorite
+                        : l10n.menuAddFavorite,
+                    onPressed: toggleFavorite,
+                  ),
+                  if (dua.isOwn)
+                    contextMenuAction(
+                      controller: menuController,
+                      icon: FLucideIcons.trash2,
+                      label: l10n.fortressOwnDelete,
+                      onPressed: () =>
+                          unawaited(deleteOwnDhikr(context, dua.contentId)),
+                    ),
+                  contextMenuAction(
+                    controller: menuController,
+                    icon: FLucideIcons.bookOpen,
+                    label: l10n.fortressStartReading,
+                    onPressed: () =>
+                        controller.startFocusReading(initialIndex: index),
+                  ),
+                ],
+              ),
+            ],
+            child: OwnContextMenu(
+              child: FortressDuaPreviewCard(
+                key: ValueKey(dua.contentId),
+                index: index,
+                dua: dua,
+                isExpanded: isExpanded,
+                actions: dua.isOwn
+                    ? OwnDhikrActions(
+                        id: dua.contentId,
+                        index: index,
+                        total: duas.length,
+                      )
+                    : null,
+                onToggleExpanded: () {
+                  expandedContentId.value = isExpanded ? null : dua.contentId;
+                },
+              ),
             ),
+          );
+        }),
+      ),
     );
     return Stack(
       children: [
         Positioned.fill(
           child: ScrollEdgeFade(
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               controller: scroll,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FortressCategoryDetailHeader(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: FortressCategoryDetailHeader(
                     key: header,
                     category: category,
                     duaCount: duas.length,
@@ -481,24 +455,38 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                         ? null
                         : controller.startFocusReading,
                   ),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: kFortressReadingMaxWidth + AppSpacing.lg * 2,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.md,
-                          AppSpacing.lg,
-                          AppSpacing.xxl,
+                ),
+                if (duas.isEmpty && !isLoading)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyStatePanel(
+                      icon: FLucideIcons.notebookPen,
+                      title: category.collection == FortressCollection.own
+                          ? l10n.fortressOwnEmptyTitle
+                          : l10n.noResultsFound,
+                    ),
+                  )
+                else
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth:
+                              kFortressReadingMaxWidth + AppSpacing.lg * 2,
                         ),
-                        child: list,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                            AppSpacing.xxl,
+                          ),
+                          child: list,
+                        ),
                       ),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
