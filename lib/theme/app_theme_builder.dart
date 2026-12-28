@@ -71,6 +71,8 @@ FThemeData buildAppTheme({
     radii: radii,
   );
 
+  final surfaces = AppSurfaces.inherit(colors: colors, palette: palette);
+
   final theme = FThemeData(
     colors: colors,
     touch: touch,
@@ -79,15 +81,21 @@ FThemeData buildAppTheme({
     icons: base.icons,
     tabsStyle: tabs.standard,
     switchStyle: _switchStyle(colors, style),
-    extensions: [
-      radii,
-      const AppDurations.standard(),
-      tabs,
-      AppSurfaces.inherit(colors: colors, palette: palette),
-    ],
+    extensions: [radii, const AppDurations.standard(), tabs, surfaces],
   );
   // Forui sets the second line of a row in 10 px, below every other text.
   return theme.copyWith(
+    // The open page of a list is marked like any other chosen option.
+    paginationStyle: .delta(
+      itemDecoration: .delta([
+        .match({.selected}, .shapeDelta(color: surfaces.selected)),
+      ]),
+      itemTextStyle: .delta([
+        .match({
+          .selected,
+        }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
+      ]),
+    ),
     tileStyles: .delta([
       .all(
         .delta(

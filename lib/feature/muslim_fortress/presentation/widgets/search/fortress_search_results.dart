@@ -160,7 +160,12 @@ class _SectionHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          FBadge(child: Text(localizedDigits(context.l10n, '$count'))),
+          Text(
+            localizedDigits(context.l10n, '$count'),
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
         ],
       ),
     );

@@ -42,44 +42,42 @@ class PlayerDialogHeader extends StatelessWidget {
               start: TawaqDialogShell.gutter,
               end: TawaqDialogShell.gutter - 9,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
                         title,
                         style: typography.body.lg.copyWith(
                           fontWeight: FontWeight.w600,
                           color: colors.foreground,
                         ),
                       ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          subtitle!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: typography.body.sm.copyWith(
-                            color: colors.mutedForeground,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    FButton.icon(
+                      variant: .ghost,
+                      semanticsLabel: context.l10n.close,
+                      semanticsTooltip: context.l10n.close,
+                      onPress: () => Navigator.of(context).maybePop(),
+                      child: Icon(
+                        FLucideIcons.x,
+                        size: 18,
+                        color: colors.mutedForeground,
+                      ),
+                    ),
+                  ],
                 ),
-                FButton.icon(
-                  variant: .ghost,
-                  semanticsLabel: context.l10n.close,
-                  semanticsTooltip: context.l10n.close,
-                  onPress: () => Navigator.of(context).maybePop(),
-                  child: Icon(
-                    FLucideIcons.x,
-                    size: 18,
-                    color: colors.mutedForeground,
+                if (subtitle != null)
+                  Text(
+                    subtitle!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.body.sm.copyWith(
+                      color: colors.mutedForeground,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

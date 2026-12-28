@@ -27,7 +27,7 @@ class ShortcutListRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final stack = constraints.maxWidth < context.theme.breakpoints.sm;
+        final stack = constraints.maxWidth < 420;
 
         if (stack) {
           return Column(

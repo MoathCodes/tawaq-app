@@ -193,7 +193,6 @@ class _WeekDay extends ConsumerWidget {
       ),
     );
     final total = Prayer.obligatoryPrayers.length;
-    final ink = selected ? colors.primaryForeground : colors.foreground;
 
     return FTappable(
       selected: selected,
@@ -212,7 +211,7 @@ class _WeekDay extends ConsumerWidget {
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
             color: selected
-                ? colors.primary
+                ? theme.surfaces.selected
                 : states.contains(FTappableVariant.hovered)
                 ? colors.foreground.withValues(alpha: 0.06)
                 : Colors.transparent,
@@ -231,9 +230,7 @@ class _WeekDay extends ConsumerWidget {
                 overflow: TextOverflow.fade,
                 style: theme.typography.body.xs2.copyWith(
                   height: 1.3,
-                  color: selected
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
+                  color: colors.mutedForeground,
                 ),
               ),
               Text(
@@ -248,7 +245,7 @@ class _WeekDay extends ConsumerWidget {
                   fontWeight: isToday || selected
                       ? FontWeight.w700
                       : FontWeight.w500,
-                  color: ink,
+                  color: colors.foreground,
                 ),
               ),
               const SizedBox(height: 3),
@@ -259,15 +256,11 @@ class _WeekDay extends ConsumerWidget {
                 child: ClipRRect(
                   borderRadius: theme.radii.full,
                   child: ColoredBox(
-                    color: ink.withValues(alpha: 0.16),
+                    color: colors.foreground.withValues(alpha: 0.16),
                     child: FractionallySizedBox(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: (logged / total).clamp(0, 1),
-                      child: ColoredBox(
-                        color: selected
-                            ? colors.primaryForeground
-                            : colors.primary,
-                      ),
+                      child: ColoredBox(color: colors.primary),
                     ),
                   ),
                 ),

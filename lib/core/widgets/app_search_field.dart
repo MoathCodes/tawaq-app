@@ -14,6 +14,8 @@ class AppSearchField extends StatelessWidget {
     this.onChange,
     this.onSubmit,
     this.submitLabel,
+    this.leading,
+    this.error,
     this.label,
     this.enabled = true,
     this.busy = false,
@@ -39,6 +41,13 @@ class AppSearchField extends StatelessWidget {
   /// Turns the glass into a button with this name, for a search that starts
   /// only when it is asked for. Needs [controller] and [onSubmit].
   final String? submitLabel;
+
+  /// Stands where the glass is, such as the choice of what to search. The page
+  /// then has its own search button.
+  final Widget? leading;
+
+  /// What is wrong with the text.
+  final Widget? error;
 
   /// Optional name over the box.
   final Widget? label;
@@ -71,6 +80,7 @@ class AppSearchField extends StatelessWidget {
       focusNode: focusNode,
       label: label,
       hint: hint,
+      error: error,
       textInputAction: TextInputAction.search,
       onSubmit: onSubmit,
       clearable: (value) => enabled && value.text.isNotEmpty,
@@ -85,26 +95,28 @@ class AppSearchField extends StatelessWidget {
           ),
         ),
       ),
-      prefixBuilder: (_, _, _) => submitLabel == null
-          ? Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: AppSpacing.md,
-                end: AppSpacing.sm,
-              ),
-              child: glass,
-            )
-          : Padding(
-              padding: const EdgeInsetsDirectional.only(start: 2),
-              child: FButton.icon(
-                variant: .ghost,
-                size: .sm,
-                semanticsTooltip: submitLabel,
-                onPress: enabled
-                    ? () => onSubmit?.call(controller?.text ?? '')
-                    : null,
-                child: glass,
-              ),
-            ),
+      prefixBuilder: (_, _, _) =>
+          leading ??
+          (submitLabel == null
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.md,
+                    end: AppSpacing.sm,
+                  ),
+                  child: glass,
+                )
+              : Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 2),
+                  child: FButton.icon(
+                    variant: .ghost,
+                    size: .sm,
+                    semanticsTooltip: submitLabel,
+                    onPress: enabled
+                        ? () => onSubmit?.call(controller?.text ?? '')
+                        : null,
+                    child: glass,
+                  ),
+                )),
       suffixBuilder: busy
           ? (_, _, _) => const Padding(
               padding: EdgeInsetsDirectional.only(end: AppSpacing.md),
