@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -203,6 +204,37 @@ void main() {
       expect(find.byType(FortressHome), findsOneWidget);
     });
   }
+
+  testWidgets('surah banners suit the sky in the light theme', (tester) async {
+    final app = await FortressHarness.pump(tester, client: client);
+    // The evening adhkar have three surahs in a row.
+    final repository = app.container
+        .read(fortressRepositoryProvider)
+        .requireValue;
+    final evening = repository.loadChapters().firstWhere(
+      (chapter) => chapter.title.contains(HisnFeaturedTitles.evening),
+    );
+    app.container.read(fortressScreenControllerProvider.notifier)
+      ..openChapter(evening.chapterId)
+      ..startFocusReading(
+        initialIndex: repository
+            .loadDuas(evening.chapterId)
+            .indexWhere(
+              (dua) => dua.lines.any(
+                (line) =>
+                    line is HisnQuranLine &&
+                    line.presentation is HisnQuranMushafPages,
+              ),
+            ),
+      );
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      tester.widget<MushafPageRange>(find.byType(MushafPageRange).first).isDark,
+      isTrue,
+    );
+  });
 
   testWidgets('undo is kept, from the first count and from the last', (
     tester,

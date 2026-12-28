@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/pulse_ring.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The round counting button with its progress ring.
@@ -152,13 +153,12 @@ class _PulsePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (pulse.value >= 1) return;
     final t = Curves.easeOutCubic.transform(pulse.value);
-    canvas.drawCircle(
-      size.center(Offset.zero),
-      size.width / 2 + 26 * t,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3 * (1 - t) + 0.5
-        ..color = color.withValues(alpha: 0.5 * (1 - t)),
+    paintPulseRing(
+      canvas,
+      centre: size.center(Offset.zero),
+      radius: size.width / 2 + 26 * t,
+      width: 3 * (1 - t) + 0.5,
+      color: color.withValues(alpha: 0.5 * (1 - t)),
     );
   }
 
