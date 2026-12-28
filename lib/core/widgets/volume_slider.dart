@@ -57,9 +57,17 @@ class PersistedVolumeSlider extends HookWidget {
     }, [persistedVolume]);
 
     final normalizedVolume = (volumeState.value / 100).clamp(0.0, 1.0);
+    final l10n = AppLocalizations.of(context);
+    String percentAt(double position) {
+      final text = '${(position * 100).round()}%';
+      return l10n == null ? text : localizedDigits(l10n, text);
+    }
 
     final slider = FSlider(
       enabled: enabled,
+      tooltipBuilder: (_, position) => Text(percentAt(position)),
+      semanticFormatterCallback: (value) => percentAt(value.max),
+      semanticValueFormatterCallback: percentAt,
       control: FSliderControl.liftedContinuous(
         value: FSliderValue(max: normalizedVolume),
         onChange: (value) {
@@ -72,7 +80,6 @@ class PersistedVolumeSlider extends HookWidget {
       // then still the old one.
       onEnd: (_) => onCommit(volumeState.value),
     );
-    final l10n = AppLocalizations.of(context);
     final percent = (normalizedVolume * 100).round();
     return Row(
       spacing: AppSpacing.md,
@@ -90,7 +97,7 @@ class PersistedVolumeSlider extends HookWidget {
         SizedBox(
           width: 40,
           child: Text(
-            l10n == null ? '$percent%' : localizedDigits(l10n, '$percent%'),
+            percentAt(normalizedVolume),
             textAlign: TextAlign.end,
             style: theme.typography.body.xs.copyWith(
               color: colors.mutedForeground,
