@@ -43,6 +43,9 @@ StatusNotifierItem::StatusNotifierItem(std::function<void()> activate)
     : activate_(std::move(activate)) {}
 
 StatusNotifierItem::~StatusNotifierItem() {
+  // A cancelled registration no longer touches this object.
+  g_cancellable_cancel(cancellable_);
+  g_clear_object(&cancellable_);
   if (watcher_ != 0) g_bus_unwatch_name(watcher_);
   if (registration_ != 0)
     g_dbus_connection_unregister_object(connection_, registration_);
@@ -75,10 +78,17 @@ bool StatusNotifierItem::Start(const char* icon_path, bool needs_attention,
   registration_ = g_dbus_connection_register_object(
       connection_, kPath, info->interfaces[0], &vtable, this, nullptr, error);
   if (registration_ == 0) return false;
-  // Registers now, or once a panel starts: at login that can be after the app.
+  // Without a panel this fails, and the item registers once one starts: at
+  // login that can be after the app. The first call waits for its answer, so
+  // that the caller can already ask whether the panel accepted the item.
+  g_autoptr(GVariant) reply = g_dbus_connection_call_sync(
+      connection_, kWatcher, "/StatusNotifierWatcher", kWatcher,
+      "RegisterStatusNotifierItem", g_variant_new("(s)", kPath), nullptr,
+      G_DBUS_CALL_FLAGS_NO_AUTO_START, 2000, nullptr, nullptr);
+  registered_ = reply != nullptr;
   watcher_ = g_bus_watch_name_on_connection(
       connection_, kWatcher, G_BUS_NAME_WATCHER_FLAGS_NONE, WatcherAppeared,
-      nullptr, this, nullptr);
+      WatcherVanished, this, nullptr);
   return true;
 }
 
@@ -86,20 +96,27 @@ void StatusNotifierItem::RegisterWithWatcher() {
   g_dbus_connection_call(
       connection_, kWatcher, "/StatusNotifierWatcher", kWatcher,
       "RegisterStatusNotifierItem", g_variant_new("(s)", kPath), nullptr,
-      G_DBUS_CALL_FLAGS_NONE, 2000, nullptr,
-      [](GObject* source, GAsyncResult* result, gpointer) {
+      G_DBUS_CALL_FLAGS_NO_AUTO_START, 2000, cancellable_,
+      [](GObject* source, GAsyncResult* result, gpointer data) {
         g_autoptr(GError) error = nullptr;
         g_autoptr(GVariant) reply = g_dbus_connection_call_finish(
             G_DBUS_CONNECTION(source), result, &error);
+        if (g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) return;
+        static_cast<StatusNotifierItem*>(data)->registered_ = error == nullptr;
         if (error != nullptr)
           g_warning("desktop_tray: registration failed: %s", error->message);
       },
-      nullptr);
+      this);
 }
 
 void StatusNotifierItem::WatcherAppeared(GDBusConnection*, const gchar*,
                                          const gchar*, gpointer data) {
   static_cast<StatusNotifierItem*>(data)->RegisterWithWatcher();
+}
+
+void StatusNotifierItem::WatcherVanished(GDBusConnection*, const gchar*,
+                                         gpointer data) {
+  static_cast<StatusNotifierItem*>(data)->registered_ = false;
 }
 
 bool StatusNotifierItem::SetIcon(const char* path, bool needs_attention,
