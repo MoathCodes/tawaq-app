@@ -15,6 +15,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
@@ -463,39 +464,41 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: SingleChildScrollView(
-            controller: scroll,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FortressCategoryDetailHeader(
-                  key: header,
-                  category: category,
-                  duaCount: duas.length,
-                  progress: ref.watch(
-                    chapterProgressProvider(category.chapterId),
-                  ),
-                  onStartReading: duas.isEmpty
-                      ? null
-                      : controller.startFocusReading,
-                ),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: kFortressReadingMaxWidth + AppSpacing.lg * 2,
+          child: ScrollEdgeFade(
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FortressCategoryDetailHeader(
+                    key: header,
+                    category: category,
+                    duaCount: duas.length,
+                    progress: ref.watch(
+                      chapterProgressProvider(category.chapterId),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.md,
-                        AppSpacing.lg,
-                        AppSpacing.xxl,
+                    onStartReading: duas.isEmpty
+                        ? null
+                        : controller.startFocusReading,
+                  ),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: kFortressReadingMaxWidth + AppSpacing.lg * 2,
                       ),
-                      child: list,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.md,
+                          AppSpacing.lg,
+                          AppSpacing.xxl,
+                        ),
+                        child: list,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

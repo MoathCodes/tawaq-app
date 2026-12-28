@@ -3,6 +3,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
@@ -67,35 +68,37 @@ class PrayerLogScreen extends HookConsumerWidget {
             spacer: AppSpacing.lg,
           );
           const analysis = AnalysisSection();
-          return SingleChildScrollView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.lg,
-              children: [
-                if (split)
-                  const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: AppSpacing.lg,
-                    children: [
-                      Expanded(
-                        flex: 6,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: AppSpacing.lg,
-                          children: [PrayerScheduleList(), StreakCard()],
+          return ScrollEdgeFade(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.lg,
+                children: [
+                  if (split)
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: AppSpacing.lg,
+                      children: [
+                        Expanded(
+                          flex: 6,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: AppSpacing.lg,
+                            children: [PrayerScheduleList(), StreakCard()],
+                          ),
                         ),
-                      ),
-                      Expanded(flex: 5, child: analysis),
-                    ],
-                  )
-                else ...[
-                  const PrayerScheduleList(),
-                  const StreakCard(),
-                  analysis,
+                        Expanded(flex: 5, child: analysis),
+                      ],
+                    )
+                  else ...[
+                    const PrayerScheduleList(),
+                    const StreakCard(),
+                    analysis,
+                  ],
+                  const PrayerYearGrid(),
                 ],
-                const PrayerYearGrid(),
-              ],
+              ),
             ),
           );
         },

@@ -13,6 +13,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
@@ -305,38 +306,42 @@ class JumpBox extends HookConsumerWidget {
                                 ),
                               ),
                             )
-                          : SingleChildScrollView(
-                              controller: scroll,
-                              padding: const EdgeInsets.all(AppSpacing.sm),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  for (final (index, item)
-                                      in items.indexed) ...[
-                                    if (index > 0 &&
-                                        items[index - 1].group != item.group)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                          horizontal: AppSpacing.md,
+                          : ScrollEdgeFade(
+                              color: colors.card,
+                              child: SingleChildScrollView(
+                                controller: scroll,
+                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final (index, item)
+                                        in items.indexed) ...[
+                                      if (index > 0 &&
+                                          items[index - 1].group != item.group)
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 6,
+                                            horizontal: AppSpacing.md,
+                                          ),
+                                          child: Container(
+                                            height: 1,
+                                            color: theme.surfaces.hairline,
+                                          ),
                                         ),
-                                        child: Container(
-                                          height: 1,
-                                          color: theme.surfaces.hairline,
+                                      _JumpRow(
+                                        key: rows.value.putIfAbsent(
+                                          item.id,
+                                          GlobalKey.new,
                                         ),
+                                        item: item,
+                                        active: index == current(),
+                                        onHover: () => active.value = index,
+                                        onPress: () => open(item),
                                       ),
-                                    _JumpRow(
-                                      key: rows.value.putIfAbsent(
-                                        item.id,
-                                        GlobalKey.new,
-                                      ),
-                                      item: item,
-                                      active: index == current(),
-                                      onHover: () => active.value = index,
-                                      onPress: () => open(item),
-                                    ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ),
                     ),

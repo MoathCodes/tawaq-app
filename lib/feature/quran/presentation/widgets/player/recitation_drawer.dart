@@ -20,6 +20,7 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/flush_switch.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky_backdrop.dart';
 import 'package:tawaq/core/widgets/volume_slider.dart';
 import 'package:tawaq/feature/quran/data/sources/recitation_cache.dart';
@@ -327,35 +328,38 @@ class _DrawerPanel extends HookConsumerWidget {
                   const SizedBox(height: AppSpacing.lg),
                 ],
                 Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: needsReciter
-                          ? [
-                              // The reciter list is empty until this is
-                              // solved, so the retry takes its place.
-                              if (meta.failed)
-                                const RecitationInitializationAlert()
-                              else
-                                const _DrawerIdle(),
-                              const SizedBox(height: AppSpacing.xl),
-                              actions,
-                            ]
-                          : [
-                              if (meta.failed) ...[
-                                const RecitationInitializationAlert(),
-                                const SizedBox(height: AppSpacing.lg),
+                  child: ScrollEdgeFade(
+                    color: colors.card,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: needsReciter
+                            ? [
+                                // The reciter list is empty until this is
+                                // solved, so the retry takes its place.
+                                if (meta.failed)
+                                  const RecitationInitializationAlert()
+                                else
+                                  const _DrawerIdle(),
+                                const SizedBox(height: AppSpacing.xl),
+                                actions,
+                              ]
+                            : [
+                                if (meta.failed) ...[
+                                  const RecitationInitializationAlert(),
+                                  const SizedBox(height: AppSpacing.lg),
+                                ],
+                                const _DrawerTransportSection(),
+                                const SizedBox(height: AppSpacing.xl),
+                                actions,
+                                const SizedBox(height: AppSpacing.xl),
+                                _DrawerSettingsSection(
+                                  isNarrow: isNarrow,
+                                  persistedVolume: persistedVolume,
+                                ),
                               ],
-                              const _DrawerTransportSection(),
-                              const SizedBox(height: AppSpacing.xl),
-                              actions,
-                              const SizedBox(height: AppSpacing.xl),
-                              _DrawerSettingsSection(
-                                isNarrow: isNarrow,
-                                persistedVolume: persistedVolume,
-                              ),
-                            ],
+                      ),
                     ),
                   ),
                 ),

@@ -6,6 +6,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Shared title row for player-style modal dialogs.
@@ -169,7 +170,12 @@ class TawaqDialogShell extends StatelessWidget {
 
     final padded = Padding(padding: padding, child: child);
     final body = Flexible(
-      child: scrollableBody ? SingleChildScrollView(child: padded) : padded,
+      child: scrollableBody
+          ? ScrollEdgeFade(
+              color: context.theme.colors.card,
+              child: SingleChildScrollView(child: padded),
+            )
+          : padded,
     );
 
     return Center(

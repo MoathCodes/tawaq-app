@@ -111,34 +111,35 @@ class SettingsScreen extends HookConsumerWidget {
               children: [
                 SizedBox(
                   width: _navWidth + AppSpacing.xl,
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: AppSpacing.xl,
-                      // Puts the title on one line with the first heading.
-                      top: AppSpacing.lg,
-                      bottom: AppSpacing.xl,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: AppSpacing.md,
-                            bottom: AppSpacing.md,
-                          ),
-                          child: Semantics(
-                            header: true,
-                            child: Text(
-                              l10n.settings,
-                              style: context.theme.typography.body.xl.copyWith(
-                                fontWeight: FontWeight.w600,
+                  child: ScrollEdgeFade(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xl,
+                        // Puts the title on one line with the first heading.
+                        top: AppSpacing.lg,
+                        bottom: AppSpacing.xl,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.xs,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: AppSpacing.md,
+                              bottom: AppSpacing.md,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                l10n.settings,
+                                style: context.theme.typography.body.xl
+                                    .copyWith(fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
-                        ),
-                        ...items,
-                      ],
+                          ...items,
+                        ],
+                      ),
                     ),
                   ),
                 ),

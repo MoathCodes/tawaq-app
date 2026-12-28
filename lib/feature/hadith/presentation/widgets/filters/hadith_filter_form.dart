@@ -10,6 +10,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/accordion_chevron.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
@@ -246,141 +247,145 @@ class HadithFilterForm extends HookConsumerWidget {
     void update(HadithFilters next) => unawaited(
       ref.read(hadithSessionControllerProvider.notifier).setFilters(next),
     );
-    return SingleChildScrollView(
-      key: const PageStorageKey('hadith-filter-scroll'),
-      controller: ui.scroll,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HadithFieldLabel(label: l10n.hadithSearchMethod),
-              FSelect<SearchMethod>(
-                hint: l10n.hadithSearchMethod,
-                contentConstraints: selectPopoverPortalConstraints(context),
-                items: {
-                  for (final method in SearchMethod.values)
-                    method.getLocaleName(l10n): method,
-                },
-                control: FSelectControl.lifted(
-                  value: filters.searchMethod,
-                  onChange: (value) {
-                    if (value != null)
-                      update(filters.copyWith(searchMethod: value));
+    return ScrollEdgeFade(
+      color: context.theme.colors.card,
+      child: SingleChildScrollView(
+        key: const PageStorageKey('hadith-filter-scroll'),
+        controller: ui.scroll,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HadithFieldLabel(label: l10n.hadithSearchMethod),
+                FSelect<SearchMethod>(
+                  hint: l10n.hadithSearchMethod,
+                  contentConstraints: selectPopoverPortalConstraints(context),
+                  items: {
+                    for (final method in SearchMethod.values)
+                      method.getLocaleName(l10n): method,
                   },
+                  control: FSelectControl.lifted(
+                    value: filters.searchMethod,
+                    onChange: (value) {
+                      if (value != null)
+                        update(filters.copyWith(searchMethod: value));
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HadithFieldLabel(
-                label: l10n.hadithScope,
-                help: l10n.hadithScopeHelp,
-              ),
-              FMultiSelect<HadithTypeFilter>(
-                tagBuilder: hadithFilterTag,
-                items: {
-                  for (final type in HadithTypeFilter.values)
-                    type.getLocaleName(l10n): type,
-                },
-                hint: Text(l10n.hadithFilterAny),
-                control: FMultiValueControl.lifted(
-                  value: filters.types,
-                  onChange: (values) => update(filters.copyWith(types: values)),
-                ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HadithFieldLabel(
-                label: l10n.hadithDegrees,
-                help: l10n.hadithDegreesHelp,
-              ),
-              FMultiSelect<HadithDegree>.search(
-                tagBuilder: hadithFilterTag,
-                contentEmptyBuilder: (_, _) => const SelectEmptyContent(),
-                {
-                  for (final degree in HadithDegree.values.where(
-                    (d) => d != HadithDegree.all,
-                  ))
-                    degree.getLocaleName(l10n): degree,
-                },
-                hint: Text(l10n.hadithFilterAny),
-                control: FMultiValueControl.lifted(
-                  value: filters.degrees.toSet(),
-                  onChange: (values) =>
-                      update(filters.copyWith(degrees: values.toList())),
-                ),
-                filter: (query) => HadithDegree.values.where(
-                  (d) =>
-                      d != HadithDegree.all &&
-                      (query.trim().isEmpty ||
-                          arabicSearchContains(
-                            d.getLocaleName(l10n),
-                            query.trim(),
-                          ) ||
-                          d
-                              .getLocaleName(l10n)
-                              .toLowerCase()
-                              .contains(query.toLowerCase())),
-                ),
-              ),
-            ],
-          ),
-          FAccordion(
-            control: FAccordionControl.lifted(
-              expanded: expanded.contains,
-              onChange: ui.expand,
+              ],
             ),
-            children: [
-              FAccordionItem(
-                title: Text(l10n.hadithScholars),
-                icon: chevron,
-                child: HadithLookupSection(
-                  title: l10n.hadithScholars,
-                  hint: l10n.hadithTypeToSearch,
-                  kind: HadithLookupKind.scholars,
-                  selected: (f) => f.scholars,
-                  withSelected: (f, v) => f.copyWith(scholars: v),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HadithFieldLabel(
+                  label: l10n.hadithScope,
+                  help: l10n.hadithScopeHelp,
                 ),
-              ),
-              FAccordionItem(
-                title: Text(l10n.hadithBooks),
-                icon: chevron,
-                child: HadithLookupSection(
-                  title: l10n.hadithBooks,
-                  hint: l10n.hadithTypeToSearch,
-                  kind: HadithLookupKind.books,
-                  selected: (f) => f.books,
-                  withSelected: (f, v) => f.copyWith(books: v),
+                FMultiSelect<HadithTypeFilter>(
+                  tagBuilder: hadithFilterTag,
+                  items: {
+                    for (final type in HadithTypeFilter.values)
+                      type.getLocaleName(l10n): type,
+                  },
+                  hint: Text(l10n.hadithFilterAny),
+                  control: FMultiValueControl.lifted(
+                    value: filters.types,
+                    onChange: (values) =>
+                        update(filters.copyWith(types: values)),
+                  ),
                 ),
-              ),
-              FAccordionItem(
-                title: Text(l10n.hadithNarrators),
-                icon: chevron,
-                child: HadithLookupSection(
-                  title: l10n.hadithNarrators,
-                  hint: l10n.hadithTypeToSearch,
-                  kind: HadithLookupKind.rawi,
-                  selected: (f) => f.rawi,
-                  withSelected: (f, v) => f.copyWith(rawi: v),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HadithFieldLabel(
+                  label: l10n.hadithDegrees,
+                  help: l10n.hadithDegreesHelp,
                 ),
+                FMultiSelect<HadithDegree>.search(
+                  tagBuilder: hadithFilterTag,
+                  contentEmptyBuilder: (_, _) => const SelectEmptyContent(),
+                  {
+                    for (final degree in HadithDegree.values.where(
+                      (d) => d != HadithDegree.all,
+                    ))
+                      degree.getLocaleName(l10n): degree,
+                  },
+                  hint: Text(l10n.hadithFilterAny),
+                  control: FMultiValueControl.lifted(
+                    value: filters.degrees.toSet(),
+                    onChange: (values) =>
+                        update(filters.copyWith(degrees: values.toList())),
+                  ),
+                  filter: (query) => HadithDegree.values.where(
+                    (d) =>
+                        d != HadithDegree.all &&
+                        (query.trim().isEmpty ||
+                            arabicSearchContains(
+                              d.getLocaleName(l10n),
+                              query.trim(),
+                            ) ||
+                            d
+                                .getLocaleName(l10n)
+                                .toLowerCase()
+                                .contains(query.toLowerCase())),
+                  ),
+                ),
+              ],
+            ),
+            FAccordion(
+              control: FAccordionControl.lifted(
+                expanded: expanded.contains,
+                onChange: ui.expand,
               ),
-              FAccordionItem(
-                title: Text(l10n.hadithAdvanced),
-                icon: chevron,
-                child: const _AdvancedFilters(),
-              ),
-            ],
-          ),
-        ],
+              children: [
+                FAccordionItem(
+                  title: Text(l10n.hadithScholars),
+                  icon: chevron,
+                  child: HadithLookupSection(
+                    title: l10n.hadithScholars,
+                    hint: l10n.hadithTypeToSearch,
+                    kind: HadithLookupKind.scholars,
+                    selected: (f) => f.scholars,
+                    withSelected: (f, v) => f.copyWith(scholars: v),
+                  ),
+                ),
+                FAccordionItem(
+                  title: Text(l10n.hadithBooks),
+                  icon: chevron,
+                  child: HadithLookupSection(
+                    title: l10n.hadithBooks,
+                    hint: l10n.hadithTypeToSearch,
+                    kind: HadithLookupKind.books,
+                    selected: (f) => f.books,
+                    withSelected: (f, v) => f.copyWith(books: v),
+                  ),
+                ),
+                FAccordionItem(
+                  title: Text(l10n.hadithNarrators),
+                  icon: chevron,
+                  child: HadithLookupSection(
+                    title: l10n.hadithNarrators,
+                    hint: l10n.hadithTypeToSearch,
+                    kind: HadithLookupKind.rawi,
+                    selected: (f) => f.rawi,
+                    withSelected: (f, v) => f.copyWith(rawi: v),
+                  ),
+                ),
+                FAccordionItem(
+                  title: Text(l10n.hadithAdvanced),
+                  icon: chevron,
+                  child: const _AdvancedFilters(),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_sky_panel.dart';
@@ -92,81 +93,85 @@ class PrayerScreen extends ConsumerWidget {
         WeekGlanceCard(onOpenDay: (day) => onOpenLog?.call(day)),
     ];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: kWidePageWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.lg,
-            children: [
-              if (setup != null)
-                ClipRRect(
-                  borderRadius: context.theme.radii.lg,
-                  child: Stack(
-                    children: [
-                      const Positioned.fill(
-                        child: SkyScene(tone: SkyTone.dawn),
-                      ),
-                      Container(
-                        constraints: const BoxConstraints(minHeight: 340),
-                        // Clear of the ground at the foot of the scene.
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.xxl,
-                          AppSpacing.lg,
-                          AppSpacing.xxl + kPrayerSkyGroundHeight,
+    return ScrollEdgeFade(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: kWidePageWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.lg,
+              children: [
+                if (setup != null)
+                  ClipRRect(
+                    borderRadius: context.theme.radii.lg,
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(
+                          child: SkyScene(tone: SkyTone.dawn),
                         ),
-                        alignment: Alignment.center,
-                        child: PrayerSetupAlert(
-                          step: setup,
-                          onOpenSettings: switch (setup) {
-                            PrayerSetupStep.location => onSetLocation,
-                            PrayerSetupStep.method => onSetMethod,
-                          },
+                        Container(
+                          constraints: const BoxConstraints(minHeight: 340),
+                          // Clear of the ground at the foot of the scene.
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.xxl,
+                            AppSpacing.lg,
+                            AppSpacing.xxl + kPrayerSkyGroundHeight,
+                          ),
+                          alignment: Alignment.center,
+                          child: PrayerSetupAlert(
+                            step: setup,
+                            onOpenSettings: switch (setup) {
+                              PrayerSetupStep.location => onSetLocation,
+                              PrayerSetupStep.method => onSetMethod,
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (gap == null)
+                  const AnimationEntry(
+                    animateOnce: true,
+                    child: TodayPrayersCard(
+                      key: ValueKey('today_prayers_card'),
+                    ),
+                  )
+                else
+                  _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
+                // Wider windows list these pages in the sidebar.
+                if (setup == null && isLessThan(context, FBreakpoint.sm))
+                  Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Expanded(
+                        child: PrayerLinkButton(
+                          key: const ValueKey('prayer-open-calendar'),
+                          icon: FLucideIcons.calendarDays,
+                          label: l10n.prayerCalendarOpen,
+                          onPress: onOpenCalendar,
+                        ),
+                      ),
+                      Expanded(
+                        child: PrayerLinkButton(
+                          key: const ValueKey('prayer-open-log'),
+                          icon: FLucideIcons.listChecks,
+                          label: l10n.prayerLog,
+                          onPress: () => onOpenLog?.call(null),
                         ),
                       ),
                     ],
                   ),
-                )
-              else if (gap == null)
-                const AnimationEntry(
-                  animateOnce: true,
-                  child: TodayPrayersCard(key: ValueKey('today_prayers_card')),
-                )
-              else
-                _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
-              // Wider windows list these pages in the sidebar.
-              if (setup == null && isLessThan(context, FBreakpoint.sm))
-                Row(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    Expanded(
-                      child: PrayerLinkButton(
-                        key: const ValueKey('prayer-open-calendar'),
-                        icon: FLucideIcons.calendarDays,
-                        label: l10n.prayerCalendarOpen,
-                        onPress: onOpenCalendar,
-                      ),
-                    ),
-                    Expanded(
-                      child: PrayerLinkButton(
-                        key: const ValueKey('prayer-open-log'),
-                        icon: FLucideIcons.listChecks,
-                        label: l10n.prayerLog,
-                        onPress: () => onOpenLog?.call(null),
-                      ),
-                    ),
-                  ],
-                ),
-              if (cards.isNotEmpty)
-                AnimationEntry(
-                  delay: const Duration(milliseconds: 140),
-                  animateOnce: true,
-                  child: _Cards(children: cards),
-                ),
-            ],
+                if (cards.isNotEmpty)
+                  AnimationEntry(
+                    delay: const Duration(milliseconds: 140),
+                    animateOnce: true,
+                    child: _Cards(children: cards),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

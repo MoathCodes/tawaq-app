@@ -7,6 +7,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/presentation/location_display_name.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
@@ -211,12 +212,14 @@ class _Calendar extends ConsumerWidget {
                   Expanded(child: table),
                   SizedBox(
                     width: detailWidth,
-                    child: SingleChildScrollView(
-                      child: PrayerCalendarDayDetail(
-                        day: chosen ?? find(todayKey) ?? days.first,
-                        labels: labels,
-                        timeFormat: timeFormat,
-                        iqamahMinutes: iqamah,
+                    child: ScrollEdgeFade(
+                      child: SingleChildScrollView(
+                        child: PrayerCalendarDayDetail(
+                          day: chosen ?? find(todayKey) ?? days.first,
+                          labels: labels,
+                          timeFormat: timeFormat,
+                          iqamahMinutes: iqamah,
+                        ),
                       ),
                     ),
                   ),

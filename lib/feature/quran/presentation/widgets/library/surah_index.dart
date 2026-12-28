@@ -8,6 +8,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
@@ -41,21 +42,24 @@ class SurahIndex extends HookConsumerWidget {
     useEffect(() => scroll.dispose, [scroll]);
     if (surahs == null) return const Center(child: FCircularProgress());
 
-    return ListView.builder(
-      key: const ValueKey('surah-index'),
-      controller: scroll,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      itemExtent: _rowHeight,
-      itemCount: surahs.length,
-      itemBuilder: (context, index) => _SurahRow(
-        surah: surahs[index],
-        selected: surahs[index].number == open,
-        onPress: () async {
-          final surah = surahs[index].number;
-          ref.read(openedSurahProvider.notifier).set(surah);
-          await controller.jumpToSurah(surah);
-          onOpened();
-        },
+    return ScrollEdgeFade(
+      color: context.theme.colors.card,
+      child: ListView.builder(
+        key: const ValueKey('surah-index'),
+        controller: scroll,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        itemExtent: _rowHeight,
+        itemCount: surahs.length,
+        itemBuilder: (context, index) => _SurahRow(
+          surah: surahs[index],
+          selected: surahs[index].number == open,
+          onPress: () async {
+            final surah = surahs[index].number;
+            ref.read(openedSurahProvider.notifier).set(surah);
+            await controller.jumpToSurah(surah);
+            onOpened();
+          },
+        ),
       ),
     );
   }

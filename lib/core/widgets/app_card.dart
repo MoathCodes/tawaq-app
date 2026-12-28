@@ -81,6 +81,8 @@ class AppCard extends StatelessWidget {
     return AnimatedContainer(
       duration: reduceMotion(context) ? Duration.zero : theme.durations.instant,
       padding: padding,
+      // A list that reaches the edge must not paint over the round corners.
+      clipBehavior: padding == EdgeInsets.zero ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
         color: selected
             ? Color.alphaBlend(colors.primary.withValues(alpha: .04), surface)

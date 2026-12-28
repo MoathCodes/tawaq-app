@@ -13,6 +13,7 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_indicator.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -120,27 +121,30 @@ class ShellSidebar extends HookConsumerWidget {
             _SearchEntry(expansion: animation),
             const SizedBox(height: AppSpacing.md),
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    for (final route in kMainRoutes)
-                      if (route is HadithRoute)
-                        _HadithItems(
-                          active: route.containsLocation(location),
-                          home: routeItem(route),
-                          expansion: animation,
-                        )
-                      else if (route is PrayerRoute)
-                        _PrayerItems(
-                          location: location,
-                          home: routeItem(route),
-                          expansion: animation,
-                        )
-                      else
-                        routeItem(route),
-                  ],
+              child: ScrollEdgeFade(
+                color: theme.surfaces.chrome,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      for (final route in kMainRoutes)
+                        if (route is HadithRoute)
+                          _HadithItems(
+                            active: route.containsLocation(location),
+                            home: routeItem(route),
+                            expansion: animation,
+                          )
+                        else if (route is PrayerRoute)
+                          _PrayerItems(
+                            location: location,
+                            home: routeItem(route),
+                            expansion: animation,
+                          )
+                        else
+                          routeItem(route),
+                    ],
+                  ),
                 ),
               ),
             ),

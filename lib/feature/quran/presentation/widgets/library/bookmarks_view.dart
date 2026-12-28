@@ -12,6 +12,7 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_display.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -103,19 +104,22 @@ class BookmarksView extends HookConsumerWidget {
           ),
         ),
         Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              TawaqDialogShell.gutter,
-              AppSpacing.md,
-              TawaqDialogShell.gutter,
-              AppSpacing.xl,
-            ),
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) => _BookmarkCard(
-              key: ValueKey(shown[index].bookmark.key),
-              entry: shown[index],
-              onOpened: onOpened,
+          child: ScrollEdgeFade(
+            color: context.theme.colors.card,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(
+                TawaqDialogShell.gutter,
+                AppSpacing.md,
+                TawaqDialogShell.gutter,
+                AppSpacing.xl,
+              ),
+              itemCount: shown.length,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+              itemBuilder: (context, index) => _BookmarkCard(
+                key: ValueKey(shown[index].bookmark.key),
+                entry: shown[index],
+                onOpened: onOpened,
+              ),
             ),
           ),
         ),

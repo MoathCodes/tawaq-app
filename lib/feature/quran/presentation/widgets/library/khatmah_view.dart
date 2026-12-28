@@ -10,6 +10,7 @@ import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/domain/services/khatmah_schedule.dart';
@@ -48,25 +49,28 @@ class KhatmahView extends HookConsumerWidget {
     if (value == null || (active != null && status == null)) {
       return const Center(child: FCircularProgress());
     }
-    return SingleChildScrollView(
-      controller: scroll,
-      padding: const EdgeInsets.fromLTRB(
-        TawaqDialogShell.gutter,
-        0,
-        TawaqDialogShell.gutter,
-        TawaqDialogShell.gutter,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xl,
-        children: [
-          if (active == null)
-            const KhatmahSetup()
-          else
-            _ActiveKhatmah(plan: active, status: status!, onOpened: onOpened),
-          if (value.completed.isNotEmpty)
-            _CompletedKhatmahs(khatmahs: value.completed),
-        ],
+    return ScrollEdgeFade(
+      color: context.theme.colors.card,
+      child: SingleChildScrollView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(
+          TawaqDialogShell.gutter,
+          0,
+          TawaqDialogShell.gutter,
+          TawaqDialogShell.gutter,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.xl,
+          children: [
+            if (active == null)
+              const KhatmahSetup()
+            else
+              _ActiveKhatmah(plan: active, status: status!, onOpened: onOpened),
+            if (value.completed.isNotEmpty)
+              _CompletedKhatmahs(khatmahs: value.completed),
+          ],
+        ),
       ),
     );
   }

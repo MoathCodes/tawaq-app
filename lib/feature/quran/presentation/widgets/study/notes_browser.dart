@@ -15,6 +15,7 @@ import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
@@ -192,63 +193,66 @@ class NotesBrowser extends HookConsumerWidget {
         } else {
           body = KeyedSubtree(
             key: const ValueKey('list'),
-            child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(
-                TawaqDialogShell.gutter,
-                AppSpacing.md,
-                TawaqDialogShell.gutter,
-                AppSpacing.xl,
-              ),
-              itemCount: grouped.length,
-              itemBuilder: (context, index) {
-                final item = grouped[index];
-                return switch (item) {
-                  _SurahHeaderItem(:final surahNumber) => Padding(
-                    padding: EdgeInsets.only(
-                      top: index == 0 ? 0 : AppSpacing.md,
-                      bottom: AppSpacing.sm,
-                    ),
-                    child: Row(
-                      children: [
-                        SurahNameText(
-                          surahNameOf(surahNumber),
-                          style: typography.body.md.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: colors.primary,
+            child: ScrollEdgeFade(
+              color: context.theme.colors.card,
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(
+                  TawaqDialogShell.gutter,
+                  AppSpacing.md,
+                  TawaqDialogShell.gutter,
+                  AppSpacing.xl,
+                ),
+                itemCount: grouped.length,
+                itemBuilder: (context, index) {
+                  final item = grouped[index];
+                  return switch (item) {
+                    _SurahHeaderItem(:final surahNumber) => Padding(
+                      padding: EdgeInsets.only(
+                        top: index == 0 ? 0 : AppSpacing.md,
+                        bottom: AppSpacing.sm,
+                      ),
+                      child: Row(
+                        children: [
+                          SurahNameText(
+                            surahNameOf(surahNumber),
+                            style: typography.body.md.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Divider(
-                            height: 1,
-                            color: colors.primary.withValues(alpha: 0.25),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Divider(
+                              height: 1,
+                              color: colors.primary.withValues(alpha: 0.25),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  _NoteCardItem(:final entry, :final staggerIndex) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: staggerIndex < kNotesBrowserStaggerCap
-                        ? AnimationEntry(
-                            key: ValueKey(entry.ayahId),
-                            animateOnce: true,
-                            delay: Duration(milliseconds: staggerIndex * 40),
-                            child: _NoteCard(
+                    _NoteCardItem(:final entry, :final staggerIndex) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: staggerIndex < kNotesBrowserStaggerCap
+                          ? AnimationEntry(
+                              key: ValueKey(entry.ayahId),
+                              animateOnce: true,
+                              delay: Duration(milliseconds: staggerIndex * 40),
+                              child: _NoteCard(
+                                onSelected: onSelected,
+                                entry: entry,
+                                surahName: surahNameOf(entry.surahNumber),
+                              ),
+                            )
+                          : _NoteCard(
+                              key: ValueKey(entry.ayahId),
                               onSelected: onSelected,
                               entry: entry,
                               surahName: surahNameOf(entry.surahNumber),
                             ),
-                          )
-                        : _NoteCard(
-                            key: ValueKey(entry.ayahId),
-                            onSelected: onSelected,
-                            entry: entry,
-                            surahName: surahNameOf(entry.surahNumber),
-                          ),
-                  ),
-                };
-              },
+                    ),
+                  };
+                },
+              ),
             ),
           );
         }

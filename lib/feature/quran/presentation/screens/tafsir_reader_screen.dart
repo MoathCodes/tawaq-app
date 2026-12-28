@@ -15,6 +15,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
@@ -228,31 +229,34 @@ class _AyahCard extends ConsumerWidget {
     return AppCard(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              ScopedSelectableText(
-                ayahSearchPreviewText(ayah),
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.center,
-                style: theme.typography.body.xl2.copyWith(
-                  fontFamily: FontFamily.uthmanicHafs,
-                  height: 1.9,
+        child: ScrollEdgeFade(
+          color: context.theme.colors.card,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.sm,
+              children: [
+                ScopedSelectableText(
+                  ayahSearchPreviewText(ayah),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: theme.typography.body.xl2.copyWith(
+                    fontFamily: FontFamily.uthmanicHafs,
+                    height: 1.9,
+                  ),
                 ),
-              ),
-              SurahNameWithSuffix(
-                surahName: name,
-                suffix: localizedDigits(
-                  context.l10n,
-                  ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
+                SurahNameWithSuffix(
+                  surahName: name,
+                  suffix: localizedDigits(
+                    context.l10n,
+                    ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
+                  ),
+                  style: theme.typography.body.sm.copyWith(
+                    color: theme.colors.mutedForeground,
+                  ),
                 ),
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -337,13 +341,15 @@ class _TafsirList extends HookWidget {
           containerWidth: constraints.maxWidth,
         ),
         child: DesktopSelectionArea(
-          child: ListView.builder(
-            padding: const EdgeInsetsDirectional.only(
-              end: AppSpacing.md,
-              bottom: AppSpacing.xl,
+          child: ScrollEdgeFade(
+            child: ListView.builder(
+              padding: const EdgeInsetsDirectional.only(
+                end: AppSpacing.md,
+                bottom: AppSpacing.xl,
+              ),
+              itemCount: parts.length,
+              itemBuilder: (_, index) => TafsirPartView(parts[index]),
             ),
-            itemCount: parts.length,
-            itemBuilder: (_, index) => TafsirPartView(parts[index]),
           ),
         ),
       ),
