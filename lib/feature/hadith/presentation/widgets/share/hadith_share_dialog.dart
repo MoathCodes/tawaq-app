@@ -103,30 +103,19 @@ class HadithShareDialog extends HookConsumerWidget {
     }
 
     final busy = isCapturing.value || loading;
-    final Widget preview = DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colors.secondary.withAlpha(60),
-        borderRadius: theme.radii.md,
-        border: Border.all(color: theme.colors.border),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.topCenter,
-            child: ShareCardDragSurface(
-              boundaryKey: boundaryKey,
-              enabled: !busy && !error,
-              child: HadithShareCard(
-                boundaryKey: boundaryKey,
-                hadith: hadith,
-                options: options.value,
-                sharh: sharh,
-                explanationOrigin: hadith.explanationReference,
-                usul: usul,
-              ),
-            ),
+    final preview = SingleChildScrollView(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ShareCardDragSurface(
+          boundaryKey: boundaryKey,
+          enabled: !busy && !error,
+          child: HadithShareCard(
+            boundaryKey: boundaryKey,
+            hadith: hadith,
+            options: options.value,
+            sharh: sharh,
+            explanationOrigin: hadith.explanationReference,
+            usul: usul,
           ),
         ),
       ),

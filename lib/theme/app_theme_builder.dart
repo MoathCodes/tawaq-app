@@ -68,7 +68,7 @@ FThemeData buildAppTheme({
     radii: radii,
   );
 
-  return FThemeData(
+  final theme = FThemeData(
     colors: colors,
     touch: touch,
     typography: typography,
@@ -82,6 +82,20 @@ FThemeData buildAppTheme({
       tabs,
       AppSurfaces.inherit(colors: colors, palette: palette),
     ],
+  );
+  // Forui sets the second line of a row in 10 px, below every other text.
+  return theme.copyWith(
+    tileStyles: .delta([
+      .all(
+        .delta(
+          contentStyle: .delta(
+            subtitleTextStyle: .delta([
+              .all(.delta(fontSize: typography.body.xs.fontSize)),
+            ]),
+          ),
+        ),
+      ),
+    ]),
   );
 }
 

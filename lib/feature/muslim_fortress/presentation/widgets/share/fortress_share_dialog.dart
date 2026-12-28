@@ -408,6 +408,18 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
               unawaited(_prepare());
             },
           ),
+        choices(
+          [l10n.fortressImages, 'PDF'],
+          _pdf ? 1 : 0,
+          (index) => setState(() => _pdf = index == 1),
+        ),
+        if (_pdf)
+          Text(
+            l10n.fortressPdfVisualNote,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
+            ),
+          ),
         FSelectTileGroup<FortressShareInclude>(
           enabled: !_busy,
           label: Text(l10n.shareIncludeInImage),
@@ -474,18 +486,6 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
             ),
           ],
         ),
-        choices(
-          [l10n.fortressImages, 'PDF'],
-          _pdf ? 1 : 0,
-          (index) => setState(() => _pdf = index == 1),
-        ),
-        if (_pdf)
-          Text(
-            l10n.fortressPdfVisualNote,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
         if (_saved != null)
           FButton(
             mainAxisSize: MainAxisSize.min,
@@ -507,27 +507,24 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
     final preview = Column(
       children: [
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: _loading
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 12,
-                      children: [
-                        const FCircularProgress.loader(),
-                        Text(l10n.fortressPreparingPages),
-                      ],
-                    ),
-                  )
-                : plan == null || plan.pages.isEmpty
-                ? _error != null
-                      ? const SizedBox.shrink()
-                      : Center(child: Text(l10n.fortressNoAdhkarInChapter))
-                : FortressBookletPreview(plan: plan, index: _page),
-          ),
+          child: _loading
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 12,
+                    children: [
+                      const FCircularProgress.loader(),
+                      Text(l10n.fortressPreparingPages),
+                    ],
+                  ),
+                )
+              : plan == null || plan.pages.isEmpty
+              ? _error != null
+                    ? const SizedBox.shrink()
+                    : Center(child: Text(l10n.fortressNoAdhkarInChapter))
+              : FortressBookletPreview(plan: plan, index: _page),
         ),
-        if (plan != null && plan.pages.isNotEmpty)
+        if (plan != null && plan.pages.length > 1)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 8,

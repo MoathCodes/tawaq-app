@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The dialog a card is made in: its picture, its options, and what to do
@@ -46,6 +47,17 @@ class ShareCardDialogLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
+    final preview = DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.surfaces.chrome,
+        borderRadius: theme.radii.md,
+        border: Border.all(color: theme.surfaces.hairline),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(child: this.preview),
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
         final sideBySide = constraints.maxWidth >= theme.breakpoints.sm;
@@ -75,7 +87,13 @@ class ShareCardDialogLayout extends StatelessWidget {
           children: [
             Expanded(child: preview),
             const SizedBox(width: AppSpacing.xl),
-            SizedBox(width: 280, child: SingleChildScrollView(child: settings)),
+            SizedBox(
+              width: 280,
+              child: ScrollEdgeFade(
+                color: theme.colors.card,
+                child: SingleChildScrollView(child: settings),
+              ),
+            ),
           ],
         );
       },

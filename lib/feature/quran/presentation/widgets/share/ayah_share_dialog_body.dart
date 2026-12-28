@@ -60,12 +60,7 @@ class AyahShareDialogBody extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.ltr,
       child: ShareCardDialogLayout(
-        preview: _PreviewPanel(
-          content: content,
-          colors: colors,
-          theme: theme,
-          l10n: l10n,
-        ),
+        preview: _PreviewPanel(content: content),
         settings: Align(
           alignment: Alignment.topCenter,
           child: _ControlsPanel(content: content, l10n: l10n),
@@ -76,75 +71,41 @@ class AyahShareDialogBody extends StatelessWidget {
 }
 
 class _PreviewPanel extends StatelessWidget {
-  const new({
-    required this.content,
-    required this.colors,
-    required this.theme,
-    required this.l10n,
-  });
+  const new({required this.content});
 
   final AyahShareDialogContent content;
-  final FColors colors;
-  final FThemeData theme;
-  final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.secondary.withAlpha(60),
-        borderRadius: theme.radii.md,
-        border: Border.all(color: colors.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.topCenter,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: constraints.maxWidth,
-                          ),
-                          child: ShareCardDragSurface(
-                            boundaryKey: content.boundaryKey,
-                            enabled: true,
-                            child: AyahShareCard(
-                              key: ValueKey(
-                                '${content.selectedAyahIds.join(',')}-'
-                                '${content.options.preserveMushafLineBreaks}',
-                              ),
-                              boundaryKey: content.boundaryKey,
-                              page: content.page,
-                              ayahIds: content.selectedAyahIds,
-                              style: content.mushafStyle,
-                              showSurahHeader: content.options.showSurahHeader,
-                              showBasmalah: content.options.showBasmalah,
-                              showAppName: content.options.showAppName,
-                              preserveMushafLineBreaks:
-                                  content.options.preserveMushafLineBreaks,
-                              isDark: content.isDark,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+          child: ShareCardDragSurface(
+            boundaryKey: content.boundaryKey,
+            enabled: true,
+            child: AyahShareCard(
+              key: ValueKey(
+                '${content.selectedAyahIds.join(',')}-'
+                '${content.options.preserveMushafLineBreaks}',
               ),
+              boundaryKey: content.boundaryKey,
+              page: content.page,
+              ayahIds: content.selectedAyahIds,
+              style: content.mushafStyle,
+              showSurahHeader: content.options.showSurahHeader,
+              showBasmalah: content.options.showBasmalah,
+              showAppName: content.options.showAppName,
+              preserveMushafLineBreaks:
+                  content.options.preserveMushafLineBreaks,
+              isDark: content.isDark,
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _ControlsPanel extends StatelessWidget {
