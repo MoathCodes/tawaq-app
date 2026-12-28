@@ -22,6 +22,7 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/share_card/share_card_preview.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
@@ -126,21 +127,17 @@ Future<void> press(String label) async {
 }
 
 Future<void> tapText(String label) async {
-  FTabs? tabs;
-  var selected = -1;
+  VoidCallback? pick;
   visit(capture.currentContext! as Element, (e) {
-    if (e.widget is! FTabs) return;
-    final candidate = e.widget as FTabs;
-    for (final (index, entry) in candidate.children.indexed) {
-      if (entry.label is Text && (entry.label as Text).data == label) {
-        tabs = candidate;
-        selected = index;
-      }
+    if (e.widget is! SegmentedChoice) return;
+    // The app's own callback; no duplicate QA business rules.
+    final choice = e.widget as dynamic;
+    for (final option in choice.options as List<SegmentedOption<Object?>>) {
+      if (option.label == label) pick = () => choice.onChange(option.value);
     }
   });
-  if (tabs == null) throw StateError('Tab not found: $label');
-  // The production lifted Forui callback; no duplicate QA business rules.
-  (tabs!.control as dynamic).onChange(selected);
+  if (pick == null) throw StateError('Tab not found: $label');
+  pick!();
   await Future<void>.delayed(const Duration(milliseconds: 700));
 }
 
@@ -436,7 +433,7 @@ Future<void> main() async {
   // Scope tabs and inclusion tiles invoke the production lifted controls.
   final l10n = lookupAppLocalizations(const Locale('ar'));
   visit(capture.currentContext! as Element, (e) {
-    if (e.widget is FTabs) {
+    if (e.widget is SegmentedChoice) {
       var matched = false;
       visit(e, (c) {
         if (c.widget is Text &&
@@ -825,7 +822,7 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   await tapText(l10n.fortressRelatedHadith);
   await snap(output, 'browse-hadith-after-tab');
   await pointer(const Offset(1050, 350));
-  if (widgetWhere<FTabs>((_) => true) != null)
+  if (widgetWhere<SegmentedChoice<FortressDetailKind>>((_) => true) != null)
     throw StateError('Outside pointer did not dismiss sheet');
   await scene(locale: 'en', mode: ThemeMode.light, size: const Size(800, 900));
   await press(lookupAppLocalizations(const Locale('en')).fortressBenefit);
@@ -985,13 +982,7 @@ Future<void> rtlReview(
   await snap(output, 'full-browse-sheet-five-tabs');
   await tapProductionWidget<FModalBarrier>();
   await Future<void>.delayed(const Duration(milliseconds: 500));
-  if (widgetWhere<FTabs>(
-        (w) => w.children.any(
-          (e) =>
-              e.label is Text && (e.label as Text).data == ar.fortressBenefit,
-        ),
-      ) !=
-      null)
+  if (widgetWhere<SegmentedChoice<FortressDetailKind>>((_) => true) != null)
     throw StateError('Full browse barrier failed to dismiss');
   reviewFullBrowse = false;
   await scene(browse: true, size: const Size(1200, 850));

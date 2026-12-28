@@ -1053,7 +1053,7 @@ Future<void> captureMain() async {
                 final filter = mountedWhere(
                   (widget) =>
                       widget is FButton &&
-                      widget.semanticsLabel == hadithLabels.hadithOpenFilters,
+                      widget.semanticsTooltip == hadithLabels.hadithFilterTab,
                 ).single;
                 final toggleFilter = (filter.widget as FButton).onPress!;
                 scenario = '$name-hadith-filter';
