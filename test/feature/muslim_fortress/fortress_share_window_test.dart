@@ -110,6 +110,28 @@ void main() {
     ]);
   });
 
+  test('a line that announces a list stays with the list', () {
+    const announced = HisnCommentary(
+      id: 1,
+      contentId: 7,
+      sharh: 'Synthetic list:\n\n1 - First fixture\n\n2 - Second fixture',
+      hadith: '',
+      benefit: '',
+    );
+    final card = fortressShareContent(
+      items: const [_dua],
+      title: _dua.category,
+      booklet: false,
+      includes: const {FortressShareInclude.sharh},
+      commentary: const {7: announced},
+      l10n: l10n,
+    );
+    final [_, first, ...others] = card.blocks;
+    expect(first.text, startsWith('Synthetic list:\n'));
+    expect(first.text, contains('First fixture'));
+    expect(others.map((block) => block.text).join(), contains('Second'));
+  });
+
   test('a virtue that only repeats the reference is not shown twice', () {
     const item = FortressDuaItem(
       contentId: 1,

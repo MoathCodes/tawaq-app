@@ -394,6 +394,25 @@ Future<void> drawGallery() async {
     language: 'en',
     most: 40,
   );
+  // The longest titles, on a cover and above a card.
+  final titled = [...chapters]
+    ..sort((a, b) => b.title.length.compareTo(a.title.length));
+  final waking = chapters.firstWhere(
+    (chapter) => chapter.title.contains(HisnFeaturedTitles.waking),
+  );
+  for (final (name, chapter) in [
+    ('waking', waking),
+    ('longest', titled.first),
+    ('long', titled[9]),
+  ]) {
+    final duas = repository.loadDuas(chapter.chapterId);
+    await _save(
+      'title-$name-booklet',
+      adhkar(duas, chapter.title, booklet: true),
+      .dawn,
+    );
+    await _save('title-$name-card', adhkar([duas.first], chapter.title), .day);
+  }
   await _save(
     'booklet-small',
     adhkar(items, morning.title, booklet: true),

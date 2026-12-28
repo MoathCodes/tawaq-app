@@ -100,17 +100,23 @@ ShareCardContent fortressShareContent({
       if (text == null || text.trim().isEmpty) {
         throw FortressShareDetailFailure(index + 1, include);
       }
-      for (final (part, block) in FortressCommentaryParser.parse(
-        text,
-      ).indexed) {
+      final parts = <String>[];
+      for (final block in FortressCommentaryParser.parse(text)) {
+        final words = [
+          if (block.listNumber != null) '${block.listNumber}.',
+          block.body,
+          ...block.citations,
+        ].join('\n');
+        // A line that announces what follows stays on the card with it.
+        if (parts.isNotEmpty && parts.last.trimRight().endsWith(':')) {
+          parts.last = '${parts.last}\n$words';
+        } else {
+          parts.add(words);
+        }
+      }
+      for (final (part, words) in parts.indexed) {
         add('${include.name}-$part', [
-          ShareRun(
-            [
-              if (block.listNumber != null) '${block.listNumber}.',
-              block.body,
-              ...block.citations,
-            ].join('\n'),
-          ),
+          ShareRun(words),
         ], heading: part == 0 ? heading : '');
       }
     }

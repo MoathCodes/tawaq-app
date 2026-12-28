@@ -636,15 +636,16 @@ class ShareCardSet {
       textDirection: Bidi.detectRtlDirectionality(cover.title)
           ? TextDirection.rtl
           : TextDirection.ltr,
-    )..layout(minWidth: _bodyWidth, maxWidth: _bodyWidth);
+    )..layout(maxWidth: _bodyWidth);
     var painter = title();
     while (painter.height > 260 && titleSize > 24) {
       painter.dispose();
       titleSize -= 4;
       painter = title();
     }
+    painter.layout(maxWidth: _evenWidth(painter));
     final top = 215 - painter.height / 2;
-    painter.paint(canvas, Offset(_margin, top));
+    painter.paint(canvas, Offset((size.width - painter.width) / 2, top));
     final bottom = top + painter.height;
     painter.dispose();
     if (cover.subtitle case final subtitle?) {
@@ -712,7 +713,7 @@ class _Frame {
   ) {
     final run = content.title;
     if (run == null || content.isBooklet) return null;
-    return TextPainter(
+    final title = TextPainter(
       text: TextSpan(
         text: run.text,
         style: TextStyle(
@@ -730,7 +731,27 @@ class _Frame {
           ? TextDirection.rtl
           : TextDirection.ltr,
     )..layout(maxWidth: ShareCardSet._bodyWidth);
+    return title..layout(maxWidth: _evenWidth(title));
   }
+}
+
+/// The narrowest that [painter], laid out at full width, can be in as many
+/// lines, but not less than [least].
+double _evenWidth(TextPainter painter, [double? least]) {
+  const whole = ShareCardSet._bodyWidth;
+  final height = painter.height;
+  var low = least ?? math.min(painter.minIntrinsicWidth.ceilToDouble(), whole);
+  var high = whole;
+  while (high - low > 2) {
+    final middle = (low + high) / 2;
+    painter.layout(maxWidth: middle);
+    if (painter.height > height + 0.5) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return high;
 }
 
 /// The source, on the land of a card: the ruling in a box of its own, then the
@@ -985,6 +1006,9 @@ class _Layout {
   static int _window(double size) =>
       (2600 * math.pow(_smallest / math.max(_smallest, size), 2)).round();
 
+  /// About as many letters as a line of commentary has.
+  static const _line = 60;
+
   static final _sentence = RegExp(r'[.؛؟!:»]\s|،\s|\n');
 
   late final _Frame frame = _frame();
@@ -1064,11 +1088,11 @@ class _Layout {
   SharePage _balanced(SharePage page) => SharePage._([
     for (final slice in page.slices)
       slice.align == TextAlign.center
-          ? slice._with(width: _evenWidth(slice))
+          ? slice._with(width: _evenWidthOf(slice))
           : slice,
   ], of: page.of);
 
-  double _evenWidth(ShareSlice slice) {
+  double _evenWidthOf(ShareSlice slice) {
     const whole = ShareCardSet._bodyWidth;
     final painter = text(
       slice.block,
@@ -1078,26 +1102,14 @@ class _Layout {
       slice.align,
       const Color(0xFF000000),
     )..layout(maxWidth: whole);
-    final height = painter.height;
     // The mushaf's glyphs have no spaces, so to the engine a line is one word.
-    final least = slice.block.plain == null
-        ? math.min(painter.minIntrinsicWidth.ceilToDouble(), whole)
-        : whole / 4;
-    // As narrow as it can be in as many lines.
-    var low = least;
-    var high = whole;
-    while (high - low > 2) {
-      final middle = (low + high) / 2;
-      painter.layout(maxWidth: middle);
-      if (painter.height > height + 0.5) {
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
+    final even = _evenWidth(
+      painter,
+      slice.block.plain == null ? null : whole / 4,
+    );
     painter.dispose();
     // The marker of an ayah never opens a line.
-    for (var width = high; width < whole; width += 8) {
+    for (var width = even; width < whole; width += 8) {
       if (!_hasLooseMarker(slice._with(width: width))) return width;
     }
     return whole;
@@ -1914,15 +1926,30 @@ class _Layout {
     end =
         _passageEnd(block, from, end, size) ??
         _betterEnd(block, from, beforeLast, end);
+    // No card begins with only the last line of a commentary, or its reference.
+    if (block.role == ShareTextRole.prose && whole.length - end < _line) {
+      final least = from + (end - from) * 0.55;
+      final sentence = _sentence
+          .allMatches(whole.substring(from, math.max(from, end - _line)))
+          .lastOrNull;
+      final earlier = from + (sentence?.end ?? 0);
+      if (earlier > least) {
+        end = earlier;
+      } else if (beforeLast > least && beforeLast < end) {
+        end = beforeLast;
+      }
+    }
     // The empty lines between two passages stay behind where a card ends.
     var shown = end;
-    while (shown > from + 1 && whole[shown - 1] == '\n') {
+    while (shown > from + 1 && whole[shown - 1].trim().isEmpty) {
       shown--;
     }
     painter = measured(shown);
     final result = (
       end: end,
-      lines: painter.computeLineMetrics().length,
+      // An empty line is not something to read.
+      lines: [...painter.computeLineMetrics().where((line) => line.width > 0)]
+          .length,
       height: painter.height,
     );
     painter.dispose();
@@ -1971,14 +1998,18 @@ class _Layout {
     r' (?=[^\p{L}\p{N}\n]*[^ \n]*[^\p{L}\p{N}\n]*$)',
     unicode: true,
   );
+  static final _beforeNumber = RegExp(r'(?<=[\p{L}/]) (?=\d)', unicode: true);
   static final _tied = Expando<String>();
 
-  /// [text] with the last two words of each paragraph kept on one line. Only
-  /// for drawing: the letters and their places stay the same.
-  static String tied(String text) => text.replaceAllMapped(
-    _paragraphEnd,
-    (paragraph) => paragraph[0]!.replaceAll(_lastSpaces, '\u00A0'),
-  );
+  /// [text] with the last two words of each paragraph kept on one line, and
+  /// each number with the word before it. Only for drawing: the letters and
+  /// their places stay the same.
+  static String tied(String text) => text
+      .replaceAll(_beforeNumber, '\u00A0')
+      .replaceAllMapped(
+        _paragraphEnd,
+        (paragraph) => paragraph[0]!.replaceAll(_lastSpaces, '\u00A0'),
+      );
 
   static String _tiedTextOf(ShareBlock block) =>
       _tied[block] ??= block.plain == null ? tied(block.text) : block.text;
