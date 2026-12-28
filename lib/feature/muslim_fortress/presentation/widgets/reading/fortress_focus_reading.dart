@@ -14,6 +14,7 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 import 'package:tawaq/core/widgets/progress_mark.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -175,6 +176,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
 
   final _bucket = PageStorageBucket();
   final _stageFocus = FocusNode();
+  bool _onTop = false;
   final _scroll = ScrollController();
   FPersistentSheetController? _sheet;
   final _sheetRevision = ValueNotifier(0);
@@ -207,10 +209,19 @@ class _FocusState extends State<FortressFocusReadingSurface>
     _told = _counts();
     session.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final onTop = PageCover.isOnTop(context);
     // Autofocus gives way to the search field the reading may start from.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _stageFocus.requestFocus();
-    });
+    if (onTop && !_onTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _stageFocus.requestFocus();
+      });
+    }
+    _onTop = onTop;
   }
 
   ChapterCounts _counts() => ChapterCounts(
@@ -727,7 +738,11 @@ class _FocusState extends State<FortressFocusReadingSurface>
     final theme = context.theme;
     if (session.ended) {
       // Escape and Undo need something on the page to hold the focus.
-      return Focus(autofocus: true, child: _completion(context));
+      return Focus(
+        focusNode: _stageFocus,
+        autofocus: true,
+        child: _completion(context),
+      );
     }
     final dua = widget.duas[session.index];
     final compactDock =
@@ -791,7 +806,6 @@ class _FocusState extends State<FortressFocusReadingSurface>
         Expanded(
           child: Focus(
             focusNode: _stageFocus,
-            autofocus: true,
             child: LayoutBuilder(
               builder: (context, stage) {
                 final width = math.min(

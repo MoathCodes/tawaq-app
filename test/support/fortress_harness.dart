@@ -14,6 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:tawaq/app/routing/route_provider.dart';
+import 'package:tawaq/app/shell/covered_page.dart';
 import 'package:tawaq/app/shell/shell_sidebar.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
@@ -198,11 +199,13 @@ class FortressHarness {
       initialLocation: path,
       routes: [
         ShellRoute(
-          builder: (_, _, child) => Row(
-            children: [
-              if (size.width >= 1000) const ShellSidebar(),
-              Expanded(child: DesktopSelectionArea(child: child)),
-            ],
+          builder: (_, _, child) => CoveredPage(
+            child: Row(
+              children: [
+                if (size.width >= 1000) const ShellSidebar(),
+                Expanded(child: DesktopSelectionArea(child: child)),
+              ],
+            ),
           ),
           routes: [
             GoRoute(

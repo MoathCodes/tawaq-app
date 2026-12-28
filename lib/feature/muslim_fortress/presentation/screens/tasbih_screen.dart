@@ -13,6 +13,7 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 import 'package:tawaq/core/widgets/page_shell/use_whole_page.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
@@ -192,12 +193,14 @@ class _TasbihCounter extends HookConsumerWidget {
     final target = row?.target ?? kDefaultTasbihTarget;
     final inRound = row?.inRound ?? 0;
 
+    final onTop = PageCover.isOnTop(context);
     useEffect(() {
+      if (!onTop) return null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (context.mounted) dial.requestFocus();
       });
       return null;
-    }, [id]);
+    }, [id, onTop]);
 
     // Space and Enter count again after any other control was used.
     Future<bool> run(Future<void> Function(TasbihCountsStore) change) {

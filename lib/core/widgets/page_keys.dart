@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 
 /// Runs [bindings] while this page is on top.
 ///
@@ -58,7 +59,7 @@ class PageKeys extends HookWidget {
 
     return DesktopSelectionFocusAnchor(
       focusNode: focus,
-      autofocus: true,
+      autofocus: PageCover.isOnTop(context),
       child: child,
     );
   }
