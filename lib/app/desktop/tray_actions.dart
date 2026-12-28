@@ -37,17 +37,16 @@ class TrayActions {
     );
   }
 
-  /// Shows the window at [location].
+  /// Shows the window at [location], from under the listening view if it is
+  /// open.
   void open(String location) {
+    _ref.read(listeningViewProvider.notifier).close();
     _ref.read(appRouterProvider).go(location);
     unawaited(_ref.read(desktopWindowControllerProvider).showMainWindow());
   }
 
-  /// Opens the Quran at [page], from under the listening view if it is open.
-  void readQuran(int page) {
-    _ref.read(listeningViewProvider.notifier).close();
-    open(QuranRoute(page: page).location);
-  }
+  /// Opens the Quran at [page].
+  void readQuran(int page) => open(QuranRoute(page: page).location);
 
   /// Starts reading [chapter], as Today does.
   void readAdhkar(FortressCategory chapter) {
@@ -88,6 +87,5 @@ class TrayActions {
   }
 
   /// Quits Tawaq.
-  void quit() =>
-      unawaited(_ref.read(desktopWindowControllerProvider).quit());
+  void quit() => unawaited(_ref.read(desktopWindowControllerProvider).quit());
 }

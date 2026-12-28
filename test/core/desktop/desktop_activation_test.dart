@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:desktop_tray/desktop_tray.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
 import 'package:tawaq/app/desktop/tray_actions.dart';
+import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/desktop/window_state_provider.dart';
+import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +26,20 @@ void main() {
   late List<String> commands;
 
   setUp(() {
-    container = ProviderContainer();
+    container = ProviderContainer(
+      overrides: [
+        appRouterProvider.overrideWithValue(
+          GoRouter(
+            routes: [
+              GoRoute(
+                path: const PrayerRoute().location,
+                builder: (_, _) => const SizedBox(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
     visible = true;
     focused = false;
     commands = [];
@@ -130,6 +147,13 @@ void main() {
 
     expect(commands, ['hide']);
     expect(visible, isFalse);
+  });
+
+  test('a page opened from the tray is not left under the listening view', () {
+    container.read(listeningViewProvider.notifier).open();
+    container.read(trayActionsProvider).open(const PrayerRoute().location);
+
+    expect(container.read(listeningViewProvider), isFalse);
   });
 
   test('concurrent initialization creates only one tray icon', () async {
