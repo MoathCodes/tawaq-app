@@ -14,7 +14,7 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Lets the user pick or write a phrase. Returns its content id, or null.
 Future<int?> showTasbihPhrasePicker(BuildContext context, {int? selected}) =>
-    showDialog<int>(
+    showAppDialog<int>(
       context: context,
       builder: (_) => _PhrasePicker(selected: selected),
     );

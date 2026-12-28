@@ -407,37 +407,15 @@ class _EditionRow extends ConsumerWidget {
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final name = edition.label(isArabic: context.isArabic);
-    final confirmed = await showFDialog<bool>(
-      context: context,
-      // Above the whole window, so Escape reaches it.
-      useRootNavigator: true,
-      builder: (dialogContext, style, animation) => FDialog(
-        style: style,
-        animation: animation,
-        builder: (_, dialogStyle) => ForuiDialogLayout(
-          style: dialogStyle,
-          title: Text(l10n.editionDelete),
-          body: Text(
-            edition.isBundled
-                ? l10n.editionDeleteUpdateConfirm(name)
-                : l10n.editionDeleteConfirm(name),
-          ),
-          actions: [
-            FButton(
-              variant: .secondary,
-              onPress: () => Navigator.of(dialogContext).pop(false),
-              child: Text(l10n.cancel),
-            ),
-            FButton(
-              variant: .destructive,
-              onPress: () => Navigator.of(dialogContext).pop(true),
-              child: Text(l10n.editionDelete),
-            ),
-          ],
-        ),
-      ),
+    final confirmed = await confirmDestructive(
+      context,
+      title: l10n.editionDelete,
+      body: edition.isBundled
+          ? l10n.editionDeleteUpdateConfirm(name)
+          : l10n.editionDeleteConfirm(name),
+      action: l10n.editionDelete,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
     // Deleting the text on screen would leave the study panel empty.
     if (selected && !edition.isBundled) {
       _select(ref, QuranEditions.defaultOf(edition.kind));

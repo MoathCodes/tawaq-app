@@ -5,7 +5,6 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/hooks/hooks.dart';
-import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
@@ -397,46 +396,13 @@ class _NoteCard extends HookConsumerWidget {
       if (deleteState.value != _DeleteState.idle) return;
       deleteState.value = _DeleteState.confirming;
       try {
-        final confirmed = await showFDialog<bool>(
-          context: context,
-          builder: (dialogContext, style, animation) {
-            final constraints = dialogConstraints(
-              dialogContext,
-              preferredWidth: 400,
-              preferredHeight: 220,
-              minWidth: 280,
-            );
-            return FDialog(
-              style: style,
-              animation: animation,
-              constraints: constraints,
-              builder: (context, dialogStyle) => ForuiDialogLayout(
-                style: dialogStyle,
-                title: Text(l10n.deleteReflection),
-                expandActions: true,
-                body: Text(l10n.deleteReflectionConfirm),
-                actions: [
-                  FButton(
-                    variant: .secondary,
-                    onPress: () => Navigator.of(dialogContext).pop(false),
-                    child: Text(l10n.cancel),
-                  ),
-                  FButton(
-                    variant: .destructive,
-                    onPress: () => Navigator.of(dialogContext).pop(true),
-                    child: Flexible(
-                      child: Text(
-                        l10n.deleteReflection,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+        final confirmed = await confirmDestructive(
+          context,
+          title: l10n.deleteReflection,
+          body: l10n.deleteReflectionConfirm,
+          action: l10n.deleteReflection,
         );
-        if (confirmed != true || !context.mounted) return;
+        if (!confirmed || !context.mounted) return;
         deleteState.value = _DeleteState.deleting;
         await ref.read(quranNotesStoreProvider.notifier).delete(entry.ayahId);
       } on Object {

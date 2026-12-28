@@ -1,6 +1,37 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/theme/theme.dart';
+
+/// The dialog a card is made in: its picture, its options, and what to do
+/// with it.
+class ShareCardDialog extends StatelessWidget {
+  /// Creates a [ShareCardDialog].
+  const new({
+    required this.title,
+    required this.child,
+    required this.actions,
+    super.key,
+  });
+
+  /// What is shared.
+  final String title;
+
+  /// A [ShareCardDialogLayout], and anything to report under it.
+  final Widget child;
+
+  /// The buttons, the main one last.
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => TawaqDialogShell(
+    title: title,
+    width: 960,
+    maxHeight: 680,
+    action: DialogActions(actions),
+    child: child,
+  );
+}
 
 /// Shared preview/settings arrangement used by image share-card dialogs.
 ///

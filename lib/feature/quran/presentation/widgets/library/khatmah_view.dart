@@ -196,7 +196,7 @@ class _ActiveKhatmah extends ConsumerWidget {
   Future<void> _restart(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final store = ref.read(khatmahStoreProvider.notifier);
-    final confirmed = await confirmKhatmahChange(
+    final confirmed = await confirmDestructive(
       context,
       title: l10n.khatmahRestartTitle,
       body: l10n.khatmahRestartBody(plan.startPage),
@@ -213,7 +213,7 @@ class _ActiveKhatmah extends ConsumerWidget {
     final store = ref.read(khatmahStoreProvider.notifier);
     // This view gives way to the setup form, so the toast needs another host.
     final host = Navigator.of(context).context;
-    final confirmed = await confirmKhatmahChange(
+    final confirmed = await confirmDestructive(
       context,
       title: l10n.khatmahDeleteTitle,
       body: l10n.khatmahDeleteBody,

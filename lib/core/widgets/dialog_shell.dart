@@ -1,7 +1,10 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -170,37 +173,44 @@ class TawaqDialogShell extends StatelessWidget {
     );
 
     return Center(
-      child: ConstrainedBox(
-        constraints: constraints,
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: colors.card,
-            border: Border.all(color: theme.surfaces.hairline),
-            borderRadius: theme.radii.xl,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: DesktopSelectionArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                header,
-                body,
-                if (action != null) ...[
-                  Container(height: 1, color: theme.surfaces.hairline),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: gutter,
-                      vertical: AppSpacing.lg,
+      child: Semantics(
+        role: SemanticsRole.dialog,
+        scopesRoute: true,
+        explicitChildNodes: true,
+        namesRoute: true,
+        label: title,
+        child: ConstrainedBox(
+          constraints: constraints,
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: colors.card,
+              border: Border.all(color: theme.surfaces.hairline),
+              borderRadius: theme.radii.xl,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: DesktopSelectionArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  header,
+                  body,
+                  if (action != null) ...[
+                    Container(height: 1, color: theme.surfaces.hairline),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: gutter,
+                        vertical: AppSpacing.lg,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        heightFactor: 1,
+                        child: NonSelectable(child: action!),
+                      ),
                     ),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      heightFactor: 1,
-                      child: NonSelectable(child: action!),
-                    ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -275,84 +285,117 @@ class DialogOption extends StatelessWidget {
   }
 }
 
-/// Standard Forui 0.24+ dialog body: title, body, trailing action row.
+/// Opens [builder]'s [TawaqDialogShell] over the whole window.
 ///
-/// Use inside [FDialog.builder] after the built-in content layout was removed.
-class ForuiDialogLayout extends StatelessWidget {
-  /// Creates a [ForuiDialogLayout].
-  const new({
-    required this.style,
-    required this.title,
-    required this.body,
-    required this.actions,
-    this.expandActions = false,
-    super.key,
-  });
+/// Every dialog comes this way, so they share one backdrop, one entrance and
+/// the app's own colours, also over a page that has the sky's.
+Future<T?> showAppDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+}) {
+  final still = reduceMotion(context);
+  final app = Navigator.of(context, rootNavigator: true).context;
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: context.l10n.close,
+    barrierColor: kDialogBackdrop,
+    transitionDuration: still
+        ? Duration.zero
+        : const Duration(milliseconds: 160),
+    pageBuilder: (context, _, _) => FTheme(
+      data: FTheme.of(app),
+      child: SafeArea(child: Builder(builder: builder)),
+    ),
+    transitionBuilder: dialogTransition,
+  );
+}
 
-  /// Resolved dialog style from [FDialog.builder].
-  final FDialogStyle style;
+/// What lies between a dialog and the page.
+const kDialogBackdrop = Color(0x73000000);
 
-  /// Dialog title (styled with [FDialogStyle.titleTextStyle]).
-  final Widget title;
+/// How a dialog comes and goes.
+Widget dialogTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> _,
+  Widget child,
+) {
+  final eased = CurvedAnimation(
+    parent: animation,
+    curve: Curves.easeOutCubic,
+    reverseCurve: Curves.easeInCubic,
+  );
+  return FadeTransition(
+    opacity: eased,
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 0.97, end: 1).animate(eased),
+      child: child,
+    ),
+  );
+}
 
-  /// Dialog body (styled with [FDialogStyle.bodyTextStyle]).
-  final Widget body;
-
-  /// Action buttons shown in a trailing row.
-  final List<Widget> actions;
-
-  /// When true, each action is [Expanded] (touch-friendly full-width row).
-  final bool expandActions;
-
-  @override
-  Widget build(BuildContext context) {
-    final touch = context.platformVariant.touch;
-    final titleBottom = touch ? 10.0 : 8.0;
-    // A small window needs the room for its content.
-    final narrow = MediaQuery.sizeOf(context).width < 480;
-    final bodyBottom = narrow ? 16.0 : 20.0;
-    final actionSpacing = touch ? 10.0 : 8.0;
-
-    return Padding(
-      padding: narrow
-          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
-          : const EdgeInsets.symmetric(
-              horizontal: TawaqDialogShell.gutter,
-              vertical: 20,
-            ),
-      child: DesktopSelectionArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(bottom: titleBottom),
-              child: DefaultTextStyle.merge(
-                style: style.titleTextStyle,
-                child: title,
-              ),
-            ),
-            Flexible(
-              child: Padding(
-                padding: EdgeInsets.only(bottom: bodyBottom),
-                child: DefaultTextStyle.merge(
-                  style: style.bodyTextStyle,
-                  child: body,
+/// Asks before something that cannot be taken back. True when it may go on.
+Future<bool> confirmDestructive(
+  BuildContext context, {
+  required String title,
+  required String action,
+  String? body,
+  String? cancel,
+}) async =>
+    await showAppDialog<bool>(
+      context: context,
+      builder: (context) => TawaqDialogShell(
+        title: title,
+        width: 440,
+        scrollableBody: true,
+        padding: EdgeInsets.fromLTRB(
+          TawaqDialogShell.gutter,
+          0,
+          TawaqDialogShell.gutter,
+          body == null ? 0 : TawaqDialogShell.gutter,
+        ),
+        action: DialogActions([
+          FButton(
+            variant: .outline,
+            mainAxisSize: MainAxisSize.min,
+            autofocus: true,
+            onPress: () => Navigator.of(context).pop(false),
+            child: Text(cancel ?? context.l10n.cancel),
+          ),
+          FButton(
+            variant: .destructive,
+            mainAxisSize: MainAxisSize.min,
+            onPress: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ]),
+        child: body == null
+            ? const SizedBox.shrink()
+            : Text(
+                body,
+                style: context.theme.typography.body.md.copyWith(
+                  color: context.theme.colors.mutedForeground,
+                  height: 1.5,
                 ),
               ),
-            ),
-            NonSelectable(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                spacing: actionSpacing,
-                children: expandActions || touch
-                    ? [for (final action in actions) Expanded(child: action)]
-                    : actions,
-              ),
-            ),
-          ],
-        ),
       ),
-    );
-  }
+    ) ??
+    false;
+
+/// A dialog's buttons at the reading end, the main one last.
+class DialogActions extends StatelessWidget {
+  /// Creates [DialogActions].
+  const new(this.children, {super.key});
+
+  /// The buttons.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.end,
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.sm,
+    children: children,
+  );
 }

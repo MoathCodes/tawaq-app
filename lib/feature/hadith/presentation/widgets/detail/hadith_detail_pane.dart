@@ -97,7 +97,11 @@ class HadithSelectedDetailsPane extends HookConsumerWidget {
           build: () => SizedBox(
             // Full width, so a short text starts at the right like a long one.
             width: double.infinity,
-            child: Text(hadith.takhrij!, textDirection: TextDirection.rtl),
+            child: Text(
+              hadith.takhrij!,
+              textDirection: TextDirection.rtl,
+              style: context.theme.typography.body.md.copyWith(height: 1.8),
+            ),
           ),
         ),
       if (id != null && hadith.asbabAvailability == Availability.advertised)

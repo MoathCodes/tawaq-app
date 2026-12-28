@@ -13,9 +13,9 @@ Future<void> showHadithScholarDialog(
   BuildContext context, {
   required String id,
   required String name,
-}) => showFDialog<void>(
+}) => showAppDialog<void>(
   context: context,
-  builder: (_, _, _) => Consumer(
+  builder: (_) => Consumer(
     builder: (context, ref, _) {
       final provider = hadithScholarProvider(id);
       return TawaqDialogShell(
@@ -43,9 +43,9 @@ Future<void> showHadithBookDialog(
   BuildContext context, {
   required String id,
   required String name,
-}) => showFDialog<void>(
+}) => showAppDialog<void>(
   context: context,
-  builder: (_, _, _) => Consumer(
+  builder: (_) => Consumer(
     builder: (context, ref, _) {
       final provider = hadithBookProvider(id);
       return TawaqDialogShell(

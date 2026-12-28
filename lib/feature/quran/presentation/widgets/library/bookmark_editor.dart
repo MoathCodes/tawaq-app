@@ -17,7 +17,7 @@ Future<void> showBookmarkEditor(
   BuildContext context,
   QuranBookmark bookmark,
   String place,
-) => showDialog<void>(
+) => showAppDialog<void>(
   context: context,
   builder: (_) => _BookmarkEditor(bookmark: bookmark, place: place),
 );

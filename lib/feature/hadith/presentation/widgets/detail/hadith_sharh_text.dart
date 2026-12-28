@@ -81,21 +81,21 @@ class _HadithSharhTextState extends ConsumerState<HadithSharhText> {
         )) {
           recognizer = TapGestureRecognizer()
             ..onTap = () {
-              showFDialog<void>(
+              showAppDialog<void>(
                 context: context,
-                builder: (context, style, animation) => FDialog(
-                  style: style,
-                  animation: animation,
-                  builder: (context, dialogStyle) => ForuiDialogLayout(
-                    style: dialogStyle,
-                    title: Text(label ?? token.text),
-                    body: Text(definition),
-                    actions: [
-                      FButton(
-                        onPress: () => Navigator.of(context).pop(),
-                        child: Text(context.l10n.close),
+                builder: (context) => TawaqDialogShell(
+                  title: label ?? token.text,
+                  width: 440,
+                  scrollableBody: true,
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text(
+                      definition,
+                      textDirection: TextDirection.rtl,
+                      style: context.theme.typography.body.md.copyWith(
+                        height: 1.8,
                       ),
-                    ],
+                    ),
                   ),
                 ),
               );

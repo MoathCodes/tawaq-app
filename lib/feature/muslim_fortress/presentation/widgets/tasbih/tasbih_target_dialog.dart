@@ -9,7 +9,7 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Asks for a target of the user's own. Returns it, or null.
 Future<int?> showTasbihTargetDialog(BuildContext context, {int? target}) =>
-    showDialog<int>(
+    showAppDialog<int>(
       context: context,
       builder: (_) => _TargetDialog(target: target),
     );

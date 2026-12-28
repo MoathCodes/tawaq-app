@@ -12,6 +12,7 @@ import 'package:tawaq/app/jump/jump_items.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
@@ -42,26 +43,12 @@ void toggleJumpBox(BuildContext context) {
       context: context,
       barrierDismissible: true,
       barrierLabel: context.l10n.close,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
+      barrierColor: kDialogBackdrop,
       transitionDuration: still
           ? Duration.zero
           : const Duration(milliseconds: 160),
       pageBuilder: (context, _, _) => JumpBox(key: _box),
-      transitionBuilder: (context, animation, _, child) {
-        final eased = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: eased,
-          child: ScaleTransition(
-            alignment: const Alignment(0, -0.7),
-            scale: Tween<double>(begin: 0.97, end: 1).animate(eased),
-            child: child,
-          ),
-        );
-      },
+      transitionBuilder: dialogTransition,
     ),
   );
 }

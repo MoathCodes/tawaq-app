@@ -11,10 +11,9 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 import 'package:tawaq/theme/theme.dart';
 
 /// Opens the sleep-timer dialog.
-Future<void> showSleepTimerDialog(BuildContext context) => showFDialog<void>(
+Future<void> showSleepTimerDialog(BuildContext context) => showAppDialog<void>(
   context: context,
-  useRootNavigator: true,
-  builder: (context, style, animation) => const _SleepTimerDialog(),
+  builder: (_) => const _SleepTimerDialog(),
 );
 
 class _SleepTimerDialog extends ConsumerWidget {

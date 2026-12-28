@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/external_link_provider.dart';
 import 'package:tawaq/core/utils/package_metadata_provider.dart';
@@ -191,27 +192,22 @@ Future<void> _openAboutLink(BuildContext context, String url) async {
         .w('Could not open external link', error: error, stackTrace: stack);
   }
   if (!context.mounted) return;
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(AboutStrings.linkFailed.resolve(context)),
-      content: ScopedSelectableText(
-        url,
-        style: context.theme.typography.body.md,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: Text(AboutStrings.close.resolve(context)),
-        ),
-        TextButton(
-          onPressed: () async {
+    builder: (dialogContext) => TawaqDialogShell(
+      title: AboutStrings.linkFailed.resolve(context),
+      width: 440,
+      action: DialogActions([
+        FButton(
+          mainAxisSize: MainAxisSize.min,
+          onPress: () async {
             await _copyAboutLink(context, url);
             if (dialogContext.mounted) Navigator.of(dialogContext).pop();
           },
           child: Text(AboutStrings.copyLink.resolve(context)),
         ),
-      ],
+      ]),
+      child: ScopedSelectableText(url, style: context.theme.typography.body.md),
     ),
   );
 }

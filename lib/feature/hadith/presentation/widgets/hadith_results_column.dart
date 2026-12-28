@@ -769,32 +769,12 @@ class _RecentQuery extends ConsumerWidget {
 
 Future<void> _clearRecents(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
-  final confirmed = await showFDialog<bool>(
-    context: context,
-    builder: (dialogContext, style, animation) => FDialog(
-      style: style,
-      animation: animation,
-      builder: (context, dialogStyle) => ForuiDialogLayout(
-        style: dialogStyle,
-        expandActions: true,
-        title: Text(l10n.hadithClearRecentsConfirm),
-        body: const SizedBox.shrink(),
-        actions: [
-          FButton(
-            variant: .secondary,
-            onPress: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FButton(
-            variant: .destructive,
-            onPress: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.hadithClearAllRecents),
-          ),
-        ],
-      ),
-    ),
+  final confirmed = await confirmDestructive(
+    context,
+    title: l10n.hadithClearRecentsConfirm,
+    action: l10n.hadithClearAllRecents,
   );
-  if (confirmed != true || !context.mounted) return;
+  if (!confirmed || !context.mounted) return;
   try {
     await ref.read(hadithRecentSearchesStoreProvider.notifier).clearAll();
   } catch (_) {

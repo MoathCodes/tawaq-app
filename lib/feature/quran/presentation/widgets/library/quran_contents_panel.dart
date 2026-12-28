@@ -16,7 +16,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Opens the contents above the reader, for windows with no room beside it.
 ///
 /// Returns true when a reflection was chosen, which opens the study panel.
-Future<bool?> showQuranContents(BuildContext context) => showDialog<bool>(
+Future<bool?> showQuranContents(BuildContext context) => showAppDialog<bool>(
   context: context,
   builder: (context) => TawaqDialogShell(
     title: context.l10n.quranContents,
