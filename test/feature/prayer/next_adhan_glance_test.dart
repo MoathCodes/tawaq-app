@@ -8,20 +8,23 @@ import 'package:timezone/timezone.dart';
 PrayerDaySnapshot _buildSnapshot({
   required TZDateTime now,
   Location? location,
+  Coordinates? coordinates,
+  CalculationMethod method = const UmmAlQura(),
 }) {
   location ??= getLocation('Asia/Riyadh');
+  coordinates ??= Coordinates(24.7136, 46.6753);
   final todayDate = TZDateTime(location, now.year, now.month, now.day);
   final yesterdayDate = todayDate.subtract(const Duration(days: 1));
 
   final today = PrayerTimes(
     date: todayDate,
-    coordinates: Coordinates(24.7136, 46.6753),
-    calculationMethod: const UmmAlQura(),
+    coordinates: coordinates,
+    calculationMethod: method,
   );
   final yesterday = PrayerTimes(
     date: yesterdayDate,
-    coordinates: Coordinates(24.7136, 46.6753),
-    calculationMethod: const UmmAlQura(),
+    coordinates: coordinates,
+    calculationMethod: method,
   );
   final todaySunnah = SunnahTimes(today);
   final yesterdaySunnah = SunnahTimes(yesterday);
@@ -88,6 +91,21 @@ void main() {
       expect(glance, isNotNull);
       expect(glance!.prayer, Prayer.asr);
       expect(glance.adhanTime, snapshot.timeline.asrToday);
+    });
+
+    test('a maghrib after midnight is still the next one', () {
+      final location = getLocation('Atlantic/Reykjavik');
+      final glance = resolveNextAdhanGlance(
+        _buildSnapshot(
+          now: TZDateTime(location, 2026, 6, 22, 0, 0, 30),
+          location: location,
+          coordinates: Coordinates(64.1466, -21.9426),
+          method: const MuslimWorldLeague(),
+        ),
+      )!;
+
+      expect(glance.prayer, Prayer.maghrib);
+      expect(glance.dayKey, 20260621);
     });
 
     test('after isha wraps to tomorrow fajr', () {

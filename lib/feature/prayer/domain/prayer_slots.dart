@@ -306,7 +306,7 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
 /// Next upcoming obligatory adhan after [snapshot.now], and the calendar day it
 /// belongs to.
 ///
-/// Starts from last night's Isha and wraps to tomorrow's Fajr.
+/// Starts from last night's Maghrib and wraps to tomorrow's Fajr.
 ({Prayer prayer, DateTime adhanTime, int dayKey})? resolveNextAdhanGlance(
   PrayerDaySnapshot snapshot,
 ) {
@@ -315,7 +315,13 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
   final today = completionDayKey(snapshot.today.date, location);
   final tomorrow = nextCalendarDayKey(today);
   final candidates = [
-    // At high latitudes last night's isha can still be ahead after midnight.
+    // At high latitudes last night's maghrib and isha can still be ahead after
+    // midnight.
+    (
+      prayer: Prayer.maghrib,
+      adhanTime: snapshot.yesterday.getTimesForPrayer(Prayer.maghrib, location),
+      dayKey: yesterday,
+    ),
     if (timeline.ishaYesterday.isBefore(timeline.fajrToday))
       (
         prayer: Prayer.isha,

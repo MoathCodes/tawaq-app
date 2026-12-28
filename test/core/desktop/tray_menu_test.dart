@@ -252,8 +252,8 @@ void main() {
     final menu = tray.read(trayMenuProvider);
     void press(String key) => menu.findByKey(key)!.onSelected!();
     press('time-maghrib');
-    press('mute');
-    press('log-jamaah');
+    press('mute-asr-20260610');
+    press('log-jamaah-dhuhr-20260610');
     press('quran');
     press('adhkar');
     press('recitation');
@@ -271,6 +271,19 @@ void main() {
     ]);
   });
 
+  test('a press on a menu left open never reaches the next prayer', () async {
+    final before = (await trayAt(riyadh(10, 13))).read(trayMenuProvider);
+    final after = (await trayAt(riyadh(10, 16))).read(trayMenuProvider);
+    final old = [
+      ...before.findByKey('log')!.children!,
+      before.findByKey('mute-asr-20260610')!,
+    ];
+    expect(after.findByKey('log')!.label, 'Log Asr');
+    for (final row in old) {
+      expect(after.findByKey(row.key!), isNull);
+    }
+  });
+
   test('Arabic reads from right to left with one set of digits', () async {
     final tray = await trayAt(
       riyadh(10, 13),
@@ -280,7 +293,7 @@ void main() {
     final menu = tray.read(trayMenuProvider);
     expect(menu.rtl, isTrue);
     expect(menu.findByKey('log')!.label, 'تسجيل صلاة الظهر');
-    expect(menu.findByKey('mute')!.label, 'كتم أذان العصر');
+    expect(menu.findByKey('mute-asr-20260610')!.label, 'كتم تنبيهات العصر');
     expect(menu.findByKey('quran')!.label, 'متابعة القراءة · صفحة ٢٩٣');
     expect(menu.findByKey('recitation')!.label, 'إيقاف سورة الكهف مؤقتًا');
     final latin = RegExp('[A-Za-z0-9]');
@@ -298,8 +311,8 @@ void main() {
       final menu = (await trayAt(now)).read(trayMenuProvider);
       expect(menu.findByKey('status')!.label, startsWith('Fajr · 3:3'));
       expect(menu.findByKey('log')!.label, 'Log Isha');
-      menu.findByKey('log-late')!.onSelected!();
-      menu.findByKey('mute')!.onSelected!();
+      menu.findByKey('log-late-isha-20260610')!.onSelected!();
+      menu.findByKey('mute-fajr-20260611')!.onSelected!();
       expect(actions.done, [
         ((prayer: Prayer.isha, dayKey: 20260610), CompletionStatus.late),
         ('mute', (prayer: Prayer.fajr, dayKey: 20260611)),
@@ -312,7 +325,7 @@ void main() {
     final menu = before.read(trayMenuProvider);
     expect(menu.findByKey('status')!.label, startsWith('Jumuah'));
     expect(menu.findByKey('time-dhuhr')!.label, startsWith('Jumuah'));
-    expect(menu.findByKey('mute')!.label, 'Mute Jumuah adhan');
+    expect(menu.findByKey('mute-dhuhr-20260612')!.label, 'Mute Jumuah alerts');
     final after = await trayAt(riyadh(12, 13));
     expect(after.read(trayMenuProvider).findByKey('log')!.label, 'Log Jumuah');
   });
@@ -339,7 +352,7 @@ void main() {
     Future<TrayMenuItem?> mute(AdhanSettings alerts) async => (await trayAt(
       riyadh(10, 13),
       alerts: alerts,
-    )).read(trayMenuProvider).findByKey('mute');
+    )).read(trayMenuProvider).findByKey('mute-asr-20260610');
     final usual = AdhanSettings.defaults();
     expect((await mute(usual))!.checked, isFalse);
     expect(await mute(usual.copyWith(muteAll: true)), isNull);
@@ -358,9 +371,15 @@ void main() {
     final tray = await trayAt(riyadh(10, 13));
     const asr = (prayer: Prayer.asr, dayKey: 20260610);
     tray.read(mutedPrayersProvider.notifier).toggle(asr);
-    expect(tray.read(trayMenuProvider).findByKey('mute')!.checked, isTrue);
+    expect(
+      tray.read(trayMenuProvider).findByKey('mute-asr-20260610')!.checked,
+      isTrue,
+    );
     tray.read(mutedPrayersProvider.notifier).toggle(asr);
-    expect(tray.read(trayMenuProvider).findByKey('mute')!.checked, isFalse);
+    expect(
+      tray.read(trayMenuProvider).findByKey('mute-asr-20260610')!.checked,
+      isFalse,
+    );
   });
 
   test('during an alert only the alert and the app are left', () async {
