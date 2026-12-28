@@ -18,6 +18,7 @@ import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calend
 import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calendar_export_menu.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calendar_table.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_calendar_toolbar.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/calendar/prayer_year_sky.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_subpage.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -95,6 +96,13 @@ class PrayerCalendarScreen extends ConsumerWidget {
                   month: view.month,
                   days: days.value ?? const [],
                 ),
+                // A low window keeps its room for the table.
+                if (MediaQuery.sizeOf(context).height >= 720)
+                  PrayerYearSky(
+                    month: view.month,
+                    labels: PrayerCalendarLabels(l10n),
+                    selectedKey: view.selectedKey,
+                  ),
                 Expanded(
                   child: switch (days) {
                     // The previous page stays up for the frame it takes to

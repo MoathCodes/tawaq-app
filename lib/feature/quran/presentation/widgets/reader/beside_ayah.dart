@@ -17,6 +17,7 @@ class BesideAyah extends HookWidget {
     required this.reader,
     required this.highlight,
     required this.layoutKey,
+    required this.scrolled,
     required this.child,
     super.key,
   });
@@ -30,12 +31,42 @@ class BesideAyah extends HookWidget {
   /// Changes whenever the text may have moved, such as with the zoom.
   final Object layoutKey;
 
+  /// Tells when the text scrolls under the reader.
+  final Listenable scrolled;
+
   /// What to show beside the ayah.
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final lines = useState<({Rect first, Rect last})?>(null);
+    List<Rect> find() {
+      final root = reader.currentContext?.findRenderObject();
+      return root is RenderBox && root.hasSize
+          ? highlightedLines(root, highlight)
+          : const [];
+    }
+
+    void place(List<Rect> found) => lines.value = found.isEmpty
+        ? null
+        : (first: found.first, last: found.last);
+
+    useEffect(() {
+      // The text has moved by the end of the frame. An ayah that left the page
+      // takes this with it.
+      var waiting = false;
+      void follow() {
+        if (waiting) return;
+        waiting = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          waiting = false;
+          if (context.mounted) place(find());
+        });
+      }
+
+      scrolled.addListener(follow);
+      return () => scrolled.removeListener(follow);
+    }, [scrolled, reader, highlight]);
     useEffect(() {
       var current = true;
       // The page draws the highlight a frame or two after the choice, and a
@@ -43,19 +74,14 @@ class BesideAyah extends HookWidget {
       var tries = 30;
       void measure(Duration _) {
         if (!current || !context.mounted) return;
-        final root = reader.currentContext?.findRenderObject();
-        final found = root is RenderBox && root.hasSize
-            ? highlightedLines(root, highlight)
-            : const <Rect>[];
+        final found = find();
         if (found.isEmpty && tries-- > 0) {
           WidgetsBinding.instance
             ..addPostFrameCallback(measure)
             ..scheduleFrame();
           return;
         }
-        lines.value = found.isEmpty
-            ? null
-            : (first: found.first, last: found.last);
+        place(found);
       }
 
       WidgetsBinding.instance

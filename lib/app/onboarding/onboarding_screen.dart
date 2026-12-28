@@ -18,9 +18,7 @@ import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_sky_panel.dart';
 import 'package:tawaq/feature/settings/data/models/app_text_scale.dart';
 import 'package:tawaq/feature/settings/presentation/adhan_locale_extensions.dart';
 import 'package:tawaq/feature/settings/presentation/provider/iqamah_draft_provider.dart';
@@ -97,10 +95,7 @@ class OnboardingScreen extends HookConsumerWidget {
     return OnboardingScaffold(
       stepKey: step,
       stepIndex: step.index,
-      stepNames: [for (final def in onboardingStepDefs(l10n)) def.name(l10n)],
-      onStepSelected: saving.value
-          ? null
-          : (index) => controller.review(OnboardingStep.values[index]),
+      stepCount: OnboardingStep.values.length,
       title: stepDef.title(l10n, appName),
       slideDirection: uiState.slideDirection,
       stepContent: stepDef.builder(appName),
@@ -156,16 +151,12 @@ class OnboardingStepDef {
   /// Creates [OnboardingStepDef].
   const new({
     required this.step,
-    required this.name,
     required this.title,
     required this.builder,
   });
 
   /// Step identifier.
   final OnboardingStep step;
-
-  /// Short name in the step list.
-  final String Function(AppLocalizations l10n) name;
 
   /// Header title for this step.
   final String Function(AppLocalizations l10n, String appName) title;
@@ -179,17 +170,15 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
   return [
     OnboardingStepDef(
       step: OnboardingStep.welcome,
-      name: (l10n) => l10n.onboardingStepWelcome,
       title: (l10n, appName) => l10n.onboardingWelcomeTitle(appName),
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xl,
-        children: [OnboardingWelcomeStep(), OnboardingLocaleStep()],
+        children: [OnboardingWelcomeStep(), LocaleChoice()],
       ),
     ),
     OnboardingStepDef(
       step: OnboardingStep.location,
-      name: (l10n) => l10n.onboardingStepLocation,
       title: (l10n, _) => l10n.onboardingStepLocation,
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,7 +191,6 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
     ),
     OnboardingStepDef(
       step: OnboardingStep.notifications,
-      name: (l10n) => l10n.onboardingStepNotifications,
       title: (l10n, _) => l10n.onboardingStepNotifications,
       builder: (_) => const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -212,13 +200,11 @@ List<OnboardingStepDef> onboardingStepDefs(AppLocalizations l10n) {
     ),
     OnboardingStepDef(
       step: OnboardingStep.theme,
-      name: (l10n) => l10n.onboardingStepTheme,
       title: (l10n, _) => l10n.onboardingStepTheme,
       builder: (_) => const OnboardingThemeStep(),
     ),
     OnboardingStepDef(
       step: OnboardingStep.finish,
-      name: (l10n) => l10n.onboardingStepFinish,
       title: (l10n, _) => l10n.onboardingStepFinish,
       builder: (_) => const OnboardingFinishStep(),
     ),
@@ -315,39 +301,43 @@ class OnboardingNavigationBar extends ConsumerWidget {
               ),
             ));
 
+    final later = FButton(
+      variant: .ghost,
+      mainAxisSize: MainAxisSize.min,
+      onPress: busy ? null : onDismiss,
+      child: Text(l10n.onboardingSetUpLater),
+    );
+    final forward = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 128),
+      child: FButton(
+        onPress: canContinue ? onContinue : null,
+        child: Text(
+          busy
+              ? l10n.saving
+              : step.isLast
+              ? l10n.onboardingFinishAction
+              : l10n.next,
+        ),
+      ),
+    );
+    if (step == OnboardingStep.welcome) {
+      return Column(spacing: AppSpacing.sm, children: [forward, later]);
+    }
+
     // Back and Next stay in the same corners on every step; leaving setup is
     // the quiet choice between them.
     return Row(
       spacing: AppSpacing.sm,
       children: [
-        if (step != OnboardingStep.welcome)
-          FButton(
-            variant: .outline,
-            mainAxisSize: MainAxisSize.min,
-            onPress: busy ? null : onBack,
-            child: Text(l10n.back),
-          ),
-        const Spacer(),
-        if (!step.isLast)
-          FButton(
-            variant: .ghost,
-            mainAxisSize: MainAxisSize.min,
-            onPress: busy ? null : onDismiss,
-            child: Text(l10n.onboardingSetUpLater),
-          ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 128),
-          child: FButton(
-            onPress: canContinue ? onContinue : null,
-            child: Text(
-              busy
-                  ? l10n.saving
-                  : step.isLast
-                  ? l10n.onboardingFinishAction
-                  : l10n.next,
-            ),
-          ),
+        FButton(
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          onPress: busy ? null : onBack,
+          child: Text(l10n.back),
         ),
+        const Spacer(),
+        if (!step.isLast) later,
+        forward,
       ],
     );
   }
@@ -368,88 +358,28 @@ class OnboardingWelcomeStep extends StatelessWidget {
       (TawaqIcons.fortress, l10n.muslimFortress),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 560 ? 4 : 2;
-        final width =
-            (constraints.maxWidth - AppSpacing.md * (columns - 1)) / columns;
-        final theme = context.theme;
-        return Column(
-          spacing: AppSpacing.lg,
-          children: [
-            Container(
-              // Leaves the tiles and the language in view on a small window.
-              height: (MediaQuery.sizeOf(context).height - 446).clamp(140, 330),
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(borderRadius: theme.radii.xl),
-              foregroundDecoration: BoxDecoration(
-                borderRadius: theme.radii.xl,
-                border: Border.all(color: theme.surfaces.hairline),
-              ),
-              child: const PrayerSkyScene(tone: PrayerSkyTone.dawn),
-            ),
-            Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.md,
+    final theme = context.theme;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSpacing.xl,
+      runSpacing: AppSpacing.lg,
+      children: [
+        for (final (icon, name) in sections)
+          MergeSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.sm,
               children: [
-                for (final (icon, name) in sections)
-                  SizedBox(
-                    width: width.floorToDouble(),
-                    child: _SectionTile(icon: icon, name: name),
+                Icon(icon, size: 32, color: theme.colors.primary),
+                Text(
+                  name,
+                  style: theme.typography.body.md.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
               ],
             ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _SectionTile extends StatelessWidget {
-  const new({required this.icon, required this.name});
-
-  final IconData icon;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: theme.colors.card,
-        borderRadius: theme.radii.lg,
-        border: Border.all(color: theme.surfaces.hairline),
-      ),
-      child: Column(
-        spacing: AppSpacing.md,
-        children: [
-          Icon(icon, size: 36, color: theme.colors.primary),
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Language choice on the first step.
-class OnboardingLocaleStep extends StatelessWidget {
-  /// Creates [OnboardingLocaleStep].
-  const new({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return SettingsRows(
-      children: [
-        SettingsRow(title: l10n.languageLabel, control: const LocaleChoice()),
       ],
     );
   }

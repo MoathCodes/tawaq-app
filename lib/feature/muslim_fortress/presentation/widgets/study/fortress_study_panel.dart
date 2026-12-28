@@ -178,7 +178,9 @@ class FortressStudyPanel extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      l10n.fortressShowDetails,
+                      dua.category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.typography.body.lg.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -225,9 +227,15 @@ class FortressStudyPanel extends ConsumerWidget {
               child: Text(
                 itemNumber == null
                     ? dua.collection == FortressCollection.hisn
-                          ? '${dua.category} · ${localizedDigits(l10n, l10n.fortressItemIdentity(dua.contentId))}'
-                          : '${dua.category} · ${dua.collection.author(l10n)}'
-                    : '${dua.category} · ${l10n.fortressItemPosition(itemNumber!, itemTotal!)}',
+                          ? localizedDigits(
+                              l10n,
+                              l10n.fortressItemIdentity(dua.contentId),
+                            )
+                          : dua.collection.author(l10n)
+                    : localizedDigits(
+                        l10n,
+                        l10n.fortressItemPosition(itemNumber!, itemTotal!),
+                      ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.typography.body.sm.copyWith(

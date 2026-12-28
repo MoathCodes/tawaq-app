@@ -18,10 +18,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Displays global Hisn search results for titles and dhikr contents.
 class FortressSearchResultsPane extends ConsumerWidget {
   /// Creates a search results pane.
-  const new({this.onSelected, super.key});
-
-  /// Opens the chosen chapter in a compact reading destination.
-  final VoidCallback? onSelected;
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +32,6 @@ class FortressSearchResultsPane extends ConsumerWidget {
       data: (results) => _FortressSearchResultsBody(
         results: results,
         query: query,
-        onSelected: onSelected,
       ),
       loading: () => const Center(child: FCircularProgress.loader()),
       error: (_, _) => Center(
@@ -50,11 +46,10 @@ class FortressSearchResultsPane extends ConsumerWidget {
 }
 
 class _FortressSearchResultsBody extends StatelessWidget {
-  const new({required this.results, required this.query, this.onSelected});
+  const new({required this.results, required this.query});
 
   final FortressSearchResults results;
   final String query;
-  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -77,19 +72,17 @@ class _FortressSearchResultsBody extends StatelessWidget {
         child: _FortressSearchResultsList(
           results: results,
           l10n: l10n,
-          onSelected: onSelected,
-        ),
+          ),
       ),
     );
   }
 }
 
 class _FortressSearchResultsList extends StatelessWidget {
-  const new({required this.results, required this.l10n, this.onSelected});
+  const new({required this.results, required this.l10n});
 
   final FortressSearchResults results;
   final AppLocalizations l10n;
-  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -113,8 +106,7 @@ class _FortressSearchResultsList extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (_, index) => _TitleResultTile(
                 category: results.titles[index],
-                onSelected: onSelected,
-              ),
+                      ),
             ),
           ),
         ],
@@ -178,10 +170,9 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _TitleResultTile extends ConsumerWidget {
-  const new({required this.category, this.onSelected});
+  const new({required this.category});
 
   final FortressCategory category;
-  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -192,8 +183,7 @@ class _TitleResultTile extends ConsumerWidget {
       onClick: () {
         ref
             .read(fortressScreenControllerProvider.notifier)
-            .selectSearchTitle(category);
-        onSelected?.call();
+            .openChapter(category.chapterId);
       },
       semanticsLabel: category.title,
       child: ExcludeSemantics(

@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('today-tasbih')));
     await tester.pumpAndSettle();
     expect(app.path, kTasbihPath);
-    await tester.tap(find.byIcon(FLucideIcons.arrowLeft));
+    await tester.tap(find.byIcon(FLucideIcons.x));
     await tester.pumpAndSettle();
     expect(app.path, '/prayer');
     await tester.pump(const Duration(seconds: 1));

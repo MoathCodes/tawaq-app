@@ -60,10 +60,6 @@ class FortressScreenSettingsNotifier extends _$FortressScreenSettingsNotifier {
     ref.read(loggerProvider).i('$_logPrefix $field updated');
   }
 
-  /// Sets the fortress sidebar tab.
-  void setSidebarTab(FortressSidebarTab tab) =>
-      _commit((s) => s.copyWith(sidebarTab: tab), 'Fortress sidebar tab');
-
   /// Toggles a chapter in the favorites list (most recent first).
   void toggleFavorite(int chapterId) => _commit((s) {
     final ids = List<int>.from(s.favoriteChapterIds);
@@ -74,14 +70,4 @@ class FortressScreenSettingsNotifier extends _$FortressScreenSettingsNotifier {
     }
     return s.copyWith(favoriteChapterIds: ids);
   }, 'Fortress favorite chapter');
-
-  /// Sets the side panel width ratio (0..1).
-  void setSidePanelRatio(double ratio) =>
-      _commit((s) => s.copyWith(sidePanelRatio: ratio), 'Side panel ratio');
-
-  /// Sets whether the side panel is collapsed.
-  void setSidePanelCollapsed({required bool collapsed}) => _commit(
-    (s) => s.copyWith(sidePanelCollapsed: collapsed),
-    'Side panel collapsed',
-  );
 }

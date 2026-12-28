@@ -9,32 +9,37 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
-import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/page_shell/use_whole_page.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
+import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/tasbih_provider.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_counter_dial.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/tasbih/bead_ring.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/tasbih/tasbih_phrase_picker.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/tasbih/tasbih_target_dialog.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
+import 'package:tawaq/theme/sky_theme.dart';
+import 'package:tawaq/theme/sky_tone.dart';
 import 'package:tawaq/theme/theme.dart';
 
 const _contentWidth = 640.0;
 const _presetTargets = [33, 99, 100];
 
 /// Counts one phrase, with a target, today's total and a lifetime total.
-class TasbihScreen extends ConsumerWidget {
+class TasbihScreen extends HookConsumerWidget {
   /// Creates the tasbih page.
   const new({required this.onBack, super.key});
 
-  /// Returns to the Fortress. Also runs on Escape.
+  /// Goes back to where the page was opened. Also runs on Escape.
   final VoidCallback onBack;
 
   @override
@@ -52,66 +57,93 @@ class TasbihScreen extends ConsumerWidget {
       await _save(context, (store) => store.select(chosen));
     }
 
+    useWholePage(ref);
+    final base = context.theme;
+    final touch = context.platformVariant.touch;
+    final tone = SkyTone.palette(base.surfaces);
+    final theme = useMemoized(
+      () => buildSkyTheme(base, touch: touch, tone: tone),
+      [base, touch],
+    );
+    final row = ref.watch(
+      tasbihCountsStoreProvider.select(
+        (all) => phrase == null ? null : all.value?[phrase.contentId],
+      ),
+    );
+    final target = row?.target ?? kDefaultTasbihTarget;
+    final round = target == 0 ? 0.0 : (row?.inRound ?? 0) / target;
+
     return PageKeys(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): onBack},
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              spacing: AppSpacing.sm,
-              children: [
-                MergedActionSemantics(
-                  label: l10n.back,
-                  child: AppTooltip(
-                    tipBuilder: (_, _) => Text('${l10n.back} (Esc)'),
-                    child: FButton.icon(
+      child: FTheme(
+        data: theme,
+        // The light comes up as the round fills.
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: 1.5 - 0.7 * round),
+          duration: reduceMotion(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 1200),
+          curve: Curves.easeInOutCubic,
+          builder: (context, height, child) =>
+              SkyStage(tone: tone, at: Alignment(0, height), child: child!),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: Row(
+                  spacing: AppSpacing.md,
+                  children: [
+                    FButton.icon(
                       variant: .ghost,
+                      semanticsLabel: l10n.back,
                       onPress: onBack,
-                      // The icon mirrors itself in right-to-left layouts.
-                      child: const Icon(FLucideIcons.arrowLeft),
+                      child: const Icon(FLucideIcons.x),
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.fortressTasbih,
-                    style: context.theme.typography.body.xl.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (phrase != null)
-                  FButton(
-                    size: .sm,
-                    variant: .outline,
-                    mainAxisSize: MainAxisSize.min,
-                    prefix: const Icon(FLucideIcons.listChecks),
-                    onPress: () => unawaited(choose(phrase.contentId)),
-                    child: Text(l10n.fortressTasbihChange),
-                  ),
-              ],
-            ),
-            Expanded(
-              child: phrase != null
-                  ? _TasbihCounter(phrase: phrase)
-                  : failed
-                  ? Center(
-                      child: ErrorStatePanel(
-                        message: l10n.fortressTasbihLoadFailed,
-                        retryLabel: l10n.fortressRetry,
-                        onRetry: () {
-                          reloadFortress(ref);
-                          ref
-                            ..invalidate(tasbihCountsBoxProvider)
-                            ..invalidate(tasbihCountsStoreProvider);
-                        },
+                    Expanded(
+                      child: Text(
+                        l10n.fortressTasbih,
+                        style: theme.typography.body.md.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    )
-                  : const Center(child: FCircularProgress.loader()),
-            ),
-          ],
+                    ),
+                    if (phrase != null)
+                      FButton(
+                        variant: .ghost,
+                        mainAxisSize: MainAxisSize.min,
+                        prefix: const Icon(FLucideIcons.listChecks),
+                        onPress: () => unawaited(choose(phrase.contentId)),
+                        child: Text(l10n.fortressTasbihChange),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: phrase != null
+                    ? _TasbihCounter(phrase: phrase)
+                    : failed
+                    ? Center(
+                        child: ErrorStatePanel(
+                          message: l10n.fortressTasbihLoadFailed,
+                          retryLabel: l10n.fortressRetry,
+                          onRetry: () {
+                            reloadFortress(ref);
+                            ref
+                              ..invalidate(tasbihCountsBoxProvider)
+                              ..invalidate(tasbihCountsStoreProvider);
+                          },
+                        ),
+                      )
+                    : const Center(child: FCircularProgress.loader()),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -235,22 +267,7 @@ class _TasbihCounter extends HookConsumerWidget {
     final muted = theme.typography.body.sm.copyWith(
       color: theme.colors.mutedForeground,
     );
-    final custom = target != 0 && !_presetTargets.contains(target);
-
-    Widget targetButton(String label, bool selected, VoidCallback onPress) =>
-        MergedActionSemantics(
-          label: label,
-          selected: selected,
-          child: FButton(
-            size: .sm,
-            variant: selected ? .primary : .outline,
-            mainAxisSize: MainAxisSize.min,
-            onPress: onPress,
-            child: Text(label),
-          ),
-        );
-
-    final phraseCard = Column(
+    final phraseText = Column(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.md,
       children: [
@@ -259,7 +276,7 @@ class _TasbihCounter extends HookConsumerWidget {
           textAlign: TextAlign.center,
           style: theme.typography.body.xl3.copyWith(
             fontFamily: FontFamily.uthmanTN,
-            fontSize: phrase.text.length > 120 ? 24 : 34,
+            fontSize: phrase.text.length > 120 ? 26 : 44,
             fontWeight: FontWeight.w400,
             height: 1.7,
           ),
@@ -275,111 +292,102 @@ class _TasbihCounter extends HookConsumerWidget {
       ],
     );
 
-    final targets = Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        Text(l10n.fortressTasbihTarget, style: muted),
-        for (final preset in _presetTargets)
-          targetButton(
-            localizedDigits(l10n, '$preset'),
-            preset == target,
-            () => unawaited(run((store) => store.setTarget(id, preset))),
-          ),
-        targetButton(
-          custom ? localizedDigits(l10n, '$target') : l10n.fortressTasbihOther,
-          custom,
-          () => unawaited(chooseTarget()),
-        ),
-        targetButton(
-          l10n.fortressTasbihNoTarget,
-          target == 0,
-          () => unawaited(run((store) => store.setTarget(id, 0))),
-        ),
-      ],
-    );
-
     final rounds = row?.rounds ?? 0;
-    Widget counter(double size) => Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.md,
-      children: [
-        targets,
-        FortressCounterDial(
-          size: size,
-          focusNode: dial,
-          progress: target == 0 ? 0 : inRound / target,
-          semanticsLabel: target == 0
-              ? '$count'
-              : l10n.fortressCountProgress(inRound, target),
-          onPress: countOnce,
+    Widget ring(double size) => BeadRing(
+      size: size,
+      focusNode: dial,
+      count: count,
+      inRound: inRound,
+      target: target,
+      semanticsLabel: target == 0
+          ? '$count'
+          : l10n.fortressCountProgress(inRound, target),
+      onPress: countOnce,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: size * 0.18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: FittedBox(
-                child: Text(
-                  localizedDigits(l10n, '$inRound'),
-                  style: theme.typography.body.xl3.copyWith(
-                    fontSize: size * .29,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    height: 1.1,
-                  ),
+            FittedBox(
+              child: Text(
+                localizedDigits(l10n, '$inRound'),
+                style: theme.typography.body.xl3.copyWith(
+                  fontSize: size * .24,
+                  fontWeight: FontWeight.w500,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  height: 1.15,
                 ),
               ),
             ),
             if (target != 0)
-              Text(
-                localizedDigits(l10n, '/ $target'),
-                style: theme.typography.body.xs.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-          ],
-        ),
-        Text(
-          // Keeps its line while empty, so the first round moves nothing.
-          target == 0 || rounds == 0
-              ? ''
-              : localizedDigits(l10n, l10n.fortressTasbihRounds(rounds)),
-          style: muted,
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: AppSpacing.sm,
-          children: [
-            Flexible(
-              child: FButton(
-                variant: .outline,
-                mainAxisSize: MainAxisSize.min,
-                prefix: const Icon(FLucideIcons.undo2),
-                onPress: count == 0 ? null : undo,
-                child: Flexible(child: Text(l10n.fortressUndoCount)),
-              ),
-            ),
-            Flexible(
-              child: FButton(
-                variant: .outline,
-                mainAxisSize: MainAxisSize.min,
-                prefix: const Icon(FLucideIcons.rotateCcw),
-                onPress: count == 0 ? null : () => unawaited(reset()),
-                child: Flexible(child: Text(l10n.fortressTasbihReset)),
+              Text(localizedDigits(l10n, '/ $target'), style: muted),
+            // Keeps its line while empty, so the first round moves nothing.
+            Text(
+              target == 0 || rounds == 0
+                  ? ''
+                  : localizedDigits(l10n, l10n.fortressTasbihRounds(rounds)),
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xs.copyWith(
+                color: theme.colors.primary,
               ),
             ),
           ],
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Total(label: l10n.fortressTasbihSinceReset, value: count),
-            _Total(
-              label: l10n.fortressTasbihToday,
-              value: row?.countOn(today) ?? 0,
-            ),
-            _Total(label: l10n.fortressTasbihTotal, value: row?.total ?? 0),
-          ],
+      ),
+    );
+
+    final controls = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: AppSpacing.md,
+      children: [
+        AppTooltip(
+          tipBuilder: (_, _) => Text(l10n.fortressUndoCount),
+          child: FButton.icon(
+            key: const ValueKey('tasbih-undo'),
+            variant: .outline,
+            semanticsLabel: l10n.fortressUndoCount,
+            onPress: count == 0 ? null : undo,
+            child: const Icon(FLucideIcons.undo2),
+          ),
         ),
+        _TargetMenu(
+          target: target,
+          onChosen: (chosen) =>
+              unawaited(run((store) => store.setTarget(id, chosen))),
+          onOther: () => unawaited(chooseTarget()),
+        ),
+        AppTooltip(
+          tipBuilder: (_, _) => Text(l10n.fortressTasbihReset),
+          child: FButton.icon(
+            key: const ValueKey('tasbih-reset'),
+            variant: .outline,
+            semanticsLabel: l10n.fortressTasbihReset,
+            onPress: count == 0 ? null : () => unawaited(reset()),
+            child: const Icon(FLucideIcons.rotateCcw),
+          ),
+        ),
+      ],
+    );
+    final totals = Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSpacing.xl,
+      runSpacing: AppSpacing.xs,
+      children: [
+        _Total(
+          label: l10n.fortressTasbihToday,
+          value: row?.countOn(today) ?? 0,
+        ),
+        _Total(label: l10n.fortressTasbihTotal, value: row?.total ?? 0),
+      ],
+    );
+    Widget counter(double size) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ring(size),
+        const SizedBox(height: AppSpacing.lg),
+        controls,
+        const SizedBox(height: AppSpacing.lg),
+        totals,
       ],
     );
 
@@ -389,52 +397,132 @@ class _TasbihCounter extends HookConsumerWidget {
       onKeyEvent: onKey,
       child: LayoutBuilder(
         builder: (context, box) {
-          final size = box.maxHeight < 720 ? 136.0 : 184.0;
-          Widget column(Widget child) => Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _contentWidth),
-              child: child,
-            ),
+          const pad = EdgeInsets.symmetric(
+            horizontal: AppSpacing.xl,
+            vertical: AppSpacing.md,
           );
           final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-          // The dial stays in place while a long phrase scrolls above it.
-          // Without room for that, the whole page scrolls.
-          if (box.maxHeight < 560 * scale) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: column(
-                Column(
-                  spacing: AppSpacing.xl,
-                  children: [phraseCard, counter(size)],
+          // What the counter needs under its ring.
+          final below = 120 * scale;
+          Widget words(BoxConstraints space) => SingleChildScrollView(
+            padding: pad,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(0, space.maxHeight - pad.vertical),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _contentWidth),
+                  child: phraseText,
                 ),
+              ),
+            ),
+          );
+          // A low, wide window has its room at the sides.
+          if (box.maxHeight < 640 && box.maxWidth >= 720) {
+            final size = math.min(
+              box.maxWidth * 0.42,
+              box.maxHeight - below - pad.vertical,
+            );
+            return Row(
+              children: [
+                Expanded(child: LayoutBuilder(builder: (_, b) => words(b))),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: pad,
+                      child: counter(math.max(180, size)),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+          final size = math
+              .min(box.maxWidth - pad.horizontal, box.maxHeight * 0.48)
+              .clamp(200.0, 440.0);
+          // The ring stays in place while a long phrase scrolls above it.
+          // Without room for that, the whole page scrolls.
+          if (box.maxHeight < size + below + 150 * scale) {
+            return SingleChildScrollView(
+              padding: pad,
+              child: Column(
+                spacing: AppSpacing.xl,
+                children: [phraseText, counter(size)],
               ),
             );
           }
           return Column(
             children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, top) => SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: math.max(
-                          0,
-                          top.maxHeight - AppSpacing.md * 2,
-                        ),
-                      ),
-                      child: column(phraseCard),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              column(counter(size)),
+              Expanded(child: LayoutBuilder(builder: (_, b) => words(b))),
+              counter(size),
+              const SizedBox(height: AppSpacing.xl),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// How far a round goes. The usual ones are one press away.
+class _TargetMenu extends StatelessWidget {
+  const new({
+    required this.target,
+    required this.onChosen,
+    required this.onOther,
+  });
+
+  final int target;
+  final ValueChanged<int> onChosen;
+  final VoidCallback onOther;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    String name(int target) => target == 0
+        ? l10n.fortressTasbihNoTarget
+        : localizedDigits(l10n, '$target');
+    final custom = target != 0 && !_presetTargets.contains(target);
+    return PopoverFocus(
+      builder: (focus) => FPopoverMenu(
+        focusNode: focus,
+        // The button is at the foot of the page.
+        menuAnchor: .bottomCenter,
+        childAnchor: .topCenter,
+        menuBuilder: (_, popover, _) {
+          FItem item(String label, VoidCallback onPress, {bool on = false}) =>
+              FItem(
+                selected: on,
+                title: Text(label),
+                suffix: on ? const Icon(FLucideIcons.check) : null,
+                onPress: () {
+                  unawaited(popover.hide());
+                  onPress();
+                },
+              );
+          return [
+            FItemGroup(
+              children: [
+                for (final preset in [..._presetTargets, 0])
+                  item(
+                    name(preset),
+                    () => onChosen(preset),
+                    on: preset == target,
+                  ),
+                item(l10n.fortressTasbihOther, onOther, on: custom),
+              ],
+            ),
+          ];
+        },
+        builder: (context, controller, _) => FButton(
+          key: const ValueKey('tasbih-target'),
+          variant: .outline,
+          mainAxisSize: MainAxisSize.min,
+          suffix: const Icon(FLucideIcons.chevronDown),
+          onPress: () => focus.toggle(controller),
+          child: Text('${l10n.fortressTasbihTarget}: ${name(target)}'),
+        ),
       ),
     );
   }
@@ -449,26 +537,25 @@ class _Total extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Expanded(
-      child: MergeSemantics(
-        child: Column(
-          children: [
-            Text(
-              localizedDigits(context.l10n, '$value'),
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+    return MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.sm,
+        children: [
+          Text(
+            label,
+            style: theme.typography.body.sm.copyWith(
+              color: theme.colors.mutedForeground,
             ),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.xs.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
+          ),
+          Text(
+            localizedDigits(context.l10n, '$value'),
+            style: theme.typography.body.md.copyWith(
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

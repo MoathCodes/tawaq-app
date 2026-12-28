@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/progress_mark.dart';
 import 'package:tawaq/core/widgets/today_card.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_chapter_icon.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -37,12 +39,13 @@ class TodayAdhkarCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
+          // Keeps the room of the chapter until it is known.
+          if (chapters.isEmpty) const Spacer(),
           for (final (index, chapter) in chapters.take(2).indexed)
             Expanded(
-              child: _Row(
+              child: _ChapterRow(
                 key: ValueKey('today-adhkar-$index'),
-                icon: fortressChapterIcon(chapter),
-                label: chapter.title,
+                chapter: chapter,
                 primary: index == 0,
                 onPress: () => read(chapter),
               ),
@@ -61,6 +64,41 @@ class TodayAdhkarCard extends ConsumerWidget {
   }
 }
 
+/// A chapter, and how far its reading is today.
+class _ChapterRow extends ConsumerWidget {
+  const new({
+    required this.chapter,
+    required this.primary,
+    required this.onPress,
+    super.key,
+  });
+
+  final FortressCategory chapter;
+  final bool primary;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(chapterProgressProvider(chapter.chapterId));
+    final done = progress?.done ?? false;
+    return _Row(
+      icon: fortressChapterIcon(chapter),
+      label: chapter.title,
+      progress: done
+          ? 1
+          : progress != null && progress.isUnderWay
+          ? progress.finished / progress.remaining.length
+          : null,
+      spoken: [
+        chapter.title,
+        if (done) context.l10n.fortressDoneToday,
+      ].join('. '),
+      primary: primary,
+      onPress: onPress,
+    );
+  }
+}
+
 /// One thing to recite. The first is what the hour calls for.
 class _Row extends StatelessWidget {
   const new({
@@ -68,8 +106,16 @@ class _Row extends StatelessWidget {
     required this.label,
     required this.onPress,
     this.primary = false,
+    this.progress,
+    this.spoken,
     super.key,
   });
+
+  /// How much of it was read today, or null when none was.
+  final double? progress;
+
+  /// What a screen reader says, when it is more than [label].
+  final String? spoken;
 
   final IconData icon;
   final String label;
@@ -81,7 +127,7 @@ class _Row extends StatelessWidget {
     final theme = context.theme;
     final colors = theme.colors;
     return FTappable(
-      semanticsLabel: label,
+      semanticsLabel: spoken ?? label,
       excludeSemantics: true,
       onPress: onPress,
       builder: (context, states, _) {
@@ -102,11 +148,19 @@ class _Row extends StatelessWidget {
             child: Row(
               spacing: AppSpacing.md,
               children: [
-                Icon(
-                  icon,
-                  size: 18,
-                  color: primary ? colors.primary : colors.mutedForeground,
-                ),
+                if (progress case final progress?)
+                  ProgressMark(
+                    value: progress,
+                    icon: icon,
+                    size: 28,
+                    emphasized: primary,
+                  )
+                else
+                  Icon(
+                    icon,
+                    size: 18,
+                    color: primary ? colors.primary : colors.mutedForeground,
+                  ),
                 Expanded(
                   child: Text(
                     label,

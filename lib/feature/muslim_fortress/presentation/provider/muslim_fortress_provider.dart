@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart' show WidgetRef;
+import 'package:hisn_elmoslem/hisn_elmoslem.dart' show HisnFeaturedTitles;
+import 'package:hooks_riverpod/hooks_riverpod.dart'
+    show ProviderListenableSelect, WidgetRef;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -23,9 +25,15 @@ abstract class FortressFlowState with _$FortressFlowState {
   const factory({
     int? selectedChapterId,
     @Default(false) bool isFocusMode,
-    @Default(0) int focusStartIndex,
 
-    /// Hisn query shared by sidebar title filtering and full content search.
+    /// The dhikr reading starts at. Null goes on where today's reading stopped.
+    int? focusStartIndex,
+
+    /// Whether closing the reading also closes its chapter, because it was
+    /// started from the first view.
+    @Default(false) bool readingFromHome,
+
+    /// Hisn query of the search field.
     @Default('') String query,
   }) = _FortressFlowState;
 }
@@ -39,29 +47,22 @@ class FortressScreenController extends _$FortressScreenController {
   @override
   FortressFlowState build() => const FortressFlowState();
 
-  /// Selects a chapter in the main pane, or clears selection when tapped again.
-  void selectCategory(FortressCategory category) {
-    if (state.selectedChapterId == category.chapterId) {
-      state = state.copyWith(selectedChapterId: null);
-      return;
-    }
-
-    _openCategory(category);
-  }
-
-  /// Force-selects a chapter (no toggle). Used by search result open paths.
-  void _openCategory(FortressCategory category) =>
-      openChapter(category.chapterId);
-
-  /// Shows the chapter with [chapterId] in the main pane.
+  /// Shows the chapter with [chapterId]. The search stays for the way back.
   void openChapter(int chapterId) {
-    state = state.copyWith(
-      selectedChapterId: chapterId,
-      isFocusMode: false,
-      // Opening a chapter restores the sidebar catalog.
-      query: '',
-    );
+    state = state.copyWith(selectedChapterId: chapterId, isFocusMode: false);
   }
+
+  /// Goes back from a chapter to where it was opened.
+  void closeChapter() =>
+      state = state.copyWith(selectedChapterId: null, isFocusMode: false);
+
+  /// Reads the chapter with [chapterId] from the first view, and ends there.
+  void readFromHome(int chapterId) => state = state.copyWith(
+    selectedChapterId: chapterId,
+    isFocusMode: true,
+    focusStartIndex: null,
+    readingFromHome: true,
+  );
 
   /// Closes the open chapter and any search, back to the first view.
   void showHome() => state = const FortressFlowState();
@@ -70,21 +71,28 @@ class FortressScreenController extends _$FortressScreenController {
   ///
   /// Callers must ensure the chapter has content; empty focus still exposes
   /// Finish chrome as a safety net.
-  void startFocusReading({int initialIndex = 0}) {
+  ///
+  /// Without [initialIndex] it goes on where today's reading stopped.
+  void startFocusReading({int? initialIndex}) {
     if (state.selectedChapterId == null) return;
     state = state.copyWith(
       isFocusMode: true,
-      focusStartIndex: initialIndex < 0 ? 0 : initialIndex,
+      focusStartIndex: initialIndex,
+      readingFromHome: false,
     );
   }
 
-  /// Leaves focus-reading mode while keeping the selected chapter.
+  /// Leaves focus-reading mode for the page it was started from.
   void exitFocusMode() {
     if (!state.isFocusMode) return;
-    state = state.copyWith(isFocusMode: false);
+    state = state.copyWith(
+      isFocusMode: false,
+      readingFromHome: false,
+      selectedChapterId: state.readingFromHome ? null : state.selectedChapterId,
+    );
   }
 
-  /// Updates the single sidebar Hisn search query (trimmed).
+  /// Updates the search query (trimmed).
   void setQuery(String query) {
     final trimmed = query.trim();
     if (state.query == trimmed) return;
@@ -95,11 +103,6 @@ class FortressScreenController extends _$FortressScreenController {
   void clearGlobalSearch() {
     if (state.query.isEmpty) return;
     state = state.copyWith(query: '');
-  }
-
-  /// Opens a title search result in the main pane (force-select, no toggle).
-  void selectSearchTitle(FortressCategory category) {
-    _openCategory(category);
   }
 
   /// Opens a content search result in focus-reading mode (force-select).
@@ -113,7 +116,7 @@ class FortressScreenController extends _$FortressScreenController {
         .firstOrNull;
     if (category == null) return;
 
-    _openCategory(category);
+    openChapter(category.chapterId);
 
     final duas = repository.loadDuas(hit.chapterId);
     if (duas.isEmpty) return;
@@ -126,15 +129,31 @@ class FortressScreenController extends _$FortressScreenController {
 /// Selected category derived from the repository snapshot and canonical id.
 @riverpod
 FortressCategory? fortressSelectedCategory(Ref ref) {
-  final chapterId = ref
-      .watch(fortressScreenControllerProvider)
-      .selectedChapterId;
+  final chapterId = ref.watch(
+    fortressScreenControllerProvider.select((state) => state.selectedChapterId),
+  );
   if (chapterId == null) return null;
   final repository = ref.watch(fortressRepositoryProvider).value;
   return repository
       ?.loadChapters()
       .where((chapter) => chapter.chapterId == chapterId)
       .firstOrNull;
+}
+
+/// The four chapters the day brings, in the order it brings them.
+@riverpod
+List<FortressCategory> fortressDailyCategories(Ref ref) {
+  final repository = ref.watch(fortressRepositoryProvider).value;
+  if (repository == null) return const [];
+  return fortressCategoriesForFragments(
+    allCategories: repository.loadChapters(),
+    fragments: const [
+      HisnFeaturedTitles.waking,
+      HisnFeaturedTitles.morning,
+      HisnFeaturedTitles.evening,
+      HisnFeaturedTitles.sleep,
+    ],
+  );
 }
 
 /// Async global Hisn search for [query] (avoids sync SQLite work during build).

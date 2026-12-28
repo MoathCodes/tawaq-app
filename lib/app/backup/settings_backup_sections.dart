@@ -36,6 +36,7 @@ const kSettingsKeysOutsideBackup = <String, String>{
   'OnboardingStateNotifier':
       'Whether first-run setup ran belongs to each installation.',
   'SettingsScreenSettingsNotifier': 'Only remembers the last open tab.',
+  'AdhkarDayNotifier': "Only says how far today's adhkar are.",
 };
 
 /// Key of the settings entry whose favourites have their own backup section.

@@ -13,10 +13,15 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/progress_mark.dart';
+import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/controller/fortress_focus_session.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_chapter_sky.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_counter_dial.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
@@ -24,6 +29,8 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortr
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
+import 'package:tawaq/theme/sky_theme.dart';
+import 'package:tawaq/theme/theme.dart';
 
 class FortressFocusReadingView extends ConsumerWidget {
   const FortressFocusReadingView({this.onClosed, super.key});
@@ -41,6 +48,13 @@ class FortressFocusReadingView extends ConsumerWidget {
       onClosed?.call();
     }
 
+    // Without today's progress the reading would start over and replace it.
+    if (ref.watch(
+      adhkarDayProvider.select((day) => !day.hasValue && !day.hasError),
+    )) {
+      return const SizedBox.expand();
+    }
+
     return ref
         .watch(fortressRepositoryProvider)
         .when(
@@ -49,6 +63,10 @@ class FortressFocusReadingView extends ConsumerWidget {
             category: category,
             duas: repository.loadDuas(category.chapterId),
             initialIndex: state.focusStartIndex,
+            progress: ref.read(chapterProgressProvider(category.chapterId)),
+            onProgress: (progress) => ref
+                .read(adhkarDayProvider.notifier)
+                .record(category.chapterId, progress),
             onExit: exit,
           ),
           loading: () =>
@@ -81,13 +99,23 @@ class FortressFocusReadingSurface extends StatefulWidget {
     required this.category,
     required this.duas,
     required this.onExit,
-    this.initialIndex = 0,
+    this.initialIndex,
+    this.progress,
+    this.onProgress,
     super.key,
   });
   final FortressCategory category;
   final List<FortressDuaItem> duas;
   final VoidCallback onExit;
-  final int initialIndex;
+
+  /// The dhikr to start at. Null starts where [progress] stopped.
+  final int? initialIndex;
+
+  /// How far the chapter was read before.
+  final ChapterProgress? progress;
+
+  /// Told after every count and every step.
+  final ValueChanged<ChapterProgress>? onProgress;
 
   @override
   State<FortressFocusReadingSurface> createState() => _FocusState();
@@ -95,10 +123,20 @@ class FortressFocusReadingSurface extends StatefulWidget {
 
 class _FocusState extends State<FortressFocusReadingSurface>
     with WidgetsBindingObserver {
-  late final session = FortressFocusSession(
-    widget.duas.map((dua) => dua.targetCount).toList(),
-    initialIndex: widget.initialIndex,
-  );
+  late final session = _start();
+
+  FortressFocusSession _start() {
+    final targets = [for (final dua in widget.duas) dua.targetCount];
+    final before = widget.progress;
+    final goesOn = before != null && before.fits(targets);
+    return FortressFocusSession(
+      targets,
+      initialIndex: widget.initialIndex ?? (goesOn ? before.index : 0),
+      remaining: goesOn ? before.remaining : null,
+    );
+  }
+
+
   final _bucket = PageStorageBucket();
   final _stageFocus = FocusNode();
   final _scroll = ScrollController();
@@ -123,16 +161,34 @@ class _FocusState extends State<FortressFocusReadingSurface>
   TextStyle? _stageStyle;
   bool _stageShort = false;
   Widget? _stageContent;
+  Object? _skyThemeKey;
+  FThemeData? _skyTheme;
 
   @override
   void initState() {
     super.initState();
     session.addListener(_changed);
     WidgetsBinding.instance.addObserver(this);
+    // Autofocus gives way to the search field the reading may start from.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _stageFocus.requestFocus();
+    });
   }
 
   void _changed() {
     if (!mounted) return;
+    // Looking through a chapter is not reading it.
+    if (session.remainingCounts.indexed.any(
+      (left) => left.$2 < session.targets[left.$1],
+    )) {
+      widget.onProgress?.call(
+        ChapterProgress(
+          index: session.index,
+          remaining: session.remainingCounts,
+          done: session.allComplete,
+        ),
+      );
+    }
     if (_visibleIndex != session.index || session.ended) {
       _visibleIndex = session.index;
       if (_scroll.hasClients) _scroll.jumpTo(0);
@@ -328,12 +384,45 @@ class _FocusState extends State<FortressFocusReadingSurface>
     super.dispose();
   }
 
+  /// The light comes up behind the counter while the chapter is read, and
+  /// rises over the page once it is finished.
+  Widget _sky(BuildContext context, {required Widget child}) {
+    final base = context.theme;
+    final touch = context.platformVariant.touch;
+    final tone = fortressChapterSky(widget.category, base.surfaces).tone;
+    if (_skyThemeKey != (base, touch)) {
+      _skyThemeKey = (base, touch);
+      _skyTheme = buildSkyTheme(base, touch: touch, tone: tone);
+    }
+    final read = session.targets.isEmpty
+        ? 0.0
+        : session.completedItems / session.targets.length;
+    return FTheme(
+      data: _skyTheme!,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(
+          end: session.ended && session.allComplete ? -0.35 : 1.5 - 0.7 * read,
+        ),
+        duration: reduceMotion(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 1200),
+        curve: Curves.easeInOutCubic,
+        builder: (context, height, child) =>
+            SkyStage(tone: tone, at: Alignment(0, height), child: child!),
+        child: child,
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
+  Widget build(BuildContext context) =>
+      _sky(context, child: Builder(builder: _buildStage));
+
+  Widget _buildStage(BuildContext context) {
     final l10n = context.l10n;
     if (widget.duas.isEmpty)
       return Scaffold(
+        backgroundColor: Colors.transparent,
         body: Column(
           children: [
             FButton(
@@ -351,7 +440,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
         ),
       );
     return Scaffold(
-      backgroundColor: theme.colors.background,
+      backgroundColor: Colors.transparent,
       body: FSheets(
         child: Builder(
           builder: (sheetContext) => LayoutBuilder(
@@ -384,7 +473,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
                       : 0,
                 ),
                 child: LayoutBuilder(
-                  builder: (_, readerBox) => _reader(readerBox),
+                  builder: _reader,
                 ),
               );
               return CallbackShortcuts(
@@ -439,7 +528,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
     );
   }
 
-  Widget _completion(BoxConstraints constraints) {
+  Widget _completion(BuildContext context) {
     final theme = context.theme;
     final l10n = context.l10n;
     return Column(
@@ -475,6 +564,10 @@ class _FocusState extends State<FortressFocusReadingSurface>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (session.allComplete) ...[
+                      const _FinishedMark(),
+                      const SizedBox(height: 24),
+                    ],
                     Text(
                       session.allComplete
                           ? l10n.fortressCompleted
@@ -525,7 +618,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
                             child: Flexible(
                               child: Text(
                                 session.allComplete
-                                    ? l10n.fortressReturnChapter
+                                    ? l10n.done
                                     : l10n.fortressContinueUnfinished,
                               ),
                             ),
@@ -583,12 +676,12 @@ class _FocusState extends State<FortressFocusReadingSurface>
     );
   }
 
-  Widget _reader(BoxConstraints constraints) {
+  Widget _reader(BuildContext context, BoxConstraints constraints) {
     final l10n = context.l10n;
     final theme = context.theme;
     if (session.ended) {
       // Escape and Undo need something on the page to hold the focus.
-      return Focus(autofocus: true, child: _completion(constraints));
+      return Focus(autofocus: true, child: _completion(context));
     }
     final dua = widget.duas[session.index];
     final compactDock =
@@ -890,6 +983,23 @@ class _FocusState extends State<FortressFocusReadingSurface>
   }
 }
 
+/// The tick a finished chapter ends with. It grows into place once.
+class _FinishedMark extends StatelessWidget {
+  const _FinishedMark();
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: reduceMotion(context) ? 1 : 0, end: 1),
+    duration: const Duration(milliseconds: 1000),
+    curve: const Interval(0.25, 1, curve: Curves.easeOutBack),
+    builder: (context, t, child) => Opacity(
+      opacity: t.clamp(0, 1),
+      child: Transform.scale(scale: 0.7 + 0.3 * t, child: child),
+    ),
+    child: const ProgressMark(value: 1, size: 88),
+  );
+}
+
 /// Chooses a stable reading tier using actual laid-out lines and user scaling.
 double fortressFocusFontSize(
   String text,
@@ -1057,6 +1167,7 @@ class _Counter extends StatelessWidget {
       child: FortressCounterDial(
         size: size,
         progress: session.progress,
+        count: session.targets.reduce((a, b) => a + b) - session.remainingCounts.reduce((a, b) => a + b),
         semanticsLabel: l10n.fortressCountProgress(
           session.completed,
           session.targets[session.index],

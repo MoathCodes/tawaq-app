@@ -1,31 +1,15 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:tawaq/core/layout/side_panel_ui_state.dart';
 
 part 'fortress_screen_state.freezed.dart';
 part 'fortress_screen_state.g.dart';
-
-/// The available tabs in the Muslim Fortress sidebar.
-enum FortressSidebarTab {
-  /// Hisn al-Muslim tab.
-  allChapters,
-
-  /// Favorites tab.
-  favorites,
-
-  /// Tab of the other collections and the user's own adhkar.
-  collections,
-}
 
 /// Persisted UI state for the Muslim Fortress screen.
 @freezed
 abstract class FortressScreenState with _$FortressScreenState {
   /// Creates the fortress screen state.
   const factory({
-    @Default(FortressSidebarTab.allChapters) FortressSidebarTab sidebarTab,
     @Default([]) List<int> favoriteChapterIds,
     @Default(false) bool defaultBookmarksSeeded,
-    @Default(SidePanelDefaults.fortressRatio) double sidePanelRatio,
-    @Default(SidePanelDefaults.collapsed) bool sidePanelCollapsed,
   }) = _FortressScreenState;
 
   /// Deserializes the fortress screen state from JSON.

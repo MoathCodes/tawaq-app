@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/reader/mushaf_page_turn.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Width of one page for each pixel of its height, margins included.
@@ -84,50 +85,59 @@ class MushafBook extends StatelessWidget {
             ),
           ),
         ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.card,
-            borderRadius: shape,
-            border: Border.all(color: theme.surfaces.hairline),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.32 : 0.08),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: shape,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: child,
-            ),
-          ),
-        ),
-        if (pages == 2)
-          IgnorePointer(
-            child: Center(
-              child: SizedBox(
-                width: 72,
-                height: double.infinity,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        for (final alpha in const [0.0, 0.05, 0.17, 0.05, 0.0])
-                          dark
-                              ? Colors.black.withValues(alpha: alpha * 1.8)
-                              // Ink rather than black keeps the paper warm.
-                              : colors.foreground.withValues(alpha: alpha),
-                      ],
-                      stops: const [0, 0.3, 0.5, 0.7, 1],
+        MushafPageTurn(
+          controller: controller,
+          pages: pages,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.card,
+                  borderRadius: shape,
+                  border: Border.all(color: theme.surfaces.hairline),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: dark ? 0.32 : 0.08),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
                     ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: shape,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    child: child,
                   ),
                 ),
               ),
-            ),
+              if (pages == 2)
+                IgnorePointer(
+                  child: Center(
+                    child: SizedBox(
+                      width: 72,
+                      height: double.infinity,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              for (final alpha in const [0.0, 0.05, 0.17, 0.05, 0.0])
+                                dark
+                                    ? Colors.black.withValues(alpha: alpha * 1.8)
+                                    // Ink rather than black keeps the paper warm.
+                                    : colors.foreground.withValues(alpha: alpha),
+                            ],
+                            stops: const [0, 0.3, 0.5, 0.7, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }

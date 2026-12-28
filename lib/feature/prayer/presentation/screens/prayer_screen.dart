@@ -6,13 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
-import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
+import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_sky_panel.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_link_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/today/today_prayers_card.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
+import 'package:tawaq/theme/sky_tone.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Takes the place of the live times on the few polar days without them.
@@ -105,7 +106,7 @@ class PrayerScreen extends ConsumerWidget {
                   child: Stack(
                     children: [
                       const Positioned.fill(
-                        child: PrayerSkyScene(tone: PrayerSkyTone.dawn),
+                        child: SkyScene(tone: SkyTone.dawn),
                       ),
                       Container(
                         constraints: const BoxConstraints(minHeight: 340),

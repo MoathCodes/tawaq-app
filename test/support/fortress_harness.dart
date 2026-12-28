@@ -23,10 +23,12 @@ import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
@@ -102,6 +104,16 @@ class _Settings extends FortressScreenSettingsNotifier {
   Future<FortressScreenState> build() async => initial;
 }
 
+/// Today's progress, kept only while the test runs.
+class MemoryAdhkarDay extends AdhkarDayNotifier {
+  MemoryAdhkarDay([this.initial = const AdhkarDay()]);
+  final AdhkarDay initial;
+
+  @override
+  Future<AdhkarDay> build() async =>
+      (state.value ?? initial).on(ref.watch(tasbihTodayProvider));
+}
+
 /// Opens the bundled adhkar the way the app does.
 Future<HisnClient> openAdhkar() => HisnClient.openFromDirectory(
   'packages/hisn_elmoslem/assets/database',
@@ -135,6 +147,7 @@ class FortressHarness {
     List<OwnDhikr> own = const [],
     List<TasbihCount> counts = const [],
     bool brokenOwn = false,
+    AdhkarDay adhkarDay = const AdhkarDay(),
     // Drawn at /prayer, for what opens the Fortress from Today.
     WidgetBuilder? today,
     FortressScreenState settings = const FortressScreenState(
@@ -161,6 +174,7 @@ class FortressHarness {
         tasbihCountsBoxProvider.overrideWithValue(countsBox),
         calendarTodayProvider.overrideWithValue(DateTime.utc(2026, 3, 1)),
         fortressScreenSettingsProvider.overrideWith(() => _Settings(settings)),
+        adhkarDayProvider.overrideWith(() => MemoryAdhkarDay(adhkarDay)),
         fortressRecommendedCategoriesProvider.overrideWith(
           (ref) => [
             ...?ref

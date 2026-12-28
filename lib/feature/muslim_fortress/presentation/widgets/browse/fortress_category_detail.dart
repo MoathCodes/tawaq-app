@@ -5,7 +5,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/layout/centered_viewport_shell.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
@@ -14,22 +13,35 @@ import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/fortress_layout.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_chapter_sky.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_progress_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_adhkar_actions.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
+import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 
+const _barHeight = 56.0;
+/// Width from which the sun or the moon has room beside the text.
+const _bodyMinWidth = 560.0;
+const _duneHeight = 40.0;
+
+/// One chapter: its header under the sky, and every dhikr in it.
 class FortressCategoryDetailView extends ConsumerWidget {
   const new({super.key});
 
@@ -75,130 +87,217 @@ class FortressCategoryDetailView extends ConsumerWidget {
   }
 }
 
-/// Compact chapter header shared by the browse detail route.
+/// What the chapter is called, under the sky of its hour, and the way into
+/// reading it.
 class FortressCategoryDetailHeader extends StatelessWidget {
-  /// Creates a compact chapter header.
+  /// Creates the header.
   const new({
     required this.category,
     required this.duaCount,
     required this.onStartReading,
-    this.onShareChapter,
+    this.progress,
     super.key,
   });
 
-  /// Chapter metadata shown in the header.
+  /// Chapter the page shows.
   final FortressCategory category;
 
-  /// Number of sourced adhkar in the chapter.
+  /// How many adhkar it has.
   final int duaCount;
 
   /// Starts focus reading, or is null while the chapter has no content.
   final VoidCallback? onStartReading;
-  final VoidCallback? onShareChapter;
+
+  /// How far today's reading is.
+  final ChapterProgress? progress;
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
+    final base = context.theme;
     final l10n = context.l10n;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.lg),
+    final sky = fortressChapterSky(category, base.surfaces);
+    final own = category.collection == FortressCollection.own;
+    final started = progress?.isUnderWay ?? false;
+    return FTheme(
+      data: buildSkyTheme(
+        base,
+        touch: context.platformVariant.touch,
+        tone: sky.tone,
+      ),
       child: LayoutBuilder(
-        builder: (context, constraints) {
-          final titleAndMeta = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        builder: (context, box) {
+          final theme = context.theme;
+          final meta = theme.typography.body.sm.copyWith(
+            color: theme.colors.mutedForeground,
+            height: 1.5,
+          );
+          return Stack(
             children: [
-              Text(
-                category.title,
-                style: theme.typography.body.xl2.copyWith(
-                  fontWeight: FontWeight.bold,
+              Positioned.fill(
+                child: SkyScene(
+                  tone: sky.tone,
+                  // Text reaches across a narrow header, where the sun would
+                  // stand behind it.
+                  body: box.maxWidth < _bodyMinWidth ? .none : sky.body,
+                  at: sky.at,
+                  ground: base.colors.background,
+                  duneHeight: _duneHeight,
                 ),
               ),
-              // The user's own list has no book to name.
-              if (category.collection != FortressCollection.own) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    _FortressHeaderMeta(
-                      icon: FLucideIcons.bookText,
-                      label:
-                          '${category.collection.book(l10n)} · '
-                          '${category.collection.author(l10n)}',
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: kFortressReadingMaxWidth + AppSpacing.lg * 2,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      _barHeight,
+                      AppSpacing.lg,
+                      _duneHeight + AppSpacing.lg,
                     ),
-                    if (category.chapterId == kLongRuqyahChapterId)
-                      _FortressHeaderMeta(
-                        icon: FLucideIcons.info,
-                        label: l10n.fortressRuqyahLeftOut,
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          );
-          final startButton = FButton(
-            // One main action at a time: with nothing to read, it is adding.
-            variant: onStartReading == null ? .outline : .primary,
-            onPress: onStartReading,
-            prefix: const Icon(FLucideIcons.bookOpen),
-            child: Text(l10n.fortressStartReading),
-          );
-
-          final addButton = category.collection == FortressCollection.own
-              ? AddOwnDhikrButton(primary: duaCount == 0)
-              : null;
-
-          // Keep the action in the header on wide panes, but let it take a
-          // natural second line when localized titles need the room.
-          if (constraints.maxWidth < 520) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                titleAndMeta,
-                const SizedBox(height: AppSpacing.md),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      startButton,
-                      ?addButton,
-                      if (onShareChapter != null)
-                        FButton.icon(
-                          variant: .ghost,
-                          semanticsLabel: l10n.fortressShareChapter,
-                          onPress: onShareChapter,
-                          child: const Icon(FLucideIcons.share2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            category.title,
+                            style: theme.typography.body.xl4.copyWith(
+                              fontWeight: FontWeight.w700,
+                              height: 1.5,
+                            ),
+                          ),
                         ),
-                    ],
+                        // The user's own list has no book to name.
+                        if (!own)
+                          Text(
+                            '${category.collection.book(l10n)} · '
+                            '${category.collection.author(l10n)}',
+                            style: meta,
+                          ),
+                        if (category.chapterId == kLongRuqyahChapterId)
+                          Text(l10n.fortressRuqyahLeftOut, style: meta),
+                        const SizedBox(height: AppSpacing.lg),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            // One main action at a time: with nothing to read,
+                            // it is adding.
+                            if (duaCount > 0 || !own)
+                              FButton(
+                                mainAxisSize: MainAxisSize.min,
+                                onPress: onStartReading,
+                                child: Text(
+                                  (progress?.done ?? false)
+                                      ? l10n.fortressReadAgain
+                                      : started
+                                      ? l10n.fortressContinueReading
+                                      : l10n.fortressStartReading,
+                                ),
+                              ),
+                            if (own) AddOwnDhikrButton(primary: duaCount == 0),
+                            if (started) FortressProgressCount(progress!),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            );
-          }
-
-          return Row(
-            children: [
-              Expanded(child: titleAndMeta),
-              const SizedBox(width: AppSpacing.lg),
-              startButton,
-              if (addButton != null) ...[
-                const SizedBox(width: AppSpacing.sm),
-                addButton,
-              ],
-              if (onShareChapter != null) const SizedBox(width: AppSpacing.sm),
-              if (onShareChapter != null)
-                FButton.icon(
-                  variant: .ghost,
-                  semanticsLabel: l10n.fortressShareChapter,
-                  onPress: onShareChapter,
-                  child: const Icon(FLucideIcons.share2),
-                ),
+              ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The way back and what can be done with the chapter. It stays while the page
+/// scrolls, and names the chapter once the header is gone.
+class _ChapterBar extends ConsumerWidget {
+  const new({
+    required this.category,
+    required this.onSky,
+    required this.onShare,
+  });
+
+  final FortressCategory category;
+
+  /// Whether the header is still behind it.
+  final bool onSky;
+  final VoidCallback? onShare;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final base = context.theme;
+    final l10n = context.l10n;
+    final tone = fortressChapterSky(category, base.surfaces).tone;
+    return AnimatedContainer(
+      duration: reduceMotion(context) ? Duration.zero : base.durations.fast,
+      height: _barHeight,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: base.colors.background.withValues(alpha: onSky ? 0 : 1),
+        border: Border(
+          bottom: BorderSide(
+            color: base.surfaces.hairline.withValues(
+              alpha: onSky ? 0 : base.surfaces.hairline.a,
+            ),
+          ),
+        ),
+      ),
+      child: FTheme(
+        data: onSky
+            ? buildSkyTheme(
+                base,
+                touch: context.platformVariant.touch,
+                tone: tone,
+              )
+            : base,
+        child: Builder(
+          builder: (context) => Row(
+            spacing: AppSpacing.sm,
+            children: [
+              FButton.icon(
+                key: const ValueKey('fortress-chapter-back'),
+                variant: .ghost,
+                semanticsLabel: l10n.back,
+                onPress: ref
+                    .read(fortressScreenControllerProvider.notifier)
+                    .closeChapter,
+                child: const Icon(FLucideIcons.arrowLeft),
+              ),
+              Expanded(
+                child: onSky
+                    ? const SizedBox.shrink()
+                    : ExcludeSemantics(
+                        child: Text(
+                          category.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: base.typography.body.md.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+              ),
+              FortressFavoriteToggle(chapterId: category.chapterId),
+              if (onShare != null)
+                AppTooltip(
+                  tipBuilder: (_, _) => Text(l10n.fortressShareChapter),
+                  child: FButton.icon(
+                    variant: .ghost,
+                    semanticsLabel: l10n.fortressShareChapter,
+                    onPress: onShare,
+                    child: const Icon(FLucideIcons.share2),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -234,58 +333,46 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
       return null;
     }, [category.chapterId]);
 
+    final scroll = useScrollController();
+    final header = useMemoized(GlobalKey.new);
+    final onSky = useState(true);
+    useEffect(() {
+      void place() {
+        final height = header.currentContext?.size?.height;
+        if (height == null || !scroll.hasClients) return;
+        onSky.value = scroll.offset < height - _barHeight - _duneHeight;
+      }
+
+      scroll.addListener(place);
+      return () => scroll.removeListener(place);
+    }, [scroll]);
+
     void toggleFavorite() => ref
         .read(fortressScreenSettingsProvider.notifier)
         .toggleFavorite(category.chapterId);
 
-    return CenteredViewportShell(
-      maxContentWidth: kFortressReadingMaxWidth,
-      header: FortressCategoryDetailHeader(
-        category: category,
-        duaCount: duas.length,
-        onShareChapter: duas.isEmpty
-            ? null
-            : () => unawaited(
-                showFortressShareDialog(
-                  context,
-                  duas.first,
-                  chapter: duas,
-                  entireChapter: true,
-                ),
-              ),
-        onStartReading: duas.isEmpty && !isLoading
-            ? null
-            : controller.startFocusReading,
-      ),
-      body: CenteredViewportShell.scrollTab(
-        maxContentWidth: kFortressReadingMaxWidth,
-        child: Padding(
-          padding: const EdgeInsets.only(
-            top: AppSpacing.lg,
-            bottom: AppSpacing.xxl,
-          ),
-          child: FSkeletonizer(
-            enabled: isLoading,
-            child: duas.isEmpty && !isLoading
-                ? category.collection == FortressCollection.own
-                      ? EmptyStatePanel(
-                          icon: FLucideIcons.notebookPen,
-                          title: l10n.fortressOwnEmptyTitle,
-                          padding: const EdgeInsets.all(AppSpacing.xl),
-                        )
-                      : Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.xxl,
-                            ),
-                            child: Text(
-                              context.l10n.noResultsFound,
-                              style: theme.typography.body.md.copyWith(
-                                color: theme.colors.mutedForeground,
-                              ),
-                            ),
-                          ),
-                        )
+    final list = FSkeletonizer(
+      enabled: isLoading,
+      child: duas.isEmpty && !isLoading
+          ? category.collection == FortressCollection.own
+                ? EmptyStatePanel(
+                    icon: FLucideIcons.notebookPen,
+                    title: l10n.fortressOwnEmptyTitle,
+                    padding: const EdgeInsets.all(AppSpacing.xl),
+                  )
+                : Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xxl,
+                      ),
+                      child: Text(
+                        l10n.noResultsFound,
+                        style: theme.typography.body.md.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    ),
+                  )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: AppSpacing.md,
@@ -342,7 +429,9 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                                 controller: menuController,
                                 icon: FLucideIcons.bookOpen,
                                 label: l10n.fortressStartReading,
-                                onPressed: controller.startFocusReading,
+                                onPressed: () => controller.startFocusReading(
+                                  initialIndex: index,
+                                ),
                               ),
                             ],
                           ),
@@ -370,9 +459,66 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                       );
                     }),
                   ),
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FortressCategoryDetailHeader(
+                  key: header,
+                  category: category,
+                  duaCount: duas.length,
+                  progress: ref.watch(
+                    chapterProgressProvider(category.chapterId),
+                  ),
+                  onStartReading: duas.isEmpty
+                      ? null
+                      : controller.startFocusReading,
+                ),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: kFortressReadingMaxWidth + AppSpacing.lg * 2,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.lg,
+                        AppSpacing.md,
+                        AppSpacing.lg,
+                        AppSpacing.xxl,
+                      ),
+                      child: list,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: _ChapterBar(
+            category: category,
+            onSky: onSky.value,
+            onShare: duas.isEmpty
+                ? null
+                : () => unawaited(
+                    showFortressShareDialog(
+                      context,
+                      duas.first,
+                      chapter: duas,
+                      entireChapter: true,
+                    ),
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -611,35 +757,6 @@ class FortressDuaPreviewCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _FortressHeaderMeta extends StatelessWidget {
-  const new({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: theme.colors.mutedForeground),
-        const SizedBox(width: AppSpacing.xs),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.sm.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

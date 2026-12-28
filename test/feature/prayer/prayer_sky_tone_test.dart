@@ -8,6 +8,7 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
 import 'package:tawaq/feature/prayer/domain/services/prayer_day_computer.dart';
 import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
+import 'package:tawaq/theme/sky_tone.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -53,12 +54,12 @@ void main() {
         textScale: 1,
       ).surfaces;
       for (var minute = 0; minute < 24 * 60; minute += 10) {
-        final tone = PrayerSkyTone.of(
+        final tone = prayerSkyToneOf(
           _at((l) => TZDateTime(l, 2026, 12, 28, minute ~/ 60, minute % 60)),
         ).inPalette(surfaces);
-        // The panel's text ends about halfway down to the horizon, which the
-        // middle colour marks.
-        final behind = Color.lerp(tone.top, tone.middle, 0.7)!;
+        // The panel's text ends about halfway down to the horizon, and a page
+        // that is all sky ends in this colour.
+        final behind = tone.stageFloor;
         final when = '${minute ~/ 60}:${minute % 60}';
         expect(
           _contrast(surfaces.skyInk, behind),
@@ -76,9 +77,9 @@ void main() {
   }
 
   test('the sky is dark after isha and bright at noon', () {
-    final night = PrayerSkyTone.of(_at((l) => TZDateTime(l, 2026, 12, 28, 23)));
-    final noon = PrayerSkyTone.of(_at((l) => TZDateTime(l, 2026, 12, 28, 12)));
-    expect(night, PrayerSkyTone.night);
+    final night = prayerSkyToneOf(_at((l) => TZDateTime(l, 2026, 12, 28, 23)));
+    final noon = prayerSkyToneOf(_at((l) => TZDateTime(l, 2026, 12, 28, 12)));
+    expect(night, SkyTone.night);
     expect(noon.stars, 0);
     expect(
       noon.horizon.computeLuminance(),
@@ -89,7 +90,7 @@ void main() {
   test('a night whose isha falls after midnight still has a sky', () {
     for (var hour = 0; hour < 24; hour++) {
       expect(
-        () => PrayerSkyTone.of(
+        () => prayerSkyToneOf(
           _at(
             (l) => TZDateTime(l, 2026, 5, 26, hour, 5),
             zone: 'Europe/London',

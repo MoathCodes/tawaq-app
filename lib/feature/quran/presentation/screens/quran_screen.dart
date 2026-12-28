@@ -10,10 +10,9 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
 import 'package:tawaq/core/widgets/smooth_size.dart';
-import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
+import 'package:tawaq/feature/quran/presentation/hooks/quran_playback_follower.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_contents_provider.dart';
-import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/library/quran_contents_panel.dart';
@@ -53,7 +52,10 @@ class QuranScreen extends HookConsumerWidget {
     }, [page, resolvedPage, onPageChanged]);
 
     useQuranAyahSelectionSync(ref, page: resolvedPage);
-    _usePlaybackFollower(ref, openedOnPage: page != null);
+    final awayFromRecitation = useQuranPlaybackFollower(
+      ref,
+      openedOnPage: page != null,
+    );
 
     final narrowStudyOpen = useState(false);
     final selectedAyahId = ref.watch(quranSelectedAyahIdProvider);
@@ -140,6 +142,13 @@ class QuranScreen extends HookConsumerWidget {
                 key: readerKey,
                 studyOpen: studyOpen,
                 onStudy: () => unawaited(openStudy()),
+                onBackToRecitation: awayFromRecitation
+                    ? () => unawaited(
+                        ref
+                            .read(recitationControllerProvider.notifier)
+                            .goToPlaybackInMushaf(),
+                      )
+                    : null,
                 onPageChanged: (nextPage) {
                   screenSettings.setLastPageNumber(nextPage);
                   if (page != nextPage) onPageChanged?.call(nextPage);
@@ -214,42 +223,4 @@ class QuranScreen extends HookConsumerWidget {
       },
     );
   }
-}
-
-/// Projects playback highlighting into the mounted Quran reader only.
-///
-/// A reader [openedOnPage] stays there until the recitation moves on.
-void _usePlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
-  final controller = ref.watch(quranMushafControllerProvider);
-  final target = ref.watch(
-    recitationControllerProvider.select((s) => (s.surah, s.currentAyah)),
-  );
-  final preferences = ref.watch(recitationSettingsProvider).value;
-  final highlight = preferences?.highlightAyah ?? true;
-  final autoScroll = preferences?.autoScroll ?? true;
-  final leftAlone = useRef(openedOnPage ? target : null);
-
-  useEffect(() {
-    final surah = target.$1;
-    final ayahNumber = target.$2;
-    if (surah == null || ayahNumber == null || (!highlight && !autoScroll)) {
-      return null;
-    }
-    if (target == leftAlone.value) return null;
-    leftAlone.value = null;
-    var cancelled = false;
-    unawaited(
-      Future<void>(() async {
-        final ayah = await mushafAyahOrNull(controller, surah, ayahNumber);
-        if (cancelled || ayah == null) return;
-        if (highlight) {
-          ref.read(quranSelectedAyahIdProvider.notifier).select(ayah.ayahId);
-        }
-        if (autoScroll) {
-          await controller.jumpToAyah(ayah.ayahId, select: highlight);
-        }
-      }),
-    );
-    return () => cancelled = true;
-  }, [controller, target, highlight, autoScroll]);
 }

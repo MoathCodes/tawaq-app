@@ -493,7 +493,7 @@ class _DrawerSeekAndTime extends ConsumerWidget {
                   ? localizedDigits(l10n, formatPlaybackDuration(view.duration))
                   : playback.surah == null
                   ? ''
-                  : l10n.quranRecitationDurationUnknown,
+                  : '–:––',
             ),
           ],
         ),

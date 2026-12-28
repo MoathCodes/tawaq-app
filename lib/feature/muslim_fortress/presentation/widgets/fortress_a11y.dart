@@ -31,12 +31,6 @@ abstract final class FortressA11y {
   static String searchEmptyLabel(AppLocalizations l10n, String query) =>
       '${l10n.fortressNoSearchResults}. "$query"';
 
-  /// Empty sidebar filter state.
-  static String sidebarEmptyLabel(AppLocalizations l10n, {required bool favorites}) =>
-      favorites
-          ? '${l10n.fortressEmptyFavoritesTitle}. ${l10n.fortressEmptyFavoritesHint}'
-          : l10n.fortressEmptySearchTitle;
-
   /// Welcome / recommendation chapter card (title + recurrence + count).
   static String categoryCardLabel(
     AppLocalizations l10n, {

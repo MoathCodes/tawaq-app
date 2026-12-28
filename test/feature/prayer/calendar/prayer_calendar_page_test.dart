@@ -28,6 +28,9 @@ import 'prayer_page_harness.dart';
 const _wide = Size(1600, 1000);
 const _narrow = Size(900, 760);
 final _monthButton = find.byKey(const ValueKey('prayer-calendar-month'));
+/// A month in the picker. The year below names the months too.
+Finder _inPicker(String month) => find.text(month).first;
+
 final _yearField = find.byKey(const ValueKey('prayer-calendar-year'));
 
 /// Present only when the table is wider than the page.
@@ -263,13 +266,13 @@ void main() {
       await tester.enterText(_yearField, '1700');
       await tester.pumpAndSettle();
       expect(find.text('Enter a year from 1938 to 2076.'), findsOneWidget);
-      await tester.tap(find.text('March'));
+      await tester.tap(_inPicker('March'));
       await tester.pumpAndSettle();
       expect(view(page).month.year, 2026);
 
       await tester.enterText(_yearField, '2030');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('March'));
+      await tester.tap(_inPicker('March'));
       await tester.pumpAndSettle();
       expect((view(page).month.year, view(page).month.month), (2030, 3));
       expect(_yearField, findsNothing);
@@ -287,10 +290,10 @@ void main() {
       await tester.tap(_monthButton);
       await tester.pumpAndSettle();
       // The sidebar covers the last 105 pixels.
-      expect(tester.getRect(find.text('يناير')).right, lessThan(795));
+      expect(tester.getRect(_inPicker('يناير')).right, lessThan(795));
       await tester.enterText(_yearField, '٢٠٣٠');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('مارس'));
+      await tester.tap(_inPicker('مارس'));
       await tester.pumpAndSettle();
       expect((view(page).month.year, view(page).month.month), (2030, 3));
     });

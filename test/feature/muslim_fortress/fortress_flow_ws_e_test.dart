@@ -2,17 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
-import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
-
-FortressCategory _category(int chapterId, {String title = 'title'}) =>
-    FortressCategory(
-      chapterId: chapterId,
-      title: title,
-      recurrence: HisnRecurrence.daily,
-      supplicationCount: 1,
-    );
 
 void main() {
   group('FortressScreenController unified sidebar search', () {
@@ -30,27 +21,22 @@ void main() {
       expect(state.query.length < fortressSearchMinQueryLength, isTrue);
     });
 
-    test('setQuery drives global search; selectCategory clears it', () {
-      final controller =
-          container.read(fortressScreenControllerProvider.notifier)
-            ..setQuery('دعاء')
-            ..selectCategory(_category(1));
+    test('a search stays for the way back from the chapter it found', () {
+      container.read(fortressScreenControllerProvider.notifier)
+        ..setQuery(' دعاء ')
+        ..openChapter(1);
+      var state = container.read(fortressScreenControllerProvider);
+      expect((state.query, state.selectedChapterId), ('دعاء', 1));
 
-      final state = container.read(fortressScreenControllerProvider);
-      expect(state.query, isEmpty);
-      expect(state.selectedChapterId, 1);
-
-      controller.setQuery('الصباح');
-      expect(
-        container.read(fortressScreenControllerProvider).query.length,
-        greaterThanOrEqualTo(fortressSearchMinQueryLength),
-      );
+      container.read(fortressScreenControllerProvider.notifier).closeChapter();
+      state = container.read(fortressScreenControllerProvider);
+      expect((state.query, state.selectedChapterId), ('دعاء', null));
     });
 
     test('clearGlobalSearch exits search without clearing selection', () {
       final controller =
           container.read(fortressScreenControllerProvider.notifier)
-            ..selectCategory(_category(2))
+            ..openChapter(2)
             ..setQuery('نوم');
 
       expect(container.read(fortressScreenControllerProvider).query, 'نوم');
@@ -67,33 +53,6 @@ void main() {
   });
 
   group('FortressScreenController search open without toggle', () {
-    test(
-      'selectSearchTitle keeps already-selected chapter and clears query',
-      () {
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
-
-        final category = _category(5);
-        final controller =
-            container.read(fortressScreenControllerProvider.notifier)
-              ..selectCategory(category)
-              ..setQuery('صباح');
-
-        expect(
-          container.read(fortressScreenControllerProvider).selectedChapterId,
-          category.chapterId,
-        );
-
-        // Toggle-style selectCategory would clear; search open must not.
-        controller.selectSearchTitle(_category(5, title: 'other instance'));
-
-        final state = container.read(fortressScreenControllerProvider);
-        expect(state.selectedChapterId, 5);
-        expect(state.query, isEmpty);
-        expect(state.isFocusMode, isFalse);
-      },
-    );
-
     test(
       'selectSearchContent enters focus when chapter already selected',
       () async {
@@ -115,7 +74,7 @@ void main() {
 
         container
             .read(fortressScreenControllerProvider.notifier)
-            .selectCategory(_category(category.chapterId));
+            .openChapter(category.chapterId);
         expect(
           container.read(fortressScreenControllerProvider).selectedChapterId,
           category.chapterId,
@@ -135,7 +94,6 @@ void main() {
         expect(state.selectedChapterId, category.chapterId);
         expect(state.isFocusMode, isTrue);
         expect(state.focusStartIndex, 0);
-        expect(state.query, isEmpty);
       },
     );
   });
@@ -152,7 +110,7 @@ void main() {
     test('startFocusReading + exitFocusMode round-trip', () {
       final controller =
           container.read(fortressScreenControllerProvider.notifier)
-            ..selectCategory(_category(9))
+            ..openChapter(9)
             ..startFocusReading();
 
       expect(
@@ -164,6 +122,19 @@ void main() {
       final state = container.read(fortressScreenControllerProvider);
       expect(state.isFocusMode, isFalse);
       expect(state.selectedChapterId, 9);
+    });
+
+    test('reading started from the first view goes back to it', () {
+      final controller = container.read(
+        fortressScreenControllerProvider.notifier,
+      )..readFromHome(9);
+      var state = container.read(fortressScreenControllerProvider);
+      expect((state.isFocusMode, state.selectedChapterId), (true, 9));
+      expect(state.focusStartIndex, isNull, reason: 'goes on where it was');
+
+      controller.exitFocusMode();
+      state = container.read(fortressScreenControllerProvider);
+      expect((state.isFocusMode, state.selectedChapterId), (false, null));
     });
 
     test('startFocusReading no-ops without a selected category', () {

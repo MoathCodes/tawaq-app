@@ -214,13 +214,9 @@
   "fortressBrowseWeakHadith": "Weak & fabricated hadiths",
   "fortressCompleted": "Completed",
   "fortressDhikrCopied": "Dhikr copied",
-  "fortressEmptyFavoritesHint": "Tap the bookmark icon next to any section to add it here",
-  "fortressEmptyFavoritesTitle": "No favorite sections yet",
-  "fortressEmptySearchTitle": "No search results",
   "fortressFakeHadithGuide": "Weak & fabricated hadith guide",
   "fortressFavorites": "Favorites",
   "fortressFilterAuthenticity": "Filter by grading",
-  "fortressFilterChaptersHint": "Find a chapter",
   "fortressFinish": "Finish",
   "fortressHideDetails": "Hide details",
   "fortressLoadError": "Failed to load adhkar",
@@ -240,7 +236,6 @@
   "fortressReadLong": "Long reading",
   "fortressReadMedium": "Medium reading",
   "fortressReadShort": "Short reading",
-  "fortressRecommendedNow": "Recommended now",
   "fortressRelatedHadith": "Related hadith",
   "fortressRemainingCount": "{count, plural, =0 {None remaining} =1 {1 remaining} other {{count} remaining}}",
   "@fortressRemainingCount": {
@@ -563,7 +558,6 @@
   "onboardingStepNotifications": "Notifications",
   "onboardingStepPrayerTimes": "Prayer times",
   "onboardingStepTheme": "Appearance",
-  "onboardingStepWelcome": "Welcome",
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
     "placeholders": {
@@ -1167,12 +1161,10 @@
   "quranNavigation": "Page display",
   "backToReading": "Back to reading",
   "retryAction": "Retry",
-  "fortressBackToCatalog": "Back to chapters",
   "advancedLocationOptions": "Advanced location options",
   "deviceLocationUnavailable": "Device location is unavailable. Choose a city or enter coordinates, or retry the service check.",
   "deviceLocationTimedOut": "Device location timed out. Try again or choose a city.",
   "checkingDeviceLocation": "Checking device location…",
-  "quranRecitationDurationUnknown": "Duration unavailable",
   "hadithRequestFailed": "Could not load hadith. Check your connection and try again.",
   "hadithBookmarkFailed": "Could not save the bookmark. Try again.",
   "hadithClearRecentsConfirm": "Clear all recent searches?",
@@ -1275,7 +1267,6 @@
   },
   "fortressContinueUnfinished": "Continue unfinished",
   "fortressReadAgain": "Read again",
-  "fortressReturnChapter": "Return to chapter",
   "fortressUndoCount": "Undo last count",
   "fortressExpandDetails": "Expand details",
   "fortressRestoreDetails": "Restore panel",
@@ -1405,7 +1396,7 @@
     }
   },
   "listenToQuran": "Listen to the Quran",
-  "prayersLogged": "{count} of {total} logged",
+  "prayersLogged": "{count} of {total} prayers logged",
   "@prayersLogged": {
     "placeholders": {
       "count": {
@@ -2138,7 +2129,6 @@
   "fortressAuthorIbnUthaymeen": "Muhammad ibn Salih al-Uthaymeen",
   "fortressAuthorJuraisi": "Khalid al-Juraisi",
   "fortressRuqyahLeftOut": "Without two duas its source grades weak",
-  "fortressHisnTab": "Hisn",
   "fortressCollections": "Collections",
   "fortressNoReference": "The book gives no source for this item.",
   "fortressGrading": "Grading: {grading}",
@@ -2180,7 +2170,6 @@
   "fortressTasbihNoTarget": "None",
   "fortressTasbihReset": "Reset count",
   "fortressTasbihResetDone": "Count reset",
-  "fortressTasbihSinceReset": "This count",
   "fortressTasbihToday": "Today",
   "fortressTasbihTotal": "All time",
   "fortressTasbihSaveFailed": "Could not save the count. Try again.",
@@ -2198,17 +2187,6 @@
   "todayPage": "Today",
   "prayerLog": "Prayer log",
   "prayerLogHistory": "Past months",
-  "prayersLogged": "{count} of {total} prayers logged",
-  "@prayersLogged": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "jumpOpen": "Search",
   "jumpHint": "Surah, page 50, 2:255, adhkar, settings",
   "jumpSearchHadith": "Search hadith for “{query}”",
@@ -2228,5 +2206,18 @@
     }
   },
   "shortcutJumpLabel": "Search or go to any page",
-  "showAll": "Show all"
+  "showAll": "Show all",
+  "fortressTopicDay": "Day and night",
+  "fortressTopicPrayer": "Prayer and the mosque",
+  "fortressTopicHome": "At home",
+  "fortressTopicHardship": "In hardship",
+  "fortressTopicPeople": "With people",
+  "fortressTopicFood": "Food and fasting",
+  "fortressTopicTravel": "On the way",
+  "fortressTopicIllness": "Illness and death",
+  "fortressTopicNature": "Weather and nature",
+  "fortressTopicHajj": "Hajj and umrah",
+  "fortressTopicAnyTime": "At any time",
+  "fortressContinueReading": "Continue",
+  "fortressDoneToday": "Done today"
 }
