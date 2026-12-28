@@ -11,6 +11,7 @@ import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_hint.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
@@ -122,6 +123,8 @@ class _PlaceAndDate extends ConsumerWidget {
     final name = locationName;
     final place = name == null || name.isEmpty
         ? null
+        : ref.watch(prayerSetupNeededProvider) == PrayerSetupStep.location
+        ? context.l10n.prayerLocationRequiredTitle
         : resolveLocationDisplayName(context.l10n, name);
 
     return MouseClick(
@@ -154,15 +157,16 @@ class _PlaceAndDate extends ConsumerWidget {
                         height: 1.25,
                       ),
                     ),
-                  Text(
-                    hijriDate,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: colors.mutedForeground,
-                      height: 1.25,
+                  if (hijriDate.isNotEmpty)
+                    Text(
+                      hijriDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.xs.copyWith(
+                        color: colors.mutedForeground,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

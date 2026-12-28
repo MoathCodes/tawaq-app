@@ -34,7 +34,7 @@ void main() {
 
       container = ProviderContainer(
         overrides: [
-          prayerCalendarDayKeyProvider.overrideWith(
+          prayerClockDayKeyProvider.overrideWith(
             (ref) => ref.watch(testDayKeyProvider),
           ),
         ],

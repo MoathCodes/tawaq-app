@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
+import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_sky_panel.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_link_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/today/today_prayers_card.dart';
@@ -98,16 +100,32 @@ class PrayerScreen extends ConsumerWidget {
             spacing: AppSpacing.lg,
             children: [
               if (setup != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxl),
-                  child: Center(
-                    child: PrayerSetupAlert(
-                      step: setup,
-                      onOpenSettings: switch (setup) {
-                        PrayerSetupStep.location => onSetLocation,
-                        PrayerSetupStep.method => onSetMethod,
-                      },
-                    ),
+                ClipRRect(
+                  borderRadius: context.theme.radii.lg,
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: PrayerSkyScene(tone: PrayerSkyTone.dawn),
+                      ),
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 340),
+                        // Clear of the ground at the foot of the scene.
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.xxl,
+                          AppSpacing.lg,
+                          AppSpacing.xxl + kPrayerSkyGroundHeight,
+                        ),
+                        alignment: Alignment.center,
+                        child: PrayerSetupAlert(
+                          step: setup,
+                          onOpenSettings: switch (setup) {
+                            PrayerSetupStep.location => onSetLocation,
+                            PrayerSetupStep.method => onSetMethod,
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 )
               else if (gap == null)
@@ -140,11 +158,12 @@ class PrayerScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-              AnimationEntry(
-                delay: const Duration(milliseconds: 140),
-                animateOnce: true,
-                child: _Cards(children: cards),
-              ),
+              if (cards.isNotEmpty)
+                AnimationEntry(
+                  delay: const Duration(milliseconds: 140),
+                  animateOnce: true,
+                  child: _Cards(children: cards),
+                ),
             ],
           ),
         ),

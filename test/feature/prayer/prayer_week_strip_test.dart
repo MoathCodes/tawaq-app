@@ -30,7 +30,7 @@ void main() {
       ProviderScope(
         overrides: [
           scheduleSelectedDateProvider.overrideWith(_SelectedDate.new),
-          prayerCalendarDayKeyProvider.overrideWithValue(20261006),
+          prayerClockDayKeyProvider.overrideWithValue(20261006),
           hijriAdjustmentDaysProvider.overrideWithValue(0),
           scheduleCurrentPrayerProvider.overrideWithValue(null),
           prayerMinuteSnapshotProvider.overrideWithValue(null),
