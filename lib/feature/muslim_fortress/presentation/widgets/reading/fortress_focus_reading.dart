@@ -581,7 +581,10 @@ class _FocusState extends State<FortressFocusReadingSurface>
   Widget _reader(BoxConstraints constraints) {
     final l10n = context.l10n;
     final theme = context.theme;
-    if (session.ended) return _completion(constraints);
+    if (session.ended) {
+      // Escape and Undo need something on the page to hold the focus.
+      return Focus(autofocus: true, child: _completion(constraints));
+    }
     final dua = widget.duas[session.index];
     final compactDock =
         constraints.maxHeight < 600 || constraints.maxWidth < 600;

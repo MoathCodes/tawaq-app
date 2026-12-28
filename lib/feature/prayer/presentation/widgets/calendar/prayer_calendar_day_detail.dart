@@ -103,6 +103,7 @@ class PrayerCalendarDayDetail extends StatelessWidget {
       if (day.lastThirdOfNight case final time?)
         _Fact(
           label: l10n.prayerCalendarLastThird,
+          hint: l10n.prayerCalendarNightSection,
           value: timeFormat.format(time),
         ),
     ];

@@ -162,6 +162,8 @@ void main() {
         ]) {
           expect(find.text(text), findsOneWidget);
         }
+        // Both times belong to the night after the chosen day.
+        expect(find.text(l10n.prayerCalendarNightSection), findsNWidgets(2));
 
         // Pressing it again closes it only where it opened under the row.
         await tester.tap(find.text(tomorrow).first);

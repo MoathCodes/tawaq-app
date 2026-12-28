@@ -77,6 +77,8 @@ class FortressFocusSession extends ChangeNotifier {
   }
 
   void previous() {
+    // The finished page follows the last item.
+    if (ended) return goTo(_index);
     if (_index > 0) goTo(_index - 1);
   }
 
