@@ -374,6 +374,35 @@ void main() {
     semanticsEnabled: false,
   );
   testWidgets(
+    'an open Quran turns when its address changes',
+    (tester) async {
+      emptyPages();
+      final page = ValueNotifier(1);
+      addTearDown(page.dispose);
+      final settled = <int>[];
+      final container = await mount(
+        tester,
+        ValueListenableBuilder(
+          valueListenable: page,
+          builder: (_, value, _) =>
+              QuranScreen(page: value, onPageChanged: settled.add),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.currentPage, 1);
+      page.value = 293;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(controller.currentPage, 293);
+      expect(
+        container.read(quranScreenSettingsProvider).value?.lastPageNumber,
+        293,
+      );
+    },
+    semanticsEnabled: false,
+  );
+  testWidgets(
     'late search responses cannot replace a newer query',
     (tester) async {
       final old = Completer<List<Ayah>>();

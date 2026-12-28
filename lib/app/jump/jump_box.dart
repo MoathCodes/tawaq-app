@@ -81,12 +81,15 @@ class JumpBox extends HookConsumerWidget {
     final typed = useValueListenable(text).text.trim();
     final searched = useState('');
     final active = useState(0);
+    // The text Enter was pressed on before its results were in.
+    final enteredEarly = useRef<String?>(null);
     final field = useFocusNode();
     final scroll = useScrollController();
     final rows = useRef(<String, GlobalKey>{});
 
     useEffect(() {
       active.value = 0;
+      if (enteredEarly.value != typed) enteredEarly.value = null;
       if (typed.isEmpty) {
         searched.value = '';
         return null;
@@ -97,7 +100,7 @@ class JumpBox extends HookConsumerWidget {
 
     final mushaf = ref.watch(quranMushafControllerProvider);
     // The last answer stays until the next one is in, so the list never blinks.
-    final quran = useFuture(
+    final quranSearch = useFuture(
       useMemoized(
         () => searched.value.isEmpty
             ? Future.syncValue(const <QuranSearchResult>[])
@@ -106,7 +109,8 @@ class JumpBox extends HookConsumerWidget {
                   .catchError((Object _) => const <QuranSearchResult>[]),
         [mushaf, searched.value],
       ),
-    ).data;
+    );
+    final quran = quranSearch.data;
     final adhkarSearch = searched.value.length < 2
         ? null
         : ref.watch(fortressSearchResultsProvider(searched.value));
@@ -117,6 +121,18 @@ class JumpBox extends HookConsumerWidget {
       lastAdhkar.value = found;
     }
 
+    // Matched against the text itself, so these never wait for a search.
+    final pages = typed.isEmpty
+        ? const <JumpItem>[]
+        : jumpPageMatches(
+            l10n,
+            typed,
+            canSwitchTheme:
+                ref.watch(
+                  themeProvider.select((theme) => theme.value?.appPalette),
+                ) !=
+                AppPalette.omarchy,
+          );
     final items = typed.isEmpty
         ? jumpSuggestions(
             l10n,
@@ -128,20 +144,19 @@ class JumpBox extends HookConsumerWidget {
             adhkar: ref.watch(fortressRecommendedCategoriesProvider),
           )
         : [
-            ...jumpPageMatches(
-              l10n,
-              typed,
-              canSwitchTheme:
-                  ref.watch(
-                    themeProvider.select((theme) => theme.value?.appPalette),
-                  ) !=
-                  AppPalette.omarchy,
-            ),
+            ...pages,
             ...jumpQuranMatches(l10n, mushaf, quran ?? const []),
             ...jumpAdhkarMatches(lastAdhkar.value),
             if (typed.length > 1) jumpHadithSearch(l10n, typed),
           ];
-    final current = items.isEmpty ? 0 : active.value.clamp(0, items.length - 1);
+    // Read when a key arrives: two keys can come before the next frame.
+    int current() =>
+        items.isEmpty ? 0 : active.value.clamp(0, items.length - 1);
+    final searching =
+        typed.isNotEmpty &&
+        (searched.value != typed ||
+            quranSearch.connectionState != ConnectionState.done ||
+            (adhkarSearch?.isLoading ?? false));
 
     void open(JumpItem item) {
       final target = (
@@ -152,9 +167,27 @@ class JumpBox extends HookConsumerWidget {
       item.open(target);
     }
 
+    void enter() {
+      final now = text.text.trim();
+      if (now != typed || (searching && current() >= pages.length)) {
+        enteredEarly.value = now;
+      } else if (items.isNotEmpty) {
+        open(items[current()]);
+      }
+    }
+
+    useEffect(() {
+      if (searching || enteredEarly.value != typed) return null;
+      enteredEarly.value = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) enter();
+      });
+      return null;
+    }, [searching, typed]);
+
     void move(int by) {
       if (items.isEmpty) return;
-      final next = (current + by) % items.length;
+      final next = (current() + by) % items.length;
       active.value = next;
       final row = rows.value[items[next].id]?.currentContext;
       if (row != null) {
@@ -251,7 +284,7 @@ class JumpBox extends HookConsumerWidget {
                                   ),
                                 ),
                                 onSubmitted: (_) {
-                                  if (items.isNotEmpty) open(items[current]);
+                                  enter();
                                   field.requestFocus();
                                 },
                               ),
@@ -305,7 +338,7 @@ class JumpBox extends HookConsumerWidget {
                                         GlobalKey.new,
                                       ),
                                       item: item,
-                                      active: index == current,
+                                      active: index == current(),
                                       onHover: () => active.value = index,
                                       onPress: () => open(item),
                                     ),

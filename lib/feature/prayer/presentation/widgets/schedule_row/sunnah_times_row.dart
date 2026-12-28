@@ -27,10 +27,10 @@ class SunnahTimesRow extends ConsumerWidget {
     if (labels == null) return const SizedBox.shrink();
     final theme = context.theme;
     final scale = (theme.typography.body.sm.fontSize ?? 14) / 14;
-    final cells = [
-      _SunnahTime(prayer: Prayer.sunrise, time: labels.sunrise),
-      _SunnahTime(prayer: Prayer.fajrAfter, time: labels.fajrAfter),
-      _SunnahTime(prayer: Prayer.ishaBefore, time: labels.ishaBefore),
+    final times = [
+      (Prayer.sunrise, labels.sunrise),
+      (Prayer.fajrAfter, labels.fajrAfter),
+      (Prayer.ishaBefore, labels.ishaBefore),
     ];
 
     return Semantics(
@@ -49,13 +49,25 @@ class SunnahTimesRow extends ConsumerWidget {
             AppSpacing.xs,
           ),
           child: LayoutBuilder(
-            builder: (context, constraints) =>
-                constraints.maxWidth >= 660 * scale
-                ? Row(
-                    spacing: AppSpacing.xl,
-                    children: [for (final cell in cells) Expanded(child: cell)],
-                  )
-                : Column(children: cells),
+            builder: (context, constraints) {
+              final beside = constraints.maxWidth >= 640 * scale;
+              final cells = [
+                for (final (prayer, time) in times)
+                  _SunnahTime(
+                    prayer: prayer,
+                    time: time,
+                    timeBelow: beside && constraints.maxWidth < 840 * scale,
+                  ),
+              ];
+              return beside
+                  ? Row(
+                      spacing: AppSpacing.lg,
+                      children: [
+                        for (final cell in cells) Expanded(child: cell),
+                      ],
+                    )
+                  : Column(children: cells);
+            },
           ),
         ),
       ),
@@ -64,10 +76,17 @@ class SunnahTimesRow extends ConsumerWidget {
 }
 
 class _SunnahTime extends ConsumerWidget {
-  const new({required this.prayer, required this.time});
+  const new({
+    required this.prayer,
+    required this.time,
+    required this.timeBelow,
+  });
 
   final Prayer prayer;
   final String time;
+
+  /// Whether the time goes under the name, for want of width.
+  final bool timeBelow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,6 +107,20 @@ class _SunnahTime extends ConsumerWidget {
       }),
     );
     final name = prayer.getLocaleName(l10n);
+    final nameText = Text(
+      name,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: theme.typography.body.sm.copyWith(color: colors.mutedForeground),
+    );
+    final timeText = Text(
+      time,
+      maxLines: 1,
+      style: theme.typography.body.sm.copyWith(
+        fontWeight: FontWeight.w600,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
 
     return Row(
       children: [
@@ -100,21 +133,18 @@ class _SunnahTime extends ConsumerWidget {
               children: [
                 Icon(prayer.icon, size: 16, color: colors.mutedForeground),
                 Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.sm.copyWith(
-                      color: colors.mutedForeground,
-                    ),
-                  ),
-                ),
-                Text(
-                  time,
-                  maxLines: 1,
-                  style: theme.typography.body.sm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  child: Flex(
+                    direction: timeBelow ? Axis.vertical : Axis.horizontal,
+                    crossAxisAlignment: timeBelow
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    mainAxisSize: timeBelow
+                        ? MainAxisSize.min
+                        : MainAxisSize.max,
+                    children: [
+                      if (timeBelow) nameText else Expanded(child: nameText),
+                      timeText,
+                    ],
                   ),
                 ),
               ],

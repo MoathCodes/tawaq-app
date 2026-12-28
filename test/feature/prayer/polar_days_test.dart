@@ -20,7 +20,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -149,7 +149,7 @@ void main() {
       expect(find.text(title), findsOneWidget);
       expect(find.byType(PrayerHeroHeader), findsNothing);
       // Saved prayers do not need today's times.
-      expect(find.byType(AnalysisSection), findsOneWidget);
+      expect(find.byType(WeekGlanceCard), findsOneWidget);
       await tester.tap(find.text('Calendar').first);
       expect(opened, 1);
       await tester.pumpAndSettle();

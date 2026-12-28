@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,7 +57,7 @@ class _HeroBody extends ConsumerWidget {
     final windowHeight = MediaQuery.sizeOf(context).height;
     final shortWindow = windowHeight <= 700;
     // The sky takes the height the rest of the page leaves free.
-    final skyHeight = (windowHeight - 492).clamp(256.0, 520.0);
+    final freeHeight = (windowHeight - 492).clamp(256.0, 520.0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -64,6 +65,9 @@ class _HeroBody extends ConsumerWidget {
             constraints.maxWidth < 520 ||
             MediaQuery.textScalerOf(context).scale(16) > 22;
         final showPath = !stacked && !shortWindow;
+        final skyHeight = constraints.maxWidth < kPrayerSkyRoomBesidePath
+            ? math.max<double>(freeHeight, 324)
+            : freeHeight;
 
         final identity = Column(
           crossAxisAlignment: CrossAxisAlignment.start,

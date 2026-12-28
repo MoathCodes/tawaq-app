@@ -24,7 +24,7 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
 import 'package:tawaq/feature/prayer/domain/reminders/reminder_settings.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_calendar_button.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_link_button.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -135,7 +135,10 @@ class PrayerPageHarness {
               builder: (context, _) =>
                   prayerPage?.call(context) ??
                   Center(
-                    child: PrayerCalendarButton(
+                    child: PrayerLinkButton(
+                      key: const ValueKey('prayer-open-calendar'),
+                      icon: FLucideIcons.calendarDays,
+                      label: AppLocalizations.of(context)!.prayerCalendarOpen,
                       onPress: () => const PrayerCalendarRoute().go(context),
                     ),
                   ),
@@ -144,6 +147,12 @@ class PrayerPageHarness {
                   path: 'calendar',
                   pageBuilder: (context, state) =>
                       const PrayerCalendarRoute().buildPage(context, state),
+                ),
+                GoRoute(
+                  path: 'log',
+                  pageBuilder: (context, state) => PrayerLogRoute(
+                    day: int.tryParse(state.uri.queryParameters['day'] ?? ''),
+                  ).buildPage(context, state),
                 ),
               ],
             ),

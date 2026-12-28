@@ -17,6 +17,9 @@ import 'package:tawaq/theme/theme.dart';
 /// Height of the dunes under the sky while the path is drawn.
 const kPrayerSkyGroundHeight = 58.0;
 
+/// Narrower than this, the path passes under the text instead of between it.
+const kPrayerSkyRoomBesidePath = 860.0;
+
 /// Panel painted as the sky at this moment.
 ///
 /// Its colours follow the time of day. With [showPath] it also draws the sun's
@@ -177,6 +180,9 @@ class PrayerSkyPainter extends CustomPainter {
   static const _inset = 28.0;
   static const _headroom = 38.0;
 
+  /// Headroom that keeps the path under the panel's text.
+  static const _headroomUnderText = 128.0;
+
   /// The furthest the path goes under the horizon.
   static const _drop = 22.0;
 
@@ -208,7 +214,11 @@ class PrayerSkyPainter extends CustomPainter {
 
     // Height of the path in pixels above the horizon. It meets the horizon at
     // a flat angle and levels off under it, so the line has no corner.
-    final rise = horizon - _headroom;
+    final rise =
+        horizon -
+        (size.width < kPrayerSkyRoomBesidePath
+            ? _headroomUnderText
+            : _headroom);
     double lift(double height) {
       final eased = rise * math.pow(height.abs(), 1.4);
       return height >= 0 ? eased : -_drop * _tanh(eased / _drop);
@@ -317,7 +327,12 @@ class PrayerSkyPainter extends CustomPainter {
       );
     }
 
-    final near = Color.lerp(ground, tone.top, 0.35)!;
+    // A light card would leave the ridges as pale as the horizon behind them.
+    final near = Color.lerp(
+      ground,
+      tone.top,
+      ground.computeLuminance() > 0.5 ? 0.78 : 0.35,
+    )!;
     ridge(0.16, 0.26, 0.4, Color.lerp(tone.horizon, near, 0.34)!);
     if (showPath || sky == null) {
       final t = textDirection == TextDirection.rtl ? 0.36 : 0.64;
