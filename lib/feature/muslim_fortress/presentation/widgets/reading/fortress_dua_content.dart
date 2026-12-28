@@ -398,6 +398,9 @@ class _FortressMushafPages extends ConsumerWidget {
                       preserveMushafLineBreaks: true,
                       showSurahHeader: true,
                       showBasmalah: true,
+                      // Follows the colours here: a sky is dark in the light
+                      // theme too.
+                      isDark: theme.colors.brightness == Brightness.dark,
                       loadingWidget: loadingWidget,
                       style: buildQuranMushafStyle(theme, zoom: mushafZoom),
                     ),

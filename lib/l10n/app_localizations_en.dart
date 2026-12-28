@@ -519,16 +519,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressDhikrCopied => 'Dhikr copied';
 
   @override
-  String get fortressEmptyFavoritesHint =>
-      'Tap the bookmark icon next to any section to add it here';
-
-  @override
-  String get fortressEmptyFavoritesTitle => 'No favorite sections yet';
-
-  @override
-  String get fortressEmptySearchTitle => 'No search results';
-
-  @override
   String get fortressFakeHadithGuide => 'Weak & fabricated hadith guide';
 
   @override
@@ -536,9 +526,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fortressFilterAuthenticity => 'Filter by grading';
-
-  @override
-  String get fortressFilterChaptersHint => 'Find a chapter';
 
   @override
   String get fortressFinish => 'Finish';
@@ -585,9 +572,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fortressReadShort => 'Short reading';
-
-  @override
-  String get fortressRecommendedNow => 'Recommended now';
 
   @override
   String get fortressRelatedHadith => 'Related hadith';
@@ -1263,9 +1247,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingStepTheme => 'Appearance';
-
-  @override
-  String get onboardingStepWelcome => 'Welcome';
 
   @override
   String onboardingWelcomeTitle(String appName) {
@@ -2376,9 +2357,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryAction => 'Retry';
 
   @override
-  String get fortressBackToCatalog => 'Back to chapters';
-
-  @override
   String get advancedLocationOptions => 'Advanced location options';
 
   @override
@@ -2391,9 +2369,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkingDeviceLocation => 'Checking device location…';
-
-  @override
-  String get quranRecitationDurationUnknown => 'Duration unavailable';
 
   @override
   String get hadithRequestFailed =>
@@ -2663,9 +2638,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fortressReadAgain => 'Read again';
-
-  @override
-  String get fortressReturnChapter => 'Return to chapter';
 
   @override
   String get fortressUndoCount => 'Undo last count';
@@ -4035,9 +4007,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressRuqyahLeftOut => 'Without two duas its source grades weak';
 
   @override
-  String get fortressHisnTab => 'Hisn';
-
-  @override
   String get fortressCollections => 'Collections';
 
   @override
@@ -4143,9 +4112,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressTasbihResetDone => 'Count reset';
 
   @override
-  String get fortressTasbihSinceReset => 'This count';
-
-  @override
   String get fortressTasbihToday => 'Today';
 
   @override
@@ -4205,4 +4171,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showAll => 'Show all';
+
+  @override
+  String get fortressTopicDay => 'Day and night';
+
+  @override
+  String get fortressTopicPrayer => 'Prayer and the mosque';
+
+  @override
+  String get fortressTopicHome => 'At home';
+
+  @override
+  String get fortressTopicHardship => 'In hardship';
+
+  @override
+  String get fortressTopicPeople => 'With people';
+
+  @override
+  String get fortressTopicFood => 'Food and fasting';
+
+  @override
+  String get fortressTopicTravel => 'On the way';
+
+  @override
+  String get fortressTopicIllness => 'Illness and death';
+
+  @override
+  String get fortressTopicNature => 'Weather and nature';
+
+  @override
+  String get fortressTopicHajj => 'Hajj and umrah';
+
+  @override
+  String get fortressTopicAnyTime => 'At any time';
+
+  @override
+  String get fortressContinueReading => 'Continue';
+
+  @override
+  String get fortressDoneToday => 'Done today';
 }

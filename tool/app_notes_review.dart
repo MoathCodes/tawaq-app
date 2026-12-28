@@ -122,7 +122,7 @@ Future<String> _review(String? payload) async {
       );
       _container
           .read(fortressScreenControllerProvider.notifier)
-          .selectCategory(category);
+          .openChapter(category.chapterId);
     case 'saved':
       _container.read(hadithSessionControllerProvider.notifier).openBookmarks();
     case 'search':

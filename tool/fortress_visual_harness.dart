@@ -966,7 +966,7 @@ Future<void> rtlReview(
     if (browse) {
       container
           .read(fortressScreenControllerProvider.notifier)
-          .selectSearchTitle(chapter);
+          .openChapter(chapter.chapterId);
       await Future<void>.delayed(const Duration(milliseconds: 700));
     }
     await WidgetsBinding.instance.endOfFrame;

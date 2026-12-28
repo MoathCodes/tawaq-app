@@ -28,9 +28,10 @@ class SurahIndex extends HookConsumerWidget {
     final controller = ref.watch(quranMushafControllerProvider);
     final surahs = useFuture(useMemoized(controller.getAllSurahs, [controller]))
         .data;
+    final opened = ref.watch(openedSurahProvider);
     final open = useListenableSelector(
       controller.page,
-      () => controller.lastPageInfo?.surahNumbers.lastOrNull,
+      () => controller.surahInView(opened: opened),
     );
     final scroll = useMemoized(
       () => ScrollController(

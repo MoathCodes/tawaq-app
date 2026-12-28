@@ -4,6 +4,7 @@ import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -17,7 +18,11 @@ const _category = FortressCategory(
   supplicationCount: 5,
 );
 
-Widget _host(double width, {VoidCallback? onStart, VoidCallback? onShare}) {
+Widget _host(
+  double width, {
+  VoidCallback? onStart,
+  ChapterProgress? progress,
+}) {
   return ProviderScope(
     child: FTheme(
       data: buildAppTheme(
@@ -30,13 +35,15 @@ Widget _host(double width, {VoidCallback? onStart, VoidCallback? onShare}) {
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SizedBox(
-            width: width,
-            child: FortressCategoryDetailHeader(
-              category: _category,
-              duaCount: 5,
-              onStartReading: onStart ?? () {},
-              onShareChapter: onShare ?? () {},
+          body: SingleChildScrollView(
+            child: SizedBox(
+              width: width,
+              child: FortressCategoryDetailHeader(
+                category: _category,
+                duaCount: 5,
+                onStartReading: onStart ?? () {},
+                progress: progress,
+              ),
             ),
           ),
         ),
@@ -47,34 +54,33 @@ Widget _host(double width, {VoidCallback? onStart, VoidCallback? onShare}) {
 
 void main() {
   for (final width in [360.0, 720.0]) {
-    testWidgets('reading and share are separated and usable at $width', (
+    testWidgets('it says how far today is, and goes on from there at $width', (
       tester,
     ) async {
       var starts = 0;
-      var shares = 0;
-      await tester.pumpWidget(
-        _host(width, onStart: () => starts++, onShare: () => shares++),
-      );
-      await tester.pumpAndSettle();
-      final buttons = find.byType(FButton);
-      final start = buttons.at(0);
-      final share = buttons.at(1);
-      expect(tester.getRect(start).overlaps(tester.getRect(share)), false);
-      final a = tester.getRect(start);
-      final b = tester.getRect(share);
-      final gap = b.top >= a.bottom
-          ? b.top - a.bottom
-          : a.top >= b.bottom
-          ? a.top - b.bottom
-          : a.left >= b.right
-          ? a.left - b.right
-          : b.left - a.right;
-      expect(gap, greaterThanOrEqualTo(8));
-      await tester.tap(start);
-      await tester.tap(share);
-      await tester.pumpAndSettle();
-      expect(starts, 1);
-      expect(shares, 1);
+      Future<void> show(ChapterProgress? progress) async {
+        await tester.pumpWidget(
+          _host(width, onStart: () => starts++, progress: progress),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      Future<void> press(String label) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+      }
+
+      await show(null);
+      await press('Start reading');
+      await show(const ChapterProgress(index: 1, remaining: [0, 1, 1, 1, 3]));
+      expect(find.text('1 / 5'), findsOneWidget);
+      await press('Continue');
+      await show(const ChapterProgress(done: true));
+      await press('Read again');
+      expect(starts, 3);
+      // Lets the button's press run out.
+      await tester.pump(const Duration(seconds: 1));
     });
   }
 

@@ -27,6 +27,14 @@ class _Snapshot extends Fake implements PrayerDaySnapshot {
 }
 
 void main() {
+  // The digits come from the dates of the app's own languages. A plain test
+  // has no app that loads them.
+  setUpAll(() async {
+    for (final delegate in appLocalizationsDelegates) {
+      await delegate.load(const Locale('ar'));
+    }
+  });
+
   Future<void> pump(
     WidgetTester tester, {
     required int hour,

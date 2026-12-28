@@ -520,16 +520,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressDhikrCopied => 'تم نسخ الذكر';
 
   @override
-  String get fortressEmptyFavoritesHint =>
-      'اضغط على أيقونة الإشارة المرجعية بجانب أي قسم لإضافته هنا';
-
-  @override
-  String get fortressEmptyFavoritesTitle => 'لا توجد أقسام مفضلة بعد';
-
-  @override
-  String get fortressEmptySearchTitle => 'لا توجد نتائج للبحث';
-
-  @override
   String get fortressFakeHadithGuide => 'دليل الأحاديث الضعيفة والموضوعة';
 
   @override
@@ -537,9 +527,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressFilterAuthenticity => 'تصفية حسب الحكم';
-
-  @override
-  String get fortressFilterChaptersHint => 'البحث عن باب';
 
   @override
   String get fortressFinish => 'إنهاء';
@@ -585,9 +572,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressReadShort => 'قراءة قصيرة';
-
-  @override
-  String get fortressRecommendedNow => 'موصى به الآن';
 
   @override
   String get fortressRelatedHadith => 'حديث مرتبط';
@@ -1289,9 +1273,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingStepTheme => 'المظهر';
-
-  @override
-  String get onboardingStepWelcome => 'مرحبًا';
 
   @override
   String onboardingWelcomeTitle(String appName) {
@@ -2415,9 +2396,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retryAction => 'إعادة المحاولة';
 
   @override
-  String get fortressBackToCatalog => 'العودة إلى الأبواب';
-
-  @override
   String get advancedLocationOptions => 'خيارات الموقع المتقدمة';
 
   @override
@@ -2430,9 +2408,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkingDeviceLocation => 'جارٍ فحص خدمة موقع الجهاز…';
-
-  @override
-  String get quranRecitationDurationUnknown => 'المدة غير متاحة';
 
   @override
   String get hadithRequestFailed =>
@@ -2701,9 +2676,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressReadAgain => 'القراءة من جديد';
-
-  @override
-  String get fortressReturnChapter => 'العودة إلى الباب';
 
   @override
   String get fortressUndoCount => 'التراجع عن آخر عدّة';
@@ -4097,9 +4069,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressRuqyahLeftOut => 'دون دعاءين حكم عليهما المصدر بالضعف';
 
   @override
-  String get fortressHisnTab => 'الحصن';
-
-  @override
   String get fortressCollections => 'المجموعات';
 
   @override
@@ -4204,9 +4173,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressTasbihResetDone => 'بدأ العد من الصفر';
 
   @override
-  String get fortressTasbihSinceReset => 'هذا العد';
-
-  @override
   String get fortressTasbihToday => 'اليوم';
 
   @override
@@ -4268,4 +4234,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showAll => 'عرض الكل';
+
+  @override
+  String get fortressTopicDay => 'في اليوم والليلة';
+
+  @override
+  String get fortressTopicPrayer => 'الصلاة والمسجد';
+
+  @override
+  String get fortressTopicHome => 'في البيت';
+
+  @override
+  String get fortressTopicHardship => 'عند الشدة';
+
+  @override
+  String get fortressTopicPeople => 'مع الناس';
+
+  @override
+  String get fortressTopicFood => 'الطعام والصيام';
+
+  @override
+  String get fortressTopicTravel => 'في الطريق';
+
+  @override
+  String get fortressTopicIllness => 'المرض والموت';
+
+  @override
+  String get fortressTopicNature => 'الطقس والطبيعة';
+
+  @override
+  String get fortressTopicHajj => 'الحج والعمرة';
+
+  @override
+  String get fortressTopicAnyTime => 'في كل وقت';
+
+  @override
+  String get fortressContinueReading => 'متابعة';
+
+  @override
+  String get fortressDoneToday => 'تمت اليوم';
 }

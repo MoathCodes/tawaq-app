@@ -6,9 +6,14 @@ enum FortressFocusPause { study, share, inactive, menu }
 
 /// One transient chapter reading session, including its advance boundary.
 class FortressFocusSession extends ChangeNotifier {
-  FortressFocusSession(List<int> targets, {int initialIndex = 0})
-    : targets = List.unmodifiable(targets.map((n) => n < 1 ? 1 : n)),
-      _remaining = targets.map((n) => n < 1 ? 1 : n).toList(),
+  /// Starts at [initialIndex], or goes on with what is [remaining].
+  FortressFocusSession(
+    List<int> targets, {
+    int initialIndex = 0,
+    List<int>? remaining,
+  }) : targets = List.unmodifiable(targets.map((n) => n < 1 ? 1 : n)),
+      _remaining =
+          remaining?.toList() ?? targets.map((n) => n < 1 ? 1 : n).toList(),
       _index = targets.isEmpty ? 0 : initialIndex.clamp(0, targets.length - 1);
 
   final List<int> targets;

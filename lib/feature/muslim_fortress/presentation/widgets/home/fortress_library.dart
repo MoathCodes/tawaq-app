@@ -1,0 +1,307 @@
+import 'dart:math' as math;
+
+import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/fortress_topics.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
+import 'package:tawaq/theme/theme.dart';
+
+/// Narrowest a shelf stays readable.
+const _shelfMinWidth = 300.0;
+
+IconData _topicIcon(FortressTopic topic) => switch (topic) {
+  FortressTopic.dayAndNight => FLucideIcons.sunMoon,
+  FortressTopic.prayer => FLucideIcons.moonStar,
+  FortressTopic.home => FLucideIcons.house,
+  FortressTopic.hardship => FLucideIcons.lifeBuoy,
+  FortressTopic.people => FLucideIcons.users,
+  FortressTopic.food => FLucideIcons.utensils,
+  FortressTopic.travel => FLucideIcons.map,
+  FortressTopic.illness => FLucideIcons.heartPulse,
+  FortressTopic.nature => FLucideIcons.cloudRain,
+  FortressTopic.hajj => FLucideIcons.box,
+  FortressTopic.anyTime => FLucideIcons.infinity,
+};
+
+/// Every chapter, on one shelf for each situation it is looked up in.
+class FortressLibrary extends ConsumerWidget {
+  /// Creates the library of [chapters].
+  const new({required this.chapters, super.key});
+
+  /// All chapters of every collection.
+  final List<FortressCategory> chapters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final favoriteIds = ref.watch(
+      fortressScreenSettingsProvider.select(
+        (v) => v.value?.favoriteChapterIds ?? const <int>[],
+      ),
+    );
+    final byId = {for (final chapter in chapters) chapter.chapterId: chapter};
+    final favorites = [for (final id in favoriteIds) ?byId[id]];
+    final shelves = [
+      if (favorites.isNotEmpty)
+        _Shelf(
+          key: const ValueKey('fortress-shelf-favorites'),
+          icon: FLucideIcons.bookmark,
+          title: l10n.fortressFavorites,
+          chapters: favorites,
+        ),
+      for (final topic in FortressTopic.values)
+        _Shelf(
+          key: ValueKey('fortress-shelf-${topic.name}'),
+          icon: _topicIcon(topic),
+          title: topic.label(l10n),
+          chapters: [
+            for (final chapter in chapters)
+              if (FortressTopic.of(chapter) == topic) chapter,
+          ],
+        ),
+      _Shelf(
+        key: const ValueKey('fortress-shelf-collections'),
+        icon: FLucideIcons.library,
+        title: l10n.fortressCollections,
+        chapters: [
+          for (final chapter in chapters)
+            if (chapter.collection != FortressCollection.hisn &&
+                chapter.collection != FortressCollection.own)
+              chapter,
+        ],
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = (context.theme.typography.body.md.fontSize ?? 16) / 16;
+        final count =
+            ((constraints.maxWidth + AppSpacing.lg) /
+                    (_shelfMinWidth * scale + AppSpacing.lg))
+                .floor()
+                .clamp(1, 3);
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.lg,
+          children: [
+            for (final column in _columns(shelves, count))
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.lg,
+                  children: column,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Puts each shelf in the column that is shortest so far.
+  static List<List<_Shelf>> _columns(List<_Shelf> shelves, int count) {
+    final columns = [for (var i = 0; i < count; i++) <_Shelf>[]];
+    final heights = List.filled(count, 0);
+    for (final shelf in shelves) {
+      final shortest = heights.indexOf(heights.reduce(math.min));
+      columns[shortest].add(shelf);
+      // The heading and the gap under the card take about two rows.
+      heights[shortest] += shelf.chapters.length + 2;
+    }
+    return columns;
+  }
+}
+
+class _Shelf extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.chapters,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<FortressCategory> chapters;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colors.card,
+        borderRadius: theme.radii.lg,
+        border: Border.all(color: theme.surfaces.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.xs,
+            ),
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                Icon(icon, size: 18, color: theme.colors.primary),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: theme.typography.body.md.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final chapter in chapters) _ChapterRow(chapter: chapter),
+        ],
+      ),
+    );
+  }
+}
+
+/// One chapter. Its bookmark shows once it is saved, or under the pointer.
+class _ChapterRow extends ConsumerStatefulWidget {
+  const new({required this.chapter});
+
+  final FortressCategory chapter;
+
+  @override
+  ConsumerState<_ChapterRow> createState() => _ChapterRowState();
+}
+
+class _ChapterRowState extends ConsumerState<_ChapterRow> {
+  bool _near = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final l10n = context.l10n;
+    final chapter = widget.chapter;
+    final id = chapter.chapterId;
+    final saved = ref.watch(
+      fortressScreenSettingsProvider.select(
+        (v) => v.value?.favoriteChapterIds.contains(id) ?? false,
+      ),
+    );
+    final done = ref.watch(
+      chapterProgressProvider(id).select((p) => p?.done ?? false),
+    );
+    final author = fortressChapterAuthor(chapter, l10n);
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _near = true),
+      onExit: (_) => setState(() => _near = false),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (inside) => setState(() => _near = inside),
+        child: Stack(
+          children: [
+            FTappable(
+              semanticsLabel: [
+                FortressA11y.categoryCardLabel(
+                  l10n,
+                  title: chapter.title,
+                  recurrence: fortressChapterCaption(chapter, l10n),
+                  supplicationCount: chapter.supplicationCount,
+                ),
+                if (done) l10n.fortressDoneToday,
+              ].join('. '),
+              excludeSemantics: true,
+              onPress: () => ref
+                  .read(fortressScreenControllerProvider.notifier)
+                  .openChapter(id),
+              builder: (context, states, _) => FFocusedOutline(
+                focused: states.contains(FTappableVariant.primaryFocused),
+                child: AnimatedContainer(
+                  duration: reduceMotion(context)
+                      ? Duration.zero
+                      : theme.durations.instant,
+                  constraints: const BoxConstraints(minHeight: 38),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.sm,
+                    6,
+                    36,
+                    6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: theme.radii.md,
+                    color: colors.foreground.withValues(
+                      alpha: _near ? 0.05 : 0,
+                    ),
+                  ),
+                  child: Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              chapter.title,
+                              style: theme.typography.body.sm.copyWith(
+                                height: 1.6,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (author != null)
+                              Text(
+                                author,
+                                style: theme.typography.body.xs.copyWith(
+                                  color: colors.mutedForeground,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (done)
+                        Icon(
+                          FLucideIcons.check,
+                          size: 16,
+                          color: colors.primary,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              end: AppSpacing.xs,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: AnimatedOpacity(
+                  opacity: saved || _near ? 1 : 0,
+                  duration: reduceMotion(context)
+                      ? Duration.zero
+                      : theme.durations.instant,
+                  child: FortressFavoriteToggle(chapterId: id, iconSize: 16),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

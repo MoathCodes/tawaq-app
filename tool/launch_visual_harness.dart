@@ -30,7 +30,6 @@ import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_event.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
-import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 
 import 'package:tawaq/app/onboarding/onboarding_screen.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
@@ -64,7 +63,7 @@ import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_browse_sidebar.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_home.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
@@ -866,13 +865,6 @@ Future<void> captureMain() async {
                 session.setQuery('الصلاة');
                 await captureState('fortress-search');
                 session.clearGlobalSearch();
-                container
-                    .read(fortressScreenSettingsProvider.notifier)
-                    .setSidebarTab(FortressSidebarTab.favorites);
-                await captureState('fortress-favorites');
-                container
-                    .read(fortressScreenSettingsProvider.notifier)
-                    .setSidebarTab(FortressSidebarTab.allChapters);
               }
               if (route == 'prayer') {
                 final pickers = mountedWhere(
@@ -1278,7 +1270,7 @@ Future<void> captureMain() async {
                   fortressScreenControllerProvider.notifier,
                 );
                 scenario = '$name-fortress-selected';
-                flow.selectSearchTitle(category);
+                flow.openChapter(category.chapterId);
                 await captureState('fortress-selected');
                 scenario = '$name-fortress-reading';
                 flow.startFocusReading();
@@ -1294,7 +1286,7 @@ Future<void> captureMain() async {
                   () => showFortressShareDialog(context, dua),
                 );
                 flow.exitFocusMode();
-                flow.selectCategory(category);
+                flow.openChapter(category.chapterId);
               }
               if (route == 'hadith') {
                 final context = mountedSurface(
@@ -2066,22 +2058,10 @@ Future<void> reviewFortress(
     captures.add(name);
   }
 
-  void button(String label) {
-    final match = elements(FButton)
-        .where(
-          (element) => elements(
-            Text,
-            element,
-          ).any((text) => (text.widget as Text).data == label),
-        )
-        .single;
-    (match.widget as FButton).onPress!();
-  }
-
   Future<void> search(String value) async {
-    final sidebar = elements(FortressBrowseSidebar).single;
+    final home = elements(FortressHome).single;
     final editable =
-        elements(EditableText, sidebar).single.widget as EditableText;
+        elements(EditableText, home).single.widget as EditableText;
     editable.controller.text = value;
     await ready(
       () =>
@@ -2108,19 +2088,8 @@ Future<void> reviewFortress(
             fortressScreenControllerProvider.notifier,
           );
           session.exitFocusMode();
-          final selected = container
-              .read(fortressScreenControllerProvider)
-              .selectedChapterId;
-          if (selected != null)
-            session.selectCategory(
-              repository.loadChapters().firstWhere(
-                (c) => c.chapterId == selected,
-              ),
-            );
+          session.closeChapter();
           session.clearGlobalSearch();
-          container.read(fortressScreenSettingsProvider.notifier)
-            ..setSidePanelCollapsed(collapsed: false)
-            ..setSidebarTab(FortressSidebarTab.allChapters);
           await container.read(sidebarSettingsProvider.future);
           container
               .read(sidebarSettingsProvider.notifier)
@@ -2128,14 +2097,9 @@ Future<void> reviewFortress(
           await resizeOwnedWindow(Size(width, width == 800 ? 600 : 860));
           await Future<void>.delayed(const Duration(milliseconds: 600));
           router.go('/muslim_fortress');
-          await ready(() => elements(FortressBrowseSidebar).isNotEmpty);
+          await ready(() => elements(FortressHome).isNotEmpty);
           await snap('$prefix-browse');
-          final tile = elements(FortressCategoryListTile).firstWhere(
-            (e) =>
-                (e.widget as FortressCategoryListTile).category.chapterId ==
-                category.chapterId,
-          );
-          (elements(MouseClick, tile).first.widget as MouseClick).onClick!();
+          session.openChapter(category.chapterId);
           await ready(() => elements(FortressCategoryDetailHeader).isNotEmpty);
           await snap('$prefix-selected');
           if (const bool.fromEnvironment('UI_FOLLOWUP_REVIEW')) {
@@ -2165,30 +2129,10 @@ Future<void> reviewFortress(
             await ready(() => elements(FortressShareDialog).isEmpty);
             continue;
           }
-          if (width == 800) {
-            button(l10n.fortressBackToCatalog);
-            await ready(() => elements(FortressBrowseSidebar).isNotEmpty);
-            await snap('$prefix-back-to-catalog');
-          } else {
-            final sidebar =
-                elements(FortressBrowseSidebar).single.widget
-                    as FortressBrowseSidebar;
-            sidebar.onCollapse!();
-            await snap('$prefix-collapsed');
-          }
+          // The search key leaves the chapter.
           if (!AppSearchFocusRegistry.instance.focus())
             throw StateError('Fortress shortcut missing');
-          await ready(
-            () =>
-                elements(FortressBrowseSidebar).isNotEmpty &&
-                (elements(
-                          EditableText,
-                          elements(FortressBrowseSidebar).single,
-                        ).single.widget
-                        as EditableText)
-                    .focusNode
-                    .hasFocus,
-          );
+          await ready(() => elements(FortressHome).isNotEmpty);
           await snap('$prefix-search-focused');
           await search('النوم');
           await snap('$prefix-title-search');
@@ -2197,10 +2141,6 @@ Future<void> reviewFortress(
           await search('zzznomatchfortress');
           await snap('$prefix-empty-search');
           await search('');
-          container
-              .read(fortressScreenSettingsProvider.notifier)
-              .setSidebarTab(FortressSidebarTab.favorites);
-          await snap('$prefix-favorites');
         }
       }
     }
@@ -2863,7 +2803,7 @@ Future<void> reviewFinalFixes(
         await settle();
         container
             .read(fortressScreenControllerProvider.notifier)
-            .selectCategory(virtueChapter);
+            .openChapter(virtueChapter.chapterId);
         await snap('$prefix-virtue-preview');
         final dialog = showFortressShareDialog(
           elements(MuslimFortressScreen).single,

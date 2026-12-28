@@ -14,6 +14,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:tawaq/app/routing/route_provider.dart';
+import 'package:tawaq/app/shell/covered_page.dart';
 import 'package:tawaq/app/shell/shell_sidebar.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
@@ -23,10 +24,12 @@ import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/own_adhkar.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
+import 'package:tawaq/feature/muslim_fortress/domain/models/adhkar_day.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/own_dhikr.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
@@ -102,6 +105,16 @@ class _Settings extends FortressScreenSettingsNotifier {
   Future<FortressScreenState> build() async => initial;
 }
 
+/// Today's progress, kept only while the test runs.
+class MemoryAdhkarDay extends AdhkarDayNotifier {
+  MemoryAdhkarDay([this.initial = const AdhkarDay()]);
+  final AdhkarDay initial;
+
+  @override
+  Future<AdhkarDay> build() async =>
+      (state.value ?? initial).on(ref.watch(tasbihTodayProvider));
+}
+
 /// Opens the bundled adhkar the way the app does.
 Future<HisnClient> openAdhkar() => HisnClient.openFromDirectory(
   'packages/hisn_elmoslem/assets/database',
@@ -135,6 +148,9 @@ class FortressHarness {
     List<OwnDhikr> own = const [],
     List<TasbihCount> counts = const [],
     bool brokenOwn = false,
+    AdhkarDay adhkarDay = const AdhkarDay(),
+    // Changes the calendar day while the test runs.
+    ValueNotifier<DateTime>? date,
     // Drawn at /prayer, for what opens the Fortress from Today.
     WidgetBuilder? today,
     FortressScreenState settings = const FortressScreenState(
@@ -159,8 +175,13 @@ class FortressHarness {
         hisnClientProvider.overrideWith((ref) async => client),
         ownAdhkarBoxProvider.overrideWithValue(ownBox),
         tasbihCountsBoxProvider.overrideWithValue(countsBox),
-        calendarTodayProvider.overrideWithValue(DateTime.utc(2026, 3, 1)),
+        calendarTodayProvider.overrideWith((ref) {
+          date?.addListener(ref.invalidateSelf);
+          ref.onDispose(() => date?.removeListener(ref.invalidateSelf));
+          return date?.value ?? DateTime.utc(2026, 3);
+        }),
         fortressScreenSettingsProvider.overrideWith(() => _Settings(settings)),
+        adhkarDayProvider.overrideWith(() => MemoryAdhkarDay(adhkarDay)),
         fortressRecommendedCategoriesProvider.overrideWith(
           (ref) => [
             ...?ref
@@ -178,11 +199,13 @@ class FortressHarness {
       initialLocation: path,
       routes: [
         ShellRoute(
-          builder: (_, _, child) => Row(
-            children: [
-              if (size.width >= 1000) const ShellSidebar(),
-              Expanded(child: DesktopSelectionArea(child: child)),
-            ],
+          builder: (_, _, child) => CoveredPage(
+            child: Row(
+              children: [
+                if (size.width >= 1000) const ShellSidebar(),
+                Expanded(child: DesktopSelectionArea(child: child)),
+              ],
+            ),
           ),
           routes: [
             GoRoute(

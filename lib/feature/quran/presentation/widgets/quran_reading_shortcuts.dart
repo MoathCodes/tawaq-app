@@ -24,10 +24,10 @@ final _arrows = {
 
 /// Turns one page, or one spread when two pages are shown. A positive [delta]
 /// goes forward.
+///
+/// The pages change at once. The book turns the leaf over them.
 void turnMushafPage(MushafReaderController controller, int delta) => unawaited(
-  delta > 0
-      ? controller.nextPage(animate: true)
-      : controller.previousPage(animate: true),
+  delta > 0 ? controller.nextPage() : controller.previousPage(),
 );
 
 /// One reading scope for the header, Mushaf, and study pane. Editable fields

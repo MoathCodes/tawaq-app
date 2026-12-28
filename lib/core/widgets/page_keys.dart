@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 
 /// Runs [bindings] while this page is on top.
 ///
@@ -33,13 +34,12 @@ class PageKeys extends HookWidget {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;
-        // Focus falls back to the root after an overlay closes. The open page
-        // still owns its keys then.
-        final atRoot =
-            primary == null || primary == FocusManager.instance.rootScope;
+        // Focus falls back to a scope above the page after an overlay or the
+        // focused control closes. The open page still owns its keys then.
+        final unclaimed = primary == null || focus.ancestors.contains(primary);
         // The sidebar and title bar sit outside, and a popover has its own
         // focus scope.
-        if (!atRoot &&
+        if (!unclaimed &&
             (!focus.hasFocus || primary.nearestScope != focus.nearestScope)) {
           return KeyEventResult.ignored;
         }
@@ -59,7 +59,7 @@ class PageKeys extends HookWidget {
 
     return DesktopSelectionFocusAnchor(
       focusNode: focus,
-      autofocus: true,
+      autofocus: PageCover.isOnTop(context),
       child: child,
     );
   }

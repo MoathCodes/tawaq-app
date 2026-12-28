@@ -97,6 +97,14 @@ class PrayerCalendarController extends _$PrayerCalendarController {
     );
   }
 
+  /// Opens the page that contains the day [key] and chooses it.
+  void openDay(int key) {
+    final view = state;
+    if (view == null || view.selectedKey == key) return;
+    final month = _monthOf(_dayOf(key), view.month.paging);
+    state = PrayerCalendarView(month: month, selectedKey: key);
+  }
+
   /// Switches between Gregorian and Hijri pages, staying around the same day.
   void setPaging(PrayerCalendarPaging paging) {
     final view = state;
@@ -166,4 +174,29 @@ Future<List<PrayerCalendarDay>> prayerCalendarDays(Ref ref) async {
   if (month == null || inputs == null) return const [];
   await Future<void>.delayed(Duration.zero);
   return computePrayerCalendarMonth(inputs: inputs, month: month);
+}
+
+/// Every day of [year] in the [paging] calendar.
+///
+/// A month at a time, so a year never holds up a frame for long.
+@riverpod
+Future<List<PrayerCalendarDay>> prayerCalendarYear(
+  Ref ref,
+  PrayerCalendarPaging paging,
+  int year,
+) async {
+  final inputs = ref.watch(prayerTimeInputsProvider);
+  if (inputs == null) return const [];
+  final days = <PrayerCalendarDay>[];
+  for (var month = 1; month <= 12; month++) {
+    await Future<void>.delayed(Duration.zero);
+    if (!ref.mounted) return const [];
+    days.addAll(
+      computePrayerCalendarMonth(
+        inputs: inputs,
+        month: PrayerCalendarMonth(paging: paging, year: year, month: month),
+      ),
+    );
+  }
+  return days;
 }

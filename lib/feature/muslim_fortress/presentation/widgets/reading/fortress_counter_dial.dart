@@ -1,18 +1,23 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/pulse_ring.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The round counting button with its progress ring.
 ///
 /// Focus reading and the tasbih page both count with it.
-class FortressCounterDial extends StatelessWidget {
+///
+/// Each new [count] sends a ring outwards from it.
+class FortressCounterDial extends StatefulWidget {
   /// Creates a counter dial.
   const new({
     required this.size,
     required this.progress,
+    required this.count,
     required this.semanticsLabel,
     required this.onPress,
     required this.children,
@@ -25,6 +30,9 @@ class FortressCounterDial extends StatelessWidget {
 
   /// Filled part of the ring, from zero to one.
   final double progress;
+
+  /// What has been counted so far.
+  final int count;
 
   /// Announced on every count.
   final String semanticsLabel;
@@ -39,9 +47,50 @@ class FortressCounterDial extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
+  State<FortressCounterDial> createState() => _FortressCounterDialState();
+}
+
+class _FortressCounterDialState extends State<FortressCounterDial>
+    with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(FortressCounterDial old) {
+    super.didUpdateWidget(old);
+    if (widget.count > old.count && !reduceMotion(context)) {
+      unawaited(_pulse.forward(from: 0));
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = context.theme;
     final still = reduceMotion(context);
+    return CustomPaint(
+      painter: _PulsePainter(_pulse, theme.colors.primary),
+      child: _dial(context, theme, still: still),
+    );
+  }
+
+  Widget _dial(BuildContext context, FThemeData theme, {required bool still}) {
+    final FortressCounterDial(
+      :size,
+      :progress,
+      :semanticsLabel,
+      :focusNode,
+      :onPress,
+      :children,
+    ) = widget;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: progress),
       duration: still ? Duration.zero : theme.durations.fast,
@@ -91,6 +140,31 @@ class FortressCounterDial extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A ring that leaves the dial and fades.
+class _PulsePainter extends CustomPainter {
+  const new(this.pulse, this.color) : super(repaint: pulse);
+
+  final Animation<double> pulse;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (pulse.value >= 1) return;
+    final t = Curves.easeOutCubic.transform(pulse.value);
+    paintPulseRing(
+      canvas,
+      centre: size.center(Offset.zero),
+      radius: size.width / 2 + 26 * t,
+      width: 3 * (1 - t) + 0.5,
+      color: color.withValues(alpha: 0.5 * (1 - t)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PulsePainter old) =>
+      old.pulse != pulse || old.color != color;
 }
 
 class _CounterRing extends CustomPainter {

@@ -989,24 +989,6 @@ abstract class AppLocalizations {
   /// **'Dhikr copied'**
   String get fortressDhikrCopied;
 
-  /// No description provided for @fortressEmptyFavoritesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the bookmark icon next to any section to add it here'**
-  String get fortressEmptyFavoritesHint;
-
-  /// No description provided for @fortressEmptyFavoritesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No favorite sections yet'**
-  String get fortressEmptyFavoritesTitle;
-
-  /// No description provided for @fortressEmptySearchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No search results'**
-  String get fortressEmptySearchTitle;
-
   /// No description provided for @fortressFakeHadithGuide.
   ///
   /// In en, this message translates to:
@@ -1024,12 +1006,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter by grading'**
   String get fortressFilterAuthenticity;
-
-  /// No description provided for @fortressFilterChaptersHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a chapter'**
-  String get fortressFilterChaptersHint;
 
   /// No description provided for @fortressFinish.
   ///
@@ -1096,12 +1072,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Short reading'**
   String get fortressReadShort;
-
-  /// No description provided for @fortressRecommendedNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended now'**
-  String get fortressRecommendedNow;
 
   /// No description provided for @fortressRelatedHadith.
   ///
@@ -2206,12 +2176,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get onboardingStepTheme;
-
-  /// No description provided for @onboardingStepWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome'**
-  String get onboardingStepWelcome;
 
   /// No description provided for @onboardingWelcomeTitle.
   ///
@@ -3983,12 +3947,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retryAction;
 
-  /// No description provided for @fortressBackToCatalog.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to chapters'**
-  String get fortressBackToCatalog;
-
   /// No description provided for @advancedLocationOptions.
   ///
   /// In en, this message translates to:
@@ -4012,12 +3970,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking device location…'**
   String get checkingDeviceLocation;
-
-  /// No description provided for @quranRecitationDurationUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration unavailable'**
-  String get quranRecitationDurationUnknown;
 
   /// No description provided for @hadithRequestFailed.
   ///
@@ -4486,12 +4438,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read again'**
   String get fortressReadAgain;
-
-  /// No description provided for @fortressReturnChapter.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to chapter'**
-  String get fortressReturnChapter;
 
   /// No description provided for @fortressUndoCount.
   ///
@@ -6485,12 +6431,6 @@ abstract class AppLocalizations {
   /// **'Without two duas its source grades weak'**
   String get fortressRuqyahLeftOut;
 
-  /// No description provided for @fortressHisnTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Hisn'**
-  String get fortressHisnTab;
-
   /// No description provided for @fortressCollections.
   ///
   /// In en, this message translates to:
@@ -6695,12 +6635,6 @@ abstract class AppLocalizations {
   /// **'Count reset'**
   String get fortressTasbihResetDone;
 
-  /// No description provided for @fortressTasbihSinceReset.
-  ///
-  /// In en, this message translates to:
-  /// **'This count'**
-  String get fortressTasbihSinceReset;
-
   /// No description provided for @fortressTasbihToday.
   ///
   /// In en, this message translates to:
@@ -6790,6 +6724,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all'**
   String get showAll;
+
+  /// No description provided for @fortressTopicDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day and night'**
+  String get fortressTopicDay;
+
+  /// No description provided for @fortressTopicPrayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer and the mosque'**
+  String get fortressTopicPrayer;
+
+  /// No description provided for @fortressTopicHome.
+  ///
+  /// In en, this message translates to:
+  /// **'At home'**
+  String get fortressTopicHome;
+
+  /// No description provided for @fortressTopicHardship.
+  ///
+  /// In en, this message translates to:
+  /// **'In hardship'**
+  String get fortressTopicHardship;
+
+  /// No description provided for @fortressTopicPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'With people'**
+  String get fortressTopicPeople;
+
+  /// No description provided for @fortressTopicFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and fasting'**
+  String get fortressTopicFood;
+
+  /// No description provided for @fortressTopicTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get fortressTopicTravel;
+
+  /// No description provided for @fortressTopicIllness.
+  ///
+  /// In en, this message translates to:
+  /// **'Illness and death'**
+  String get fortressTopicIllness;
+
+  /// No description provided for @fortressTopicNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather and nature'**
+  String get fortressTopicNature;
+
+  /// No description provided for @fortressTopicHajj.
+  ///
+  /// In en, this message translates to:
+  /// **'Hajj and umrah'**
+  String get fortressTopicHajj;
+
+  /// No description provided for @fortressTopicAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At any time'**
+  String get fortressTopicAnyTime;
+
+  /// No description provided for @fortressContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get fortressContinueReading;
+
+  /// No description provided for @fortressDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get fortressDoneToday;
 }
 
 class _AppLocalizationsDelegate

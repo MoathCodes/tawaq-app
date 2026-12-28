@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
-import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
@@ -14,11 +13,6 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortr
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
 
 import '../../support/fortress_harness.dart';
-
-const _collections = FortressScreenState(
-  sidebarTab: FortressSidebarTab.collections,
-  defaultBookmarksSeeded: true,
-);
 
 /// Every way a person closes a dialog.
 final _closers = <String, Future<void> Function(WidgetTester)>{
@@ -44,6 +38,18 @@ void main() {
 
   Future<void> tap(WidgetTester tester, String label) async {
     await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  /// Chooses the round length [label] from its menu.
+  Future<void> target(WidgetTester tester, String label) async {
+    await tester.tap(find.byKey(const ValueKey('tasbih-target')));
+    await tester.pumpAndSettle();
+    await tap(tester, label);
+  }
+
+  Future<void> reset(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('tasbih-reset')));
     await tester.pumpAndSettle();
   }
 
@@ -87,7 +93,9 @@ void main() {
         app.l10n.fortressTasbihOther,
       ]) {
         for (final MapEntry(key: way, value: close) in _closers.entries) {
-          await tap(tester, label);
+          await (label == app.l10n.fortressTasbihOther
+              ? target(tester, label)
+              : tap(tester, label));
           expect(dialogs, findsOneWidget, reason: label);
           await close(tester);
           await tester.pumpAndSettle();
@@ -108,7 +116,6 @@ void main() {
         tester,
         client: client,
         language: language,
-        settings: _collections,
       );
       app.container
           .read(fortressScreenControllerProvider.notifier)
@@ -124,7 +131,7 @@ void main() {
         expect(dialogs, findsNothing, reason: 'empty, by $way');
 
         await tap(tester, app.l10n.fortressOwnAdd);
-        await tester.enterText(find.byType(EditableText).at(1), 'text');
+        await tester.enterText(find.byType(EditableText).first, 'text');
         await tester.pumpAndSettle();
         await close(tester);
         await tester.pumpAndSettle();
@@ -147,7 +154,6 @@ void main() {
     final app = await FortressHarness.pump(
       tester,
       client: client,
-      settings: _collections,
       own: [ownDhikr(0, 'الأول'), ownDhikr(1, 'الثاني', repeat: 2)],
     );
     final l10n = app.l10n;
@@ -163,12 +169,11 @@ void main() {
     // Nothing to save without a text.
     await tap(tester, l10n.save);
     expect(dialogs, findsOneWidget);
-    // The sidebar's search field comes first.
     final fields = find.byType(EditableText);
-    await tester.enterText(fields.at(1), '  الثالث ');
-    await tester.enterText(fields.at(2), '٣٣');
-    await tester.enterText(fields.at(3), 'كتاب');
-    await tester.enterText(fields.at(4), 'ملاحظة');
+    await tester.enterText(fields.at(0), '  الثالث ');
+    await tester.enterText(fields.at(1), '٣٣');
+    await tester.enterText(fields.at(2), 'كتاب');
+    await tester.enterText(fields.at(3), 'ملاحظة');
     await tester.pumpAndSettle();
     await tap(tester, l10n.save);
     expect(dialogs, findsNothing);
@@ -184,7 +189,7 @@ void main() {
 
     await tester.tap(find.byIcon(FLucideIcons.pencil).first);
     await tester.pumpAndSettle();
-    await tester.enterText(fields.at(1), 'المعدّل');
+    await tester.enterText(fields.at(0), 'المعدّل');
     await tester.pumpAndSettle();
     await tap(tester, l10n.save);
     expect(texts(), ['المعدّل', 'الثالث', 'الثاني']);
@@ -196,6 +201,8 @@ void main() {
     expect(texts(), ['المعدّل', 'الثالث', 'الثاني']);
 
     // Search without marks finds it, and opens it for counting.
+    await tester.tap(find.byKey(const ValueKey('fortress-chapter-back')));
+    await tester.pumpAndSettle();
     await tester.enterText(fields.first, 'المعدل');
     // The field starts its wait in the frame after the typing.
     await tester.pump();
@@ -224,7 +231,6 @@ void main() {
     final app = await FortressHarness.pump(
       tester,
       client: client,
-      settings: _collections,
       own: [ownDhikr(0, 'الأول')],
       brokenOwn: true,
     );
@@ -242,7 +248,6 @@ void main() {
     final app = await FortressHarness.pump(
       tester,
       client: client,
-      settings: _collections,
     );
     final l10n = app.l10n;
     await tap(tester, l10n.fortressTasbih);
@@ -275,7 +280,7 @@ void main() {
     await key(tester, LogicalKeyboardKey.backspace);
     expect(row(), (count: 3, total: 3, day: 3, target: 33));
 
-    await tap(tester, l10n.fortressTasbihReset);
+    await reset(tester);
     expect(row(), (count: 0, total: 3, day: 3, target: 33));
     await key(tester, LogicalKeyboardKey.space);
     expect(row().count, 1, reason: 'Space counts after another button');
@@ -283,7 +288,7 @@ void main() {
     expect(row(), (count: 4, total: 4, day: 4, target: 33));
 
     // Undo in the toast still works after leaving the page.
-    await tap(tester, l10n.fortressTasbihReset);
+    await reset(tester);
     expect(row().count, 0);
     app.router.go(kFortressPath);
     await tester.pumpAndSettle();
@@ -293,7 +298,7 @@ void main() {
     await tap(tester, l10n.fortressTasbih);
 
     // Tab reaches a button, which keeps its own Space.
-    await tap(tester, l10n.fortressTasbihNoTarget);
+    await target(tester, l10n.fortressTasbihNoTarget);
     expect(row().target, 0);
     String? focusedLabel() {
       final focused = FocusManager.instance.primaryFocus!.context!;
@@ -306,14 +311,18 @@ void main() {
       return texts.length == 1 ? (texts.single.widget as Text).data : null;
     }
 
-    for (var i = 0; i < 30 && focusedLabel() != '99'; i++) {
+    final button =
+        '${l10n.fortressTasbihTarget}: ${l10n.fortressTasbihNoTarget}';
+    for (var i = 0; i < 30 && focusedLabel() != button; i++) {
       await key(tester, LogicalKeyboardKey.tab);
     }
-    expect(focusedLabel(), '99');
+    expect(focusedLabel(), button);
     await key(tester, LogicalKeyboardKey.space);
+    expect(row().count, 4, reason: 'the button took the key');
+    await tap(tester, '99');
     expect(row(), (count: 4, total: 4, day: 4, target: 99));
 
-    await tap(tester, l10n.fortressTasbihOther);
+    await target(tester, l10n.fortressTasbihOther);
     await tester.enterText(find.byType(EditableText).last, '7');
     await tester.pumpAndSettle();
     await tap(tester, l10n.save);

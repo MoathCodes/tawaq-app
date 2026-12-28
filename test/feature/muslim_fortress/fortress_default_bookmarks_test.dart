@@ -10,7 +10,6 @@ import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repositor
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 
 FortressCategory _category(int chapterId, {String title = 'title'}) =>
     FortressCategory(
@@ -30,27 +29,6 @@ void main() {
       expect(a, equals(b));
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(equals(c)));
-    });
-  });
-
-  group('FortressScreenController selectCategory', () {
-    test('toggle deselects across distinct instances with same chapterId', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      final controller = container.read(
-        fortressScreenControllerProvider.notifier,
-      )..selectCategory(_category(3, title: 'first'));
-      expect(
-        container.read(fortressScreenControllerProvider).selectedChapterId,
-        3,
-      );
-
-      controller.selectCategory(_category(3, title: 'second instance'));
-      expect(
-        container.read(fortressScreenControllerProvider).selectedChapterId,
-        isNull,
-      );
     });
   });
 

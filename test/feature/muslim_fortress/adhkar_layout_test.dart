@@ -62,7 +62,6 @@ void main() {
       Future<FortressHarness> open(
         WidgetTester tester, {
         String path = kFortressPath,
-        FortressSidebarTab tab = FortressSidebarTab.collections,
       }) => FortressHarness.pump(
         tester,
         client: client,
@@ -74,7 +73,6 @@ void main() {
         own: own,
         counts: counts,
         settings: FortressScreenState(
-          sidebarTab: tab,
           favoriteChapterIds: const [kOwnAdhkarChapterId, 1101, 27],
           defaultBookmarksSeeded: true,
         ),
@@ -105,8 +103,10 @@ void main() {
         await tester.pumpAndSettle();
         await app.capture(tester, 'expanded-$name');
         expect(tester.takeException(), isNull);
-        if (width >= 900) {
-          session.setQuery('المستخدم');
+        {
+          session
+            ..closeChapter()
+            ..setQuery('المستخدم');
           await tester.pumpAndSettle();
           await app.capture(tester, 'search-$name');
           expect(tester.takeException(), isNull);

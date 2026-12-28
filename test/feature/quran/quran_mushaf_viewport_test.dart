@@ -10,6 +10,7 @@ import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_mushaf_pane.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -139,6 +140,7 @@ void main() {
   Widget wrap({
     required double width,
     required Widget child,
+    Ayah? selected,
   }) {
     final theme = buildAppTheme(
       palette: AppPalette.neutral,
@@ -152,6 +154,8 @@ void main() {
         quranScreenSettingsProvider.overrideWith(_TestQuranScreenSettings.new),
         quranMushafControllerProvider.overrideWithValue(controller),
         appThemeDataProvider.overrideWithValue(theme),
+        if (selected != null)
+          quranSelectedAyahProvider.overrideWith((ref) => selected),
       ],
       child: FTheme(
         data: theme,
@@ -166,6 +170,41 @@ void main() {
       ),
     );
   }
+
+  testWidgets('the way back stays while the reciter moves on in study mode', (
+    tester,
+  ) async {
+    var back = 0;
+    Widget pane({required bool away}) => wrap(
+      width: 420,
+      // The last ayah that was followed, on another page.
+      selected: Ayah(
+        ayahId: 9,
+        juz: 1,
+        page: 9,
+        surahNumber: 2,
+        numberInSurah: 2,
+        text: '',
+        textPlain: '',
+      ),
+      child: QuranMushafPane(
+        studyOpen: true,
+        onBackToRecitation: away ? () => back++ : null,
+      ),
+    );
+    await tester.pumpWidget(pane(away: true));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AyahActionsCard), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('quran-back-to-recitation')));
+    expect(back, 1);
+
+    await tester.pumpWidget(pane(away: false));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AyahActionsCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   group('QuranMushafPane double-page guard', () {
     testWidgets('publishes the page the reader settled on', (tester) async {

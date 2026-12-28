@@ -39,8 +39,8 @@ void main() {
   late ProviderContainer container;
   setUp(() {
     controller = _Controller();
-    when(() => controller.nextPage(animate: true)).thenAnswer((_) async {});
-    when(() => controller.previousPage(animate: true)).thenAnswer((_) async {});
+    when(() => controller.nextPage()).thenAnswer((_) async {});
+    when(() => controller.previousPage()).thenAnswer((_) async {});
     when(controller.selectNextAyah).thenAnswer((_) async => _ayah(11));
     when(controller.selectPreviousAyah).thenAnswer((_) async => _ayah(10));
     container = ProviderContainer(
@@ -92,8 +92,8 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
-      verify(() => controller.nextPage(animate: true)).called(2);
-      verify(() => controller.previousPage(animate: true)).called(1);
+      verify(() => controller.nextPage()).called(2);
+      verify(() => controller.previousPage()).called(1);
       expect(activated, 0);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(activated, 1);
@@ -107,7 +107,7 @@ void main() {
     FocusManager.instance.rootScope.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verify(() => controller.nextPage(animate: true)).called(1);
+    verify(() => controller.nextPage()).called(1);
   });
   testWidgets('choosing a search result gives the keys back', (tester) async {
     final search = FocusNode();
@@ -116,12 +116,12 @@ void main() {
     await tester.tap(find.byType(TextField));
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(() => controller.nextPage());
     // What the search box does once the result is open.
     search.unfocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verify(() => controller.nextPage(animate: true)).called(1);
+    verify(() => controller.nextPage()).called(1);
   });
   testWidgets('Escape closes what floats over the reader', (tester) async {
     var closed = 0;
@@ -166,7 +166,7 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(() => controller.nextPage());
     verifyNever(controller.selectNextAyah);
     await tester.enterText(find.byType(TextField), 'Fixture search');
     expect(text.text, 'Fixture search');
@@ -185,7 +185,7 @@ void main() {
     portalFocus.requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(() => controller.nextPage());
   });
   testWidgets('drawer pauses reading shortcuts and disposal removes handler', (
     tester,
@@ -194,11 +194,11 @@ void main() {
     await tester.pump();
     container.read(recitationDrawerProvider.notifier).open();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(() => controller.nextPage());
     container.read(recitationDrawerProvider.notifier).close();
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    verifyNever(() => controller.nextPage(animate: true));
+    verifyNever(() => controller.nextPage());
     expect(tester.takeException(), isNull);
   });
   testWidgets('late ayah load cannot overwrite a newer selection', (
