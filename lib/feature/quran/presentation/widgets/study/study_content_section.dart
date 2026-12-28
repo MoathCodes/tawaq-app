@@ -71,11 +71,7 @@ class StudySectionTitle extends StatelessWidget {
     return Row(
       children: [
         QuranSemantics.decorative(
-          Icon(
-            icon,
-            size: 16,
-            color: muted ? colors.mutedForeground : colors.primary,
-          ),
+          Icon(icon, size: 16, color: colors.mutedForeground),
         ),
         const SizedBox(width: AppSpacing.sm),
         Text(

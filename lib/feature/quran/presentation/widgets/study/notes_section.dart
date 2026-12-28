@@ -66,7 +66,11 @@ class NotesSection extends HookConsumerWidget {
           child: Row(
             children: [
               QuranSemantics.decorative(
-                Icon(FLucideIcons.penLine, size: 16, color: colors.primary),
+                Icon(
+                  FLucideIcons.penLine,
+                  size: 16,
+                  color: colors.mutedForeground,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(

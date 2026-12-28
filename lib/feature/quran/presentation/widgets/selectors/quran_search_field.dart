@@ -80,6 +80,17 @@ class QuranSearchField extends HookConsumerWidget {
       };
     }, [controller, query.value, retry.value]);
 
+    // Left alone, it shows the open place again and not the last search.
+    void rest() {
+      final listed = popover.value?.status.isForwardOrCompleted ?? false;
+      if (!focus.hasFocus && !listed && !navigating.value) text.clear();
+    }
+
+    useEffect(() {
+      focus.addListener(rest);
+      return () => focus.removeListener(rest);
+    }, [focus]);
+
     void open() {
       focus.requestFocus();
       unawaited(popover.value?.show());
@@ -260,7 +271,7 @@ class QuranSearchField extends HookConsumerWidget {
                                 .all(
                                   .shapeDelta(
                                     color: active.value == index
-                                        ? context.theme.colors.secondary
+                                        ? context.theme.surfaces.selected
                                         : Colors.transparent,
                                   ),
                                 ),
@@ -378,12 +389,18 @@ class QuranSearchField extends HookConsumerWidget {
         },
       ),
       builder: (context, popup, _) {
-        popover.value = popup;
+        if (popover.value != popup) {
+          popover.value = popup..addListener(rest);
+        }
         return Focus(
           onKeyEvent: (_, event) {
             if (event is! KeyDownEvent) return KeyEventResult.ignored;
             if (event.logicalKey == LogicalKeyboardKey.escape) {
-              unawaited(popup.hide());
+              if (popup.status.isForwardOrCompleted) {
+                unawaited(popup.hide());
+              } else {
+                focus.unfocus();
+              }
               return KeyEventResult.handled;
             }
             if (event.logicalKey == LogicalKeyboardKey.arrowDown ||

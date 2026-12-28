@@ -63,8 +63,7 @@ class _LateSettings extends QuranScreenSettingsNotifier {
 /// Stopped on the Throne Verse, page 42.
 class _Paused extends RecitationController {
   @override
-  RecitationState build() =>
-      const RecitationState(surah: 2, currentAyah: 255);
+  RecitationState build() => const RecitationState(surah: 2, currentAyah: 255);
 }
 
 void main() {
@@ -184,10 +183,7 @@ void main() {
     'common Latin name spelling and punctuation resolve sourced names',
     () async {
       for (final name in ['Al Baqara', 'baqarah', 'albaqara']) {
-        expect(
-          (await controller.search('surah $name')).single.surah,
-          surah,
-        );
+        expect((await controller.search('surah $name')).single.surah, surah);
       }
     },
   );
@@ -203,10 +199,7 @@ void main() {
     },
   );
   test('name and source-text search keep source content unchanged', () async {
-    expect(
-      (await controller.search('سورة البقرة')).single.surah,
-      surah,
-    );
+    expect((await controller.search('سورة البقرة')).single.surah, surah);
     final found = await controller.search('الله');
     expect(found.single.ayah!.uthmaniText, ayah.uthmaniText);
     verify(() => repository.searchAyahs('الله', maxResults: 20)).called(1);
@@ -322,7 +315,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pumpAndSettle();
       expect(find.text('Surahs'), findsOneWidget);
-      expect(find.text('286 verses • Page 2'), findsOneWidget);
+      expect(find.text('286 ayahs • Page 2'), findsOneWidget);
       expect(find.text('Juz'), findsOneWidget);
       expect(find.text('Hizb'), findsOneWidget);
       await tester.enterText(find.byType(TextField), '2:255');
@@ -337,26 +330,22 @@ void main() {
     },
     semanticsEnabled: false,
   );
-  testWidgets(
-    'a page number finds the page and opens it',
-    (tester) async {
-      final container = await mount(
-        tester,
-        const Padding(padding: EdgeInsets.all(20), child: QuranSearchField()),
-      );
-      await tester.tap(find.byType(TextField));
-      await tester.enterText(find.byType(TextField), 'page 50');
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pumpAndSettle();
-      expect(find.text('Pages'), findsOneWidget);
-      await tester.tap(find.text('Page 50'));
-      await tester.pumpAndSettle();
-      expect(controller.currentPage, 50);
-      expect(container.read(quranSelectedAyahIdProvider), isNull);
-      expect(find.text('Pages'), findsNothing);
-    },
-    semanticsEnabled: false,
-  );
+  testWidgets('a page number finds the page and opens it', (tester) async {
+    final container = await mount(
+      tester,
+      const Padding(padding: EdgeInsets.all(20), child: QuranSearchField()),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'page 50');
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Pages'), findsOneWidget);
+    await tester.tap(find.text('Page 50'));
+    await tester.pumpAndSettle();
+    expect(controller.currentPage, 50);
+    expect(container.read(quranSelectedAyahIdProvider), isNull);
+    expect(find.text('Pages'), findsNothing);
+  }, semanticsEnabled: false);
   test('with two pages the second one says which juz is open', () async {
     emptyPages();
     controller
@@ -371,51 +360,43 @@ void main() {
     await controller.loadCurrentPageInfo();
     expect(controller.lastPageInfo?.juzNumber, 1);
   });
-  testWidgets(
-    'no page shows before the saved page is known',
-    (tester) async {
-      emptyPages();
-      final saved = Completer<QuranScreenState>();
-      await mount(tester, const QuranScreen(), lateSettings: saved.future);
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(MushafReader), findsNothing);
-      saved.complete(QuranScreenState.initial().copyWith(lastPageNumber: 444));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(MushafReader), findsOneWidget);
-      expect(controller.currentPage, 444);
-    },
-    semanticsEnabled: false,
-  );
-  testWidgets(
-    'an open Quran turns when its address changes',
-    (tester) async {
-      emptyPages();
-      final page = ValueNotifier(1);
-      addTearDown(page.dispose);
-      final settled = <int>[];
-      final container = await mount(
-        tester,
-        ValueListenableBuilder(
-          valueListenable: page,
-          builder: (_, value, _) =>
-              QuranScreen(page: value, onPageChanged: settled.add),
-        ),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      expect(controller.currentPage, 1);
-      page.value = 293;
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(tester.takeException(), isNull);
-      expect(controller.currentPage, 293);
-      expect(
-        container.read(quranScreenSettingsProvider).value?.lastPageNumber,
-        293,
-      );
-    },
-    semanticsEnabled: false,
-  );
+  testWidgets('no page shows before the saved page is known', (tester) async {
+    emptyPages();
+    final saved = Completer<QuranScreenState>();
+    await mount(tester, const QuranScreen(), lateSettings: saved.future);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(MushafReader), findsNothing);
+    saved.complete(QuranScreenState.initial().copyWith(lastPageNumber: 444));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(MushafReader), findsOneWidget);
+    expect(controller.currentPage, 444);
+  }, semanticsEnabled: false);
+  testWidgets('an open Quran turns when its address changes', (tester) async {
+    emptyPages();
+    final page = ValueNotifier(1);
+    addTearDown(page.dispose);
+    final settled = <int>[];
+    final container = await mount(
+      tester,
+      ValueListenableBuilder(
+        valueListenable: page,
+        builder: (_, value, _) =>
+            QuranScreen(page: value, onPageChanged: settled.add),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(controller.currentPage, 1);
+    page.value = 293;
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(controller.currentPage, 293);
+    expect(
+      container.read(quranScreenSettingsProvider).value?.lastPageNumber,
+      293,
+    );
+  }, semanticsEnabled: false);
   // Two pages are open, and the one on the right gives the place its number.
   for (final (page, lands) in [(293, 293), (null, 41)]) {
     testWidgets(
@@ -424,11 +405,7 @@ void main() {
         await tester.binding.setSurfaceSize(const Size(1800, 1000));
         addTearDown(() => tester.binding.setSurfaceSize(null));
         emptyPages();
-        await mount(
-          tester,
-          QuranScreen(page: page),
-          recitation: _Paused.new,
-        );
+        await mount(tester, QuranScreen(page: page), recitation: _Paused.new);
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull);
         expect(controller.currentPage, lands);
@@ -556,7 +533,7 @@ void main() {
         }) as ShapeDecoration;
         expect(
           hovered.color,
-          item.selected ? context.theme.colors.secondary : Colors.transparent,
+          item.selected ? context.theme.surfaces.selected : Colors.transparent,
         );
       }
       expect(find.byIcon(FLucideIcons.arrowUpRight), findsNothing);
@@ -582,19 +559,13 @@ void main() {
       );
       await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Select an ayah in the Mushaf.'),
-        findsOneWidget,
-      );
+      expect(find.text('Select an ayah in the Mushaf.'), findsOneWidget);
       await tester.tapAt(const Offset(5, 500));
       await tester.pumpAndSettle();
       expect(opened, isTrue);
       await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Select an ayah in the Mushaf.'),
-        findsNothing,
-      );
+      expect(find.text('Select an ayah in the Mushaf.'), findsNothing);
     },
     semanticsEnabled: false,
     variant: TargetPlatformVariant({TargetPlatform.linux}),
@@ -632,16 +603,17 @@ void main() {
       );
       await tester.tap(find.text('Study trigger'));
       await tester.pumpAndSettle();
-      final selects = find.byWidgetPredicate(
-        (w) => w is FSelect<QuranEdition>,
-      );
+      final selects = find.byWidgetPredicate((w) => w is FSelect<QuranEdition>);
       await tester.tap(selects.first);
       await tester.pumpAndSettle();
       final tafsir = QuranEditions.tafsirs.firstWhere(
         (id) =>
             id.isBundled &&
             id !=
-            container.read(quranScreenSettingsProvider).value!.selectedTafsir,
+                container
+                    .read(quranScreenSettingsProvider)
+                    .value!
+                    .selectedTafsir,
       );
       await tester.tap(find.text(tafsir.englishName));
       await tester.pumpAndSettle();
@@ -657,10 +629,10 @@ void main() {
         (id) =>
             id.isBundled &&
             id !=
-            container
-                .read(quranScreenSettingsProvider)
-                .value!
-                .selectedTranslation,
+                container
+                    .read(quranScreenSettingsProvider)
+                    .value!
+                    .selectedTranslation,
       );
       await tester.ensureVisible(find.text(translation.englishName));
       await tester.pumpAndSettle();

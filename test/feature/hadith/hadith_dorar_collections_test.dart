@@ -1,6 +1,7 @@
 // Independent fixture scope; no app storage or remote requests.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'package:dorar_hadith/dorar_hadith.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -259,7 +260,7 @@ void main() {
     await controller.goToPage(2);
     verify(() => repository.browseInauthentic(2)).called(1);
     await tester.pumpAndSettle(const Duration(seconds: 6));
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a topic is narrowed by its own filters and can be widened', (
     tester,

@@ -51,54 +51,56 @@ void main() {
     );
   });
   tearDown(() => container.dispose());
-  Widget host(Widget child, {VoidCallback? onEscape}) => UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      home: FTheme(
-        data: buildAppTheme(
-          palette: AppPalette.neutral,
-          themeMode: ThemeMode.light,
-          touch: false,
-          textScale: 1,
-        ),
-        child: Scaffold(
-          body: DesktopSelectionArea(
-            child: QuranReadingShortcuts(onEscape: onEscape, child: child),
-          ),
-        ),
-      ),
-    ),
-  );
-
-  testWidgets(
-    'arrows and Space turn the page even with a focused button',
-    (tester) async {
-      final focus = FocusNode();
-      addTearDown(focus.dispose);
-      var activated = 0;
-      await tester.pumpWidget(
-        host(
-          TextButton(
-            focusNode: focus,
-            onPressed: () => activated++,
-            child: const Text('Fixture action'),
+  Widget host(Widget child, {VoidCallback? onEscape}) =>
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: FTheme(
+            data: buildAppTheme(
+              palette: AppPalette.neutral,
+              themeMode: ThemeMode.light,
+              touch: false,
+              textScale: 1,
+            ),
+            child: Scaffold(
+              body: DesktopSelectionArea(
+                child: QuranReadingShortcuts(onEscape: onEscape, child: child),
+              ),
+            ),
           ),
         ),
       );
-      await tester.pump();
-      focus.requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      await tester.pump();
-      verify(() => controller.nextPage()).called(2);
-      verify(() => controller.previousPage()).called(1);
-      expect(activated, 0);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      expect(activated, 1);
-    },
-  );
+
+  testWidgets('arrows turn the page and Space presses the focused button', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var activated = 0;
+    await tester.pumpWidget(
+      host(
+        TextButton(
+          focusNode: focus,
+          onPressed: () => activated++,
+          child: const Text('Fixture action'),
+        ),
+      ),
+    );
+    await tester.pump();
+    focus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pump();
+    verify(() => controller.nextPage()).called(1);
+    verify(() => controller.previousPage()).called(1);
+    expect(activated, 1);
+    focus.unfocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    verify(() => controller.nextPage()).called(1);
+  });
   testWidgets('root focus fallback keeps current reader navigation available', (
     tester,
   ) async {

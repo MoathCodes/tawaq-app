@@ -300,24 +300,17 @@ class _CollapseHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.theme.colors;
     return AppTooltip(
       tipBuilder: (_, _) => Text(semanticLabel),
       childAnchor: sideOnLeft ? Alignment.centerRight : Alignment.centerLeft,
       tipAnchor: sideOnLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.secondary.withValues(alpha: 0.9),
-          shape: BoxShape.circle,
-        ),
-        child: FButton.icon(
-          variant: .ghost,
-          size: .sm,
-          semanticsTooltip: semanticLabel,
-          semanticsLabel: semanticLabel,
-          onPress: onPress,
-          child: Icon(icon, size: 18),
-        ),
+      child: FButton.icon(
+        variant: .ghost,
+        size: .sm,
+        semanticsTooltip: semanticLabel,
+        semanticsLabel: semanticLabel,
+        onPress: onPress,
+        child: Icon(icon, size: 18),
       ),
     );
   }
