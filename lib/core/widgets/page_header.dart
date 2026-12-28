@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
@@ -6,7 +7,7 @@ import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The title row every page starts with: a way back, a name, its actions.
-class PageHeader extends StatelessWidget {
+class PageHeader extends HookWidget {
   /// Creates a [PageHeader].
   const new({
     required this.title,
@@ -49,8 +50,10 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final search = this.search;
-    if (search == null) return _row(context);
+    // The box keeps its text and the keyboard when it moves between rows.
+    final box = useMemoized(GlobalKey.new);
+    if (this.search == null) return _row(context);
+    final search = KeyedSubtree(key: box, child: this.search!);
     return LayoutBuilder(
       builder: (context, constraints) => constraints.maxWidth >= _searchBeside
           ? _row(context, search: SizedBox(width: 280, child: search))

@@ -52,8 +52,8 @@ class HadithRecordActions extends ConsumerWidget {
     );
     final bool favorite = isFavorite ?? stored;
     final webUri = hadith.webUri;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // On a narrow phone they take a second line.
+    return Wrap(
       children: [
         if (hadith.categories.isNotEmpty) _TopicsMenu(hadith),
         _HadithAction(

@@ -12,6 +12,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_actions.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
@@ -155,6 +156,33 @@ void main() {
     );
     expect(inside('unmarked', 'Fixture grade'), findsOneWidget);
     expect(inside('negative', 'Fixture summary'), findsOneWidget);
+  });
+
+  testWidgets('the actions of an open hadith fit beside back and close', (
+    tester,
+  ) async {
+    final hadith = _fixtureHadith(_unknownFixture).copyWith(
+      hadithId: 'fixture',
+      categories: const [HadithCategory(id: 'fixture', name: 'Topic')],
+    );
+    await tester.pumpWidget(
+      _wrapCard(
+        // What a 320 px phone leaves between the two.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: 180,
+            child: HadithRecordActions(hadith: hadith, inReader: true),
+          ),
+        ),
+        themeMode: ThemeMode.light,
+        locale: const Locale('en'),
+        textScale: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(HadithOpenOnDorar), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('long source category remains reachable from compact card menu', (

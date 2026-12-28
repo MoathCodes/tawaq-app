@@ -310,7 +310,7 @@ Future<T?> showAppDialog<T>({
     pageBuilder: (context, _, _) => FTheme(
       data: FTheme.of(app),
       motion: const FThemeMotion(duration: Duration.zero),
-      child: SafeArea(child: Builder(builder: builder)),
+      child: _AboveKeyboard(child: Builder(builder: builder)),
     ),
     transitionBuilder: dialogTransition,
   );
@@ -403,4 +403,32 @@ class DialogActions extends StatelessWidget {
     runSpacing: AppSpacing.sm,
     children: children,
   );
+}
+
+/// Gives [child] the part of the screen that a phone's keyboard leaves free,
+/// both as its room and as the screen size it measures itself against.
+class _AboveKeyboard extends StatelessWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final keyboard = media.viewInsets;
+    return Padding(
+      padding: keyboard,
+      child: MediaQuery(
+        data: media
+            .removeViewInsets(
+              removeLeft: true,
+              removeTop: true,
+              removeRight: true,
+              removeBottom: true,
+            )
+            .copyWith(size: keyboard.deflateSize(media.size)),
+        child: SafeArea(child: child),
+      ),
+    );
+  }
 }
