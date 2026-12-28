@@ -117,8 +117,18 @@ const List<String> fortressDefaultBookmarkFragments = [
   'فَضْلُ الصَّلاَةِ عَلَى النَّبيِّ',
 ];
 
-/// Line under a chapter's name: how often to read a Hisn chapter, and which
-/// book any other chapter is from.
+/// Who wrote [category], for chapters listed beside other authors' books. Null
+/// for Hisn al-Muslim, the default book, and for the user's own adhkar.
+String? fortressChapterAuthor(
+  FortressCategory category,
+  AppLocalizations l10n,
+) => switch (category.collection) {
+  FortressCollection.hisn || FortressCollection.own => null,
+  final other => other.author(l10n),
+};
+
+/// Spoken and searchable line for a chapter: how often to read a Hisn chapter,
+/// and which book any other chapter is from.
 String fortressChapterCaption(
   FortressCategory category,
   AppLocalizations l10n,

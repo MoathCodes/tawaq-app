@@ -25,7 +25,6 @@ import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.d
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_initialization_alert.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/range_endpoint_row.dart';
 import 'package:tawaq/theme/tawaq_icons.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -73,7 +72,6 @@ class RangeRepeatSeed {
     required this.seedSurah,
     required this.seedAyah,
     required this.initialPreset,
-    required this.isSuggestion,
     required this.fromSurah,
     required this.fromAyah,
     required this.toSurah,
@@ -88,9 +86,6 @@ class RangeRepeatSeed {
 
   /// Preset selected when the dialog opens.
   final RangeScopePreset initialPreset;
-
-  /// Whether these values are an unpersisted suggestion.
-  final bool isSuggestion;
 
   /// Initial from-surah value.
   final int fromSurah;
@@ -124,7 +119,6 @@ RangeRepeatSeed resolveRangeRepeatSeed({
       settings?.lastRangeFromAyah != null ||
       settings?.lastRangeToSurah != null ||
       settings?.lastRangeToAyah != null;
-  final isSuggestion = initial == null && !hasSavedRange;
 
   final playbackFrom = playback.rangeFrom;
   final playbackTo = playback.rangeTo;
@@ -158,7 +152,6 @@ RangeRepeatSeed resolveRangeRepeatSeed({
       seedSurah: seedSurah,
       seedAyah: seedAyah,
       initialPreset: initialPreset,
-      isSuggestion: false,
       fromSurah: initial.surah,
       fromAyah: initial.startAyah,
       toSurah: initial.surah,
@@ -213,7 +206,6 @@ RangeRepeatSeed resolveRangeRepeatSeed({
     seedSurah: seedSurah,
     seedAyah: seedAyah,
     initialPreset: initialPreset,
-    isSuggestion: isSuggestion,
     fromSurah: fromSurah,
     fromAyah: fromAyah,
     toSurah: toSurah,
@@ -277,7 +269,6 @@ class _RangeRepeatDialog extends HookConsumerWidget {
         seedSurah: resolved.seedSurah,
         seedAyah: resolved.seedAyah,
         initialPreset: resolved.initialPreset,
-        isSuggestion: resolved.isSuggestion,
         reciter: initial?.reciter ?? playback.reciter ?? selectedReciter,
         moshafId:
             initial?.moshaf.id ?? playback.moshaf?.id ?? settings?.moshafId,
@@ -331,12 +322,6 @@ class _RangeRepeatDialog extends HookConsumerWidget {
     final toRef = isOpenEnded
         ? null
         : AyahReference(surah: range.toSurah.value, ayah: range.toAyah.value);
-    final rangeSummary = formatAyahRangeLabel(
-      mushaf: mushaf,
-      l10n: l10n,
-      from: fromRef,
-      to: toRef,
-    );
     final needsTiming = rangeNeedsAyahTiming(
       preset: range.preset.value,
       from: fromRef,
@@ -378,7 +363,6 @@ class _RangeRepeatDialog extends HookConsumerWidget {
 
     return TawaqDialogShell(
       title: l10n.quranRangeTitle,
-      subtitle: rangeSummary,
       maxHeight: 720,
       width: context.theme.breakpoints.md,
       scrollableBody: true,
@@ -409,14 +393,6 @@ class _RangeRepeatDialog extends HookConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (seed.isSuggestion)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: FAlert(
-                    icon: const Icon(FLucideIcons.info),
-                    title: Text(l10n.quranRangeSuggestedHint),
-                  ),
-                ),
               if (reciter.value == null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),

@@ -101,14 +101,6 @@ class _PreviewPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.sharePreview,
-              style: theme.typography.body.sm.copyWith(
-                color: colors.mutedForeground,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {

@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @studySelectionHint.
   ///
   /// In en, this message translates to:
-  /// **'Select an ayah in the Mushaf to open its tafsir, translation, and your reflection.'**
+  /// **'Select an ayah in the Mushaf.'**
   String get studySelectionHint;
 
   /// No description provided for @studySelectionLoadFailed.
@@ -431,12 +431,6 @@ abstract class AppLocalizations {
   /// **'Suhaib Khatba'**
   String get adhanMuezzinSuhaibKhatba;
 
-  /// No description provided for @adhanOsNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'It\'s time to pray.'**
-  String get adhanOsNotificationBody;
-
   /// No description provided for @adhanPlayingTitle.
   ///
   /// In en, this message translates to:
@@ -446,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanSectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose adhan and iqamah sounds and how prayer-time alerts appear. The alert menu on the Prayer page decides whether each event is silent, plays sound, or shows a notification.'**
+  /// **'Turn each prayer’s alert on or off on the Prayer page.'**
   String get adhanSectionSubtitle;
 
   /// No description provided for @adhanSectionTitle.
@@ -539,12 +533,6 @@ abstract class AppLocalizations {
   /// **'XL'**
   String get appTextSizeShortExtraLarge;
 
-  /// No description provided for @appTextSizeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Controls menus, labels, and other interface text.'**
-  String get appTextSizeSubtitle;
-
   /// No description provided for @arabic.
   ///
   /// In en, this message translates to:
@@ -556,18 +544,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asr'**
   String get asr;
-
-  /// No description provided for @autoLocationDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to enable automatic location'**
-  String get autoLocationDisabled;
-
-  /// No description provided for @autoLocationEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Location updates automatically'**
-  String get autoLocationEnabled;
 
   /// No description provided for @autoLocationMapOverlay.
   ///
@@ -695,12 +671,6 @@ abstract class AppLocalizations {
   /// **'Color palette'**
   String get colorTheme;
 
-  /// No description provided for @colorThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a color palette.'**
-  String get colorThemeSubtitle;
-
   /// No description provided for @completed.
   ///
   /// In en, this message translates to:
@@ -760,12 +730,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time remaining'**
   String get eventTimeRemaining;
-
-  /// No description provided for @customParametersCollapsedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to configure custom calculation parameters'**
-  String get customParametersCollapsedHint;
 
   /// No description provided for @customParametersLabel.
   ///
@@ -857,12 +821,6 @@ abstract class AppLocalizations {
   /// **'Hide to tray when closing the window'**
   String get desktopMinimizeToTrayOnClose;
 
-  /// No description provided for @desktopSectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'System tray, window behaviour, and startup on desktop.'**
-  String get desktopSectionSubtitle;
-
   /// No description provided for @desktopSectionTitle.
   ///
   /// In en, this message translates to:
@@ -899,23 +857,11 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get done;
 
-  /// No description provided for @dragTheMapTip.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag the map to position the pin'**
-  String get dragTheMapTip;
-
   /// No description provided for @dubai.
   ///
   /// In en, this message translates to:
   /// **'Dubai'**
   String get dubai;
-
-  /// No description provided for @editsSavedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your changes have been saved successfully.'**
-  String get editsSavedDescription;
 
   /// No description provided for @editsSavedTitle.
   ///
@@ -1055,12 +1001,6 @@ abstract class AppLocalizations {
   /// **'No favorite sections yet'**
   String get fortressEmptyFavoritesTitle;
 
-  /// No description provided for @fortressEmptySearchHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try different search terms'**
-  String get fortressEmptySearchHint;
-
   /// No description provided for @fortressEmptySearchTitle.
   ///
   /// In en, this message translates to:
@@ -1072,12 +1012,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weak & fabricated hadith guide'**
   String get fortressFakeHadithGuide;
-
-  /// No description provided for @fortressFakeHadithIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Reference list from Hisn al-Muslim of hadiths scholars warn against.'**
-  String get fortressFakeHadithIntro;
 
   /// No description provided for @fortressFavorites.
   ///
@@ -1127,12 +1061,6 @@ abstract class AppLocalizations {
   /// **'No adhkar in this chapter'**
   String get fortressNoAdhkarInChapter;
 
-  /// No description provided for @fortressNoFavoriteChapters.
-  ///
-  /// In en, this message translates to:
-  /// **'No favorites yet. The bookmark beside a chapter adds it here.'**
-  String get fortressNoFavoriteChapters;
-
   /// No description provided for @fortressNoRecommendations.
   ///
   /// In en, this message translates to:
@@ -1150,12 +1078,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous'**
   String get fortressPrevious;
-
-  /// No description provided for @fortressReadingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the dhikr to count · Swipe horizontally to navigate · Space to count'**
-  String get fortressReadingHint;
 
   /// No description provided for @fortressReadLong.
   ///
@@ -1283,12 +1205,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1 {1 dhikr} other {{count} adhkar}}'**
   String fortressSupplicationCount(int count);
 
-  /// No description provided for @fortressSupplicationsInSection.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 dhikr in this section} other {{count} adhkar in this section}}'**
-  String fortressSupplicationsInSection(int count);
-
   /// No description provided for @fortressVirtue.
   ///
   /// In en, this message translates to:
@@ -1300,18 +1216,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Warning: this dhikr is weak or fabricated'**
   String get fortressWeakHadithWarning;
-
-  /// No description provided for @fortressWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse chapters from the list, or start from recommendations for your time or favorites.'**
-  String get fortressWelcomeSubtitle;
-
-  /// No description provided for @fortressWelcomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a chapter and begin dhikr'**
-  String get fortressWelcomeTitle;
 
   /// No description provided for @gettingLocation.
   ///
@@ -1493,12 +1397,6 @@ abstract class AppLocalizations {
   /// **'Narrators'**
   String get hadithNarrators;
 
-  /// No description provided for @hadithNoDetailsSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a hadith from results to view details'**
-  String get hadithNoDetailsSelected;
-
   /// No description provided for @hadithOpenFilters.
   ///
   /// In en, this message translates to:
@@ -1516,18 +1414,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset filters'**
   String get hadithResetFilters;
-
-  /// No description provided for @hadithResultsOnPage.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1 {1 result on this page} other {{count} results on this page}}'**
-  String hadithResultsOnPage(int count);
-
-  /// No description provided for @hadithResultsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0 {No results} =1 {1 result} other {{count} results}}'**
-  String hadithResultsCount(int count);
 
   /// No description provided for @hadithResultIdentity.
   ///
@@ -1625,12 +1511,6 @@ abstract class AppLocalizations {
   /// **'With takhrij'**
   String get hadithSpecialist;
 
-  /// Explains that enabling this filter limits results to hadiths with takhrij populated in result metadata.
-  ///
-  /// In en, this message translates to:
-  /// **'Only return hadiths that include takhrij in their metadata'**
-  String get hadithSpecialistHint;
-
   /// No description provided for @hadithTakhrij.
   ///
   /// In en, this message translates to:
@@ -1724,7 +1604,7 @@ abstract class AppLocalizations {
   /// No description provided for @iqamahAfterAdhan.
   ///
   /// In en, this message translates to:
-  /// **'Iqamah (minutes after adhan)'**
+  /// **'Minutes after the adhan'**
   String get iqamahAfterAdhan;
 
   /// No description provided for @iqamahAlertTitle.
@@ -1745,23 +1625,11 @@ abstract class AppLocalizations {
   /// **'Yasser Al-Dossari'**
   String get iqamahMuezzinYasserAlDossari;
 
-  /// No description provided for @iqamahOsNotificationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Iqamah time has arrived.'**
-  String get iqamahOsNotificationBody;
-
   /// No description provided for @iqamahPlayingTitle.
   ///
   /// In en, this message translates to:
   /// **'Iqamah — {prayer}'**
   String iqamahPlayingTitle(String prayer);
-
-  /// No description provided for @iqamahSavedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your iqamah adjustments have been saved successfully.'**
-  String get iqamahSavedDescription;
 
   /// No description provided for @iqamahSavedForPrayer.
   ///
@@ -1840,18 +1708,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'University of Islamic Sciences, Karachi'**
   String get karachi;
-
-  /// No description provided for @keyboardShortcutsCategorySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Available when using the app on desktop.'**
-  String get keyboardShortcutsCategorySubtitle;
-
-  /// No description provided for @keyboardShortcutsSectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reference list of keyboard shortcuts available on desktop. Shortcuts work app-wide from any screen, including this one. They cannot be customized.'**
-  String get keyboardShortcutsSectionSubtitle;
 
   /// No description provided for @keyboardShortcutsSectionTitle.
   ///
@@ -1954,12 +1810,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location permission is permanently denied. Enable it in system settings.'**
   String get locationPermissionDeniedForever;
-
-  /// No description provided for @locationSectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your geographical location and timezone for accurate prayer times.'**
-  String get locationSectionSubtitle;
 
   /// No description provided for @locationSectionTitle.
   ///
@@ -2165,24 +2015,6 @@ abstract class AppLocalizations {
   /// **'No data available'**
   String get noDataAvailable;
 
-  /// No description provided for @prayerAnalyticsPeriodLast7Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 7 days'**
-  String get prayerAnalyticsPeriodLast7Days;
-
-  /// No description provided for @prayerAnalyticsPeriodLast30Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 30 days'**
-  String get prayerAnalyticsPeriodLast30Days;
-
-  /// No description provided for @prayerAnalyticsPeriodLast365Days.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 365 days'**
-  String get prayerAnalyticsPeriodLast365Days;
-
   /// No description provided for @prayerAnalyticsNoRecords.
   ///
   /// In en, this message translates to:
@@ -2291,12 +2123,6 @@ abstract class AppLocalizations {
   /// **'Set your location to preview today\'s prayer times.'**
   String get onboardingFinishPreviewUnavailable;
 
-  /// No description provided for @onboardingFinishSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your prayer times are ready. You can adjust any setting later from Settings.'**
-  String get onboardingFinishSubtitle;
-
   /// No description provided for @onboardingFinishTitle.
   ///
   /// In en, this message translates to:
@@ -2315,16 +2141,10 @@ abstract class AppLocalizations {
   /// **'English'**
   String get onboardingLanguageEnglish;
 
-  /// No description provided for @onboardingLanguageStepHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the language you prefer for menus and labels.'**
-  String get onboardingLanguageStepHint;
-
   /// No description provided for @onboardingLocationTipSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We use your city only to calculate accurate prayer times. Your location is stored on this device.'**
+  /// **'Your location is stored on this device.'**
   String get onboardingLocationTipSubtitle;
 
   /// No description provided for @onboardingOpenSetupAction.
@@ -2332,12 +2152,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open setup'**
   String get onboardingOpenSetupAction;
-
-  /// No description provided for @onboardingRerunSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Walk through language, location, prayer times, and notifications again.'**
-  String get onboardingRerunSubtitle;
 
   /// No description provided for @onboardingRerunTitle.
   ///
@@ -2357,23 +2171,11 @@ abstract class AppLocalizations {
   /// **'Ready to go'**
   String get onboardingStepFinish;
 
-  /// No description provided for @onboardingStepFinishSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Review today\'s schedule and start using {appName}.'**
-  String onboardingStepFinishSubtitle(String appName);
-
   /// No description provided for @onboardingStepIqamah.
   ///
   /// In en, this message translates to:
   /// **'Iqamah offsets'**
   String get onboardingStepIqamah;
-
-  /// No description provided for @onboardingStepIqamahSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Minutes after adhan until iqamah for each prayer.'**
-  String get onboardingStepIqamahSubtitle;
 
   /// No description provided for @onboardingStepLanguage.
   ///
@@ -2381,23 +2183,11 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get onboardingStepLanguage;
 
-  /// No description provided for @onboardingStepLanguageSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick how you\'d like to use the app.'**
-  String get onboardingStepLanguageSubtitle;
-
   /// No description provided for @onboardingStepLocation.
   ///
   /// In en, this message translates to:
   /// **'Your location'**
   String get onboardingStepLocation;
-
-  /// No description provided for @onboardingStepLocationSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set your city so prayer times match where you are.'**
-  String get onboardingStepLocationSubtitle;
 
   /// No description provided for @onboardingStepNotifications.
   ///
@@ -2405,23 +2195,11 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get onboardingStepNotifications;
 
-  /// No description provided for @onboardingStepNotificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose adhan sounds and how alerts appear.'**
-  String get onboardingStepNotificationsSubtitle;
-
   /// No description provided for @onboardingStepPrayerTimes.
   ///
   /// In en, this message translates to:
   /// **'Prayer times'**
   String get onboardingStepPrayerTimes;
-
-  /// No description provided for @onboardingStepPrayerTimesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Calculation method and time format.'**
-  String get onboardingStepPrayerTimesSubtitle;
 
   /// No description provided for @onboardingStepTheme.
   ///
@@ -2429,35 +2207,11 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get onboardingStepTheme;
 
-  /// No description provided for @onboardingStepThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme palette and interface text size.'**
-  String get onboardingStepThemeSubtitle;
-
   /// No description provided for @onboardingStepWelcome.
   ///
   /// In en, this message translates to:
   /// **'Welcome'**
   String get onboardingStepWelcome;
-
-  /// No description provided for @onboardingStepWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A quick setup to personalize {appName} for you.'**
-  String onboardingStepWelcomeSubtitle(String appName);
-
-  /// No description provided for @onboardingWelcomeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll help you set up prayer times, notifications, and appearance in a few guided steps.'**
-  String get onboardingWelcomeSubtitle;
-
-  /// No description provided for @onboardingWelcomeTipSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You can revisit any of these choices later in Settings.'**
-  String get onboardingWelcomeTipSubtitle;
 
   /// No description provided for @onboardingWelcomeTitle.
   ///
@@ -2561,12 +2315,6 @@ abstract class AppLocalizations {
   /// **'This page doesn\'t exist. Please go back to the home page.'**
   String get pageNotFoundDescription;
 
-  /// No description provided for @parametersSavedDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your custom parameters have been saved successfully.'**
-  String get parametersSavedDescription;
-
   /// No description provided for @parametersSavedTitle.
   ///
   /// In en, this message translates to:
@@ -2578,12 +2326,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Performance Indicator'**
   String get performanceIndicator;
-
-  /// No description provided for @placeholdersHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Madhab and other options can be configured later. These inputs are placeholders.'**
-  String get placeholdersHint;
 
   /// No description provided for @playerAnalytics.
   ///
@@ -2615,12 +2357,6 @@ abstract class AppLocalizations {
   /// **'Open location settings'**
   String get prayerLocationRequiredAction;
 
-  /// No description provided for @prayerLocationRequiredSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Prayer times need your coordinates. Open location settings to pick a city on the map or enter them manually.'**
-  String get prayerLocationRequiredSubtitle;
-
   /// No description provided for @prayerLocationRequiredTitle.
   ///
   /// In en, this message translates to:
@@ -2630,7 +2366,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerMethodRequiredSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated. Open the prayer settings and pick a method.'**
+  /// **'The saved method has no Fajr and Isha angles, so prayer times cannot be calculated.'**
   String get prayerMethodRequiredSubtitle;
 
   /// No description provided for @prayerMethodRequiredTitle.
@@ -2638,12 +2374,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a calculation method'**
   String get prayerMethodRequiredTitle;
-
-  /// No description provided for @prayerSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings for prayer times, tracking, and related configurations.'**
-  String get prayerSettingsSubtitle;
 
   /// No description provided for @prayerSettingsTitle.
   ///
@@ -2662,12 +2392,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prayer times'**
   String get prayerTimes;
-
-  /// No description provided for @prayerTrackerSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track your prayers and stay consistent, click on a prayer to mark it as completed.'**
-  String get prayerTrackerSubtitle;
 
   /// No description provided for @prayerTrackerTitle.
   ///
@@ -2714,7 +2438,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranDoublePageWidthFallback.
   ///
   /// In en, this message translates to:
-  /// **'Not enough width for a two-page spread — showing one page.'**
+  /// **'The window is too narrow for two pages.'**
   String get quranDoublePageWidthFallback;
 
   /// No description provided for @quranLayoutDoublePage.
@@ -2927,12 +2651,6 @@ abstract class AppLocalizations {
   /// **'Select a synced reciter to play this ayah range'**
   String get quranRangeRequiresTimedReciter;
 
-  /// No description provided for @quranRangeSuggestedHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested from where you are reading. Playing it keeps it as your range.'**
-  String get quranRangeSuggestedHint;
-
   /// No description provided for @quranRangeTitle.
   ///
   /// In en, this message translates to:
@@ -2974,12 +2692,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Auto-scroll'**
   String get quranRecitationAutoScroll;
-
-  /// No description provided for @quranRecitationAutoScrollDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatically scroll the mushaf page to follow the recitation position.'**
-  String get quranRecitationAutoScrollDesc;
 
   /// No description provided for @quranRecitationCancel.
   ///
@@ -3047,12 +2759,6 @@ abstract class AppLocalizations {
   /// **'Highlight and auto-scroll enabled for this riwayah'**
   String get quranRecitationHighlightAutoEnabled;
 
-  /// No description provided for @quranRecitationHighlightDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Highlight the currently playing ayah in the mushaf.'**
-  String get quranRecitationHighlightDesc;
-
   /// No description provided for @quranRecitationHighlightNonHafsWarning.
   ///
   /// In en, this message translates to:
@@ -3089,18 +2795,6 @@ abstract class AppLocalizations {
   /// **'Save while listening'**
   String get quranRecitationOfflineAutoSave;
 
-  /// No description provided for @quranRecitationOfflineAutoSaveOffHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening still works online. Use Save for offline for the current surah.'**
-  String get quranRecitationOfflineAutoSaveOffHint;
-
-  /// No description provided for @quranRecitationOfflineAutoSaveOnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Recitations are saved automatically while you listen.'**
-  String get quranRecitationOfflineAutoSaveOnHint;
-
   /// No description provided for @quranRecitationOfflineDelete.
   ///
   /// In en, this message translates to:
@@ -3134,7 +2828,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranRecitationOfflineEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No recitations saved yet. With saving on, each surah you play stays on this computer and plays without internet.'**
+  /// **'No recitations saved yet.'**
   String get quranRecitationOfflineEmpty;
 
   /// No description provided for @quranRecitationOfflineFileCount.
@@ -3208,12 +2902,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Surah'**
   String get quranRecitationOfflineSurah;
-
-  /// No description provided for @quranRecitationOfflineSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved recitations'**
-  String get quranRecitationOfflineSubtitle;
 
   /// No description provided for @quranRecitationOpenPlayer.
   ///
@@ -3455,12 +3143,6 @@ abstract class AppLocalizations {
   /// **'Quran text size'**
   String get quranTextSize;
 
-  /// No description provided for @quranTextSizeIndependentNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Quran reading size is independent of app and system text scaling.'**
-  String get quranTextSizeIndependentNote;
-
   /// No description provided for @quranTextSizePreview.
   ///
   /// In en, this message translates to:
@@ -3484,12 +3166,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill'**
   String get quranZoomFillWidth;
-
-  /// No description provided for @quranZoomFillWidthHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Past Fit, the page may scroll vertically for larger text.'**
-  String get quranZoomFillWidthHint;
 
   /// No description provided for @quranZoomFitPage.
   ///
@@ -3515,29 +3191,11 @@ abstract class AppLocalizations {
   /// **'Red'**
   String get red;
 
-  /// No description provided for @reflectionPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Write your reflection about this verse...'**
-  String get reflectionPlaceholder;
-
-  /// No description provided for @reflectionsSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{noteCount, plural, =0{No reflections} =1{1 reflection in {surahCount, plural, =1{1 surah} other{{surahCount} surahs}}} other{{noteCount} reflections in {surahCount, plural, =1{1 surah} other{{surahCount} surahs}}}}'**
-  String reflectionsSummary(int noteCount, int surahCount);
-
   /// No description provided for @remembrance.
   ///
   /// In en, this message translates to:
   /// **'Remembrance'**
   String get remembrance;
-
-  /// No description provided for @resetCompleteDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Parameters have been reset to default values.'**
-  String get resetCompleteDescription;
 
   /// No description provided for @resetCompleteTitle.
   ///
@@ -3593,35 +3251,17 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get scheduleAlertIqamahSound;
 
-  /// No description provided for @scheduleAlertIqamahSoundHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Play alert when the time arrives'**
-  String get scheduleAlertIqamahSoundHint;
-
   /// No description provided for @scheduleAlertNotify.
   ///
   /// In en, this message translates to:
-  /// **'Notify'**
+  /// **'Notification only'**
   String get scheduleAlertNotify;
-
-  /// No description provided for @scheduleAlertNotifyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Show a notification without sound'**
-  String get scheduleAlertNotifyHint;
 
   /// No description provided for @scheduleAlertOff.
   ///
   /// In en, this message translates to:
   /// **'Silent'**
   String get scheduleAlertOff;
-
-  /// No description provided for @scheduleAlertOffHint.
-  ///
-  /// In en, this message translates to:
-  /// **'No alert for this time'**
-  String get scheduleAlertOffHint;
 
   /// No description provided for @scheduleAlertPickerTitle.
   ///
@@ -3634,18 +3274,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adhan'**
   String get scheduleAlertSound;
-
-  /// No description provided for @scheduleAlertSoundHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Play adhan when the time arrives'**
-  String get scheduleAlertSoundHint;
-
-  /// No description provided for @scrollMoreHint.
-  ///
-  /// In en, this message translates to:
-  /// **'More below'**
-  String get scrollMoreHint;
 
   /// No description provided for @searchForMore.
   ///
@@ -3706,12 +3334,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
-
-  /// No description provided for @setupPrayerSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll guide you through a few quick steps. You can change these later in Settings.'**
-  String get setupPrayerSettingsSubtitle;
 
   /// No description provided for @setupPrayerSettingsTitle.
   ///
@@ -3809,33 +3431,17 @@ abstract class AppLocalizations {
   /// **'Mushaf line breaks'**
   String get sharePreserveLineBreaks;
 
-  /// No description provided for @sharePreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview'**
-  String get sharePreview;
-
   /// No description provided for @shareRangeDescription.
   ///
   /// In en, this message translates to:
-  /// **'{startReference} – {endReference} ({verseCount})'**
-  String shareRangeDescription(
-    String startReference,
-    String endReference,
-    String verseCount,
-  );
+  /// **'{startReference} – {endReference}'**
+  String shareRangeDescription(String startReference, String endReference);
 
   /// No description provided for @shareRangeOnPage.
   ///
   /// In en, this message translates to:
   /// **'Range on page {page}'**
   String shareRangeOnPage(int page);
-
-  /// No description provided for @shareRangeSingleDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'{reference} ({verseCount})'**
-  String shareRangeSingleDescription(String reference, String verseCount);
 
   /// No description provided for @shareSaveImage.
   ///
@@ -3885,12 +3491,6 @@ abstract class AppLocalizations {
   /// **'Quran'**
   String get shortcutCategoryQuran;
 
-  /// No description provided for @shortcutFocusSearchDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Open or focus the search field on Quran, Hadith, and Muslim Fortress.'**
-  String get shortcutFocusSearchDescription;
-
   /// No description provided for @shortcutFocusSearchLabel.
   ///
   /// In en, this message translates to:
@@ -3903,23 +3503,11 @@ abstract class AppLocalizations {
   /// **'Search is not available on this screen.'**
   String get shortcutFocusSearchUnavailable;
 
-  /// No description provided for @shortcutFortressCountDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Decrement the repeat counter during focus reading.'**
-  String get shortcutFortressCountDescription;
-
   /// No description provided for @shortcutFortressCountLabel.
   ///
   /// In en, this message translates to:
   /// **'Count thikr'**
   String get shortcutFortressCountLabel;
-
-  /// No description provided for @shortcutFortressThikrNextDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to the next thikr during focus reading.'**
-  String get shortcutFortressThikrNextDescription;
 
   /// No description provided for @shortcutFortressThikrNextLabel.
   ///
@@ -3927,23 +3515,11 @@ abstract class AppLocalizations {
   /// **'Next thikr'**
   String get shortcutFortressThikrNextLabel;
 
-  /// No description provided for @shortcutFortressThikrPrevDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to the previous thikr during focus reading.'**
-  String get shortcutFortressThikrPrevDescription;
-
   /// No description provided for @shortcutFortressThikrPrevLabel.
   ///
   /// In en, this message translates to:
   /// **'Previous thikr'**
   String get shortcutFortressThikrPrevLabel;
-
-  /// No description provided for @shortcutHadithResultNextDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Select the next hadith in the results list.'**
-  String get shortcutHadithResultNextDescription;
 
   /// No description provided for @shortcutHadithResultNextLabel.
   ///
@@ -3951,23 +3527,11 @@ abstract class AppLocalizations {
   /// **'Next hadith'**
   String get shortcutHadithResultNextLabel;
 
-  /// No description provided for @shortcutHadithResultPrevDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Select the previous hadith in the results list.'**
-  String get shortcutHadithResultPrevDescription;
-
   /// No description provided for @shortcutHadithResultPrevLabel.
   ///
   /// In en, this message translates to:
   /// **'Previous hadith'**
   String get shortcutHadithResultPrevLabel;
-
-  /// No description provided for @shortcutOpenSettingsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to the settings screen.'**
-  String get shortcutOpenSettingsDescription;
 
   /// No description provided for @shortcutOpenSettingsLabel.
   ///
@@ -3975,23 +3539,11 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get shortcutOpenSettingsLabel;
 
-  /// No description provided for @shortcutQuranAyahNextDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Select the next ayah in study mode.'**
-  String get shortcutQuranAyahNextDescription;
-
   /// No description provided for @shortcutQuranAyahNextLabel.
   ///
   /// In en, this message translates to:
   /// **'Next ayah'**
   String get shortcutQuranAyahNextLabel;
-
-  /// No description provided for @shortcutQuranAyahPrevDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Select the previous ayah in study mode.'**
-  String get shortcutQuranAyahPrevDescription;
 
   /// No description provided for @shortcutQuranAyahPrevLabel.
   ///
@@ -3999,23 +3551,11 @@ abstract class AppLocalizations {
   /// **'Previous ayah'**
   String get shortcutQuranAyahPrevLabel;
 
-  /// No description provided for @shortcutQuranPageNextDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to the next mushaf page (RTL reading direction).'**
-  String get shortcutQuranPageNextDescription;
-
   /// No description provided for @shortcutQuranPageNextLabel.
   ///
   /// In en, this message translates to:
   /// **'Next page'**
   String get shortcutQuranPageNextLabel;
-
-  /// No description provided for @shortcutQuranPageNextSpaceDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Advance to the next mushaf page.'**
-  String get shortcutQuranPageNextSpaceDescription;
 
   /// No description provided for @shortcutQuranPageNextSpaceLabel.
   ///
@@ -4023,23 +3563,11 @@ abstract class AppLocalizations {
   /// **'Next page (Space)'**
   String get shortcutQuranPageNextSpaceLabel;
 
-  /// No description provided for @shortcutQuranPagePrevDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to the previous mushaf page.'**
-  String get shortcutQuranPagePrevDescription;
-
   /// No description provided for @shortcutQuranPagePrevLabel.
   ///
   /// In en, this message translates to:
   /// **'Previous page'**
   String get shortcutQuranPagePrevLabel;
-
-  /// No description provided for @shortcutQuranZoomInDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom the mushaf page larger (Ctrl/⌘ + scroll also works). Vertical scroll only when needed.'**
-  String get shortcutQuranZoomInDescription;
 
   /// No description provided for @shortcutQuranZoomInLabel.
   ///
@@ -4047,23 +3575,11 @@ abstract class AppLocalizations {
   /// **'Zoom in'**
   String get shortcutQuranZoomInLabel;
 
-  /// No description provided for @shortcutQuranZoomOutDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Zoom the mushaf page smaller.'**
-  String get shortcutQuranZoomOutDescription;
-
   /// No description provided for @shortcutQuranZoomOutLabel.
   ///
   /// In en, this message translates to:
   /// **'Zoom out'**
   String get shortcutQuranZoomOutLabel;
-
-  /// No description provided for @shortcutQuranZoomResetDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset mushaf zoom to the saved text-size preference.'**
-  String get shortcutQuranZoomResetDescription;
 
   /// No description provided for @shortcutQuranZoomResetLabel.
   ///
@@ -4071,35 +3587,17 @@ abstract class AppLocalizations {
   /// **'Reset zoom'**
   String get shortcutQuranZoomResetLabel;
 
-  /// No description provided for @shortcutToggleLocaleDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch between English and Arabic.'**
-  String get shortcutToggleLocaleDescription;
-
   /// No description provided for @shortcutToggleLocaleLabel.
   ///
   /// In en, this message translates to:
   /// **'Toggle language'**
   String get shortcutToggleLocaleLabel;
 
-  /// No description provided for @shortcutToggleThemeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch between light and dark mode.'**
-  String get shortcutToggleThemeDescription;
-
   /// No description provided for @shortcutToggleThemeLabel.
   ///
   /// In en, this message translates to:
   /// **'Toggle theme'**
   String get shortcutToggleThemeLabel;
-
-  /// No description provided for @signedExampleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'20 or -10'**
-  String get signedExampleHint;
 
   /// No description provided for @singapore.
   ///
@@ -4209,12 +3707,6 @@ abstract class AppLocalizations {
   /// **'Tehran'**
   String get tehran;
 
-  /// No description provided for @timeSectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Configure calculation method, time format, and Iqamah settings.'**
-  String get timeSectionSubtitle;
-
   /// No description provided for @timeSectionTitle.
   ///
   /// In en, this message translates to:
@@ -4299,12 +3791,6 @@ abstract class AppLocalizations {
   /// **'Turkey (Diyanet)'**
   String get turkiye;
 
-  /// No description provided for @typographySectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust UI text size and Quran reading size separately.'**
-  String get typographySectionSubtitle;
-
   /// No description provided for @typographySectionTitle.
   ///
   /// In en, this message translates to:
@@ -4316,12 +3802,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Umm Al-Qura University'**
   String get ummAlQura;
-
-  /// No description provided for @unavailableShort.
-  ///
-  /// In en, this message translates to:
-  /// **'—'**
-  String get unavailableShort;
 
   /// No description provided for @unknownLocation.
   ///
@@ -4461,12 +3941,6 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retryAction;
 
-  /// No description provided for @desktopAutostartRegistrationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Registers Tawaq for XDG autostart. Your desktop session must run an autostart consumer. Direct Hyprland sessions may not; registration does not confirm startup at login.'**
-  String get desktopAutostartRegistrationHint;
-
   /// No description provided for @fortressBackToCatalog.
   ///
   /// In en, this message translates to:
@@ -4548,7 +4022,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranUnifiedSearchHelp.
   ///
   /// In en, this message translates to:
-  /// **'Search a name or Quran text. Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.'**
+  /// **'Try “juz 3”, “hizb 7”, “page 50”, or “2:255”.'**
   String get quranUnifiedSearchHelp;
 
   /// No description provided for @quranSearchSurahs.
@@ -4623,12 +4097,6 @@ abstract class AppLocalizations {
   /// **'Explanation prose'**
   String get hadithSearchProse;
 
-  /// No description provided for @hadithProseFiltersHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Record filters are retained and apply only to Hadith records.'**
-  String get hadithProseFiltersHint;
-
   /// No description provided for @hadithTypeMarfoo.
   ///
   /// In en, this message translates to:
@@ -4658,18 +4126,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Topics'**
   String get hadithTopics;
-
-  /// No description provided for @hadithStudyDesk.
-  ///
-  /// In en, this message translates to:
-  /// **'Hadith study desk'**
-  String get hadithStudyDesk;
-
-  /// No description provided for @hadithStudyDeskHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search narrations, inspect their sources, and read their explanations.'**
-  String get hadithStudyDeskHint;
 
   /// No description provided for @hadithScholarRuling.
   ///
@@ -4749,23 +4205,11 @@ abstract class AppLocalizations {
   /// **'Toggle Hadith filters'**
   String get shortcutHadithFiltersLabel;
 
-  /// No description provided for @shortcutHadithFiltersDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Show the filter column or open compact filters.'**
-  String get shortcutHadithFiltersDescription;
-
   /// No description provided for @shortcutHadithSearchLabel.
   ///
   /// In en, this message translates to:
   /// **'Focus Hadith search'**
   String get shortcutHadithSearchLabel;
-
-  /// No description provided for @shortcutHadithSearchDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus the Hadith search field.'**
-  String get shortcutHadithSearchDescription;
 
   /// No description provided for @hadithSearchInterrupted.
   ///
@@ -4808,12 +4252,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not authentic'**
   String get hadithInauthentic;
-
-  /// No description provided for @hadithInauthenticHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Widespread sayings that Dorar lists as not authentic, with the ruling on each.'**
-  String get hadithInauthenticHint;
 
   /// No description provided for @hadithInauthenticRuling.
   ///
@@ -4869,23 +4307,11 @@ abstract class AppLocalizations {
   /// **'Explanation books'**
   String get hadithExplanationSources;
 
-  /// No description provided for @hadithExplanationSourcesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'The books Dorar’s explanations are drawn from.'**
-  String get hadithExplanationSourcesHint;
-
   /// No description provided for @hadithReferenceScholars.
   ///
   /// In en, this message translates to:
   /// **'Scholars'**
   String get hadithReferenceScholars;
-
-  /// No description provided for @hadithScholarBiographiesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Short biographies of the scholars whose rulings Dorar cites.'**
-  String get hadithScholarBiographiesHint;
 
   /// No description provided for @hadithBookAuthor.
   ///
@@ -4935,12 +4361,6 @@ abstract class AppLocalizations {
   /// **'Explanations'**
   String get hadithTargetProse;
 
-  /// No description provided for @hadithSearchMethodHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'All words: the narration contains every search word. Any word: it contains at least one. Exact phrase: words appear in the order you entered.'**
-  String get hadithSearchMethodHelp;
-
   /// No description provided for @hadithScopeHelp.
   ///
   /// In en, this message translates to:
@@ -4952,12 +4372,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These are scholars’ judgments on Dorar. A judgment on the chain differs from a judgment on the hadith.'**
   String get hadithDegreesHelp;
-
-  /// No description provided for @hadithExcludeHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter words or phrases you do not want in the results.'**
-  String get hadithExcludeHelp;
 
   /// No description provided for @hadithAddPhrase.
   ///
@@ -4983,18 +4397,6 @@ abstract class AppLocalizations {
   /// **'Dorar order'**
   String get hadithDorarOrder;
 
-  /// No description provided for @hadithDegreeOrderHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Orders results by source degree as presented by Dorar.'**
-  String get hadithDegreeOrderHelp;
-
-  /// No description provided for @hadithSpecialistHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Shows narrations with takhrij information using Dorar’s specialist mode.'**
-  String get hadithSpecialistHelp;
-
   /// No description provided for @hadithSimilarExplanation.
   ///
   /// In en, this message translates to:
@@ -5016,7 +4418,7 @@ abstract class AppLocalizations {
   /// No description provided for @fortressStudyPaused.
   ///
   /// In en, this message translates to:
-  /// **'Reading details · counting paused'**
+  /// **'Counting paused'**
   String get fortressStudyPaused;
 
   /// No description provided for @fortressReachedEnd.
@@ -5172,7 +4574,7 @@ abstract class AppLocalizations {
   /// No description provided for @fortressPdfVisualNote.
   ///
   /// In en, this message translates to:
-  /// **'PDF preserves these pages as images. Use Copy complete text for text.'**
+  /// **'The PDF’s text cannot be copied.'**
   String get fortressPdfVisualNote;
 
   /// No description provided for @fortressPreparingPages.
@@ -5211,23 +4613,11 @@ abstract class AppLocalizations {
   /// **'Edition'**
   String get fortressExportEdition;
 
-  /// No description provided for @fortressFocusInputHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Click the counter or reading space · Space / Enter to count · ← / ↓ next · → / ↑ previous · Esc to exit'**
-  String get fortressFocusInputHint;
-
   /// No description provided for @shortcutFortressUndoLabel.
   ///
   /// In en, this message translates to:
   /// **'Undo count'**
   String get shortcutFortressUndoLabel;
-
-  /// No description provided for @shortcutFortressUndoDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo the last repetition in focus reading'**
-  String get shortcutFortressUndoDescription;
 
   /// No description provided for @fortressItemPosition.
   ///
@@ -5282,12 +4672,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Browse hadith'**
   String get hadithBrowseAction;
-
-  /// No description provided for @hadithSearchEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another phrase or adjust your search filters.'**
-  String get hadithSearchEmptyHint;
 
   /// No description provided for @hadithEditSearchAction.
   ///
@@ -5361,18 +4745,6 @@ abstract class AppLocalizations {
   /// **'Switch to English'**
   String get switchToEnglish;
 
-  /// No description provided for @playerIdleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Listen while you read'**
-  String get playerIdleTitle;
-
-  /// No description provided for @playerIdleBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a reciter, then play a surah or any range of ayahs. The page follows along.'**
-  String get playerIdleBody;
-
   /// No description provided for @hadithFilterAny.
   ///
   /// In en, this message translates to:
@@ -5384,12 +4756,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get edit;
-
-  /// No description provided for @quranRecitationOfflineAutoSaveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Each surah you play stays on this computer for listening without internet.'**
-  String get quranRecitationOfflineAutoSaveHint;
 
   /// No description provided for @quranRecitationOfflineStorage.
   ///
@@ -5799,12 +5165,6 @@ abstract class AppLocalizations {
   /// **'Length of the fast'**
   String get prayerCalendarFastLength;
 
-  /// No description provided for @prayerCalendarFastLengthHint.
-  ///
-  /// In en, this message translates to:
-  /// **'From Fajr to Maghrib'**
-  String get prayerCalendarFastLengthHint;
-
   /// No description provided for @prayerCalendarHours.
   ///
   /// In en, this message translates to:
@@ -5883,17 +5243,11 @@ abstract class AppLocalizations {
   /// **'The sun gave no usable times last night, so Tawaq cannot follow this day or sound the adhan. Today\'s times are in the calendar.'**
   String get prayerNoLiveTimesHint;
 
-  /// No description provided for @prayerCalendarHijriSource.
+  /// No description provided for @prayerCalendarHijriAdjusted.
   ///
   /// In en, this message translates to:
-  /// **'Hijri dates follow the Umm al-Qura calendar.'**
-  String get prayerCalendarHijriSource;
-
-  /// No description provided for @prayerCalendarHijriSourceAdjusted.
-  ///
-  /// In en, this message translates to:
-  /// **'Hijri dates follow the Umm al-Qura calendar, set {days}.'**
-  String prayerCalendarHijriSourceAdjusted(String days);
+  /// **'Hijri dates are set {days}.'**
+  String prayerCalendarHijriAdjusted(String days);
 
   /// No description provided for @prayerCalendarLoading.
   ///
@@ -6014,12 +5368,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hijri date adjustment'**
   String get hijriAdjustmentTitle;
-
-  /// No description provided for @hijriAdjustmentSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The app follows the Umm al-Qura calendar. Move the date if your local moon sighting differs.'**
-  String get hijriAdjustmentSubtitle;
 
   /// No description provided for @hijriAdjustmentValue.
   ///
@@ -6195,12 +5543,6 @@ abstract class AppLocalizations {
   /// **'Newest first'**
   String get quranBookmarkOrderNewest;
 
-  /// No description provided for @quranBookmarkCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 bookmark} other{{count} bookmarks}}'**
-  String quranBookmarkCount(int count);
-
   /// No description provided for @quranBookmarkEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -6210,7 +5552,7 @@ abstract class AppLocalizations {
   /// No description provided for @quranBookmarkEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Select an ayah and press {shortcut} to bookmark it. With no ayah selected, {shortcut} bookmarks the page.'**
+  /// **'Select an ayah and press {shortcut}.'**
   String quranBookmarkEmptyHint(String shortcut);
 
   /// No description provided for @quranBookmarkOpen.
@@ -6243,23 +5585,11 @@ abstract class AppLocalizations {
   /// **'Bookmark'**
   String get quranBookmarkShortcutLabel;
 
-  /// No description provided for @quranBookmarkShortcutDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmark the selected ayah, or the page when no ayah is selected'**
-  String get quranBookmarkShortcutDescription;
-
   /// No description provided for @quranBookmarkLibraryShortcutLabel.
   ///
   /// In en, this message translates to:
   /// **'Bookmarks and khatmah'**
   String get quranBookmarkLibraryShortcutLabel;
-
-  /// No description provided for @quranBookmarkLibraryShortcutDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Open your bookmarks and khatmah plan'**
-  String get quranBookmarkLibraryShortcutDescription;
 
   /// No description provided for @khatmahTab.
   ///
@@ -6276,7 +5606,7 @@ abstract class AppLocalizations {
   /// No description provided for @khatmahSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'Choose where to start and how much to read. Opening a page never counts as reading it. You confirm each portion.'**
+  /// **'Opening a page never counts as reading it. You confirm each portion.'**
   String get khatmahSetupHint;
 
   /// No description provided for @khatmahStartFrom.
@@ -6468,7 +5798,7 @@ abstract class AppLocalizations {
   /// No description provided for @khatmahDaysLeft.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 day left} other{{count} days left}}'**
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
   String khatmahDaysLeft(int count);
 
   /// No description provided for @khatmahFinishDate.
@@ -6662,12 +5992,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup and restore'**
   String get backupSectionTitle;
-
-  /// No description provided for @backupSectionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep a copy of your own data in one file, or move it to another computer.'**
-  String get backupSectionSubtitle;
 
   /// No description provided for @backupPrivacyTitle.
   ///
@@ -6942,7 +6266,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderSectionSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Silent notifications while Tawaq is running. All start off. Muting prayer alerts mutes these too.'**
+  /// **'Silent, and only while Tawaq is running. Muting prayer alerts mutes these too.'**
   String get reminderSectionSubtitle;
 
   /// No description provided for @reminderBeforeAdhan.
@@ -7209,23 +6533,11 @@ abstract class AppLocalizations {
   /// **'Dhikr deleted'**
   String get fortressOwnDeleted;
 
-  /// No description provided for @fortressOwnEditorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'It appears in My adhkar, marked as text you added yourself.'**
-  String get fortressOwnEditorHint;
-
   /// No description provided for @fortressOwnTextField.
   ///
   /// In en, this message translates to:
   /// **'Text'**
   String get fortressOwnTextField;
-
-  /// No description provided for @fortressOwnTextHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write or paste the dhikr here'**
-  String get fortressOwnTextHint;
 
   /// No description provided for @fortressOwnSourceField.
   ///
@@ -7244,12 +6556,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your note'**
   String get fortressOwnNoteField;
-
-  /// No description provided for @fortressOwnNoteHint.
-  ///
-  /// In en, this message translates to:
-  /// **'An optional note to yourself'**
-  String get fortressOwnNoteHint;
 
   /// No description provided for @fortressOwnDiscardTitle.
   ///
@@ -7292,12 +6598,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have not added any adhkar yet'**
   String get fortressOwnEmptyTitle;
-
-  /// No description provided for @fortressOwnEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add one to read it, count it and find it in search with the others.'**
-  String get fortressOwnEmptyHint;
 
   /// No description provided for @fortressUndo.
   ///
@@ -7377,12 +6677,6 @@ abstract class AppLocalizations {
   /// **'All time'**
   String get fortressTasbihTotal;
 
-  /// No description provided for @fortressTasbihHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Click the counter, or press Space or Enter, to count · Backspace to undo'**
-  String get fortressTasbihHint;
-
   /// No description provided for @fortressTasbihSaveFailed.
   ///
   /// In en, this message translates to:
@@ -7404,14 +6698,8 @@ abstract class AppLocalizations {
   /// No description provided for @fortressTasbihRounds.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0 {No round finished yet} =1 {1 round finished} other {{count} rounds finished}}'**
+  /// **'{count, plural, =1 {1 round finished} other {{count} rounds finished}}'**
   String fortressTasbihRounds(int count);
-
-  /// No description provided for @fortressTasbihTotalOf.
-  ///
-  /// In en, this message translates to:
-  /// **'All time: {count}'**
-  String fortressTasbihTotalOf(int count);
 }
 
 class _AppLocalizationsDelegate

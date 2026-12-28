@@ -18,21 +18,9 @@ class ShortcutListRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = context.theme;
 
-    final labelColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        Text(
-          shortcut.label(l10n),
-          style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w500),
-        ),
-        Text(
-          shortcut.description(l10n),
-          style: theme.typography.body.xs.copyWith(
-            color: theme.colors.mutedForeground,
-          ),
-        ),
-      ],
+    final label = Text(
+      shortcut.label(l10n),
+      style: theme.typography.body.sm.copyWith(fontWeight: FontWeight.w500),
     );
 
     final indicator = ShortcutIndicator(shortcut: shortcut, showAliases: true);
@@ -45,14 +33,14 @@ class ShortcutListRow extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: AppSpacing.sm,
-            children: [labelColumn, indicator],
+            children: [label, indicator],
           );
         }
 
         return Row(
           spacing: AppSpacing.md,
           children: [
-            Expanded(child: labelColumn),
+            Expanded(child: label),
             indicator,
           ],
         );

@@ -168,11 +168,9 @@ class _AyahShareRangeSliderState extends State<AyahShareRangeSlider> {
       fallback: '${widget.pageAyahIds[_rangeEnd]}',
     );
     final l10n = context.l10n;
-    final verseCount = _rangeEnd - _rangeStart + 1;
-    final verseCountLabel = l10n.shareVerseCount(verseCount);
     final rangeDescription = startRef == endRef
-        ? l10n.shareRangeSingleDescription(startRef, verseCountLabel)
-        : l10n.shareRangeDescription(startRef, endRef, verseCountLabel);
+        ? startRef
+        : l10n.shareRangeDescription(startRef, endRef);
 
     return ClipRect(
       child: Padding(

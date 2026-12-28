@@ -82,7 +82,6 @@ class PrayerCalendarDayDetail extends StatelessWidget {
       if (fast != null)
         _Fact(
           label: l10n.prayerCalendarFastLength,
-          hint: l10n.prayerCalendarFastLengthHint,
           // A lone Arabic zero is a dot, easy to misread between two letters.
           value: fast.inMinutes % 60 == 0
               ? l10n.prayerCalendarHours(labels.number(fast.inHours))
@@ -249,15 +248,15 @@ class _TimeLine extends StatelessWidget {
 class _Fact extends StatelessWidget {
   const new({
     required this.label,
-    required this.hint,
     required this.value,
+    this.hint,
     this.spokenValue,
     this.stacked = false,
   });
 
   final String label;
-  final String hint;
   final String value;
+  final String? hint;
   final String? spokenValue;
   final bool stacked;
 
@@ -277,10 +276,11 @@ class _Fact extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: body.sm.copyWith(height: 1.3)),
-        Text(
-          hint,
-          style: body.xs.copyWith(color: colors.mutedForeground, height: 1.3),
-        ),
+        if (hint case final hint?)
+          Text(
+            hint,
+            style: body.xs.copyWith(color: colors.mutedForeground, height: 1.3),
+          ),
       ],
     );
     final number = Text(

@@ -44,44 +44,20 @@ class LocationMapSection extends HookConsumerWidget {
         ? l10n.chooseLocation
         : l10n.autoLocationMapOverlay;
 
-    final coordinatesText =
-        '${coordinates?.latitude.toStringAsFixed(5) ?? l10n.unavailableShort}, '
-        '${coordinates?.longitude.toStringAsFixed(5) ?? l10n.unavailableShort}';
-
     return NonSelectable(
       child: Opacity(
         opacity: enabled ? 1.0 : 0.5,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            SettingsSemantics.labeledControl(
-              name: mapLabel,
-              enabled: enabled,
-              excludeChild: true,
-              child: LocationMapContainer(
-                compact: compact,
-                mapActive: mapActive,
-                enabled: enabled,
-                autoLocation: autoLocation,
-                coordinates: coordinates,
-              ),
-            ),
-            SettingsSemantics.readOnlyValue(
-              name: '${l10n.latitude}, ${l10n.longitude}',
-              value: coordinatesText,
-              child: LocationInfoRow(
-                icon: FLucideIcons.mapPin,
-                text: coordinatesText,
-              ),
-            ),
-            if (enabled)
-              const LocationInfoRow(
-                icon: FLucideIcons.info,
-                iconSize: 14,
-                fontSize: 12,
-              ),
-          ],
+        child: SettingsSemantics.labeledControl(
+          name: mapLabel,
+          enabled: enabled,
+          excludeChild: true,
+          child: LocationMapContainer(
+            compact: compact,
+            mapActive: mapActive,
+            enabled: enabled,
+            autoLocation: autoLocation,
+            coordinates: coordinates,
+          ),
         ),
       ),
     );
@@ -393,39 +369,6 @@ class AutoLocationMessage extends StatelessWidget {
           l10n.autoLocationMapOverlay,
           textAlign: TextAlign.center,
           style: theme.typography.body.sm.copyWith(color: colors.foreground),
-        ),
-      ],
-    );
-  }
-}
-
-class LocationInfoRow extends StatelessWidget {
-  const new({
-    required this.icon,
-    this.text,
-    this.iconSize = 16,
-    this.fontSize = 13,
-    super.key,
-  });
-
-  final IconData icon;
-  final String? text;
-  final double iconSize;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final color = context.theme.colors.mutedForeground;
-    return Row(
-      spacing: 8,
-      children: [
-        SettingsSemantics.decorative(Icon(icon, color: color, size: iconSize)),
-        Expanded(
-          child: Text(
-            text ?? l10n.dragTheMapTip,
-            style: TextStyle(color: color, fontSize: fontSize),
-          ),
         ),
       ],
     );

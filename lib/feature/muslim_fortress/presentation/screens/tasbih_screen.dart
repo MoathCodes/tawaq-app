@@ -301,6 +301,7 @@ class _TasbihCounter extends HookConsumerWidget {
       ],
     );
 
+    final rounds = row?.rounds ?? 0;
     Widget counter(double size) => Column(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.md,
@@ -330,8 +331,7 @@ class _TasbihCounter extends HookConsumerWidget {
             ),
             if (target != 0)
               Text(
-                localizedDigits(l10n, '$inRound / $target'),
-                textDirection: TextDirection.ltr,
+                localizedDigits(l10n, '/ $target'),
                 style: theme.typography.body.xs.copyWith(
                   color: theme.colors.mutedForeground,
                 ),
@@ -339,12 +339,10 @@ class _TasbihCounter extends HookConsumerWidget {
           ],
         ),
         Text(
-          target == 0
+          // Keeps its line while empty, so the first round moves nothing.
+          target == 0 || rounds == 0
               ? ''
-              : localizedDigits(
-                  l10n,
-                  l10n.fortressTasbihRounds(row?.rounds ?? 0),
-                ),
+              : localizedDigits(l10n, l10n.fortressTasbihRounds(rounds)),
           style: muted,
         ),
         Row(
@@ -434,17 +432,6 @@ class _TasbihCounter extends HookConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               column(counter(size)),
-              if (box.maxHeight >= 680 * scale)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.md),
-                  child: Text(
-                    l10n.fortressTasbihHint,
-                    textAlign: TextAlign.center,
-                    style: theme.typography.body.xs.copyWith(
-                      color: theme.colors.mutedForeground,
-                    ),
-                  ),
-                ),
             ],
           );
         },

@@ -179,7 +179,7 @@ void main() {
     expect(recorded.periodAnalytics.latePercentage, 1.0);
   });
 
-  testWidgets('empty state keeps the selected period scope and hides zeros', (
+  testWidgets('empty state says so and hides zeros', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -196,7 +196,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Last 30 days'), findsOneWidget);
     expect(find.text('No prayer records for this period'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.byType(TrendChart), findsNothing);
@@ -305,26 +304,6 @@ void main() {
     });
   }
 
-  testWidgets('period scope follows the selected period', (tester) async {
-    Future<void> pumpPeriod(PrayerAnalyticsPeriod period) async {
-      await tester.pumpWidget(
-        _analysisHost(
-          key: ValueKey(period),
-          analysis: AsyncData(
-            PrayerAnalysisSectionData.empty(period, isReady: true),
-          ),
-          period: period,
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    await pumpPeriod(PrayerAnalyticsPeriod.weekly);
-    expect(find.text('Last 7 days'), findsOneWidget);
-    await pumpPeriod(PrayerAnalyticsPeriod.monthly);
-    expect(find.text('Last 30 days'), findsOneWidget);
-  });
-
   testWidgets('unready data is not presented as no records', (tester) async {
     await tester.pumpWidget(
       _analysisHost(
@@ -337,7 +316,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No prayer records for this period'), findsNothing);
-    expect(find.text('Last 30 days'), findsNothing);
     expect(find.byType(TrendChart), findsNothing);
   });
 
@@ -353,7 +331,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('No prayer records for this period'), findsNothing);
-    expect(find.text('Last 7 days'), findsNothing);
     expect(find.byType(TrendChart), findsNothing);
   });
 
@@ -369,7 +346,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No prayer records for this period'), findsNothing);
-    expect(find.text('Last 7 days'), findsNothing);
     expect(find.byType(TrendChart), findsNothing);
   });
 }

@@ -520,9 +520,7 @@ void main() {
       await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Select an ayah in the Mushaf to open its tafsir, translation, and your reflection.',
-        ),
+        find.text('Select an ayah in the Mushaf.'),
         findsOneWidget,
       );
       await tester.tapAt(const Offset(5, 500));
@@ -531,9 +529,7 @@ void main() {
       await tester.tap(find.byIcon(FLucideIcons.bookOpenText));
       await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Select an ayah in the Mushaf to open its tafsir, translation, and your reflection.',
-        ),
+        find.text('Select an ayah in the Mushaf.'),
         findsNothing,
       );
     },
@@ -730,9 +726,7 @@ void main() {
           tester.widget(find.byType(CollapsibleHorizontalSplitPane));
       expect(split().collapsed, isTrue);
       expect(
-        find.text(
-          'Select an ayah in the Mushaf to open its tafsir, translation, and your reflection.',
-        ),
+        find.text('Select an ayah in the Mushaf.'),
         findsNothing,
       );
       split().onCollapsedChanged(false);

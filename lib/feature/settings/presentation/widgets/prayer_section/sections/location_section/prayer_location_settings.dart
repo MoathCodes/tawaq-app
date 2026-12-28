@@ -83,11 +83,7 @@ class PrayerLocationSettings extends HookConsumerWidget {
     if (chrome == SettingsChrome.none) return content;
 
     final l10n = context.l10n;
-    return SettingsSection(
-      title: l10n.locationSectionTitle,
-      subtitle: l10n.locationSectionSubtitle,
-      child: content,
-    );
+    return SettingsSection(title: l10n.locationSectionTitle, child: content);
   }
 }
 
@@ -152,9 +148,7 @@ class _UseLocationTile extends HookConsumerWidget {
           ? l10n.gettingLocation
           : availability.isLoading
           ? l10n.checkingDeviceLocation
-          : autoLocation
-          ? l10n.autoLocationEnabled
-          : l10n.autoLocationDisabled,
+          : null,
       enabled:
           prayerSettingsReady &&
           !pending.value &&

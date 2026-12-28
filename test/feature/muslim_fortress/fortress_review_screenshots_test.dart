@@ -211,7 +211,13 @@ class _BaselineHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        FBadge(child: Text(l10n.fortressSupplicationsInSection(24))),
+        FBadge(
+          child: Text(
+            l10n.localeName == 'ar'
+                ? '٢٤ ذكراً في هذا القسم'
+                : '24 adhkar in this section',
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         FButton(
           prefix: const Icon(FLucideIcons.bookOpen),

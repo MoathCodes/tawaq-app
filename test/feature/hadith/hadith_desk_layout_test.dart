@@ -290,7 +290,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text(lookupAppLocalizations(const Locale('en')).hadithUpdating),
+      find.bySemanticsLabel(
+        lookupAppLocalizations(const Locale('en')).hadithUpdating,
+      ),
       findsOneWidget,
     );
     controller.state = controller.state.copyWith(

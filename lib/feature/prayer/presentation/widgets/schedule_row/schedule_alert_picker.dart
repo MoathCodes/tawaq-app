@@ -30,17 +30,6 @@ extension ScheduleAlertModeUi on ScheduleAlertMode {
         },
         ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotify,
       };
-
-  /// Longer hint for the picker popover.
-  String hint(AppLocalizations l10n, {PrayerAlertKind? alertKind}) =>
-      switch (this) {
-        ScheduleAlertMode.off => l10n.scheduleAlertOffHint,
-        ScheduleAlertMode.sound => switch (alertKind) {
-          PrayerAlertKind.iqamah => l10n.scheduleAlertIqamahSoundHint,
-          _ => l10n.scheduleAlertSoundHint,
-        },
-        ScheduleAlertMode.notifyOnly => l10n.scheduleAlertNotifyHint,
-      };
 }
 
 /// Compact alert trigger that opens the choices in a menu.
@@ -180,10 +169,6 @@ class ScheduleAlertPicker extends StatelessWidget {
                 FItem(
                   prefix: Icon(option.icon),
                   title: Text(option.label(l10n, alertKind: alertKind)),
-                  subtitle: Text(
-                    option.hint(l10n, alertKind: alertKind),
-                    maxLines: 2,
-                  ),
                   semanticsChecked: option == mode,
                   semanticsInMutuallyExclusiveGroup: true,
                   suffix: option == mode

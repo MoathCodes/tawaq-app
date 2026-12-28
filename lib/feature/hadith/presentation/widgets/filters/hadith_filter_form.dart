@@ -257,10 +257,7 @@ class HadithFilterForm extends HookConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HadithHelpLabel(
-                label: l10n.hadithSearchMethod,
-                help: l10n.hadithSearchMethodHelp,
-              ),
+              HadithFieldLabel(label: l10n.hadithSearchMethod),
               FSelect<SearchMethod>(
                 hint: l10n.hadithSearchMethod,
                 contentConstraints: selectPopoverPortalConstraints(context),
@@ -281,7 +278,7 @@ class HadithFilterForm extends HookConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HadithHelpLabel(
+              HadithFieldLabel(
                 label: l10n.hadithScope,
                 help: l10n.hadithScopeHelp,
               ),
@@ -302,7 +299,7 @@ class HadithFilterForm extends HookConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HadithHelpLabel(
+              HadithFieldLabel(
                 label: l10n.hadithDegrees,
                 help: l10n.hadithDegreesHelp,
               ),
@@ -414,10 +411,7 @@ class _AdvancedFilters extends HookConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.sm,
       children: [
-        HadithHelpLabel(
-          label: context.l10n.hadithExclude,
-          help: context.l10n.hadithExcludeHelp,
-        ),
+        HadithFieldLabel(label: context.l10n.hadithExclude),
         FTextField(
           contextMenuBuilder: TextMenu.field,
           key: const ValueKey('hadith-exclude'),

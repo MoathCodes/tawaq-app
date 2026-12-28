@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
@@ -44,64 +43,41 @@ Widget _host({
   ),
 );
 
-double _hintOpacity(WidgetTester tester) => tester
-    .widget<AnimatedOpacity>(
-      find.ancestor(
-        of: find.text('More below'),
-        matching: find.byType(AnimatedOpacity),
-      ),
-    )
-    .opacity;
+double _fadeOpacity(WidgetTester tester) =>
+    tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+
+ScrollController _controller(WidgetTester tester) => tester
+    .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+    .controller!;
 
 void main() {
-  testWidgets('keyboard activation jumps immediately with reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(contentHeight: 900, reducedMotion: true));
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pump();
-    final controller = tester
-        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-        .controller!;
-    expect(controller.offset, 225);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('initial overflow is actionable and hides at the end', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(contentHeight: 900));
-    await tester.pumpAndSettle();
-    final controller = tester
-        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-        .controller!;
-    expect(_hintOpacity(tester), 1);
-    await tester.tap(find.text('More below'));
-    await tester.pumpAndSettle();
-    expect(controller.offset, greaterThan(0));
-    controller.jumpTo(controller.position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    expect(_hintOpacity(tester), 0);
-  });
+  for (final reducedMotion in [false, true]) {
+    testWidgets('the edge fades until the end is reached, '
+        'reduced motion $reducedMotion', (tester) async {
+      await tester.pumpWidget(
+        _host(contentHeight: 900, reducedMotion: reducedMotion),
+      );
+      await tester.pumpAndSettle();
+      expect(_fadeOpacity(tester), 1);
+      final controller = _controller(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(_fadeOpacity(tester), 0);
+    });
+  }
 
   testWidgets('late content and step changes update metrics without a scroll', (
     tester,
   ) async {
     await tester.pumpWidget(_host(contentHeight: 100, resetTrigger: 1));
     await tester.pumpAndSettle();
-    expect(_hintOpacity(tester), 0);
+    expect(_fadeOpacity(tester), 0);
     await tester.pumpWidget(_host(contentHeight: 900, resetTrigger: 1));
     await tester.pumpAndSettle();
-    expect(_hintOpacity(tester), 1);
-    await tester.tap(find.text('More below'));
-    await tester.pumpAndSettle();
+    expect(_fadeOpacity(tester), 1);
+    _controller(tester).jumpTo(200);
     await tester.pumpWidget(_host(contentHeight: 900, resetTrigger: 2));
     await tester.pumpAndSettle();
-    final controller = tester
-        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-        .controller!;
-    expect(controller.offset, 0);
+    expect(_controller(tester).offset, 0);
   });
 }

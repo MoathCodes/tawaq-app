@@ -62,11 +62,7 @@ class CustomParametersContent extends ConsumerWidget {
     void save() {
       try {
         apply(draft.toMethod(ref.read(prayerSettingsProvider).value?.method));
-        showFToast(
-          context: context,
-          title: Text(l10n.parametersSavedTitle),
-          description: Text(l10n.parametersSavedDescription),
-        );
+        showFToast(context: context, title: Text(l10n.parametersSavedTitle));
       } on ArgumentError {
         showFToast(
           context: context,
@@ -82,11 +78,7 @@ class CustomParametersContent extends ConsumerWidget {
       );
       draft.syncFrom(preset);
       apply(preset);
-      showFToast(
-        context: context,
-        title: Text(l10n.resetCompleteTitle),
-        description: Text(l10n.resetCompleteDescription),
-      );
+      showFToast(context: context, title: Text(l10n.resetCompleteTitle));
     }
 
     return NonSelectable(

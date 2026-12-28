@@ -159,7 +159,6 @@ void main() {
         ayahCount: (_) => 7,
       );
 
-      expect(seed.isSuggestion, isFalse);
       expect(seed.initialPreset, RangeScopePreset.thisAyah);
       expect((seed.fromSurah, seed.fromAyah), (9, 4));
       expect((seed.toSurah, seed.toAyah), (9, 4));
@@ -181,7 +180,6 @@ void main() {
         ayahCount: (_) => 6,
       );
 
-      expect(seed.isSuggestion, isTrue);
       expect(seed.initialPreset, RangeScopePreset.thisAyah);
       expect((seed.fromSurah, seed.fromAyah), (114, 5));
       expect((seed.toSurah, seed.toAyah), (114, 5));
@@ -198,7 +196,6 @@ void main() {
           ayahCount: (surah) => surah == 1 ? 7 : 286,
         );
 
-        expect(seed.isSuggestion, isTrue);
         expect(seed.initialPreset, RangeScopePreset.thisSurah);
         expect((seed.fromSurah, seed.fromAyah), (1, 1));
         expect((seed.toSurah, seed.toAyah), (1, 7));
@@ -217,7 +214,6 @@ void main() {
         ayahCount: (surah) => surah == 3 ? 200 : 7,
       );
 
-      expect(seed.isSuggestion, isFalse);
       expect(seed.initialPreset, RangeScopePreset.thisSurah);
       expect((seed.fromSurah, seed.fromAyah), (3, 1));
       expect((seed.toSurah, seed.toAyah), (3, 200));
@@ -261,7 +257,6 @@ void main() {
         ayahCount: (_) => 7,
       );
 
-      expect(seed.isSuggestion, isTrue);
       expect(seed.initialPreset, RangeScopePreset.custom);
       expect((seed.fromSurah, seed.fromAyah), (1, 5));
       expect((seed.toSurah, seed.toAyah), (2, 10));

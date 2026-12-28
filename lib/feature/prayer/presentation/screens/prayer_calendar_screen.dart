@@ -143,17 +143,11 @@ class _Calendar extends ConsumerWidget {
         days.where((day) => day.key == key).firstOrNull;
     final chosen = find(view.selectedKey);
 
-    final notes = Text(
-      [
-        labels.hijriSource(adjustment),
-        if (days.any((day) => day.estimated.isNotEmpty))
-          l10n.prayerCalendarEstimatedHint,
-      ].join('\n'),
-      style: theme.typography.body.xs.copyWith(
-        color: theme.colors.mutedForeground,
-        height: 1.4,
-      ),
-    );
+    final notes = [
+      ?labels.hijriAdjustment(adjustment),
+      if (days.any((day) => day.estimated.isNotEmpty))
+        l10n.prayerCalendarEstimatedHint,
+    ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -227,7 +221,14 @@ class _Calendar extends ConsumerWidget {
           spacing: AppSpacing.sm,
           children: [
             Expanded(child: content),
-            notes,
+            if (notes.isNotEmpty)
+              Text(
+                notes.join('\n'),
+                style: theme.typography.body.xs.copyWith(
+                  color: theme.colors.mutedForeground,
+                  height: 1.4,
+                ),
+              ),
           ],
         );
       },

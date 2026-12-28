@@ -538,31 +538,11 @@ class _Landing extends StatelessWidget {
   final VoidCallback onFilters;
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 48, 16, 40),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              context.l10n.hadithStudyDesk,
-              textAlign: TextAlign.center,
-              style: theme.typography.body.xl3.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.hadithStudyDeskHint,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.md.copyWith(
-              color: theme.colors.mutedForeground,
-            ),
-          ),
-          const SizedBox(height: 28),
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680),

@@ -91,14 +91,6 @@ class _PeriodTrendBody extends ConsumerWidget {
     };
   }
 
-  String _periodScope(AppLocalizations l10n, PrayerAnalyticsPeriod period) {
-    return switch (period) {
-      PrayerAnalyticsPeriod.weekly => l10n.prayerAnalyticsPeriodLast7Days,
-      PrayerAnalyticsPeriod.monthly => l10n.prayerAnalyticsPeriodLast30Days,
-      PrayerAnalyticsPeriod.yearly => l10n.prayerAnalyticsPeriodLast365Days,
-    };
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -129,7 +121,6 @@ class _PeriodTrendBody extends ConsumerWidget {
 
     if (!hasRecordedData) {
       return _NoPrayerRecordsState(
-        scope: _periodScope(l10n, period),
         title: l10n.prayerAnalyticsNoRecords,
         hint: l10n.prayerAnalyticsNoRecordsHint,
       );
@@ -153,9 +144,8 @@ class _PeriodTrendBody extends ConsumerWidget {
 }
 
 class _NoPrayerRecordsState extends StatelessWidget {
-  const new({required this.scope, required this.title, required this.hint});
+  const new({required this.title, required this.hint});
 
-  final String scope;
   final String title;
   final String hint;
 
@@ -174,15 +164,6 @@ class _NoPrayerRecordsState extends StatelessWidget {
             color: theme.colors.mutedForeground,
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            scope,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
           Text(
             title,
             textAlign: TextAlign.center,

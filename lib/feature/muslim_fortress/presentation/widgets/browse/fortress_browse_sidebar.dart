@@ -376,9 +376,7 @@ class FortressEmptySidePanelState extends StatelessWidget {
       title: isFavoritesTab
           ? l10n.fortressEmptyFavoritesTitle
           : l10n.fortressEmptySearchTitle,
-      hint: isFavoritesTab
-          ? l10n.fortressEmptyFavoritesHint
-          : l10n.fortressEmptySearchHint,
+      hint: isFavoritesTab ? l10n.fortressEmptyFavoritesHint : null,
       semanticsLabel: FortressA11y.sidebarEmptyLabel(
         l10n,
         favorites: isFavoritesTab,

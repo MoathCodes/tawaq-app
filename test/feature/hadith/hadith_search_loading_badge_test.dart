@@ -28,7 +28,7 @@ class _Session extends HadithSessionController {
 void main() {
   for (final language in ['en', 'ar']) {
     testWidgets(
-      'search count does not claim empty while loading or failed in $language',
+      'search does not claim empty while loading or failed in $language',
       (tester) async {
         final container = ProviderContainer(
           overrides: [
@@ -57,7 +57,7 @@ void main() {
           ),
         );
         await tester.pump();
-        expect(find.text(l10n.hadithResultsCount(0)), findsNothing);
+        expect(find.text(l10n.noResults), findsNothing);
         expect(find.byType(HadithLoadingCards), findsOneWidget);
         expect(find.byKey(const ValueKey('hadith-loading-card')), findsWidgets);
         final session = container.read(
@@ -67,11 +67,11 @@ void main() {
           AsyncError(StateError('private diagnostic'), StackTrace.empty),
         );
         await tester.pumpAndSettle();
-        expect(find.text(l10n.hadithResultsCount(0)), findsNothing);
+        expect(find.text(l10n.noResults), findsNothing);
         expect(find.byType(HadithLoadingCards), findsNothing);
         session.outcome(const AsyncData(HadithSearchPage.empty));
         await tester.pumpAndSettle();
-        expect(find.text(l10n.hadithResultsCount(0)), findsOneWidget);
+        expect(find.text(l10n.noResults), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

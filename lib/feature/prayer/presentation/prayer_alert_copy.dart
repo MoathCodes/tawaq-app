@@ -27,11 +27,11 @@ String prayerAlertSoundTitle(
   };
 }
 
-/// Localized OS notification body for a prayer alert.
-String prayerAlertOsBody(AppLocalizations l10n, PrayerAlertKind kind) {
+/// Localized OS notification body for a prayer alert. Null when the title
+/// already says what the alert is for.
+String? prayerAlertOsBody(AppLocalizations l10n, PrayerAlertKind kind) {
   return switch (kind) {
-    PrayerAlertKind.adhan => l10n.adhanOsNotificationBody,
-    PrayerAlertKind.iqamah => l10n.iqamahOsNotificationBody,
+    PrayerAlertKind.adhan || PrayerAlertKind.iqamah => null,
     PrayerAlertKind.sunnah => l10n.sunnahOsNotificationBody,
   };
 }

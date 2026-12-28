@@ -61,46 +61,9 @@ class _DrawerIdle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        const SizedBox(height: AppSpacing.sm),
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: colors.primary.withValues(alpha: 0.12),
-          ),
-          child: Icon(FLucideIcons.headphones, size: 28, color: colors.primary),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          l10n.playerIdleTitle,
-          textAlign: TextAlign.center,
-          style: theme.typography.body.xl.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 380),
-          child: Text(
-            l10n.playerIdleBody,
-            textAlign: TextAlign.center,
-            style: theme.typography.body.sm.copyWith(
-              color: colors.mutedForeground,
-              height: 1.5,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        FButton(
-          mainAxisSize: MainAxisSize.min,
-          onPress: () => _selectReciterAndListen(context, ref),
-          child: Text(l10n.globalPlaybackChooseReciter),
-        ),
-      ],
+    return FButton(
+      onPress: () => _selectReciterAndListen(context, ref),
+      child: Text(context.l10n.globalPlaybackChooseReciter),
     );
   }
 }
@@ -476,10 +439,7 @@ class _DrawerSeekAndTime extends ConsumerWidget {
                   ? l10n.quranRecitationEnded
                   : localizedDigits(
                       l10n,
-                      playback.currentAyah != null
-                          ? '${formatPlaybackDuration(view.position)} · '
-                                '${l10n.ayahLabel} ${playback.currentAyah}'
-                          : formatPlaybackDuration(view.position),
+                      formatPlaybackDuration(view.position),
                     ),
             ),
             _DrawerTimeLabel(
@@ -971,34 +931,18 @@ class _DrawerSettingsSection extends ConsumerWidget {
 
     Widget toggle({
       required String label,
-      required String description,
       required bool value,
       required ValueChanged<bool> onChange,
       bool enabled = true,
-      Widget? trailing,
     }) => FlushSwitch(
       semanticsLabel: label,
       value: value,
       enabled: enabled,
       onChange: onChange,
-      label: Row(
-        children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppTooltip(
-                tipBuilder: (_, _) => Text(description),
-                child: Text(label, style: theme.typography.body.sm),
-              ),
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
+      label: Text(label, style: theme.typography.body.sm),
     );
     final autoScrollToggle = toggle(
       label: l10n.quranRecitationAutoScroll,
-      description: l10n.quranRecitationAutoScrollDesc,
       value: settings?.autoScroll ?? true,
       enabled: hasAyahTiming,
       onChange: (v) =>
@@ -1006,23 +950,11 @@ class _DrawerSettingsSection extends ConsumerWidget {
     );
     final highlightToggle = toggle(
       label: l10n.quranRecitationHighlight,
-      description: l10n.quranRecitationHighlightDesc,
       value: highlightOn,
       enabled: hasAyahTiming,
       onChange: (v) => ref
           .read(recitationSettingsProvider.notifier)
           .setHighlightAyah(value: v),
-      trailing: nonHafs
-          ? AppTooltip(
-              tipBuilder: (_, _) =>
-                  Text(l10n.quranRecitationHighlightNonHafsWarning),
-              child: Icon(
-                FLucideIcons.triangleAlert,
-                size: 16,
-                semanticLabel: l10n.quranRecitationHighlightNonHafsWarning,
-              ),
-            )
-          : null,
     );
 
     final highlightWarningAlert = showHighlightWarning

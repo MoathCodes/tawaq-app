@@ -80,27 +80,29 @@ class NotesSection extends HookConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        FTextField(
-          contextMenuBuilder: TextMenu.field,
-          control: FTextFieldControl.managed(
-            controller: controller,
-            onChange: (value) {
-              if (ayahId != null) store.edit(ayahId!, value.text);
+        Semantics(
+          label: l10n.addReflection,
+          child: FTextField(
+            contextMenuBuilder: TextMenu.field,
+            control: FTextFieldControl.managed(
+              controller: controller,
+              onChange: (value) {
+                if (ayahId != null) store.edit(ayahId!, value.text);
+              },
+            ),
+            enabled: enabled && !note.isLoading,
+            description: enabled ? null : Text(l10n.selectVerseToAddReflection),
+            minLines: noteMinLines,
+            maxLines: noteMaxLines,
+            onEditingComplete: () {
+              final id = ayahId;
+              if (id != null) {
+                unawaited(store.flushAyah(id).catchError((Object _) {}));
+              }
             },
-          ),
-          enabled: enabled && !note.isLoading,
-          description: enabled ? null : Text(l10n.selectVerseToAddReflection),
-          minLines: noteMinLines,
-          maxLines: noteMaxLines,
-          hint: l10n.reflectionPlaceholder,
-          onEditingComplete: () {
-            final id = ayahId;
-            if (id != null) {
-              unawaited(store.flushAyah(id).catchError((Object _) {}));
-            }
-          },
-          style: const .delta(
-            contentPadding: .value(EdgeInsets.all(AppSpacing.md)),
+            style: const .delta(
+              contentPadding: .value(EdgeInsets.all(AppSpacing.md)),
+            ),
           ),
         ),
         if (draft != null) ...[

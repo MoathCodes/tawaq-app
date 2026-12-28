@@ -8,7 +8,6 @@ import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
-import 'package:tawaq/feature/prayer/domain/services/prayer_analytics_calculator.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_semantics.dart';
@@ -39,42 +38,19 @@ class DailyAchievementCard extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final logged = statuses.values
-        .where((status) => status != CompletionStatus.none)
-        .length;
-
     return StaticCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  l10n.todayAchievement,
-                  style: theme.typography.body.lg.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.todayAchievement,
+              style: theme.typography.body.lg.copyWith(
+                fontWeight: FontWeight.w600,
               ),
-              Text(
-                localizedDigits(
-                  l10n,
-                  l10n.prayersLogged(
-                    '$logged',
-                    '${PrayerAnalyticsCalculator.prayersPerDay}',
-                  ),
-                ),
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ],
+            ),
           ),
           const SizedBox(height: AppSpacing.lg),
           Row(

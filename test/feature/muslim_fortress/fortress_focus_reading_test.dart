@@ -96,6 +96,27 @@ void main() {
     expect(counter.onPress, isNull);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('keys work on the finished page', (tester) async {
+    var exits = 0;
+    await tester.pumpWidget(wrap(exit: () => exits++));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < items.length; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+    }
+    final finished = find.text('Reached the end');
+    expect(finished, findsOneWidget);
+    // Going back gives the keys to the reading page again.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    expect(finished, findsNothing);
+    expect(find.text(items.last.text), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(finished, findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(exits, 1);
+  });
   for (final width in [390.0, 800.0, 1200.0]) {
     testWidgets(
       'side details stay open and Escape closes only details at $width',

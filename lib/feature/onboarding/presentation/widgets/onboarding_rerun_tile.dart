@@ -17,7 +17,6 @@ class OnboardingRerunTile extends ConsumerWidget {
     return FTile(
       prefix: const Icon(FLucideIcons.sparkles),
       title: Text(l10n.onboardingRerunTitle),
-      subtitle: Text(l10n.onboardingRerunSubtitle),
       suffix: const Icon(FLucideIcons.chevronRight),
       onPress: () async {
         final cleared = await ref

@@ -5,7 +5,6 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/alert_text.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/custom_cards.dart';
@@ -98,8 +97,6 @@ class _ActiveKhatmah extends ConsumerWidget {
     final colors = theme.colors;
     final typography = theme.typography;
     final store = ref.read(khatmahStoreProvider.notifier);
-    final muted = typography.body.sm.copyWith(color: colors.mutedForeground);
-    final percent = (plan.pagesRead * 100) ~/ plan.totalPages;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,16 +113,9 @@ class _ActiveKhatmah extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.khatmahProgress(plan.pagesRead, plan.totalPages),
-                    style: typography.body.sm,
-                  ),
-                ),
-                Text(localizedDigits(l10n, '$percent%'), style: muted),
-              ],
+            Text(
+              l10n.khatmahProgress(plan.pagesRead, plan.totalPages),
+              style: typography.body.sm,
             ),
             FDeterminateProgress(
               value: plan.pagesRead / plan.totalPages,

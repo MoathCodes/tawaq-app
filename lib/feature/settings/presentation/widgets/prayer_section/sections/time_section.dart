@@ -158,7 +158,6 @@ class PrayerTimeSettings extends StatelessWidget {
       children: [
         SettingsSection(
           title: l10n.timeSectionTitle,
-          subtitle: l10n.timeSectionSubtitle,
           child: const PrayerCalculationSettings(),
         ),
         const PrayerIqamahSettings(showSaveButton: true),

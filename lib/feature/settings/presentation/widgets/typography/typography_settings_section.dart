@@ -55,7 +55,6 @@ class TypographySettingsSection extends ConsumerWidget {
         ),
         SettingsRow(
           title: l10n.quranTextSize,
-          subtitle: l10n.quranTextSizeIndependentNote,
           control: const QuranZoomControl(),
         ),
         SettingsSemantics.readOnlyValue(

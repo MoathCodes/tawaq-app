@@ -44,14 +44,6 @@ class AboutView extends ConsumerWidget {
                         AboutStrings.versionUnavailable.resolve(context),
                   ),
       ),
-      Text(
-        content.description.resolve(context),
-        textAlign: TextAlign.start,
-        style: theme.typography.body.sm.copyWith(
-          color: colors.mutedForeground,
-          height: 1.6,
-        ),
-      ),
       if (ref.watch(newVersionProvider).value case final update?)
         FTileGroup(
           children: [

@@ -20,7 +20,6 @@ class SettingsBackupTab extends ConsumerWidget {
     final l10n = context.l10n;
     return SettingsSection(
       title: l10n.backupSectionTitle,
-      subtitle: l10n.backupSectionSubtitle,
       child: ref.watch(settingsBackupPanelProvider)(context),
     );
   }

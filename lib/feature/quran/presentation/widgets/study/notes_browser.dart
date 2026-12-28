@@ -165,7 +165,6 @@ class NotesBrowser extends HookConsumerWidget {
           debouncedQuery.value,
           surahNameOf,
         );
-        final surahCount = filtered.map((e) => e.surahNumber).toSet().length;
         final grouped = _buildGroupedItems(filtered);
 
         final Widget body;
@@ -288,24 +287,6 @@ class NotesBrowser extends HookConsumerWidget {
                   ),
                 ),
               ),
-            if (allEntries.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: kHoverCardGlowGutter,
-                ),
-                child: Text(
-                  l10n.reflectionsSummary(filtered.length, surahCount),
-                  style: typography.body.sm.copyWith(
-                    color: Color.lerp(
-                      colors.mutedForeground,
-                      colors.foreground,
-                      0.25,
-                    ),
-                  ),
-                ),
-              ),
-            ],
             Expanded(
               child: AnimatedSwitcher(
                 duration: reduceMotion(context)
