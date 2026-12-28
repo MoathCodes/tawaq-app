@@ -10,7 +10,7 @@ import 'package:tawaq/feature/muslim_fortress/domain/models/tasbih_count.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 
 import '../../support/fortress_harness.dart';
@@ -174,12 +174,12 @@ void main() {
 
           await tester.tap(find.text(l10n.fortressShare));
           await tester.pumpAndSettle();
-          expect(find.byType(FortressShareDialog), findsOneWidget);
+          expect(find.byType(FortressShareWindow), findsOneWidget);
           await app.capture(tester, 'share-$chapter-$name');
           expect(tester.takeException(), isNull, reason: '$chapter');
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          expect(find.byType(FortressShareDialog), findsNothing);
+          expect(find.byType(FortressShareWindow), findsNothing);
         }
       });
 

@@ -1,34 +1,23 @@
+/// What may be left out of shared adhkar. The reference is no choice.
 enum FortressShareInclude {
+  /// How often it is said.
   repetition,
-  source,
+
+  /// The person's own note.
   note,
+
+  /// Its virtue, as the book has it.
   virtue,
+
+  /// The explanation.
   sharh,
+
+  /// The hadith it comes from.
   hadith,
+
+  /// What is learnt from it.
   benefit,
+
+  /// The app's mark.
   appName,
-}
-
-class FortressShareOptions {
-  const new(this.includes);
-
-  factory defaults({
-    required bool hasSource,
-    required bool hasRepetition,
-    bool hasVirtue = false,
-  }) {
-    return FortressShareOptions({
-      if (hasSource) FortressShareInclude.source,
-      if (hasVirtue) FortressShareInclude.virtue,
-      if (hasRepetition) FortressShareInclude.repetition,
-      FortressShareInclude.appName,
-    });
-  }
-
-  final Set<FortressShareInclude> includes;
-
-  bool contains(FortressShareInclude value) => includes.contains(value);
-
-  FortressShareOptions copyWith(Set<FortressShareInclude> next) =>
-      FortressShareOptions(next);
 }

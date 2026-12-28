@@ -39,3 +39,21 @@ Future<AyahTranslation?> ayahTranslation(
     notes: notes == null ? null : TranslationDisplay.notes(notes),
   );
 }
+
+/// The translation of the ayat [from] to [to] of one surah, in order.
+///
+/// Null when the edition has not been downloaded.
+@riverpod
+Future<List<AyahTranslation>?> ayatTranslation(
+  Ref ref,
+  QuranEdition edition,
+  int sura,
+  int from,
+  int to,
+) async {
+  final all = await Future.wait([
+    for (var aya = from; aya <= to; aya++)
+      ref.watch(ayahTranslationProvider(edition, sura, aya).future),
+  ]);
+  return all.contains(null) ? null : all.nonNulls.toList();
+}

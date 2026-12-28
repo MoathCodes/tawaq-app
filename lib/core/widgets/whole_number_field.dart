@@ -35,10 +35,13 @@ class WholeNumberField extends HookWidget {
     final l10n = context.l10n;
     String shown(Object number) => localizedDigits(l10n, '$number');
     final controller = useTextEditingController(text: shown(value ?? ''));
+    // Two digits can be typed before [value] follows the first of them.
+    final reported = useRef(value);
     final focusNode = useFocusNode();
     useListenable(focusNode);
     void step(int delta) {
-      final next = ((value ?? 0) + delta).clamp(1, max);
+      final next = ((reported.value ?? 0) + delta).clamp(1, max);
+      reported.value = next;
       controller.text = shown(next);
       onChanged(next);
     }
@@ -62,7 +65,9 @@ class WholeNumberField extends HookWidget {
                 controller: controller,
                 onChange: (text) {
                   final number = int.tryParse(westernDigits(text.text));
-                  if (number != value) onChanged(number);
+                  if (number == reported.value) return;
+                  reported.value = number;
+                  onChanged(number);
                 },
               ),
               focusNode: focusNode,

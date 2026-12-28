@@ -15,17 +15,4 @@ abstract final class AyahReferenceLogic {
         surah.nameEnglish ??
         fallbackName;
   }
-
-  /// Filesystem-safe ayah reference for export filenames (English surah name).
-  static String filenameReference({
-    required Ayah ayah,
-    required Surah? surah,
-  }) {
-    if (surah == null) {
-      return Ayah.sanitizeReferenceForFilename(ayah.reference);
-    }
-    return Ayah.sanitizeReferenceForFilename(
-      ayah.referenceWithSurahName(surah, preferArabic: false),
-    );
-  }
 }

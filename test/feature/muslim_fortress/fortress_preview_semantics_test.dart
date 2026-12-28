@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
@@ -434,7 +434,7 @@ void main() {
     final l10n = lookupAppLocalizations(const Locale('en'));
     await tester.tap(find.bySemanticsLabel(l10n.fortressShare));
     await tester.pumpAndSettle();
-    expect(find.byType(FortressShareDialog), findsOneWidget);
+    expect(find.byType(FortressShareWindow), findsOneWidget);
     expect(expanded, isFalse);
     await tester.tap(find.bySemanticsLabel(l10n.close).last);
     await tester.pumpAndSettle();
@@ -573,7 +573,7 @@ void main() {
 
         await tester.tap(find.bySemanticsLabel(l10n.fortressShare));
         await tester.pumpAndSettle();
-        expect(find.byType(FortressShareDialog), findsOneWidget);
+        expect(find.byType(FortressShareWindow), findsOneWidget);
         await tester.tap(find.bySemanticsLabel(l10n.close).last);
         await tester.pumpAndSettle();
         expect(find.bySemanticsLabel(expandedLabel), findsOneWidget);

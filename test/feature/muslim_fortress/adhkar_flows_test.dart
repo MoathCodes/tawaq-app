@@ -10,7 +10,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_route
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 
 import '../../support/fortress_harness.dart';
 
@@ -218,7 +218,7 @@ void main() {
 
     // Sharing says whose words these are.
     await tap(tester, l10n.fortressShare);
-    expect(find.byType(FortressShareDialog), findsOneWidget);
+    expect(find.byType(FortressShareWindow), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     await key(tester, LogicalKeyboardKey.escape);

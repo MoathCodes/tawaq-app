@@ -32,6 +32,8 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 
 import 'package:tawaq/app/onboarding/onboarding_screen.dart';
+import 'package:tawaq/core/share_card/share_card_preview.dart';
+import 'package:tawaq/core/share_card/share_card_window.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
@@ -54,8 +56,7 @@ import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart'
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_screen_settings_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_card.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_window.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_share_include.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/filters/hadith_filter_interaction.dart';
@@ -66,8 +67,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortre
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_home.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_card.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
@@ -88,7 +88,7 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/offline_
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/range_repeat_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/reciter_dialog.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/dialogs/sleep_timer_dialog.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/share/ayah_share_dialog.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/share/ayah_share_window.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/theme/app_theme_selector.dart';
 import 'package:tawaq/hive/hive_registrar.g.dart';
 import 'package:tawaq/main.dart';
@@ -130,6 +130,22 @@ void _showReflections(BuildContext context, ProviderContainer container) {
       .read(quranContentsProvider.notifier)
       .show(QuranContentsTab.reflections);
   unawaited(showQuranContents(context));
+}
+
+/// Saves the share card on show as people receive it.
+Future<void> _saveShownCard(Directory output, String name) async {
+  ShareCardPreview? shown;
+  void visit(Element element) {
+    if (element.widget case final ShareCardPreview preview) shown = preview;
+    element.visitChildren(visit);
+  }
+
+  while (shown == null) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    WidgetsBinding.instance.rootElement!.visitChildren(visit);
+  }
+  await File('${output.path}/$name.png')
+      .writeAsBytes(await shown!.set.png(shown!.index));
 }
 
 Future<void> main() async {
@@ -509,13 +525,7 @@ Future<void> captureMain() async {
     void collect(List<ui.FrameTiming> frames) => timings.addAll(frames);
     WidgetsBinding.instance.addTimingsCallback(collect);
     final events = File('${output.path}/performance-events.jsonl').openWrite();
-    final routes = [
-      'prayer',
-      'quran',
-      'hadith',
-      'muslim_fortress',
-      'settings',
-    ];
+    final routes = ['prayer', 'quran', 'hadith', 'muslim_fortress', 'settings'];
     for (var cycle = -3; cycle < 20; cycle++) {
       events.writeln(
         jsonEncode({
@@ -2043,12 +2053,12 @@ Future<void> reviewFortress(
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  Future<void> snap(String name, [GlobalKey? key]) async {
+  Future<void> snap(String name) async {
     scenario(name);
     await Future<void>.delayed(const Duration(milliseconds: 600));
     await WidgetsBinding.instance.endOfFrame;
     final boundary =
-        (key ?? _captureKey).currentContext!.findRenderObject()!
+        _captureKey.currentContext!.findRenderObject()!
             as RenderRepaintBoundary;
     final image = await boundary.toImage();
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -2060,8 +2070,7 @@ Future<void> reviewFortress(
 
   Future<void> search(String value) async {
     final home = elements(FortressHome).single;
-    final editable =
-        elements(EditableText, home).single.widget as EditableText;
+    final editable = elements(EditableText, home).single.widget as EditableText;
     editable.controller.text = value;
     await ready(
       () =>
@@ -2120,13 +2129,11 @@ Future<void> reviewFortress(
               (e) => (e.widget as FButton).semanticsLabel == l10n.fortressShare,
             );
             (share.widget as FButton).onPress!();
-            await ready(() => elements(FortressShareDialog).isNotEmpty);
+            await ready(() => elements(ShareCardWindow).isNotEmpty);
             await snap('$prefix-share');
-            final card =
-                elements(FortressShareCard).single.widget as FortressShareCard;
-            await snap('$prefix-share-card', card.boundaryKey);
-            Navigator.of(elements(FortressShareDialog).single).pop();
-            await ready(() => elements(FortressShareDialog).isEmpty);
+            await _saveShownCard(output, '$prefix-share-card');
+            Navigator.of(elements(ShareCardWindow).single).pop();
+            await ready(() => elements(ShareCardWindow).isEmpty);
             continue;
           }
           // The search key leaves the chapter.
@@ -2533,21 +2540,9 @@ Future<void> reviewHadith(
   }
   container.read(localeProvider.notifier).setLocale(const Locale('ar'));
   unawaited(showHadithShareDialog(elements(HadithPage).single, record));
-  await ready(() => elements(HadithShareDialog).isNotEmpty);
-  Future<void> exportPreview(String name) async {
-    final card = elements(HadithShareCard).single.widget as HadithShareCard;
-    final boundary =
-        card.boundaryKey.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-    final image = await boundary.toImage(pixelRatio: 2);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    await File('${output.path}/$name.png')
-        .writeAsBytes(bytes!.buffer.asUint8List());
-    image.dispose();
-  }
-
+  await ready(() => elements(ShareCardWindow).isNotEmpty);
   await snap('desk-share-default');
-  await exportPreview('share-default');
+  await _saveShownCard(output, 'share-default');
   final group =
       elements(FSelectTileGroup<HadithShareInclude>).single.widget
           as FSelectTileGroup<HadithShareInclude>;
@@ -2558,15 +2553,13 @@ Future<void> reviewHadith(
   selection.value = HadithShareInclude.values.toSet();
   selection.dispose();
   await ready(() {
-    final card = elements(HadithShareCard).single.widget as HadithShareCard;
-    return (!card.options.contains(HadithShareInclude.sharh) ||
-            card.sharh != null) &&
-        (!card.options.contains(HadithShareInclude.usul) || card.usul != null);
+    final shown = elements(ShareCardPreview).firstOrNull?.widget;
+    return shown is ShareCardPreview && shown.set.content.blocks.length > 1;
   });
   await snap('desk-share-all-options');
-  await exportPreview('share-all-options');
-  Navigator.of(elements(HadithShareDialog).single).pop();
-  await ready(() => elements(HadithShareDialog).isEmpty);
+  await _saveShownCard(output, 'share-all-options');
+  Navigator.of(elements(ShareCardWindow).single).pop();
+  await ready(() => elements(ShareCardWindow).isEmpty);
   final rootPage = container.read(hadithSessionControllerProvider).searchPage;
   controller.pushReader(page.results.last);
   await snap('desk-reader-trail');
@@ -2810,7 +2803,7 @@ Future<void> reviewFinalFixes(
           quranDua,
         );
         await snap('$prefix-quran-share');
-        Navigator.of(elements(FortressShareDialog).single).pop();
+        Navigator.of(elements(ShareCardWindow).single).pop();
         await dialog;
         router.go('/settings?tab=location');
         await container.read(settingsScreenSettingsProvider.future);
