@@ -1,6 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -82,8 +82,8 @@ class AppCard extends StatelessWidget {
     final theme = context.theme;
     final colors = theme.colors;
     final surface = color ?? colors.card;
-    return AnimatedContainer(
-      duration: reduceMotion(context) ? Duration.zero : theme.durations.instant,
+    return AnimatedBox(
+      duration: theme.durations.instant,
       padding: padding,
       // A list that reaches the edge must not paint over the round corners.
       clipBehavior: padding == EdgeInsets.zero ? Clip.antiAlias : Clip.none,

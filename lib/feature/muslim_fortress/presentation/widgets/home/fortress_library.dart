@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
@@ -228,10 +229,8 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                   .openChapter(id),
               builder: (context, states, _) => FFocusedOutline(
                 focused: states.contains(FTappableVariant.primaryFocused),
-                child: AnimatedContainer(
-                  duration: reduceMotion(context)
-                      ? Duration.zero
-                      : theme.durations.instant,
+                child: AnimatedBox(
+                  duration: theme.durations.instant,
                   constraints: const BoxConstraints(minHeight: 38),
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     AppSpacing.sm,

@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
@@ -143,10 +143,8 @@ class _PaletteTile extends StatelessWidget {
       onPress: onPress,
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: theme.radii.lg,

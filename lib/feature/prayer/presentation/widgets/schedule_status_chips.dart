@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
@@ -168,10 +169,8 @@ class _StatusChoice extends StatelessWidget {
         final color = hovered ? colors.primary : colors.mutedForeground;
         return FFocusedOutline(
           focused: states.contains(FTappableVariant.primaryFocused),
-          child: AnimatedContainer(
-            duration: reduceMotion(context)
-                ? Duration.zero
-                : theme.durations.instant,
+          child: AnimatedBox(
+            duration: theme.durations.instant,
             height: 28,
             constraints: const BoxConstraints(minWidth: 32),
             padding: EdgeInsets.symmetric(horizontal: showLabel ? 10 : 8),

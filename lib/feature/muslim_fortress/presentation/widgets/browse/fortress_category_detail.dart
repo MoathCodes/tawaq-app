@@ -5,9 +5,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/context_menu_action.dart';
@@ -243,8 +243,8 @@ class _ChapterBar extends ConsumerWidget {
     final base = context.theme;
     final l10n = context.l10n;
     final tone = fortressChapterSky(category, base.surfaces).tone;
-    return AnimatedContainer(
-      duration: reduceMotion(context) ? Duration.zero : base.durations.fast,
+    return AnimatedBox(
+      duration: base.durations.fast,
       height: _barHeight,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(

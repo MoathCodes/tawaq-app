@@ -5,6 +5,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/app/desktop/widgets/title_bar_drag_area.dart';
 import 'package:tawaq/app/desktop/widgets/window_controls.dart';
 import 'package:tawaq/core/a11y/a11y.dart';
@@ -348,10 +349,8 @@ class _Header extends StatelessWidget {
                 children: [
                   for (var i = 0; i < count; i++)
                     Expanded(
-                      child: AnimatedContainer(
-                        duration: reduceMotion(context)
-                            ? Duration.zero
-                            : theme.durations.slow,
+                      child: AnimatedBox(
+                        duration: theme.durations.slow,
                         height: 4,
                         decoration: BoxDecoration(
                           borderRadius: theme.radii.full,

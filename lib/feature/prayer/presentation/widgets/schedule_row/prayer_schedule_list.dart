@@ -2,10 +2,10 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
@@ -205,10 +205,8 @@ class _WeekDay extends ConsumerWidget {
           ref.read(scheduleSelectedDateProvider.notifier).select(date),
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           width: 44,
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(

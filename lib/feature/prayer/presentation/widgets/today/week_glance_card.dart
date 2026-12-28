@@ -2,10 +2,10 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/utils/hijri_format.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/today_card.dart';
 import 'package:tawaq/feature/prayer/domain/completion_dedup.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
@@ -125,10 +125,8 @@ class _Day extends ConsumerWidget {
       onPress: () => onPress(date),
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
@@ -175,8 +173,8 @@ class _Mark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final empty = status == CompletionStatus.none;
-    return AnimatedContainer(
-      duration: reduceMotion(context) ? Duration.zero : theme.durations.normal,
+    return AnimatedBox(
+      duration: theme.durations.normal,
       curve: Curves.easeOutCubic,
       width: 22,
       height: 10,

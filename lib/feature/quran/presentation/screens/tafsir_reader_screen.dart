@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
@@ -19,7 +18,6 @@ import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
 import 'package:tawaq/feature/quran/domain/models/tafsir_document.dart';
-import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/models/study_panel_text_styles.dart';
 import 'package:tawaq/feature/quran/presentation/providers/edition_library_provider.dart';
@@ -33,7 +31,6 @@ import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_search_r
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/edition_select.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/surah_selector.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/tafsir_text.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/theme.dart';
 

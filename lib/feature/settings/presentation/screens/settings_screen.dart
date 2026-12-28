@@ -4,10 +4,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
@@ -206,10 +206,8 @@ class _SectionButton extends HookWidget {
           excludeSemantics: true,
           builder: (context, states, _) => FFocusedOutline(
             focused: states.contains(FTappableVariant.primaryFocused),
-            child: AnimatedContainer(
-              duration: reduceMotion(context)
-                  ? Duration.zero
-                  : theme.durations.fast,
+            child: AnimatedBox(
+              duration: theme.durations.fast,
               height: 38,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               decoration: BoxDecoration(

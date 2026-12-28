@@ -1,5 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -111,7 +112,7 @@ class _ScaleStepChip extends StatelessWidget {
       disabled: !enabled,
       onClick: onPress,
       semanticsLabel: label,
-      child: AnimatedContainer(
+      child: AnimatedBox(
         duration: duration,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xs,

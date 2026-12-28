@@ -898,10 +898,8 @@ class _DrawerAction extends StatelessWidget {
       onPress: onPress,
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
             vertical: 10,

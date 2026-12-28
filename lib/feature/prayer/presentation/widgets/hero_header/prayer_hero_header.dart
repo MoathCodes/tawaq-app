@@ -5,9 +5,9 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
@@ -385,10 +385,8 @@ class _HeroStatusPopover extends ConsumerWidget {
           return MouseClick(
             semanticsLabel: menuTriggerLabel,
             onClick: () => focus.toggle(controller),
-            child: AnimatedContainer(
-              duration: reduceMotion(context)
-                  ? Duration.zero
-                  : context.theme.durations.normal,
+            child: AnimatedBox(
+              duration: context.theme.durations.normal,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md,
                 vertical: 6,

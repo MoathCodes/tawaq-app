@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Example:
 /// ```dart
-/// AnimatedContainer(
+/// AnimatedBox(
 ///   duration: context.theme.durations.normal,
 ///   // ...
 /// )

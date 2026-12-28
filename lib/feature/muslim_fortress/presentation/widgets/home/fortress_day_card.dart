@@ -1,8 +1,8 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/progress_mark.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
@@ -124,8 +124,7 @@ class _Now extends ConsumerWidget {
                                 : l10n.fortressStartReading,
                           ),
                         ),
-                        if (started)
-                          FortressProgressCount(progress!),
+                        if (started) FortressProgressCount(progress!),
                       ],
                     ),
                   ],
@@ -248,15 +247,15 @@ class _Stop extends ConsumerWidget {
           .readFromHome(chapter.chapterId),
       builder: (context, states, _) => FFocusedOutline(
         focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedContainer(
-          duration: reduceMotion(context)
-              ? Duration.zero
-              : theme.durations.fast,
+        child: AnimatedBox(
+          duration: theme.durations.fast,
           padding: across
               ? const EdgeInsets.symmetric(vertical: AppSpacing.md)
               : const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-          color: colors.foreground.withValues(
-            alpha: states.contains(FTappableVariant.hovered) ? 0.04 : 0,
+          decoration: BoxDecoration(
+            color: colors.foreground.withValues(
+              alpha: states.contains(FTappableVariant.hovered) ? 0.04 : 0,
+            ),
           ),
           child: across
               ? Column(

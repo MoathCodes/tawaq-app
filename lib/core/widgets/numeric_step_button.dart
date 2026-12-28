@@ -1,6 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/theme/theme.dart';
 
@@ -18,8 +18,8 @@ class StepperFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return AnimatedContainer(
-      duration: reduceMotion(context) ? Duration.zero : theme.durations.fast,
+    return AnimatedBox(
+      duration: theme.durations.fast,
       decoration: BoxDecoration(
         borderRadius: theme.radii.md,
         border: Border.all(

@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
@@ -1069,13 +1070,11 @@ class _PreviewAyahChip extends StatelessWidget {
       style.activeColor,
       0.18,
     )!;
-    return AnimatedContainer(
+    return AnimatedBox(
       key: selected
           ? const Key('preview-ayah-focused')
           : ValueKey('preview-ayah-$segmentIndex'),
-      duration: reduceMotion(context)
-          ? Duration.zero
-          : style.thumbTweenDuration,
+      duration: style.thumbTweenDuration,
       height: 28,
       alignment: Alignment.center,
       decoration: BoxDecoration(
