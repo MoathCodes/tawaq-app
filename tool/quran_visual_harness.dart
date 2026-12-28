@@ -38,7 +38,7 @@ import 'package:tawaq/theme/theme_model.dart';
 class _HarnessSettings extends QuranScreenSettingsNotifier {
   @override
   Future<QuranScreenState> build() async => QuranScreenState.initial().copyWith(
-    layout: QuranReadingLayout.studyMode,
+    spread: QuranPageSpread.one,
     translationEnabled: true,
     selectedTranslation: kDefaultTranslation,
   );
