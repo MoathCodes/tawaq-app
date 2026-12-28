@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/dated_occasion.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
@@ -224,11 +225,7 @@ class PrayerCalendarTable extends HookWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted || !scroll.hasClients) return;
         final row = revealed.currentContext?.findRenderObject();
-        if (row == null) {
-          if (newPage) scroll.jumpTo(0);
-          return;
-        }
-        _reveal(scroll.position, row, center: newPage);
+        if (row != null) _reveal(scroll.position, row, center: newPage);
       });
       return null;
     }, [page, chosenKey, expandedBuilder == null]);
@@ -251,34 +248,39 @@ class PrayerCalendarTable extends HookWidget {
                   Expanded(
                     child: ScrollEdgeFade(
                       color: colors.card,
-                      child: SingleChildScrollView(
-                        controller: scroll,
-                        // Rows answer to the page's arrow keys, so Tab does not
-                        // have to pass through a whole month.
-                        child: ExcludeFocus(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (final day in days)
-                                KeyedSubtree(
-                                  key: day.key == revealKey
-                                      ? revealed
-                                      : ValueKey(day.key),
-                                  child: _DayRow(
-                                    day: day,
-                                    layout: layout,
-                                    labels: labels,
-                                    timeFormat: timeFormat,
-                                    isToday: day.key == todayKey,
-                                    isSelected: day.key == selectedKey,
-                                    onPress: () => onSelect(day.key),
-                                    expanded: day.key == selectedKey
-                                        ? expandedBuilder?.call(day)
-                                        : null,
-                                    canExpand: expandedBuilder != null,
+                      // A month begins at its top, never where the last one was
+                      // left.
+                      child: AnimationEntry(
+                        key: ValueKey(page),
+                        child: SingleChildScrollView(
+                          controller: scroll,
+                          // Rows answer to the page's arrow keys, so Tab does not
+                          // have to pass through a whole month.
+                          child: ExcludeFocus(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final day in days)
+                                  KeyedSubtree(
+                                    key: day.key == revealKey
+                                        ? revealed
+                                        : ValueKey(day.key),
+                                    child: _DayRow(
+                                      day: day,
+                                      layout: layout,
+                                      labels: labels,
+                                      timeFormat: timeFormat,
+                                      isToday: day.key == todayKey,
+                                      isSelected: day.key == selectedKey,
+                                      onPress: () => onSelect(day.key),
+                                      expanded: day.key == selectedKey
+                                          ? expandedBuilder?.call(day)
+                                          : null,
+                                      canExpand: expandedBuilder != null,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

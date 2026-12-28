@@ -13,6 +13,7 @@ import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provider.dart';
+import 'package:tawaq/core/widgets/numeric_step_button.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -218,15 +219,9 @@ class _MonthGrid extends HookWidget {
       controller.text = labels.number(next);
     }
 
-    Widget stepper(IconData icon, String label, int by) =>
-        MergedActionSemantics(
-          label: label,
-          child: FButton.icon(
-            variant: .ghost,
-            onPress: () => step(by),
-            child: Icon(icon),
-          ),
-        );
+    final focusNode = useFocusNode();
+    useListenable(focusNode);
+    final shownYear = typed ?? month.year;
 
     final scale = theme.typography.body.sm.fontSize! / 14;
     return SizedBox(
@@ -238,13 +233,14 @@ class _MonthGrid extends HookWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            Row(
-              spacing: AppSpacing.sm,
+            StepperFrame(
+              highlighted: focusNode.hasFocus,
               children: [
-                stepper(
-                  FLucideIcons.minus,
-                  l10n.prayerCalendarPreviousYear,
-                  -1,
+                NumericStepButton(
+                  icon: FLucideIcons.minus,
+                  enabled: shownYear > years.first,
+                  label: l10n.prayerCalendarPreviousYear,
+                  onPress: () => step(-1),
                 ),
                 Expanded(
                   child: Semantics(
@@ -253,7 +249,16 @@ class _MonthGrid extends HookWidget {
                       contextMenuBuilder: TextMenu.field,
                       key: const ValueKey('prayer-calendar-year'),
                       control: .managed(controller: controller),
+                      focusNode: focusNode,
+                      size: .sm,
                       textAlign: TextAlign.center,
+                      style: const .delta(
+                        border: FVariants.all(InputBorder.none),
+                        contentPadding: .value(
+                          EdgeInsets.only(top: 9, bottom: 7),
+                        ),
+                        color: FVariants.all(Colors.transparent),
+                      ),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
                         FilteringTextInputFormatter.allow(RegExp('[0-9٠-٩]')),
@@ -265,7 +270,12 @@ class _MonthGrid extends HookWidget {
                     ),
                   ),
                 ),
-                stepper(FLucideIcons.plus, l10n.prayerCalendarNextYear, 1),
+                NumericStepButton(
+                  icon: FLucideIcons.plus,
+                  enabled: shownYear < years.last,
+                  label: l10n.prayerCalendarNextYear,
+                  onPress: () => step(1),
+                ),
               ],
             ),
             if (!valid)
@@ -289,9 +299,17 @@ class _MonthGrid extends HookWidget {
                   )
                     Expanded(
                       child: FButton(
-                        variant: number == month.month && typed == month.year
-                            ? .primary
-                            : .outline,
+                        variant: .outline,
+                        selected: number == month.month && typed == month.year,
+                        style: number == month.month && typed == month.year
+                            ? .delta(
+                                decoration: .delta([
+                                  .all(
+                                    .shapeDelta(color: theme.surfaces.selected),
+                                  ),
+                                ]),
+                              )
+                            : const .context(),
                         size: .sm,
                         onPress: valid
                             ? () => onChoose(_at(typed, number))

@@ -2,6 +2,7 @@ import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_scroll.dart';
@@ -87,16 +88,18 @@ class HadithReaderFrame extends ConsumerWidget {
         ),
         Container(height: 1, color: context.theme.surfaces.hairline),
         Expanded(
-          child: HadithReaderScroll(
+          child: AnimationEntry(
             key: ValueKey(scrollKey),
-            initialOffset: entry?.offset ?? 0,
-            ready: ready,
-            onOffsetChanged: (offset) =>
-                controller.setReaderPosition(offset: offset),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.lg,
-              children: children,
+            child: HadithReaderScroll(
+              initialOffset: entry?.offset ?? 0,
+              ready: ready,
+              onOffsetChanged: (offset) =>
+                  controller.setReaderPosition(offset: offset),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.lg,
+                children: children,
+              ),
             ),
           ),
         ),

@@ -116,7 +116,7 @@ class SettingsScreen extends HookConsumerWidget {
                       padding: const EdgeInsetsDirectional.only(
                         start: AppSpacing.xl,
                         // Puts the title on one line with the first heading.
-                        top: AppSpacing.lg,
+                        top: AppSpacing.lg + 6,
                         bottom: AppSpacing.xl,
                       ),
                       child: Column(

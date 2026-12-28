@@ -311,6 +311,7 @@ Future<T?> showAppDialog<T>({
         : const Duration(milliseconds: 160),
     pageBuilder: (context, _, _) => FTheme(
       data: FTheme.of(app),
+      motion: const FThemeMotion(duration: Duration.zero),
       child: SafeArea(child: Builder(builder: builder)),
     ),
     transitionBuilder: dialogTransition,
