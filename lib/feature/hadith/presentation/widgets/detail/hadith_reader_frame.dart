@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_scroll.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -138,16 +139,31 @@ class HadithReaderSections extends StatelessWidget {
   final ValueChanged<int> onChange;
 
   @override
-  Widget build(BuildContext context) => FTabs(
-    scrollable: true,
-    expands: false,
-    control: FTabControl.lifted(index: active, onChange: onChange),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AppSpacing.md,
     children: [
-      for (final (i, label) in labels.indexed)
-        FTabEntry(
-          label: NonSelectable(child: Text(label)),
-          child: i == active ? body : const SizedBox.shrink(),
+      ClipRRect(
+        borderRadius: context.theme.radii.md,
+        child: ScrollEdgeFade(
+          axis: Axis.horizontal,
+          color: context.theme.colors.muted,
+          child: FTabs(
+            scrollable: true,
+            expands: false,
+            style: const .delta(spacing: 0),
+            control: FTabControl.lifted(index: active, onChange: onChange),
+            children: [
+              for (final label in labels)
+                FTabEntry(
+                  label: NonSelectable(child: Text(label)),
+                  child: const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
+      ),
+      body,
     ],
   );
 }

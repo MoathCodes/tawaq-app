@@ -76,4 +76,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(edges(tester), (0, 1));
   });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('a sideways list fades at its own ends, $direction', (
+      tester,
+    ) async {
+      final sideways = ScrollController();
+      addTearDown(sideways.dispose);
+      await tester.pumpWidget(
+        FTheme(
+          data: buildAppTheme(
+            palette: AppPalette.manuscript,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
+          child: Directionality(
+            textDirection: direction,
+            child: Center(
+              child: SizedBox(
+                width: 300,
+                height: 40,
+                child: ScrollEdgeFade(
+                  axis: Axis.horizontal,
+                  child: SingleChildScrollView(
+                    controller: sideways,
+                    scrollDirection: Axis.horizontal,
+                    child: const SizedBox(width: 900),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(edges(tester), (0, 1));
+      final list = tester.getRect(find.byType(ScrollEdgeFade));
+      final last = tester.getRect(
+        find.byKey(const ValueKey('scroll-fade-bottom')),
+      );
+      expect(last.height, list.height);
+      direction == TextDirection.ltr
+          ? expect(last.right, list.right)
+          : expect(last.left, list.left);
+      sideways.jumpTo(600);
+      await tester.pumpAndSettle();
+      expect(edges(tester), (1, 0));
+    });
+  }
 }
