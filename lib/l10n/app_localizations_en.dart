@@ -675,9 +675,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithActiveFilters => 'Active filters';
 
   @override
-  String get hadithAlternateHadithSahih => 'Alternate authentic Hadith';
-
-  @override
   String get hadithBackToSearch => 'Back to search';
 
   @override
@@ -2474,6 +2471,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithDegreeOrder => 'Order by source degree';
 
   @override
+  String get hadithSubtopics => 'Subtopics';
+
+  @override
   String get hadithTopicSearch => 'Search topics';
 
   @override
@@ -2524,11 +2524,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithInauthenticRuling => 'Dorar’s ruling';
 
   @override
-  String get hadithInauthenticHasAlternative =>
-      'Dorar gives an authentic hadith instead';
+  String get hadithHasAuthenticAlternative =>
+      'Dorar gives an authentic hadith in its place';
 
   @override
-  String get hadithInauthenticAlternatives => 'The authentic hadith instead';
+  String get hadithAuthenticAlternative => 'Authentic alternative';
 
   @override
   String get hadithOpenOnDorar => 'Open on Dorar';

@@ -681,9 +681,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithActiveFilters => 'مرشّحات البحث النشطة';
 
   @override
-  String get hadithAlternateHadithSahih => 'حديث صحيح بديل';
-
-  @override
   String get hadithBackToSearch => 'العودة للبحث';
 
   @override
@@ -1054,7 +1051,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get menuAddBookmark => 'إضافة إشارة مرجعية';
+  String get menuAddBookmark => 'إضافة إلى المحفوظات';
 
   @override
   String get menuAddFavorite => 'إضافة إلى المفضلة';
@@ -1066,7 +1063,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuOpen => 'فتح';
 
   @override
-  String get menuRemoveBookmark => 'إزالة الإشارة المرجعية';
+  String get menuRemoveBookmark => 'إزالة من المحفوظات';
 
   @override
   String get menuRemoveFavorite => 'إزالة من المفضلة';
@@ -2514,6 +2511,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithDegreeOrder => 'الترتيب حسب درجة المصدر';
 
   @override
+  String get hadithSubtopics => 'الموضوعات الفرعية';
+
+  @override
   String get hadithTopicSearch => 'ابحث في الموضوعات';
 
   @override
@@ -2563,10 +2563,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithInauthenticRuling => 'حكم الدرر السنية';
 
   @override
-  String get hadithInauthenticHasAlternative => 'يوجد في الدرر حديث صحيح بديل';
+  String get hadithHasAuthenticAlternative => 'في الدرر حديث صحيح بديل عنه';
 
   @override
-  String get hadithInauthenticAlternatives => 'البديل الصحيح';
+  String get hadithAuthenticAlternative => 'البديل الصحيح';
 
   @override
   String get hadithOpenOnDorar => 'فتح في موقع الدرر';

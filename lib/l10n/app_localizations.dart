@@ -1223,12 +1223,6 @@ abstract class AppLocalizations {
   /// **'Active filters'**
   String get hadithActiveFilters;
 
-  /// No description provided for @hadithAlternateHadithSahih.
-  ///
-  /// In en, this message translates to:
-  /// **'Alternate authentic Hadith'**
-  String get hadithAlternateHadithSahih;
-
   /// No description provided for @hadithBackToSearch.
   ///
   /// In en, this message translates to:
@@ -4169,6 +4163,12 @@ abstract class AppLocalizations {
   /// **'Order by source degree'**
   String get hadithDegreeOrder;
 
+  /// No description provided for @hadithSubtopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtopics'**
+  String get hadithSubtopics;
+
   /// No description provided for @hadithTopicSearch.
   ///
   /// In en, this message translates to:
@@ -4253,17 +4253,17 @@ abstract class AppLocalizations {
   /// **'Dorar’s ruling'**
   String get hadithInauthenticRuling;
 
-  /// No description provided for @hadithInauthenticHasAlternative.
+  /// No description provided for @hadithHasAuthenticAlternative.
   ///
   /// In en, this message translates to:
-  /// **'Dorar gives an authentic hadith instead'**
-  String get hadithInauthenticHasAlternative;
+  /// **'Dorar gives an authentic hadith in its place'**
+  String get hadithHasAuthenticAlternative;
 
-  /// No description provided for @hadithInauthenticAlternatives.
+  /// No description provided for @hadithAuthenticAlternative.
   ///
   /// In en, this message translates to:
-  /// **'The authentic hadith instead'**
-  String get hadithInauthenticAlternatives;
+  /// **'Authentic alternative'**
+  String get hadithAuthenticAlternative;
 
   /// No description provided for @hadithOpenOnDorar.
   ///

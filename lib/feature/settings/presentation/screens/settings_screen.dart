@@ -11,7 +11,7 @@ import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
-import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/settings_screen_settings_provider.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -131,8 +131,8 @@ class SettingsScreen extends HookConsumerWidget {
                             header: true,
                             child: Text(
                               l10n.settings,
-                              style: context.theme.typography.body.xl2.copyWith(
-                                fontWeight: FontWeight.w700,
+                              style: context.theme.typography.body.xl.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -248,10 +248,9 @@ class _SectionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = ScrollOverflowHintViewport(
-      builder: (controller) => CenteredViewportShell.scrollTab(
+    final body = ScrollEdgeFade(
+      child: CenteredViewportShell.scrollTab(
         maxContentWidth: SettingsScreen._contentWidth + AppSpacing.xl * 2,
-        controller: controller,
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: child,

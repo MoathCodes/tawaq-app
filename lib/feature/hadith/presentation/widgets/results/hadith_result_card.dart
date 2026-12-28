@@ -1,25 +1,20 @@
 import 'dart:async';
 
 import 'package:dorar_hadith/dorar_hadith.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/flush_end.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
-import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/hadith_actions.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card_layout.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_card.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_actions.dart';
-import 'package:tawaq/l10n/app_localizations.dart';
-import 'package:tawaq/theme/theme.dart';
 
+/// A hadith record on the shared card.
 class HadithResultCard extends ConsumerWidget {
+  /// Creates a [HadithResultCard].
   const new({
     required this.hadith,
     super.key,
@@ -28,28 +23,9 @@ class HadithResultCard extends ConsumerWidget {
     this.isSelected,
     this.onToggleFavorite,
     this.onSelect,
-    this.showMetadataAvailability = true,
-    this.showFavoriteAction = true,
-    this.hadithMaxLines = 4,
     this.query = '',
     this.focusNode,
   });
-
-  /// Compact card for nested detail panes (similar/alternate hadith).
-  factory embedded({
-    required DetailedHadith hadith,
-    required VoidCallback onSelect,
-    Key? key,
-  }) {
-    return HadithResultCard(
-      key: key,
-      hadith: hadith,
-      onSelect: onSelect,
-      showMetadataAvailability: false,
-      showFavoriteAction: false,
-      hadithMaxLines: 6,
-    );
-  }
 
   final FocusNode? focusNode;
   final String query;
@@ -61,410 +37,80 @@ class HadithResultCard extends ConsumerWidget {
   final bool? isSelected;
   final VoidCallback? onToggleFavorite;
   final VoidCallback? onSelect;
-  final bool showMetadataAvailability;
-  final bool showFavoriteAction;
-  final int hadithMaxLines;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.theme.colors;
     final l10n = context.l10n;
-    final hadithKey = hadith.recordKey;
-
-    // Select membership for this key only — avoids rebuilding every card on
-    // unrelated favorite list identity changes when this entry is unchanged.
-    final favoriteFromProvider = ref.watch(
-      hadithFavoritesProvider.select((async) {
-        final list = async.asData?.value;
-        if (list == null) return false;
-        return list.any((entry) => entry.recordKey == hadithKey);
-      }),
-    );
-    final isFavoriteValue = isFavorite ?? favoriteFromProvider;
-    final selectedFromProvider = ref.watch(
-      hadithSessionControllerProvider.select((session) {
-        return session.selectedHadithKey == hadithKey;
-      }),
-    );
-    final isSelectedValue = isSelected ?? selectedFromProvider;
-
-    final onSelectAction =
-        onSelect ??
-        () {
-          unawaited(
+    final key = hadith.recordKey;
+    final bool favorite =
+        isFavorite ??
+        ref.watch(
+          hadithFavoritesProvider.select(
+            (saved) => saved.value?.any((r) => r.recordKey == key) ?? false,
+          ),
+        );
+    final bool selected =
+        isSelected ??
+        ref.watch(
+          hadithSessionControllerProvider.select(
+            (session) => session.selectedHadithKey == key,
+          ),
+        );
+    return HadithCard(
+      text: hadith.hadith,
+      query: query,
+      focusNode: focusNode,
+      selected: selected,
+      semanticsLabel: hadithResultRowSemanticsLabel(
+        hadith,
+        l10n,
+        isFavorite: favorite,
+        isSelected: selected,
+        resultOrdinal: resultOrdinal,
+      ),
+      onSelect:
+          onSelect ??
+          () => unawaited(
             ref
                 .read(hadithSessionControllerProvider.notifier)
                 .selectHadith(hadith),
-          );
-        };
-
-    final onToggleFavoriteAction =
-        onToggleFavorite ??
-        (showFavoriteAction
-            ? () {
-                unawaited(_toggleFavorite(context, ref, l10n));
-              }
-            : null);
-
-    final favoriteButton = showFavoriteAction && onToggleFavoriteAction != null
-        ? FButton.icon(
-            variant: FButtonVariant.ghost,
-            semanticsLabel: hadithFavoriteToggleSemanticsLabel(
-              isFavorite: isFavoriteValue,
-              l10n: l10n,
-            ),
-            onPress: onToggleFavoriteAction,
-            child: HadithDecorExcludeSemantics(
-              child: Icon(
-                isFavoriteValue
-                    ? FLucideIcons.bookmarkCheck
-                    : FLucideIcons.bookmark,
-                color: isFavoriteValue
-                    ? colors.primary
-                    : colors.mutedForeground,
-              ),
-            ),
-          )
-        : null;
-
-    final rowLabel = hadithResultRowSemanticsLabel(
-      hadith,
-      l10n,
-      isFavorite: isFavoriteValue,
-      isSelected: isSelectedValue,
-      resultOrdinal: resultOrdinal,
-    );
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return _HadithResultCardBody(
-          hadith: hadith,
-          query: query,
-          focusNode: focusNode,
-          maxWidth: constraints.maxWidth,
-          isSelected: isSelectedValue,
-          showMetadataAvailability: showMetadataAvailability,
-          hadithMaxLines: hadithMaxLines,
-          onPress: onSelectAction,
-          semanticsLabel: rowLabel,
-          favoriteButton: favoriteButton,
-        );
-      },
-    );
-  }
-
-  Future<void> _toggleFavorite(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-  ) async {
-    try {
-      await ref
-          .read(hadithSessionControllerProvider.notifier)
-          .toggleFavorite(hadith);
-    } on Object {
-      if (!context.mounted) return;
-      showFToast(context: context, title: Text(l10n.hadithBookmarkFailed));
-    }
-  }
-}
-
-class _HadithResultCardBody extends HookWidget {
-  const new({
-    required this.hadith,
-    required this.maxWidth,
-    required this.query,
-    this.focusNode,
-    required this.isSelected,
-    required this.showMetadataAvailability,
-    required this.hadithMaxLines,
-    required this.onPress,
-    required this.semanticsLabel,
-    this.favoriteButton,
-  });
-
-  final DetailedHadith hadith;
-  final FocusNode? focusNode;
-  final String query;
-  final double maxWidth;
-  final bool isSelected;
-  final bool showMetadataAvailability;
-  final int hadithMaxLines;
-  final VoidCallback onPress;
-  final String semanticsLabel;
-  final Widget? favoriteButton;
-
-  int _effectiveHadithMaxLines(FBreakpoints breakpoints) {
-    if (maxWidth < breakpoints.sm) {
-      return hadithMaxLines.clamp(2, 3);
-    }
-    if (maxWidth < breakpoints.md) {
-      return hadithMaxLines.clamp(3, 4);
-    }
-    return hadithMaxLines;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fallbackFocus = useFocusNode();
-    final node = focusNode ?? fallbackFocus;
-    useListenable(node);
-    final theme = context.theme;
-    final colors = theme.colors;
-    final l10n = context.l10n;
-    final breakpoints = theme.breakpoints;
-    // Only what changes how the text is read. The opened hadith lists the rest.
-    final notes = [
-      if (showMetadataAvailability) ...[
-        if (hadith.explanationId != null &&
-            hadith.explanationReference?.relationship ==
-                ContentRelationship.similar)
-          HadithInfoMiniChip(
-            icon: FLucideIcons.bookOpenText,
-            text: l10n.hadithSimilarExplanation,
           ),
-        if (hadith.hasAlternateHadithSahih)
-          HadithInfoMiniChip(
-            icon: FLucideIcons.arrowRightFromLine,
-            text: l10n.hadithAlternateHadithSahih,
+      ruling: HadithRulingList(hadith, fitContent: true),
+      actions: HadithRecordActions(
+        hadith: hadith,
+        isFavorite: isFavorite,
+        onToggleFavorite: onToggleFavorite,
+      ),
+      fields: [
+        for (final (label, value) in [
+          (l10n.hadithNarrator, hadith.rawi),
+          (l10n.hadithMuhaddith, hadith.mohdith),
+          (
+            l10n.hadithSource,
+            l10n.hadithSourceCitation(hadith.book, hadith.numberOrPage),
           ),
+        ])
+          if (hasSourceValue(value))
+            HadithMetaField(
+              label: label,
+              value: value,
+              layout: HadithMetaFieldLayout.inline,
+            ),
       ],
-    ];
-    final effectiveMaxLines = _effectiveHadithMaxLines(breakpoints);
-
-    final hovered = useState(false);
-
-    return HadithCardFrame(
-      surface: isSelected
-          ? Color.alphaBlend(
-              colors.primary.withValues(alpha: 0.03),
-              colors.card,
+      // Only what changes how the text is read. The open hadith lists the rest.
+      note: hadith.hasAlternateHadithSahih
+          ? HadithNote(
+              icon: FLucideIcons.bookOpenCheck,
+              text: l10n.hadithHasAuthenticAlternative,
             )
-          : hovered.value
-          ? colors.secondary.withValues(alpha: .35)
-          : colors.card,
-      border: isSelected
-          ? colors.primary
-          : hovered.value
-          ? colors.mutedForeground
-          : theme.surfaces.hairline,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            container: true,
-            label: semanticsLabel,
-            button: true,
-            selected: isSelected,
-            onTap: onPress,
-            child: Focus(
-              focusNode: node,
-              onKeyEvent: (_, event) {
-                if (event is KeyDownEvent &&
-                    (event.logicalKey == LogicalKeyboardKey.enter ||
-                        event.logicalKey == LogicalKeyboardKey.space)) {
-                  onPress();
-                  return KeyEventResult.handled;
-                }
-                return KeyEventResult.ignored;
-              },
-              child: FFocusedOutline(
-                focused: node.hasFocus,
-                child: ExcludeFocus(
-                  child: MouseClick(
-                    onClick: onPress,
-                    onHoverChange: (value) => hovered.value = value,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSpacing.sm,
-                      children: [
-                        ExcludeSemantics(
-                          // Full width, so a one-line hadith still starts at the
-                          // right like the longer ones.
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: Text.rich(
-                              _highlight(hadith.hadith, query, colors),
-                              maxLines: effectiveMaxLines,
-                              overflow: TextOverflow.ellipsis,
-                              textDirection: TextDirection.rtl,
-                              style: theme.typography.body.xl.copyWith(
-                                height: 1.9,
-                              ),
-                            ),
-                          ),
-                        ),
-                        ExcludeSemantics(
-                          child: Wrap(
-                            spacing: AppSpacing.lg,
-                            runSpacing: AppSpacing.sm,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              HadithRulingList(hadith, fitContent: true),
-                              for (final (label, value) in [
-                                (l10n.hadithNarrator, hadith.rawi),
-                                (l10n.hadithMuhaddith, hadith.mohdith),
-                                (
-                                  l10n.hadithSource,
-                                  l10n.hadithSourceCitation(
-                                    hadith.book,
-                                    hadith.numberOrPage,
-                                  ),
-                                ),
-                              ])
-                                HadithMetaField(
-                                  label: label,
-                                  value: value,
-                                  layout: HadithMetaFieldLayout.inline,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            alignment: notes.isEmpty
-                ? WrapAlignment.end
-                : WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            children: [
-              if (notes.isNotEmpty)
-                HadithDecorExcludeSemantics(
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: notes,
-                  ),
-                ),
-              HadithShareActions(
-                iconsOnly: true,
-                hadith: hadith,
-                favoriteButton: favoriteButton,
-                trailingAction: hadith.categories.isEmpty
-                    ? null
-                    : Consumer(
-                        builder: (context, ref, _) => PopoverFocus(
-                          builder: (focus) => FPopoverMenu(
-                            focusNode: focus,
-                            // Topic names are long and must read in full.
-                            style: const .delta(maxWidth: 420),
-                            menuAnchor: AlignmentDirectional.topEnd,
-                            childAnchor: AlignmentDirectional.bottomEnd,
-                            menuBuilder: (_, popover, _) => [
-                              FItemGroup(
-                                children: [
-                                  for (final category in hadith.categories)
-                                    FItem(
-                                      title: Text(category.name),
-                                      onPress: () {
-                                        unawaited(popover.hide());
-                                        ref
-                                            .read(
-                                              hadithSessionControllerProvider
-                                                  .notifier,
-                                            )
-                                            .openCategory(
-                                              category.toThematicCategory(),
-                                            );
-                                      },
-                                    ),
-                                ],
-                              ),
-                            ],
-                            builder: (_, popover, _) => FlushEnd(
-                              child: FButton(
-                                variant: .ghost,
-                                size: .sm,
-                                mainAxisSize: MainAxisSize.min,
-                                onPress: () => focus.toggle(popover),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(l10n.hadithTopics),
-                                    const SizedBox(width: 4),
-                                    const Icon(
-                                      FLucideIcons.chevronDown,
-                                      size: 12,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-            ],
-          ),
-        ],
-      ),
+          : hadith.explanationId != null &&
+                hadith.explanationReference?.relationship ==
+                    ContentRelationship.similar
+          ? HadithNote(
+              icon: FLucideIcons.bookOpenText,
+              text: l10n.hadithSimilarExplanation,
+            )
+          : null,
     );
   }
-}
-
-class HadithInfoMiniChip extends StatelessWidget {
-  const new({required this.icon, required this.text, super.key});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.theme;
-
-    return HadithDecorExcludeSemantics(
-      child: FBadge(
-        variant: .secondary,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.xs,
-          children: [
-            Icon(icon, size: 12, color: theme.colors.mutedForeground),
-            Text(
-              text,
-              style: theme.typography.body.xs.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-TextSpan _highlight(String source, String query, FColors colors) {
-  final ranges = findArabicMatches(source, query);
-  if (ranges.isEmpty) return TextSpan(text: source);
-  var offset = 0;
-  final spans = <TextSpan>[];
-  for (final range in ranges) {
-    if (range.start > offset)
-      spans.add(TextSpan(text: source.substring(offset, range.start)));
-    spans.add(
-      TextSpan(
-        text: source.substring(range.start, range.end),
-        style: TextStyle(
-          backgroundColor: Color.alphaBlend(
-            colors.primary.withValues(alpha: 0.18),
-            colors.card,
-          ),
-          // No other weight: a match can end inside a word, and a second
-          // font would break the joining of its Arabic letters.
-          color: colors.foreground,
-        ),
-      ),
-    );
-    offset = range.end;
-  }
-  if (offset < source.length)
-    spans.add(TextSpan(text: source.substring(offset)));
-  return TextSpan(children: spans);
 }

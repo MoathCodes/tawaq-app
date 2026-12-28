@@ -200,6 +200,16 @@ class HadithSessionState {
   final HadithSearchTarget target;
   final String query;
   final List<HadithTopicStep> topicPath;
+
+  /// The topics above the open one, from the top. Null outside a topic.
+  List<HadithTopicStep>? get topicAncestors => switch (context) {
+    CategoryCollection() => topicPath,
+    TopicsCollection() when topicPath.isNotEmpty => topicPath.sublist(
+      0,
+      topicPath.length - 1,
+    ),
+    _ => null,
+  };
   final HadithFilters filters;
   final HadithSearchPage? committedPage;
   final String? committedQuery;

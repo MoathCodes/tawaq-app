@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +14,7 @@ import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/directional_content_switcher.dart';
-import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/settings/presentation/provider/desktop_settings_provider.dart';
 import 'package:tawaq/theme/sky_theme.dart';
@@ -218,10 +219,7 @@ class _TitleBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final forceMacStyle =
-        ref
-            .watch(desktopSettingsProvider)
-            .value
-            ?.forceMacStyleWindowControls ??
+        ref.watch(desktopSettingsProvider).value?.forceMacStyleWindowControls ??
         false;
     return NonSelectable(
       child: SizedBox(
@@ -385,7 +383,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _OnboardingStepViewport extends StatelessWidget {
+class _OnboardingStepViewport extends HookWidget {
   const new({
     required this.resetTrigger,
     required this.maxWidth,
@@ -398,9 +396,16 @@ class _OnboardingStepViewport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollOverflowHintViewport(
-      resetTrigger: resetTrigger,
-      builder: (controller) => CenteredViewportShell.scrollTab(
+    final controller = useScrollController();
+    // Each step starts at its top.
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (controller.hasClients) controller.jumpTo(0);
+      });
+      return null;
+    }, [resetTrigger]);
+    return ScrollEdgeFade(
+      child: CenteredViewportShell.scrollTab(
         maxContentWidth: maxWidth + AppSpacing.lg * 2,
         controller: controller,
         alignment: Alignment.topCenter,

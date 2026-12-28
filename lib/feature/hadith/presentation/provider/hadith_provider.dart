@@ -342,13 +342,6 @@ class HadithSessionController extends _$HadithSessionController {
     await search();
   }
 
-  void returnToReader(int index) {
-    if (index < 0 || index >= state.readerTrail.length) return;
-    state = state.copyWith(
-      readerTrail: state.readerTrail.take(index + 1).toList(),
-    );
-  }
-
   Future<void> setCategoryFilters(HadithFilters filters) async {
     if (state.context case CategoryCollection(:final category)) {
       state = state.copyWith(
