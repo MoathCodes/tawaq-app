@@ -127,17 +127,17 @@ class ErrorStatePanel extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(FLucideIcons.circleAlert, size: 48, color: theme.colors.error),
-          const SizedBox(height: AppSpacing.lg),
+          Icon(FLucideIcons.circleAlert, size: 40, color: theme.colors.error),
+          const SizedBox(height: AppSpacing.md),
           Text(
             message,
-            style: theme.typography.body.lg.copyWith(
+            style: theme.typography.body.md.copyWith(
               fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,
           ),
           if (detail != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: maxWidth ?? 400,
@@ -157,6 +157,7 @@ class ErrorStatePanel extends StatelessWidget {
           if (onRetry != null && retryLabel != null) ...[
             const SizedBox(height: AppSpacing.lg),
             FButton(
+              mainAxisSize: MainAxisSize.min,
               onPress: onRetry,
               child: Flexible(child: Text(retryLabel!)),
             ),

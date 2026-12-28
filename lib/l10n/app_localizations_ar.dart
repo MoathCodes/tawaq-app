@@ -663,7 +663,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gettingLocation => 'الحصول على الموقع';
 
   @override
-  String get goToPrayerPage => 'انتقل إلى صفحة الصلاة';
+  String get goToPrayerPage => 'الذهاب إلى صفحة اليوم';
 
   @override
   String get graphicalAnalysis => 'الرسوم البيانية';
@@ -1340,10 +1340,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pageNotFound => 'الصفحة غير موجودة';
-
-  @override
-  String get pageNotFoundDescription =>
-      'هذه الصفحة غير موجودة. يرجى العودة إلى الصفحة الرئيسية.';
 
   @override
   String get parametersSavedTitle => 'حُفظت الإعدادات';

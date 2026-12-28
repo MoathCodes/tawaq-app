@@ -1190,7 +1190,7 @@ abstract class AppLocalizations {
   /// No description provided for @goToPrayerPage.
   ///
   /// In en, this message translates to:
-  /// **'Go to Prayer Page'**
+  /// **'Go to Today'**
   String get goToPrayerPage;
 
   /// No description provided for @graphicalAnalysis.
@@ -2272,12 +2272,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found'**
   String get pageNotFound;
-
-  /// No description provided for @pageNotFoundDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'This page doesn\'t exist. Please go back to the home page.'**
-  String get pageNotFoundDescription;
 
   /// No description provided for @parametersSavedTitle.
   ///

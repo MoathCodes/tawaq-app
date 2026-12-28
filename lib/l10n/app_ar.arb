@@ -259,7 +259,7 @@
   "fortressVirtue": "الفضل",
   "fortressWeakHadithWarning": "تنبيه: هذا الذكر ضعيف أو موضوع",
   "gettingLocation": "الحصول على الموقع",
-  "goToPrayerPage": "انتقل إلى صفحة الصلاة",
+  "goToPrayerPage": "الذهاب إلى صفحة اليوم",
   "graphicalAnalysis": "الرسوم البيانية",
   "green": "أخضر",
   "hadith": "الأحاديث",
@@ -576,7 +576,6 @@
     }
   },
   "pageNotFound": "الصفحة غير موجودة",
-  "pageNotFoundDescription": "هذه الصفحة غير موجودة. يرجى العودة إلى الصفحة الرئيسية.",
   "parametersSavedTitle": "حُفظت الإعدادات",
   "performanceIndicator": "مؤشر الأداء",
   "playerAnalytics": "إحصاءات الصلاة",

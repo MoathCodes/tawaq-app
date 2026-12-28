@@ -271,7 +271,7 @@
   "fortressVirtue": "Virtue",
   "fortressWeakHadithWarning": "Warning: this dhikr is weak or fabricated",
   "gettingLocation": "Getting location",
-  "goToPrayerPage": "Go to Prayer Page",
+  "goToPrayerPage": "Go to Today",
   "graphicalAnalysis": "Graphical analysis",
   "green": "Green",
   "hadith": "Hadith",
@@ -601,7 +601,6 @@
     }
   },
   "pageNotFound": "Page not found",
-  "pageNotFoundDescription": "This page doesn't exist. Please go back to the home page.",
   "parametersSavedTitle": "Parameters saved",
   "performanceIndicator": "Performance Indicator",
   "playerAnalytics": "Prayer analytics",

@@ -657,7 +657,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gettingLocation => 'Getting location';
 
   @override
-  String get goToPrayerPage => 'Go to Prayer Page';
+  String get goToPrayerPage => 'Go to Today';
 
   @override
   String get graphicalAnalysis => 'Graphical analysis';
@@ -1315,10 +1315,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageNotFound => 'Page not found';
-
-  @override
-  String get pageNotFoundDescription =>
-      'This page doesn\'t exist. Please go back to the home page.';
 
   @override
   String get parametersSavedTitle => 'Parameters saved';

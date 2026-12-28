@@ -42,9 +42,6 @@ class PrayerAlertCard extends StatelessWidget {
     final cardDecoration = BoxDecoration(
       color: colors.card,
       borderRadius: compact ? null : theme.radii.lg,
-      border: compact
-          ? null
-          : Border.all(color: colors.primary.withValues(alpha: 0.45)),
       boxShadow: compact
           ? null
           : [
@@ -86,9 +83,19 @@ class PrayerAlertCard extends StatelessWidget {
       decoration: cardDecoration,
       child: compact
           ? content
-          : ClipRRect(
-              borderRadius: theme.radii.lg,
-              child: SizedBox(width: double.infinity, child: content),
+          : DecoratedBox(
+              // Over the content, whose tinted header would hide it.
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                borderRadius: theme.radii.lg,
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.45),
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: theme.radii.lg,
+                child: SizedBox(width: double.infinity, child: content),
+              ),
             ),
     );
   }
@@ -307,7 +314,8 @@ class _AlertHeader extends StatelessWidget {
         ),
         if (showCloseButton)
           FButton.icon(
-            variant: .outline,
+            variant: .ghost,
+            semanticsLabel: context.l10n.close,
             onPress: () => unawaited(onDismiss()),
             child: const Icon(FLucideIcons.x, size: 18),
           ),
