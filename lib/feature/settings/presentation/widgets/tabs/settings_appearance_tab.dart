@@ -21,14 +21,17 @@ class SettingsAppearanceTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xl,
       children: [
-        SettingsRows(
-          children: [
-            const ColorThemeSelectorContent(),
-            SettingsRow(
-              title: l10n.languageLabel,
-              control: const LocaleChoice(),
-            ),
-          ],
+        SettingsSection(
+          title: l10n.appearance,
+          child: SettingsRows(
+            children: [
+              const ColorThemeSelectorContent(),
+              SettingsRow(
+                title: l10n.languageLabel,
+                control: const LocaleChoice(),
+              ),
+            ],
+          ),
         ),
         SettingsSection(
           title: l10n.typographySectionTitle,

@@ -156,7 +156,7 @@ class ShellSidebar extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.xs,
               children: [
-                for (final route in kSecondaryRoutes) routeItem(route),
+                routeItem(const SettingsRoute()),
                 _SidebarItem(
                   key: const ValueKey('sidebar-toggle'),
                   icon: isCollapsed
@@ -238,8 +238,9 @@ class _SearchEntry extends StatelessWidget {
     final theme = context.theme;
     final colors = theme.colors;
     final label = context.l10n.jumpOpen;
-    return AppTooltip(
-      tipBuilder: (_, _) => Text(label),
+    return _CollapsedTip(
+      label: label,
+      expansion: expansion,
       child: FTappable(
         key: const ValueKey('sidebar-search'),
         semanticsLabel: label,
@@ -398,9 +399,16 @@ class _SidebarItem extends StatelessWidget {
                     style: theme.typography.body.sm.copyWith(
                       height: 1.3,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: enabled
+                      color: !enabled
+                          ? colors.disable(colors.foreground)
+                          : selected
                           ? colors.foreground
-                          : colors.disable(colors.foreground),
+                          // The page leads; the way to the others steps back.
+                          : Color.lerp(
+                              colors.foreground,
+                              colors.mutedForeground,
+                              0.4,
+                            ),
                     ),
                   ),
                 ),
@@ -417,23 +425,39 @@ class _SidebarItem extends StatelessWidget {
       selected: selected,
       enabled: enabled,
       onTap: onPress,
-      child: ListenableBuilder(
-        listenable: expansion,
-        builder: (context, _) => expansion.value > 0
-            ? row
-            : AppTooltip(
-                tipAnchor: AlignmentDirectional.centerStart.resolve(
-                  Directionality.of(context),
-                ),
-                childAnchor: AlignmentDirectional.centerEnd.resolve(
-                  Directionality.of(context),
-                ),
-                tipBuilder: (_, _) => Text(label),
-                child: row,
-              ),
-      ),
+      child: _CollapsedTip(label: label, expansion: expansion, child: row),
     );
   }
+}
+
+/// Names a row while the sidebar shows only its icon.
+class _CollapsedTip extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.expansion,
+    required this.child,
+  });
+
+  final String label;
+  final Animation<double> expansion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: expansion,
+    builder: (context, _) => expansion.value > 0
+        ? child
+        : AppTooltip(
+            tipAnchor: AlignmentDirectional.centerStart.resolve(
+              Directionality.of(context),
+            ),
+            childAnchor: AlignmentDirectional.centerEnd.resolve(
+              Directionality.of(context),
+            ),
+            tipBuilder: (_, _) => Text(label),
+            child: child,
+          ),
+  );
 }
 
 /// The calendar and the prayer log sit beneath Today while it is open.

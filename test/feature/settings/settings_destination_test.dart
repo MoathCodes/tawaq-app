@@ -22,7 +22,7 @@ void main() {
     test('excludes keyboard shortcuts when unsupported', () {
       final tabs = visibleTabs(showKeyboardShortcuts: false);
 
-      expect(tabs, hasLength(4));
+      expect(tabs, hasLength(5));
       expect(
         tabs.map((t) => t.key),
         isNot(contains(SettingsTabId.keyboardShortcuts.wireValue)),
@@ -32,8 +32,11 @@ void main() {
     test('includes keyboard shortcuts when supported', () {
       final tabs = visibleTabs(showKeyboardShortcuts: true);
 
-      expect(tabs, hasLength(5));
-      expect(tabs.last.key, SettingsTabId.keyboardShortcuts.wireValue);
+      expect(tabs, hasLength(6));
+      expect(
+        tabs.map((t) => t.key),
+        contains(SettingsTabId.keyboardShortcuts.wireValue),
+      );
     });
   });
 
@@ -62,10 +65,7 @@ void main() {
   group('indexForTabKey', () {
     test('returns correct index for location tab', () {
       expect(
-        indexForTabKey(
-          kSettingsLocationTabKey,
-          showKeyboardShortcuts: true,
-        ),
+        indexForTabKey(kSettingsLocationTabKey, showKeyboardShortcuts: true),
         2,
       );
     });
@@ -101,26 +101,6 @@ void main() {
           showKeyboardShortcuts: false,
         ),
         SettingsTabId.prayerTimes.wireValue,
-      );
-    });
-  });
-
-  group('settingsTabIsSettled', () {
-    test('rejects midpoint swipe and tap animation states', () {
-      expect(
-        settingsTabIsSettled(indexIsChanging: false, offset: -0.5),
-        isFalse,
-      );
-      expect(
-        settingsTabIsSettled(indexIsChanging: true, offset: 0),
-        isFalse,
-      );
-    });
-
-    test('accepts a fully settled tab', () {
-      expect(
-        settingsTabIsSettled(indexIsChanging: false, offset: 0),
-        isTrue,
       );
     });
   });

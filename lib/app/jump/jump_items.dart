@@ -119,7 +119,9 @@ List<JumpItem> jumpQuranMatches(
             ? FLucideIcons.quote
             : TawaqIcons.quran,
         title: switch (result.kind) {
-          QuranSearchKind.surah => l10n.quranSurahLabel(name),
+          // The Arabic name already begins with the word.
+          QuranSearchKind.surah =>
+            l10n.localeName == 'ar' ? name : l10n.quranSurahLabel(name),
           QuranSearchKind.juz => l10n.juzLabel(number),
           QuranSearchKind.hizb => l10n.hizbLabel(number),
           QuranSearchKind.page => l10n.pageLabel(number),
@@ -198,7 +200,10 @@ JumpItem jumpHadithSearch(AppLocalizations l10n, String query) => JumpItem(
   icon: TawaqIcons.hadith,
   title: l10n.jumpSearchHadith(query),
   open: (target) {
-    _onHadith(target.container, (controller) => controller.setQuery(query));
+    _onHadith(
+      target.container,
+      (controller) => controller.searchHadiths(query),
+    );
     target.router.go(const HadithRoute().location);
   },
 );
@@ -330,12 +335,6 @@ List<_Entry> _pages(AppLocalizations l10n) {
       const HadithRoute().location,
       detail: l10n.hadith,
       before: (container) => _onHadith(container, (c) => c.openBookmarks()),
-    ),
-    page(
-      'about',
-      FLucideIcons.info,
-      (l) => l.about,
-      const AboutRoute().location,
     ),
   ];
 }

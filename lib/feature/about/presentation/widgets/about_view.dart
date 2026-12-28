@@ -14,7 +14,7 @@ import 'package:tawaq/feature/about/presentation/about_strings.dart';
 import 'package:tawaq/gen/assets.gen.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// The scrollable content of the about dialog.
+/// What the About section of Settings shows.
 ///
 /// Pure presentation over an [AboutContent]; every section is hidden when its
 /// backing list is empty, so it adapts to whatever lives in `about_info.dart`.

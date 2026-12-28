@@ -86,6 +86,13 @@ class HadithSessionController extends _$HadithSessionController {
     await search();
   }
 
+  /// Looks [query] up in the hadiths, even when explanations were last chosen.
+  Future<void> searchHadiths(String query) {
+    _invalidate();
+    state = state.copyWith(target: HadithSearchTarget.records);
+    return setQuery(query);
+  }
+
   Future<void> setFilters(
     HadithFilters filters, {
     bool debounced = true,
