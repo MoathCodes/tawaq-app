@@ -32,7 +32,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_prog
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/own/own_adhkar_actions.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_reading_tap_region.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/theme/sky_theme.dart';

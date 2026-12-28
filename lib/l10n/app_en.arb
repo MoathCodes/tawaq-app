@@ -307,7 +307,6 @@
       }
     }
   },
-  "hadithShareJudgmentRequired": "The ruling stays on the image unless Dorar highlights it as acceptable.",
   "hadithGradeExplanation": "Grade explanation",
   "hadithMuhaddith": "Muhaddith",
   "hadithMoreActions": "More hadith actions",
@@ -951,6 +950,58 @@
   "setupPreferences": "Let's set up your preferences.",
   "shareAppName": "App name",
   "shareAttributionPrefix": "Using",
+  "shareAyahRange": "{surahName} • Ayat {firstAyah}–{lastAyah}",
+  "@shareAyahRange": {
+    "placeholders": {
+      "surahName": {"type": "String"},
+      "firstAyah": {"type": "int", "format": "decimalPattern"},
+      "lastAyah": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "shareLookPaper": "Paper",
+  "shareLookNight": "Night",
+  "shareLookDawn": "Dawn",
+  "shareLookDay": "Day",
+  "shareLookDusk": "Sunset",
+  "shareTextCopied": "Text copied",
+  "shareTextCopyFailed": "Could not copy the text. Try again.",
+  "sharePdfSaved": "PDF saved",
+  "shareImagesSaved": "{count, plural, other{{count} images saved}}",
+  "@shareImagesSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareSaveImages": "{count, plural, other{Save {count} images}}",
+  "@shareSaveImages": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareDragImages": "{count, plural, other{Drag all {count} images}}",
+  "@shareDragImages": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareFromAyah": "From ayah",
+  "shareToAyah": "To ayah",
+  "sharePosition": "{number} of {total}",
+  "@sharePosition": {
+    "placeholders": {
+      "number": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
   "shareBasmalah": "Basmalah",
   "shareByApp": "Using {appName}",
   "@shareByApp": {
@@ -990,27 +1041,6 @@
   },
   "shareImageSavedTitle": "Image saved",
   "shareIncludeInImage": "Include in image",
-  "sharePreserveLineBreaks": "Mushaf line breaks",
-  "shareRangeDescription": "{startReference} – {endReference}",
-  "@shareRangeDescription": {
-    "placeholders": {
-      "startReference": {
-        "type": "String"
-      },
-      "endReference": {
-        "type": "String"
-      }
-    }
-  },
-  "shareRangeOnPage": "Range on page {page}",
-  "@shareRangeOnPage": {
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "shareSaveImage": "Save image",
   "shareSurahHeader": "Surah header",
   "shareVerseCount": "{count, plural, =1{1 ayah} other{{count} ayahs}}",
@@ -1293,44 +1323,13 @@
   "fortressReadingEdition": "Reading edition",
   "fortressStudyEdition": "Study edition",
   "fortressBooklet": "Chapter booklet",
-  "fortressSavePages": "Save all pages",
   "fortressSavePdf": "Save PDF",
   "fortressCopyText": "Copy complete text",
-  "fortressExportSummary": "{pages} pages · {format}",
-  "@fortressExportSummary": {
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "format": {
-        "type": "String"
-      }
-    }
-  },
-  "fortressPreparingPdf": "Preparing PDF…",
   "fortressExportTextSize": "Text size",
-  "fortressPagePosition": "Page {page} of {total}",
-  "@fortressPagePosition": {
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressContinued": "Continued",
   "fortressExportCancelled": "Export cancelled",
   "fortressExportFailed": "Could not create the booklet. Retry or remove unavailable details.",
-  "fortressExportReady": "Booklet saved",
-  "fortressPdfVisualNote": "The PDF’s text cannot be copied.",
   "fortressPreparingPages": "Preparing pages…",
-  "fortressDragBooklet": "Drag all pages to another app",
-  "fortressImages": "Images",
   "fortressExportFormat": "Format",
   "fortressExportScope": "Content",
   "fortressExportEdition": "Edition",
@@ -2158,7 +2157,6 @@
   },
   "fortressOwnAdhkar": "My adhkar",
   "fortressOwnNotice": "Text you added yourself",
-  "fortressOwnWriter": "Writer",
   "fortressOwnSharedNotice": "Personal text, added by the person sharing it.",
   "fortressOwnAdd": "Add a dhikr",
   "fortressOwnEdit": "Edit dhikr",

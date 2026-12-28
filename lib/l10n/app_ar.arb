@@ -295,7 +295,6 @@
       }
     }
   },
-  "hadithShareJudgmentRequired": "يبقى الحكم ظاهرًا في الصورة، إلا إذا ميّزته الدرر بلون القبول.",
   "hadithGradeExplanation": "شرح الحكم",
   "hadithMuhaddith": "المحدث",
   "hadithMoreActions": "إجراءات الحديث الإضافية",
@@ -927,6 +926,58 @@
   "setupPreferences": "لنقم بضبط تفضيلاتك.",
   "shareAppName": "اسم التطبيق",
   "shareAttributionPrefix": "بإستخدام",
+  "shareAyahRange": "{surahName} • الآيات {firstAyah}–{lastAyah}",
+  "@shareAyahRange": {
+    "placeholders": {
+      "surahName": {"type": "String"},
+      "firstAyah": {"type": "int", "format": "decimalPattern"},
+      "lastAyah": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "shareLookPaper": "ورق",
+  "shareLookNight": "ليل",
+  "shareLookDawn": "فجر",
+  "shareLookDay": "نهار",
+  "shareLookDusk": "غروب",
+  "shareTextCopied": "نُسخ النص",
+  "shareTextCopyFailed": "تعذّر نسخ النص. حاول مرة أخرى.",
+  "sharePdfSaved": "حُفظ ملف PDF",
+  "shareImagesSaved": "{count, plural, =2 {حُفظت صورتان} few {حُفظت {count} صور} many {حُفظت {count} صورة} other {حُفظت {count} صورة}}",
+  "@shareImagesSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareSaveImages": "{count, plural, =2 {حفظ الصورتين} few {حفظ {count} صور} many {حفظ {count} صورة} other {حفظ {count} صورة}}",
+  "@shareSaveImages": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareDragImages": "{count, plural, =2 {اسحب الصورتين معًا} few {اسحب الصور الـ{count} معًا} many {اسحب الصور الـ{count} معًا} other {اسحب الصور الـ{count} معًا}}",
+  "@shareDragImages": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "shareFromAyah": "من الآية",
+  "shareToAyah": "إلى الآية",
+  "sharePosition": "{number} من {total}",
+  "@sharePosition": {
+    "placeholders": {
+      "number": {"type": "int", "format": "decimalPattern"},
+      "total": {"type": "int", "format": "decimalPattern"}
+    }
+  },
   "shareBasmalah": "البسملة",
   "shareByApp": "بإستخدام {appName}",
   "@shareByApp": {
@@ -966,27 +1017,6 @@
   },
   "shareImageSavedTitle": "تم حفظ الصورة",
   "shareIncludeInImage": "تضمين في الصورة",
-  "sharePreserveLineBreaks": "فواصل أسطر المصحف",
-  "shareRangeDescription": "{startReference} – {endReference}",
-  "@shareRangeDescription": {
-    "placeholders": {
-      "startReference": {
-        "type": "String"
-      },
-      "endReference": {
-        "type": "String"
-      }
-    }
-  },
-  "shareRangeOnPage": "النطاق في الصفحة {page}",
-  "@shareRangeOnPage": {
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "shareSaveImage": "حفظ الصورة",
   "shareSurahHeader": "رأس السورة",
   "shareVerseCount": "{count, plural, =1{آية واحدة} =2{آيتان} few{{count} آيات} many{{count} آية} other{{count} آية}}",
@@ -1233,44 +1263,13 @@
   "fortressReadingEdition": "نسخة القراءة",
   "fortressStudyEdition": "نسخة الدراسة",
   "fortressBooklet": "كتيّب الأذكار",
-  "fortressSavePages": "حفظ جميع الصفحات",
   "fortressSavePdf": "حفظ PDF",
   "fortressCopyText": "نسخ النص كاملًا",
-  "fortressExportSummary": "{pages} صفحة · {format}",
-  "@fortressExportSummary": {
-    "placeholders": {
-      "pages": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "format": {
-        "type": "String"
-      }
-    }
-  },
-  "fortressPreparingPdf": "جارٍ تجهيز ملف PDF…",
   "fortressExportTextSize": "حجم النص",
-  "fortressPagePosition": "الصفحة {page} من {total}",
-  "@fortressPagePosition": {
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressContinued": "يتبع",
   "fortressExportCancelled": "أُلغي التصدير",
   "fortressExportFailed": "تعذّر إنشاء الكتيّب. أعد المحاولة أو أزل التفاصيل غير المتاحة.",
-  "fortressExportReady": "حُفظ الكتيّب",
-  "fortressPdfVisualNote": "لا يمكن نسخ النص من ملف PDF.",
   "fortressPreparingPages": "جارٍ إعداد الصفحات…",
-  "fortressDragBooklet": "اسحب جميع الصفحات إلى تطبيق آخر",
-  "fortressImages": "صور",
   "fortressExportFormat": "الصيغة",
   "fortressExportScope": "المحتوى",
   "fortressExportEdition": "النسخة",
@@ -1859,7 +1858,6 @@
   "fortressGrading": "الحكم: {grading}",
   "fortressOwnAdhkar": "أذكاري",
   "fortressOwnNotice": "نص أضفته بنفسك",
-  "fortressOwnWriter": "الكاتب",
   "fortressOwnSharedNotice": "نص شخصي أضافه من يشاركه.",
   "fortressOwnAdd": "إضافة ذكر",
   "fortressOwnEdit": "تعديل الذكر",

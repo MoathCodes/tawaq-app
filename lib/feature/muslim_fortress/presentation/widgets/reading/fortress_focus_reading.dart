@@ -29,7 +29,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortr
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_counter_dial.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_dua_content.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_dialog.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/theme/sky_theme.dart';

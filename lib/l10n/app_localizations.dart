@@ -1319,12 +1319,6 @@ abstract class AppLocalizations {
   /// **'Could not load: {sections}. Retry or turn off the selected detail to export the image.'**
   String hadithShareDetailsFailed(String sections);
 
-  /// No description provided for @hadithShareJudgmentRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'The ruling stays on the image unless Dorar highlights it as acceptable.'**
-  String get hadithShareJudgmentRequired;
-
   /// No description provided for @hadithGradeExplanation.
   ///
   /// In en, this message translates to:
@@ -3347,6 +3341,96 @@ abstract class AppLocalizations {
   /// **'Using'**
   String get shareAttributionPrefix;
 
+  /// No description provided for @shareAyahRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{surahName} • Ayat {firstAyah}–{lastAyah}'**
+  String shareAyahRange(String surahName, int firstAyah, int lastAyah);
+
+  /// No description provided for @shareLookPaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get shareLookPaper;
+
+  /// No description provided for @shareLookNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get shareLookNight;
+
+  /// No description provided for @shareLookDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get shareLookDawn;
+
+  /// No description provided for @shareLookDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get shareLookDay;
+
+  /// No description provided for @shareLookDusk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get shareLookDusk;
+
+  /// No description provided for @shareTextCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get shareTextCopied;
+
+  /// No description provided for @shareTextCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the text. Try again.'**
+  String get shareTextCopyFailed;
+
+  /// No description provided for @sharePdfSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF saved'**
+  String get sharePdfSaved;
+
+  /// No description provided for @shareImagesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{count} images saved}}'**
+  String shareImagesSaved(int count);
+
+  /// No description provided for @shareSaveImages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Save {count} images}}'**
+  String shareSaveImages(int count);
+
+  /// No description provided for @shareDragImages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Drag all {count} images}}'**
+  String shareDragImages(int count);
+
+  /// No description provided for @shareFromAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'From ayah'**
+  String get shareFromAyah;
+
+  /// No description provided for @shareToAyah.
+  ///
+  /// In en, this message translates to:
+  /// **'To ayah'**
+  String get shareToAyah;
+
+  /// No description provided for @sharePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {total}'**
+  String sharePosition(int number, int total);
+
   /// No description provided for @shareBasmalah.
   ///
   /// In en, this message translates to:
@@ -3412,24 +3496,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Include in image'**
   String get shareIncludeInImage;
-
-  /// No description provided for @sharePreserveLineBreaks.
-  ///
-  /// In en, this message translates to:
-  /// **'Mushaf line breaks'**
-  String get sharePreserveLineBreaks;
-
-  /// No description provided for @shareRangeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'{startReference} – {endReference}'**
-  String shareRangeDescription(String startReference, String endReference);
-
-  /// No description provided for @shareRangeOnPage.
-  ///
-  /// In en, this message translates to:
-  /// **'Range on page {page}'**
-  String shareRangeOnPage(int page);
 
   /// No description provided for @shareSaveImage.
   ///
@@ -4481,12 +4547,6 @@ abstract class AppLocalizations {
   /// **'Chapter booklet'**
   String get fortressBooklet;
 
-  /// No description provided for @fortressSavePages.
-  ///
-  /// In en, this message translates to:
-  /// **'Save all pages'**
-  String get fortressSavePages;
-
   /// No description provided for @fortressSavePdf.
   ///
   /// In en, this message translates to:
@@ -4499,29 +4559,11 @@ abstract class AppLocalizations {
   /// **'Copy complete text'**
   String get fortressCopyText;
 
-  /// No description provided for @fortressExportSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{pages} pages · {format}'**
-  String fortressExportSummary(int pages, String format);
-
-  /// No description provided for @fortressPreparingPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparing PDF…'**
-  String get fortressPreparingPdf;
-
   /// No description provided for @fortressExportTextSize.
   ///
   /// In en, this message translates to:
   /// **'Text size'**
   String get fortressExportTextSize;
-
-  /// No description provided for @fortressPagePosition.
-  ///
-  /// In en, this message translates to:
-  /// **'Page {page} of {total}'**
-  String fortressPagePosition(int page, int total);
 
   /// No description provided for @fortressContinued.
   ///
@@ -4541,35 +4583,11 @@ abstract class AppLocalizations {
   /// **'Could not create the booklet. Retry or remove unavailable details.'**
   String get fortressExportFailed;
 
-  /// No description provided for @fortressExportReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Booklet saved'**
-  String get fortressExportReady;
-
-  /// No description provided for @fortressPdfVisualNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The PDF’s text cannot be copied.'**
-  String get fortressPdfVisualNote;
-
   /// No description provided for @fortressPreparingPages.
   ///
   /// In en, this message translates to:
   /// **'Preparing pages…'**
   String get fortressPreparingPages;
-
-  /// No description provided for @fortressDragBooklet.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag all pages to another app'**
-  String get fortressDragBooklet;
-
-  /// No description provided for @fortressImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Images'**
-  String get fortressImages;
 
   /// No description provided for @fortressExportFormat.
   ///
@@ -6448,12 +6466,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Text you added yourself'**
   String get fortressOwnNotice;
-
-  /// No description provided for @fortressOwnWriter.
-  ///
-  /// In en, this message translates to:
-  /// **'Writer'**
-  String get fortressOwnWriter;
 
   /// No description provided for @fortressOwnSharedNotice.
   ///

@@ -11,7 +11,7 @@ import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_window.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_text.dart';
 
 /// What can be done with one hadith, in one order on its card and in the reader.

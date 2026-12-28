@@ -56,27 +56,31 @@ _Avoid_: preview
 ## Content sharing
 
 **Share card**:
-A PNG image of selected religious content and user-selected supporting details. It grows with its content up to a comfortable maximum height.
+A PNG image of selected religious content, always four by five (1620 by 2025 pixels). The text is set as large as it fits. The source is on every card and cannot be left out: surah and ayah numbers, or book, ruling, scholar and narrator, or the reference of a dhikr.
 _Avoid_: social post, visual template
 
 **Share set**:
-An ordered group of share cards created only when the selected content cannot remain readable within one card. Cards use explicit section headings and retain enough context to remain understandable when shared together.
+An ordered group of share cards, created only when the selected content cannot remain readable on one card. It splits where an ayah or a sentence ends, and never cuts text off. Every card of the set carries the source. Each card of a range of ayat can be read alone: it holds whole ayat with their own translation under them, and names only those. A range may run on into later surahs, each under its own name. Only an ayah too long for one card continues on the next.
 _Avoid_: document, carousel
 
+**Share look**:
+The colours of a share card: paper, night, dawn, day or dusk. Paper and night follow the app's palette. A look never changes what a card says, so it is not a share option.
+_Avoid_: template, theme
+
 **Chapter booklet**:
-A complete chapter of sourced adhkar, in canonical order, paginated for comfortable reading. It can be exported as an ordered PNG share set or one visual PDF. Repetition counts, supplied virtue, and app attribution are included by default; sources, commentary, benefits, and related hadith are individual optional inclusions. The PDF contains rendered image pages; complete text can be copied separately.
+A complete chapter of sourced adhkar, in canonical order: a cover, then pages for comfortable reading at a text size the person picks. It can be exported as an ordered PNG share set or one visual PDF. References are always included, on every page that shows a part of the dhikr. Repetition counts, supplied virtue, and app attribution are included by default; commentary, benefits, and related hadith are individual optional inclusions. The PDF contains rendered image pages; complete text can be copied separately.
 _Avoid_: summary, generated religious guide
 
 **Share bundle**:
-The draggable desktop representation of one share card or an entire share set. It lets a person transfer the generated PNG files together to another application.
+The draggable desktop representation of one share card or of a share set that was saved. It lets a person transfer the generated PNG files together to another application.
 _Avoid_: WhatsApp share, share button
 
-**Share interaction model**:
-The desktop flow in which a person opens a shared dialog layout, chooses which available details to include, checks the resulting preview, then saves or copies the share card. Each feature owns its card content and share state.
+**Share window**:
+The one desktop window every share starts in. A person chooses what is shared, a look and the available details, checks the cards, then copies, saves or drags them. Each feature supplies its content and its share options; the window owns everything else.
 _Avoid_: card designer, native share sheet
 
 **Share option**:
-An available content detail that a person may include in or omit from a share card. Appearance controls are not share options.
+An available content detail that a person may include in or omit from a share card. The source and a hadith's ruling are never share options. Appearance controls are not share options.
 _Avoid_: customization setting, display preference
 
 ## Distribution

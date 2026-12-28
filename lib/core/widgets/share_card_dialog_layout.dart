@@ -66,13 +66,12 @@ class ShareCardDialogLayout extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Quran's preview contains an Expanded reading viewport. Give
-                // every preview a bounded height before putting the stacked
-                // preview/settings composition in its scrolling body.
+                // The card takes most of the height. A little of the settings
+                // stays in view under it, which says there is more to scroll.
                 SizedBox(
                   height: constraints.hasBoundedHeight
-                      ? (constraints.maxHeight * 0.5).clamp(0.0, 240.0)
-                      : 240,
+                      ? (constraints.maxHeight * 0.74).clamp(0.0, 520.0)
+                      : 360,
                   child: preview,
                 ),
                 const SizedBox(height: AppSpacing.lg),

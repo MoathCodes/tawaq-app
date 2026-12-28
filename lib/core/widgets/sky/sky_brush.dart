@@ -30,19 +30,38 @@ class SkyBrush {
   static const _unit = 100.0;
 
   /// The sky from the top of [size] down to [horizon].
-  void backdrop(Canvas canvas, Size size, {required double horizon}) => _fill(
+  ///
+  /// The colours of the horizon begin [calm] of the way down. After a [calm]
+  /// longer than usual they come in slowly, so no edge shows.
+  void backdrop(
+    Canvas canvas,
+    Size size, {
+    required double horizon,
+    double calm = 0.6,
+  }) => _fill(
     canvas,
     size,
     _unit * (horizon + 6) / size.height,
-    [tone.top, tone.middle, tone.horizon],
-    const [0, 0.6, 1],
+    [
+      tone.top,
+      tone.middle,
+      if (calm > 0.6) ...[
+        Color.lerp(tone.middle, tone.horizon, 0.09)!,
+        Color.lerp(tone.middle, tone.horizon, 0.38)!,
+      ],
+      tone.horizon,
+    ],
+    [
+      0,
+      calm,
+      if (calm > 0.6) ...[calm + (1 - calm) * 0.35, calm + (1 - calm) * 0.7],
+      1,
+    ],
   );
 
   /// A sky without a horizon, dark enough for text all the way down.
-  void stage(Canvas canvas, Size size) => _fill(canvas, size, _unit, [
-    tone.top,
-    tone.stageFloor,
-  ]);
+  void stage(Canvas canvas, Size size) =>
+      _fill(canvas, size, _unit, [tone.top, tone.stageFloor]);
 
   void _fill(
     Canvas canvas,
@@ -106,8 +125,8 @@ class SkyBrush {
                 math.sin(t * 9.3 + phase * 1.7) * 0.3);
 
     void ridge(double base, double height, double phase, Color color) {
-      final path = Path()..moveTo(0, size.height);
-      for (var x = 0.0; x <= size.width + 6; x += 6) {
+      final path = Path()..moveTo(-6, size.height);
+      for (var x = -6.0; x <= size.width + 6; x += 6) {
         path.lineTo(x, crest(x / size.width, base, height, phase));
       }
       canvas.drawPath(
@@ -187,13 +206,14 @@ class SkyBrush {
       );
   }
 
-  /// The moon, centred on [at].
-  void moon(Canvas canvas, Offset at) {
-    final disc = Path()..addOval(Rect.fromCircle(center: at, radius: 10));
+  /// The moon, centred on [at]. The dark [disc] behind it covers a line that
+  /// runs through the moon.
+  void moon(Canvas canvas, Offset at, {bool disc = true}) {
+    final face = Path()..addOval(Rect.fromCircle(center: at, radius: 10));
     final bite = Path()
       ..addOval(Rect.fromCircle(center: at.translate(5, -3), radius: 8.5));
+    if (disc) canvas.drawCircle(at, 14, Paint()..color = tone.top);
     canvas
-      ..drawCircle(at, 14, Paint()..color = tone.top)
       ..drawCircle(
         at,
         34,
@@ -204,13 +224,21 @@ class SkyBrush {
           ]),
       )
       ..drawPath(
-        Path.combine(PathOperation.difference, disc, bite),
+        Path.combine(PathOperation.difference, face, bite),
         Paint()..color = colors.skyInk,
       );
   }
 
   /// Stars above [horizon], as clear as the tone has them.
-  void stars(Canvas canvas, Size size, {required double horizon}) {
+  ///
+  /// None stands in [clear], where text is: beside Arabic letters a star reads
+  /// as one of their dots.
+  void stars(
+    Canvas canvas,
+    Size size, {
+    required double horizon,
+    List<Rect> clear = const [],
+  }) {
     if (tone.stars == 0) return;
     // Fixed seed: the same sky on every repaint.
     final random = math.Random(7);
@@ -218,13 +246,13 @@ class SkyBrush {
       final x = random.nextDouble() * size.width;
       final depth = random.nextDouble();
       final radius = 0.5 + random.nextDouble() * 0.8;
+      final alpha = (0.18 + random.nextDouble() * 0.5) * tone.stars;
+      final at = Offset(x, depth * depth * horizon);
+      if (clear.any((text) => text.contains(at))) continue;
       canvas.drawCircle(
-        Offset(x, depth * depth * horizon),
+        at,
         radius,
-        Paint()
-          ..color = colors.skyInk.withValues(
-            alpha: (0.18 + random.nextDouble() * 0.5) * tone.stars,
-          ),
+        Paint()..color = colors.skyInk.withValues(alpha: alpha),
       );
     }
   }

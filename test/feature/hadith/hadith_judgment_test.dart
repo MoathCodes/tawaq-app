@@ -1,7 +1,8 @@
 import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/feature/hadith/presentation/models/hadith_share_include.dart';
+import 'package:tawaq/core/share_card/share_card_content.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_content.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_text.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
@@ -17,7 +18,7 @@ const fixture = DetailedHadith(
 );
 
 void main() {
-  test('placeholder and distinct rulings survive copy and mandatory image constraints', () {
+  test('every ruling is in the copied text and on the card', () {
     final l10n = lookupAppLocalizations(const Locale('en'));
     for (final fields in [
       ('ضعيف', '-'),
@@ -34,54 +35,38 @@ void main() {
       for (final ruling in expected) {
         expect(text, contains(ruling));
       }
+      final card = hadithShareContent(hadith: record, includes: {}, l10n: l10n);
       expect(
-        HadithShareOptions(const {})
-            .constrained(
-              hadith: record,
-              sharhAvailable: false,
-              usulAvailable: false,
-            )
-            .contains(HadithShareInclude.grade),
-        isTrue,
+        card.source.map((line) => line.text),
+        containsAll(expected),
+        reason: 'every card says how sound the hadith is',
       );
     }
   });
 
-  test('only a ruling Dorar marks as accepted can be left off the image', () {
-    for (final hadith in [
-      fixture,
-      fixture.copyWith(grade: 'ضعيف', verdictTone: VerdictTone.negative),
+  test('the source and the ruling cannot be left off a card', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    for (final (hadith, tone) in [
+      (fixture, ShareSourceTone.unmarked),
+      (
+        fixture.copyWith(grade: 'ضعيف', verdictTone: VerdictTone.negative),
+        ShareSourceTone.negative,
+      ),
       // Dorar gave no colour, so the app must not read the words itself.
-      fixture.copyWith(grade: 'صحيح'),
-      fixture.copyWith(
-        grade: 'صحيح',
-        explainGrade: 'إسناده ضعيف',
-        verdictTone: VerdictTone.negative,
+      (fixture.copyWith(grade: 'صحيح'), ShareSourceTone.unmarked),
+      (
+        fixture.copyWith(grade: 'صحيح', verdictTone: VerdictTone.positive),
+        ShareSourceTone.positive,
       ),
     ]) {
-      final options = const HadithShareOptions({HadithShareInclude.narrator})
-          .constrained(
-            hadith: hadith,
-            sharhAvailable: false,
-            usulAvailable: false,
-          );
-      expect(options.includes, {HadithShareInclude.grade});
-      expect(requiresHadithJudgment(hadith), isTrue);
+      final card = hadithShareContent(hadith: hadith, includes: {}, l10n: l10n);
+      expect(card.blocks.single.text, hadith.hadith);
+      expect(card.source.first.text, 'Fixture book (151)');
+      expect(card.source[1].text, hadith.grade);
+      expect(card.source[1].tone, tone);
+      expect(card.source.last.text, hadith.mohdith);
+      expect(card.source.map((line) => line.text), isNot(contains('-')));
     }
-    final authentic = fixture.copyWith(
-      grade: 'صحيح',
-      verdictTone: VerdictTone.positive,
-    );
-    expect(
-      const HadithShareOptions({})
-          .constrained(
-            hadith: authentic,
-            sharhAvailable: false,
-            usulAvailable: false,
-          )
-          .includes,
-      isEmpty,
-    );
   });
 
   test('text copy keeps complete ruling and skips missing metadata', () {

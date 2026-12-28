@@ -18,6 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
+import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/share_card/share_card_preview.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -31,7 +33,6 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortr
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_booklet_plan.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_share_include.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
@@ -448,33 +449,32 @@ Future<void> main() async {
   await tapText(l10n.fortressEntireChapter);
   await Future<void>.delayed(const Duration(seconds: 3));
   await snap(output, 'chapter-booklet');
-  final preview = widgetWhere<FortressBookletPreview>((_) => true)!;
+  final preview = widgetWhere<ShareCardPreview>((_) => true)!;
   await File('${output.path}/booklet-first.png')
-      .writeAsBytes(await preview.plan.png(0));
+      .writeAsBytes(await preview.set.png(0));
   await File('${output.path}/booklet-last.png')
-      .writeAsBytes(await preview.plan.png(preview.plan.pages.length - 1));
+      .writeAsBytes(await preview.set.png(preview.set.pages.length - 1));
   await press(
-    preview.plan.pages.length == 1
+    preview.set.pages.length == 1
         ? l10n.shareSaveImage
-        : l10n.fortressSavePages,
+        : l10n.shareSaveImages(preview.set.pages.length),
   );
   await Future<void>.delayed(const Duration(seconds: 5));
-  await tapText('PDF');
   await press(l10n.fortressSavePdf);
   await Future<void>.delayed(const Duration(seconds: 5));
   await selectIncludes({...FortressShareInclude.values});
   for (
     var attempt = 0;
-    attempt < 120 && widgetWhere<FortressBookletPreview>((_) => true) == null;
+    attempt < 120 && widgetWhere<ShareCardPreview>((_) => true) == null;
     attempt++
   ) {
     await Future<void>.delayed(const Duration(milliseconds: 500));
   }
   await snap(output, 'chapter-study-booklet');
-  final studyPreview = widgetWhere<FortressBookletPreview>((_) => true)!;
-  await File('${output.path}/study-last.png').writeAsBytes(
-    await studyPreview.plan.png(studyPreview.plan.pages.length - 1),
-  );
+  final studyPreview = widgetWhere<ShareCardPreview>((_) => true)!;
+  await File(
+    '${output.path}/study-last.png',
+  ).writeAsBytes(await studyPreview.set.png(studyPreview.set.pages.length - 1));
   NavigatorState? navigation;
   visit(capture.currentContext! as Element, (e) {
     if (e is StatefulElement && e.state is NavigatorState)
@@ -485,8 +485,8 @@ Future<void> main() async {
   await File('${output.path}/profile.json').writeAsString(
     jsonEncode({
       'count_frames': frameData,
-      'reading_pages': preview.plan.pages.length,
-      'study_pages': studyPreview.plan.pages.length,
+      'reading_pages': preview.set.pages.length,
+      'study_pages': studyPreview.set.pages.length,
       'errors': errors,
     }),
   );
@@ -526,8 +526,8 @@ Future<void> main() async {
       'chapter': chapter.chapterId,
       'short_index': short,
       'long_index': long,
-      'reading_pages': preview.plan.pages.length,
-      'study_pages': studyPreview.plan.pages.length,
+      'reading_pages': preview.set.pages.length,
+      'study_pages': studyPreview.set.pages.length,
       'errors': errors,
       'count_frames': frameData,
     }),
@@ -837,12 +837,10 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   await scene();
   await press(l10n.fortressShare);
   await selectIncludes({...FortressShareInclude.values});
-  final slider = widgetWhere<FSlider>((_) => true)!;
-  (slider.control as dynamic).onChange(FSliderValue(max: .5));
+  await tapText(localizedDigits(l10n, '130%'));
   await Future<void>.delayed(const Duration(seconds: 1));
-  await tapText('PDF');
   await snap(output, 'share-slider-actions');
-  final plan = widgetWhere<FortressBookletPreview>((_) => true)!.plan;
+  final plan = widgetWhere<ShareCardPreview>((_) => true)!.set;
   var progressCaptured = false;
   final captureJob = Completer<void>();
   final watch = Timer.periodic(const Duration(milliseconds: 30), (_) {
@@ -1040,7 +1038,6 @@ Future<void> rtlReview(
   await scene(browse: false);
   await press(ar.fortressShare);
   await selectIncludes({...FortressShareInclude.values});
-  await tapText('PDF');
   await snap(output, 'rtl-export-actions');
   var captured = false;
   Future<void>? pending;

@@ -103,9 +103,6 @@ double mushafZoomFromJson(Object? json) {
   return kMushafZoomDefault;
 }
 
-/// Export width for verse share images.
-const double kAyahShareCardWidth = 480;
-
 /// Presentation helpers for [QuranPageSpread].
 extension QuranPageSpreadUi on QuranPageSpread {
   /// Returns the icon associated with this choice.

@@ -737,10 +737,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hadithShareJudgmentRequired =>
-      'يبقى الحكم ظاهرًا في الصورة، إلا إذا ميّزته الدرر بلون القبول.';
-
-  @override
   String get hadithGradeExplanation => 'شرح الحكم';
 
   @override
@@ -2013,6 +2009,111 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shareAttributionPrefix => 'بإستخدام';
 
   @override
+  String shareAyahRange(String surahName, int firstAyah, int lastAyah) {
+    final intl.NumberFormat firstAyahNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String firstAyahString = firstAyahNumberFormat.format(firstAyah);
+    final intl.NumberFormat lastAyahNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String lastAyahString = lastAyahNumberFormat.format(lastAyah);
+
+    return '$surahName • الآيات $firstAyahString–$lastAyahString';
+  }
+
+  @override
+  String get shareLookPaper => 'ورق';
+
+  @override
+  String get shareLookNight => 'ليل';
+
+  @override
+  String get shareLookDawn => 'فجر';
+
+  @override
+  String get shareLookDay => 'نهار';
+
+  @override
+  String get shareLookDusk => 'غروب';
+
+  @override
+  String get shareTextCopied => 'نُسخ النص';
+
+  @override
+  String get shareTextCopyFailed => 'تعذّر نسخ النص. حاول مرة أخرى.';
+
+  @override
+  String get sharePdfSaved => 'حُفظ ملف PDF';
+
+  @override
+  String shareImagesSaved(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حُفظت $countString صورة',
+      many: 'حُفظت $countString صورة',
+      few: 'حُفظت $countString صور',
+      two: 'حُفظت صورتان',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareSaveImages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'حفظ $countString صورة',
+      many: 'حفظ $countString صورة',
+      few: 'حفظ $countString صور',
+      two: 'حفظ الصورتين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shareDragImages(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اسحب الصور الـ$countString معًا',
+      many: 'اسحب الصور الـ$countString معًا',
+      few: 'اسحب الصور الـ$countString معًا',
+      two: 'اسحب الصورتين معًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareFromAyah => 'من الآية';
+
+  @override
+  String get shareToAyah => 'إلى الآية';
+
+  @override
+  String sharePosition(int number, int total) {
+    final intl.NumberFormat numberNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String numberString = numberNumberFormat.format(number);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$numberString من $totalString';
+  }
+
+  @override
   String get shareBasmalah => 'البسملة';
 
   @override
@@ -2053,24 +2154,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shareIncludeInImage => 'تضمين في الصورة';
-
-  @override
-  String get sharePreserveLineBreaks => 'فواصل أسطر المصحف';
-
-  @override
-  String shareRangeDescription(String startReference, String endReference) {
-    return '$startReference – $endReference';
-  }
-
-  @override
-  String shareRangeOnPage(int page) {
-    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String pageString = pageNumberFormat.format(page);
-
-    return 'النطاق في الصفحة $pageString';
-  }
 
   @override
   String get shareSaveImage => 'حفظ الصورة';
@@ -2697,41 +2780,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressBooklet => 'كتيّب الأذكار';
 
   @override
-  String get fortressSavePages => 'حفظ جميع الصفحات';
-
-  @override
   String get fortressSavePdf => 'حفظ PDF';
 
   @override
   String get fortressCopyText => 'نسخ النص كاملًا';
 
   @override
-  String fortressExportSummary(int pages, String format) {
-    final intl.NumberFormat pagesNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String pagesString = pagesNumberFormat.format(pages);
-
-    return '$pagesString صفحة · $format';
-  }
-
-  @override
-  String get fortressPreparingPdf => 'جارٍ تجهيز ملف PDF…';
-
-  @override
   String get fortressExportTextSize => 'حجم النص';
-
-  @override
-  String fortressPagePosition(int page, int total) {
-    final intl.NumberFormat pageNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String pageString = pageNumberFormat.format(page);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'الصفحة $pageString من $totalString';
-  }
 
   @override
   String get fortressContinued => 'يتبع';
@@ -2744,19 +2799,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر إنشاء الكتيّب. أعد المحاولة أو أزل التفاصيل غير المتاحة.';
 
   @override
-  String get fortressExportReady => 'حُفظ الكتيّب';
-
-  @override
-  String get fortressPdfVisualNote => 'لا يمكن نسخ النص من ملف PDF.';
-
-  @override
   String get fortressPreparingPages => 'جارٍ إعداد الصفحات…';
-
-  @override
-  String get fortressDragBooklet => 'اسحب جميع الصفحات إلى تطبيق آخر';
-
-  @override
-  String get fortressImages => 'صور';
 
   @override
   String get fortressExportFormat => 'الصيغة';
@@ -4076,9 +4119,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fortressOwnNotice => 'نص أضفته بنفسك';
-
-  @override
-  String get fortressOwnWriter => 'الكاتب';
 
   @override
   String get fortressOwnSharedNotice => 'نص شخصي أضافه من يشاركه.';

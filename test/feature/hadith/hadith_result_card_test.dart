@@ -15,7 +15,7 @@ import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.d
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_actions.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_result_card.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_dialog.dart';
+import 'package:tawaq/feature/hadith/presentation/widgets/share/hadith_share_window.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -561,10 +561,10 @@ void main() {
 
       await tester.tap(find.bySemanticsLabel(l10n.hadithShare));
       await tester.pumpAndSettle();
-      expect(find.byType(HadithShareDialog), findsOneWidget);
+      expect(find.byType(HadithShareWindow), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(HadithShareDialog),
+          of: find.byType(HadithShareWindow),
           matching: find.text(l10n.menuCopyText),
         ),
         findsOneWidget,
@@ -589,10 +589,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel(l10n.hadithShare));
       await tester.pumpAndSettle();
-      expect(find.byType(HadithShareDialog), findsOneWidget);
+      expect(find.byType(HadithShareWindow), findsOneWidget);
       expect(
         find.descendant(
-          of: find.byType(HadithShareDialog),
+          of: find.byType(HadithShareWindow),
           matching: find.text(l10n.menuCopyText),
         ),
         findsOneWidget,
