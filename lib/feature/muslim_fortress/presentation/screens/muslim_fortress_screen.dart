@@ -24,7 +24,10 @@ import 'package:tawaq/theme/theme.dart';
 /// Muslim Fortress screen — sidebar browse, welcome home, and focus reading.
 class MuslimFortressScreen extends HookConsumerWidget {
   /// Creates a Muslim Fortress screen.
-  const new({super.key});
+  const new({this.onReadingClosed, super.key});
+
+  /// Called when focus reading closes, or null to show the chapter's page.
+  final VoidCallback? onReadingClosed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,7 +69,7 @@ class MuslimFortressScreen extends HookConsumerWidget {
     );
 
     if (isFocusMode) {
-      return const FortressFocusReadingView();
+      return FortressFocusReadingView(onClosed: onReadingClosed);
     }
 
     if (repositoryAsync.hasError) {

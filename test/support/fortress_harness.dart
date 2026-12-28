@@ -135,6 +135,8 @@ class FortressHarness {
     List<OwnDhikr> own = const [],
     List<TasbihCount> counts = const [],
     bool brokenOwn = false,
+    // Drawn at /prayer, for what opens the Fortress from Today.
+    WidgetBuilder? today,
     FortressScreenState settings = const FortressScreenState(
       defaultBookmarksSeeded: true,
     ),
@@ -185,14 +187,21 @@ class FortressHarness {
           routes: [
             GoRoute(
               path: kFortressPath,
-              pageBuilder: const MuslimFortressRoute().buildPage,
+              pageBuilder: (context, state) => MuslimFortressRoute(
+                fromToday: state.uri.queryParameters['from-today'] == 'true',
+              ).buildPage(context, state),
               routes: [
                 GoRoute(
                   path: 'tasbih',
-                  pageBuilder: const TasbihRoute().buildPage,
+                  pageBuilder: (context, state) => TasbihRoute(
+                    fromToday:
+                        state.uri.queryParameters['from-today'] == 'true',
+                  ).buildPage(context, state),
                 ),
               ],
             ),
+            if (today != null)
+              GoRoute(path: '/prayer', builder: (context, _) => today(context)),
           ],
         ),
       ],

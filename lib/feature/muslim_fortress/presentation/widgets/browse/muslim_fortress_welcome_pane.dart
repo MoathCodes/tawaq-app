@@ -201,6 +201,17 @@ class _NowChapter extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FButton(
+                  // The card is a dark sky in light themes too.
+                  style: .delta(
+                    decoration: .delta([
+                      .base(.boxDelta(color: surfaces.skyAccent)),
+                    ]),
+                    contentStyle: .delta(
+                      textStyle: .delta([
+                        .base(.delta(color: surfaces.skyTop)),
+                      ]),
+                    ),
+                  ),
                   mainAxisSize: MainAxisSize.min,
                   onPress: () => controller
                     ..openChapter(category.chapterId)

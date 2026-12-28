@@ -326,7 +326,10 @@ class HadithRoute extends AppNavigationRoute with $HadithRoute {
 @immutable
 class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
   /// Creates the Muslim Fortress route.
-  const new();
+  const new({this.fromToday = false});
+
+  /// Whether reading began on Today, and so ends there.
+  final bool fromToday;
 
   @override
   IconData get icon => TawaqIcons.fortress;
@@ -349,7 +352,9 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const MuslimFortressScreen();
+    return MuslimFortressScreen(
+      onReadingClosed: fromToday ? () => const PrayerRoute().go(context) : null,
+    );
   }
 }
 
@@ -357,14 +362,19 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
 @immutable
 class TasbihRoute extends GoRouteData with $TasbihRoute {
   /// Creates the tasbih route.
-  const new();
+  const new({this.fromToday = false});
+
+  /// Whether the counter was opened from Today, and so goes back there.
+  final bool fromToday;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       NoTransitionPage<void>(
         key: state.pageKey,
         child: TasbihScreen(
-          onBack: () => const MuslimFortressRoute().go(context),
+          onBack: () => fromToday
+              ? const PrayerRoute().go(context)
+              : const MuslimFortressRoute().go(context),
         ),
       );
 }

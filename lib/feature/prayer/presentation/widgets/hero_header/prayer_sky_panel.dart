@@ -331,7 +331,7 @@ class PrayerSkyPainter extends CustomPainter {
     final near = Color.lerp(
       ground,
       tone.top,
-      ground.computeLuminance() > 0.5 ? 0.78 : 0.35,
+      ground.computeLuminance() > 0.5 ? 0.78 + tone.stars * 0.14 : 0.35,
     )!;
     ridge(0.16, 0.26, 0.4, Color.lerp(tone.horizon, near, 0.34)!);
     if (showPath || sky == null) {
@@ -425,10 +425,16 @@ class PrayerSkyPainter extends CustomPainter {
         textScaler: textScaler,
         maxLines: 1,
       )..layout();
+      // Down the slope a name leans outward, clear of the path beside it.
+      final lean = ((mark.position.dx - 0.5) / 0.12).clamp(-1.0, 1.0);
+      final side = textDirection == TextDirection.rtl ? -lean : lean;
       label
         ..paint(
           canvas,
-          Offset(at.dx - label.width / 2, at.dy - 12 - label.height),
+          Offset(
+            at.dx + (side - 1) * label.width / 2,
+            at.dy - 12 - label.height,
+          ),
         )
         ..dispose();
     }

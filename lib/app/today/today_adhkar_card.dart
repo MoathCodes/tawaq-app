@@ -26,7 +26,7 @@ class TodayAdhkarCard extends ConsumerWidget {
       controller
         ..openChapter(chapter.chapterId)
         ..startFocusReading();
-      const MuslimFortressRoute().go(context);
+      const MuslimFortressRoute(fromToday: true).go(context);
     }
 
     return TodayCard(
@@ -52,7 +52,7 @@ class TodayAdhkarCard extends ConsumerWidget {
               key: const ValueKey('today-tasbih'),
               icon: FLucideIcons.circleDot,
               label: l10n.fortressTasbih,
-              onPress: () => const TasbihRoute().go(context),
+              onPress: () => const TasbihRoute(fromToday: true).go(context),
             ),
           ),
         ],
