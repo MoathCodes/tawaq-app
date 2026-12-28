@@ -245,6 +245,8 @@ class TrendChart extends ConsumerWidget {
             toY: total,
             width: barWidth,
             borderRadius: borderRadius,
+            // Unset, the chart paints its own cyan behind the stack.
+            color: Colors.transparent,
             borderSide: .none,
             rodStackItems: [
               BarChartRodStackItem(0, jamaah, jamaahColor, borderSide: .none),
