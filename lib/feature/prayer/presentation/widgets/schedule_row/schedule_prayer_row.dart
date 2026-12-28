@@ -4,18 +4,15 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
-import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
-import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_schedule_row.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 import 'package:tawaq/feature/prayer/presentation/next_prayer_copy.dart';
-import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_alert_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_icon.dart'
     show PrayerIcon;
-import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_alert_picker.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_status_chips.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -238,7 +235,7 @@ class _TimeRail extends StatelessWidget {
   }
 }
 
-class _AlertTime extends ConsumerWidget {
+class _AlertTime extends StatelessWidget {
   const new({
     required this.row,
     required this.time,
@@ -254,24 +251,9 @@ class _AlertTime extends ConsumerWidget {
   final bool showKind;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = context.theme;
-    final colors = theme.colors;
     final l10n = context.l10n;
-    final settings = ref.watch(adhanSettingsProvider).value;
-    final prayerName = schedulePrayerName(row, l10n);
-    final mode = settings == null
-        ? ScheduleAlertMode.off
-        : adhanSettingsModeFor(settings, kind, row.prayer);
-
-    final (label, eventLabel) = switch (kind) {
-      PrayerAlertKind.iqamah => (
-        l10n.iqamah,
-        l10n.scheduleAlertEventIqamah(prayerName),
-      ),
-      _ => (l10n.adhan, l10n.scheduleAlertEventAdhan(prayerName)),
-    };
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.sm,
@@ -282,9 +264,9 @@ class _AlertTime extends ConsumerWidget {
           children: [
             if (showKind)
               Text(
-                label,
+                kind == PrayerAlertKind.iqamah ? l10n.iqamah : l10n.adhan,
                 style: theme.typography.body.xs.copyWith(
-                  color: colors.mutedForeground,
+                  color: theme.colors.mutedForeground,
                   height: 1.2,
                 ),
               ),
@@ -298,18 +280,7 @@ class _AlertTime extends ConsumerWidget {
             ),
           ],
         ),
-        if (isDesktopPlatform)
-          ScheduleAlertPicker.obligatory(
-            mode: mode,
-            eventLabel: eventLabel,
-            alertKind: kind,
-            hasSettings: settings != null,
-            onChanged: settings == null
-                ? null
-                : (next) => ref
-                      .read(adhanSettingsProvider.notifier)
-                      .setAlertMode(kind, row.prayer, next),
-          ),
+        PrayerAlertButton(row: row, kind: kind),
       ],
     );
   }

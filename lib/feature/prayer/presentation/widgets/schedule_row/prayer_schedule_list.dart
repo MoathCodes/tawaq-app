@@ -14,7 +14,6 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/sunnah_times_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Today's prayer schedule with inline status selectors.
@@ -128,8 +127,6 @@ class PrayerScheduleList extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const SunnahTimesCard(),
       ],
     );
   }

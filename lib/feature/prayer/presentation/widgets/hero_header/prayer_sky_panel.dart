@@ -10,35 +10,37 @@ import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_sky.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
+import 'package:tawaq/feature/prayer/presentation/models/prayer_sky_tone.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// Space the path's prayer names need under the horizon.
-const kPrayerSkyFooterHeight = 34.0;
+/// Height of the dunes under the sky while the path is drawn.
+const kPrayerSkyGroundHeight = 58.0;
 
 /// Panel painted as the sky at this moment.
 ///
-/// The horizon glow follows the time of day. With [showPath] it also draws the
-/// sun's path from Fajr to Isha, or the night's from Isha to Fajr, with every
-/// prayer placed at its real time. The drawing repeats the schedule below it,
-/// so screen readers skip it.
+/// Its colours follow the time of day. With [showPath] it also draws the sun's
+/// path from Fajr to Isha, or the night's from Isha to Fajr, with every prayer
+/// placed at its real time. The drawing repeats the prayers listed below it, so
+/// screen readers skip it.
 class PrayerSkyPanel extends ConsumerWidget {
   /// Creates the panel behind [child].
   const new({
     required this.child,
     required this.showPath,
-    required this.borderRadius,
+    required this.ground,
     super.key,
   });
 
   /// Content laid over the sky.
   final Widget child;
 
-  /// Whether there is room for the path and its prayer names.
+  /// Whether there is room for the path.
   final bool showPath;
 
-  /// Corner radius of the panel.
-  final BorderRadius borderRadius;
+  /// Colour of what lies under the sky. The nearest dune takes it, so the
+  /// landscape runs into the surface below.
+  final Color ground;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,13 +48,15 @@ class PrayerSkyPanel extends ConsumerWidget {
     final surfaces = theme.surfaces;
     final snapshot = ref.watch(prayerMinuteSnapshotProvider);
     final sky = snapshot == null ? null : PrayerSky.of(snapshot);
+    final tone = snapshot == null
+        ? PrayerSkyTone.night
+        : PrayerSkyTone.of(snapshot);
     final next = snapshot == null
         ? null
         : resolveNextAdhanGlance(snapshot)?.prayer;
     final l10n = context.l10n;
 
-    return ClipRRect(
-      borderRadius: borderRadius,
+    return ClipRect(
       child: TweenAnimationBuilder<double>(
         // Plays once, when the page opens: the sun travels to where it is now.
         tween: Tween(begin: 0, end: 1),
@@ -66,15 +70,8 @@ class PrayerSkyPanel extends ConsumerWidget {
             showPath: showPath,
             progress: progress,
             colors: surfaces,
-            glow: prayerSkyGlow(
-              snapshot == null
-                  ? Prayer.isha
-                  : getCurrentPrayer(
-                      currentTime: snapshot.now,
-                      location: snapshot.location,
-                      timeline: snapshot.timeline,
-                    ),
-            ),
+            tone: tone.inPalette(surfaces),
+            ground: ground,
             next: next,
             nameOf: (mark) => mark.prayer.getLocaleName(l10n, date: mark.time),
             labelStyle: theme.typography.body.xs.copyWith(height: 1.2),
@@ -89,18 +86,6 @@ class PrayerSkyPanel extends ConsumerWidget {
   }
 }
 
-/// Light on the horizon while [prayer] is the current slot.
-Color prayerSkyGlow(Prayer prayer) => switch (prayer) {
-  Prayer.fajr => const Color(0xFF9C8FD8),
-  Prayer.sunrise => const Color(0xFFF0A27A),
-  Prayer.dhuhr => const Color(0xFFF1D68E),
-  Prayer.asr => const Color(0xFFF0B259),
-  Prayer.maghrib => const Color(0xFFE8745C),
-  Prayer.isha ||
-  Prayer.fajrAfter ||
-  Prayer.ishaBefore => const Color(0xFF7E93CC),
-};
-
 /// Paints [PrayerSkyPanel].
 class PrayerSkyPainter extends CustomPainter {
   /// Creates the painter.
@@ -109,7 +94,8 @@ class PrayerSkyPainter extends CustomPainter {
     required this.showPath,
     required this.progress,
     required this.colors,
-    required this.glow,
+    required this.tone,
+    required this.ground,
     required this.next,
     required this.nameOf,
     required this.labelStyle,
@@ -120,7 +106,7 @@ class PrayerSkyPainter extends CustomPainter {
   /// Path to draw. Null until prayer times are ready.
   final PrayerSky? sky;
 
-  /// Whether to draw the path and prayer names.
+  /// Whether to draw the path.
   final bool showPath;
 
   /// How far the opening movement has run, 0 to 1.
@@ -129,8 +115,11 @@ class PrayerSkyPainter extends CustomPainter {
   /// Palette roles.
   final AppSurfaces colors;
 
-  /// Horizon light.
-  final Color glow;
+  /// Colours of the sky now.
+  final PrayerSkyTone tone;
+
+  /// Colour of the nearest dune.
+  final Color ground;
 
   /// The next prayer, whose name is highlighted.
   final Prayer? next;
@@ -147,34 +136,43 @@ class PrayerSkyPainter extends CustomPainter {
   /// Accessibility text scale.
   final TextScaler textScaler;
 
+  /// Side of the space large gradients are drawn in before scaling up.
+  /// Impeller's OpenGL shaders lose any gradient longer than 256 pixels.
+  static const _unit = 100.0;
+
   static const _inset = 28.0;
-  static const _headroom = 30.0;
+  static const _headroom = 38.0;
 
   /// The furthest the path goes under the horizon.
-  static const _drop = 7.0;
+  static const _drop = 22.0;
+
+  /// Height above the horizon a mark needs before its name clears the dunes.
+  static const _labelHeight = 0.2;
 
   static double _tanh(double x) => 1 - 2 / (math.exp(2 * x) + 1);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bounds = Offset.zero & size;
     final sky = this.sky;
-    final horizon = showPath
-        ? size.height - textScaler.scale(kPrayerSkyFooterHeight)
-        : size.height;
+    final horizon = size.height - (showPath ? kPrayerSkyGroundHeight : 22.0);
 
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = ui.Gradient.linear(bounds.topCenter, bounds.bottomCenter, [
-          colors.skyTop,
-          colors.skyBottom,
-        ]),
-    );
+    canvas
+      ..save()
+      ..scale(size.width / _unit, size.height / _unit)
+      ..drawRect(
+        const Rect.fromLTWH(0, 0, _unit, _unit),
+        Paint()
+          ..shader = ui.Gradient.linear(
+            Offset.zero,
+            Offset(0, _unit * (horizon + 6) / size.height),
+            [tone.top, tone.middle, tone.horizon],
+            const [0, 0.6, 1],
+          ),
+      )
+      ..restore();
 
     // Height of the path in pixels above the horizon. It meets the horizon at
-    // a flat angle and levels off just under it, so the line has no corner and
-    // Fajr and Isha stay clear of their names.
+    // a flat angle and levels off under it, so the line has no corner.
     final rise = horizon - _headroom;
     double lift(double height) {
       final eased = rise * math.pow(height.abs(), 1.4);
@@ -190,30 +188,42 @@ class PrayerSkyPainter extends CustomPainter {
     }
 
     final body = sky == null ? null : place(_along(sky));
-    final glowCenter = Offset(body?.dx ?? size.width / 2, horizon);
-    canvas.drawRect(
-      bounds,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          glowCenter,
-          math.max(size.width * 0.55, 1),
-          [glow.withValues(alpha: 0.30), glow.withValues(alpha: 0)],
-        ),
-    );
-    if (sky == null || sky.isNight) _paintStars(canvas, size, horizon);
-    if (sky == null || !showPath) return;
-
+    final light = body ?? Offset(size.width / 2, horizon);
     canvas
-      ..drawRect(
-        Rect.fromLTRB(0, horizon, size.width, size.height),
-        Paint()..color = colors.skyTop.withValues(alpha: 0.38),
+      ..save()
+      ..translate(light.dx, light.dy)
+      ..scale(size.width * 0.46 / _unit)
+      ..drawCircle(
+        Offset.zero,
+        _unit,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            _unit,
+            [
+              for (final strength in const [0.44, 0.2, 0.08, 0.02, 0.0])
+                tone.glow.withValues(alpha: strength),
+            ],
+            const [0, 0.25, 0.5, 0.75, 1],
+          ),
       )
-      ..drawLine(
-        Offset(0, horizon),
-        Offset(size.width, horizon),
-        Paint()..color = colors.skyInk.withValues(alpha: 0.16),
-      );
+      ..restore();
+    if (tone.stars > 0) _paintStars(canvas, size, horizon);
 
+    if (sky != null && showPath && body != null) {
+      _paintPath(canvas, sky, place, body);
+      _paintMarks(canvas, size, sky, place, body);
+      sky.isNight ? _paintMoon(canvas, body) : _paintSun(canvas, body);
+    }
+    _paintDunes(canvas, size, horizon);
+  }
+
+  void _paintPath(
+    Canvas canvas,
+    PrayerSky sky,
+    Offset Function(Offset) place,
+    Offset body,
+  ) {
     final cut = _along(sky).dx;
     final whole = Path();
     final travelled = Path();
@@ -232,16 +242,83 @@ class PrayerSkyPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = 1.5;
     canvas
-      ..drawPath(whole, stroke..color = colors.skyInk.withValues(alpha: 0.22))
+      ..drawPath(whole, stroke..color = colors.skyInk.withValues(alpha: 0.24))
       ..drawPath(
-        travelled..lineTo(body!.dx, body.dy),
+        travelled..lineTo(body.dx, body.dy),
         stroke
           ..strokeWidth = 2
-          ..color = colors.skyAccent.withValues(alpha: 0.85),
+          ..color = colors.skyAccent.withValues(alpha: 0.9),
       );
+  }
 
-    _paintMarks(canvas, size, sky, place, cut, horizon);
-    sky.isNight ? _paintMoon(canvas, body) : _paintSun(canvas, body, horizon);
+  /// Three ridges, each nearer and closer to [ground], with a mosque on the
+  /// middle one. The sun sets behind them.
+  void _paintDunes(Canvas canvas, Size size, double horizon) {
+    final depth = size.height - horizon;
+    double crest(double t, double base, double height, double phase) =>
+        horizon +
+        depth * base -
+        depth *
+            height *
+            (math.sin(t * 4.1 + phase) * 0.7 +
+                math.sin(t * 9.3 + phase * 1.7) * 0.3);
+
+    void ridge(double base, double height, double phase, Color color) {
+      final path = Path()..moveTo(0, size.height);
+      for (var x = 0.0; x <= size.width + 6; x += 6) {
+        path.lineTo(x, crest(x / size.width, base, height, phase));
+      }
+      canvas.drawPath(
+        path
+          ..lineTo(size.width, size.height)
+          ..close(),
+        Paint()
+          // The crest catches the light of the horizon behind it.
+          ..shader = ui.Gradient.linear(
+            Offset(0, horizon + depth * (base - height)),
+            Offset(0, size.height),
+            [Color.lerp(color, tone.horizon, 0.22)!, color],
+          ),
+      );
+    }
+
+    final near = Color.lerp(ground, tone.top, 0.35)!;
+    ridge(0.16, 0.26, 0.4, Color.lerp(tone.horizon, near, 0.34)!);
+    if (showPath) {
+      final t = textDirection == TextDirection.rtl ? 0.36 : 0.64;
+      _paintMosque(
+        canvas,
+        Offset(size.width * t, crest(t, 0.44, 0.24, 2.5) + 3),
+        Color.lerp(tone.horizon, near, 0.62)!,
+      );
+    }
+    ridge(0.44, 0.24, 2.5, Color.lerp(tone.horizon, near, 0.66)!);
+    ridge(0.80, 0.17, 4.9, ground);
+  }
+
+  /// A dome between two minarets, standing on [base].
+  void _paintMosque(Canvas canvas, Offset base, Color color) {
+    final shape = Path()
+      ..addRect(Rect.fromLTRB(-25, -12, 25, 6))
+      // The dome, drawn to a point.
+      ..moveTo(-13, -12)
+      ..cubicTo(-18, -22, -8, -27, 0, -34)
+      ..cubicTo(8, -27, 18, -22, 13, -12)
+      ..close();
+    for (final x in const [-31.0, 31.0]) {
+      shape
+        ..addRect(Rect.fromLTRB(x - 2, -38, x + 2, 6))
+        ..addRect(Rect.fromLTRB(x - 3.5, -30, x + 3.5, -28))
+        ..moveTo(x - 2.6, -38)
+        ..lineTo(x, -47)
+        ..lineTo(x + 2.6, -38)
+        ..close();
+    }
+    canvas
+      ..save()
+      ..translate(base.dx, base.dy)
+      ..drawPath(shape, Paint()..color = color)
+      ..restore();
   }
 
   /// Sun or moon position during the opening movement.
@@ -264,37 +341,33 @@ class PrayerSkyPainter extends CustomPainter {
     Size size,
     PrayerSky sky,
     Offset Function(Offset) place,
-    double cut,
-    double horizon,
+    Offset body,
   ) {
-    var taken = <Rect>[];
-    // Obligatory prayers claim their label space first; sunrise and the night
-    // marks give way when high latitudes push the times together.
-    final ordered = [...sky.marks]
-      ..sort((a, b) {
-        int rank(PrayerSkyMark mark) => mark.prayer.isObligatory ? 0 : 1;
-        return rank(a).compareTo(rank(b));
-      });
-    for (final mark in ordered) {
+    final cut = _along(sky).dx;
+    for (final mark in sky.marks) {
       final at = place(mark.position);
       final passed = mark.position.dx <= cut;
       final isNext = mark.prayer == next && !passed;
       canvas
-        ..drawCircle(at, 4.5, Paint()..color = colors.skyBottom)
+        ..drawCircle(at, 5, Paint()..color = tone.top.withValues(alpha: 0.55))
         ..drawCircle(
           at,
           isNext ? 4.5 : 3,
           Paint()
             ..color = passed || isNext
                 ? colors.skyAccent
-                : colors.skyInk.withValues(alpha: 0.6),
+                : colors.skyInk.withValues(alpha: 0.75),
         );
+      // Near the horizon the dunes and the sun's own light are in the way.
+      if (mark.position.dy < _labelHeight || (at - body).distance < 44) {
+        continue;
+      }
 
       final label = TextPainter(
         text: TextSpan(
           text: nameOf(mark),
           style: labelStyle.copyWith(
-            color: isNext ? colors.skyAccent : colors.skyInkMuted,
+            color: isNext ? colors.skyAccent : colors.skyInk,
             fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
@@ -302,44 +375,30 @@ class PrayerSkyPainter extends CustomPainter {
         textScaler: textScaler,
         maxLines: 1,
       )..layout();
-      final double left = (at.dx - label.width / 2).clamp(
-        AppSpacing.md,
-        math.max(AppSpacing.md, size.width - AppSpacing.md - label.width),
-      );
-      final box = Rect.fromLTWH(
-        left,
-        horizon + (size.height - horizon - label.height) / 2 + 2,
-        label.width,
-        label.height,
-      );
-      final crowded = taken.any(box.inflate(4).overlaps);
-      if (!crowded) {
-        label.paint(canvas, box.topLeft);
-        taken = [...taken, box];
-      }
-      label.dispose();
+      label
+        ..paint(
+          canvas,
+          Offset(at.dx - label.width / 2, at.dy - 12 - label.height),
+        )
+        ..dispose();
     }
   }
 
-  void _paintSun(Canvas canvas, Offset at, double horizon) {
-    final up = at.dy <= horizon;
+  void _paintSun(Canvas canvas, Offset at) {
     canvas
       ..drawCircle(
         at,
         34,
         Paint()
           ..shader = ui.Gradient.radial(at, 34, [
-            colors.skyAccent.withValues(alpha: up ? 0.45 : 0.18),
-            colors.skyAccent.withValues(alpha: 0),
+            tone.glow.withValues(alpha: 0.75),
+            tone.glow.withValues(alpha: 0),
           ]),
       )
       ..drawCircle(
         at,
-        9,
-        Paint()
-          ..color = up
-              ? colors.skyAccent
-              : Color.lerp(colors.skyAccent, colors.skyBottom, 0.35)!,
+        11,
+        Paint()..color = Color.lerp(tone.glow, colors.skyInk, 0.45)!,
       );
   }
 
@@ -348,7 +407,7 @@ class PrayerSkyPainter extends CustomPainter {
     final bite = Path()
       ..addOval(Rect.fromCircle(center: at.translate(5, -3), radius: 8.5));
     canvas
-      ..drawCircle(at, 14, Paint()..color = colors.skyTop)
+      ..drawCircle(at, 14, Paint()..color = tone.top)
       ..drawCircle(
         at,
         34,
@@ -367,7 +426,7 @@ class PrayerSkyPainter extends CustomPainter {
   void _paintStars(Canvas canvas, Size size, double horizon) {
     // Fixed seed: the same sky on every repaint.
     final random = math.Random(7);
-    for (var i = 0; i < 46; i++) {
+    for (var i = 0; i < 70; i++) {
       final x = random.nextDouble() * size.width;
       final depth = random.nextDouble();
       final radius = 0.5 + random.nextDouble() * 0.8;
@@ -376,7 +435,7 @@ class PrayerSkyPainter extends CustomPainter {
         radius,
         Paint()
           ..color = colors.skyInk.withValues(
-            alpha: 0.18 + random.nextDouble() * 0.4,
+            alpha: (0.18 + random.nextDouble() * 0.5) * tone.stars,
           ),
       );
     }
@@ -388,7 +447,8 @@ class PrayerSkyPainter extends CustomPainter {
       old.showPath != showPath ||
       old.progress != progress ||
       old.colors != colors ||
-      old.glow != glow ||
+      old.tone != tone ||
+      old.ground != ground ||
       old.next != next ||
       old.labelStyle != labelStyle ||
       old.textDirection != textDirection ||

@@ -1006,7 +1006,6 @@
   "shortcutCategoryHadith": "الأحاديث",
   "shortcutCategoryQuran": "القرآن",
   "shortcutFocusSearchLabel": "التركيز على البحث",
-  "shortcutFocusSearchUnavailable": "البحث غير متاح في هذه الشاشة.",
   "shortcutFortressCountLabel": "عدّ الذكر",
   "shortcutFortressThikrNextLabel": "الذكر التالي",
   "shortcutFortressThikrPrevLabel": "الذكر السابق",
@@ -1900,5 +1899,14 @@
   "fortressTasbihSaveFailed": "تعذّر حفظ العد. حاول مرة أخرى.",
   "fortressTasbihLoadFailed": "تعذّر تحميل المسبحة",
   "backupSectionTasbih": "عدّ المسبحة",
-  "fortressTasbihRounds": "{count, plural, =1 {اكتملت دورة واحدة} =2 {اكتملت دورتان} few {اكتملت {count} دورات} other {اكتملت {count} دورة}}"
+  "fortressTasbihRounds": "{count, plural, =1 {اكتملت دورة واحدة} =2 {اكتملت دورتان} few {اكتملت {count} دورات} other {اكتملت {count} دورة}}",
+  "todayPage": "اليوم",
+  "prayerLog": "سجل الصلاة",
+  "prayerLogHistory": "الأشهر الماضية",
+  "prayersLogged": "الصلوات المسجلة: {count} من {total}",
+  "jumpOpen": "بحث",
+  "jumpHint": "سورة، صفحة ٥٠، ٢:٢٥٥، أذكار، إعدادات",
+  "jumpSearchHadith": "ابحث في الأحاديث عن «{query}»",
+  "jumpNoMatches": "لا نتائج لـ«{query}»",
+  "shortcutJumpLabel": "البحث أو الانتقال إلى أي صفحة"
 }

@@ -29,9 +29,6 @@ class PrayerHeroHeader extends ConsumerWidget {
   /// Creates a [PrayerHeroHeader] instance.
   const new({super.key});
 
-  /// Border radius for the hero card.
-  static const kBorderRadius = BorderRadius.all(Radius.circular(16));
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(prayerDayIsLoadingProvider)) {
@@ -56,7 +53,10 @@ class _HeroBody extends ConsumerWidget {
     final card = ref.watch(prayerCardStaticProvider);
     final canLog =
         card.canSetStatus && ref.watch(prayerCalendarDayKeyProvider) != 0;
-    final shortWindow = MediaQuery.sizeOf(context).height <= 700;
+    final windowHeight = MediaQuery.sizeOf(context).height;
+    final shortWindow = windowHeight <= 700;
+    // The sky takes the height the rest of the page leaves free.
+    final skyHeight = (windowHeight - 492).clamp(256.0, 520.0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -75,7 +75,7 @@ class _HeroBody extends ConsumerWidget {
               card.prayer.getLocaleName(l10n),
               style:
                   (showPath
-                          ? theme.typography.body.xl4
+                          ? theme.typography.body.xl5
                           : theme.typography.body.xl2)
                       .copyWith(
                         color: surfaces.skyInk,
@@ -111,22 +111,20 @@ class _HeroBody extends ConsumerWidget {
 
         return PrayerSkyPanel(
           key: const ValueKey('prayer-hero-surface'),
-          borderRadius: PrayerHeroHeader.kBorderRadius,
+          ground: theme.colors.card,
           showPath: showPath,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: showPath ? 244 : 0),
+            constraints: BoxConstraints(minHeight: showPath ? skyHeight : 0),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.xl,
                 shortWindow ? AppSpacing.md : AppSpacing.xl,
                 AppSpacing.xl,
                 showPath
-                    ? MediaQuery.textScalerOf(context)
-                              .scale(kPrayerSkyFooterHeight) +
-                          AppSpacing.lg
+                    ? kPrayerSkyGroundHeight + AppSpacing.lg
                     : shortWindow
-                    ? AppSpacing.md
-                    : AppSpacing.xl,
+                    ? AppSpacing.xl
+                    : AppSpacing.xxl,
               ),
               child: stacked
                   ? Column(
@@ -232,8 +230,8 @@ class _HeroCountdownLabel extends ConsumerWidget {
             maxLines: 1,
             textDirection: TextDirection.ltr,
             key: const ValueKey('prayer-hero-countdown'),
-            style: theme.typography.body.xl4.copyWith(
-              height: 1.25,
+            style: theme.typography.body.xl5.copyWith(
+              height: 1.2,
               color: surfaces.skyAccent,
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],

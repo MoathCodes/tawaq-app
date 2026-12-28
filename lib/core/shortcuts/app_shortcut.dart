@@ -108,11 +108,19 @@ abstract final class AppShortcut {
     allowWhenTextFieldFocused: true,
   );
 
+  static final jump = ShortcutDef(
+    id: 'jump',
+    category: AppShortcutCategory.global,
+    scope: ShortcutScope.global,
+    activators: desktopModShortcut(LogicalKeyboardKey.keyK),
+    allowWhenTextFieldFocused: true,
+  );
+
   static final focusSearch = ShortcutDef(
     id: 'focusSearch',
     category: AppShortcutCategory.global,
     scope: ShortcutScope.global,
-    activators: desktopModShortcut(LogicalKeyboardKey.keyK),
+    activators: desktopModShortcut(LogicalKeyboardKey.keyF),
     allowWhenTextFieldFocused: true,
   );
 
@@ -294,6 +302,7 @@ abstract final class AppShortcut {
     toggleTheme,
     toggleLocale,
     openSettings,
+    jump,
     focusSearch,
     quranPageNext,
     quranPagePrev,

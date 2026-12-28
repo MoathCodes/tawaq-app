@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Route-local handler invoked by the global `Ctrl+K` shortcut.
+/// Route-local handler invoked by the global `Ctrl+F` shortcut.
 typedef AppSearchFocusHandler = VoidCallback;
 
 /// Registers the active screen's search-focus action.

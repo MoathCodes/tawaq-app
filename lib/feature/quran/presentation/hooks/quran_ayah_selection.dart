@@ -15,9 +15,22 @@ void useQuranAyahSelectionSync(WidgetRef ref, {int? page}) {
   final selectedAyahId = ref.watch(quranSelectedAyahIdProvider);
 
   // Jump only when [page] changes — not on every rebuild.
+  final opened = useRef(false);
   useEffect(() {
-    if (page != null) controller.jumpToPage(page);
-    return null;
+    if (page == null) return null;
+    if (!opened.value) {
+      // Before the reader is built, so it opens on this page.
+      opened.value = true;
+      controller.jumpToPage(page);
+      return null;
+    }
+    // An open reader reports the turn at once, and what listens to it may not
+    // change during a build.
+    var current = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (current) controller.jumpToPage(page);
+    });
+    return () => current = false;
   }, [page, controller]);
 
   useEffect(() {

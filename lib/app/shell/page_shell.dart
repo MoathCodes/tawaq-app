@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/widgets/title_bar_drag_area.dart';
 import 'package:tawaq/app/desktop/widgets/window_controls.dart';
 import 'package:tawaq/app/shell/app_bar.dart';
+import 'package:tawaq/app/shell/page_entrance.dart';
 import 'package:tawaq/app/shell/shell_navigation_bar.dart';
 import 'package:tawaq/app/shell/shell_shortcut_scope.dart';
 import 'package:tawaq/app/shell/shell_sidebar.dart';
@@ -133,7 +134,9 @@ class PageShell extends ConsumerWidget {
                   framed: !isMobile,
                   child: RepaintBoundary(
                     child: ShellShortcutScope(
-                      child: DesktopSelectionArea(child: wrappedChild),
+                      child: DesktopSelectionArea(
+                        child: PageEntrance(child: wrappedChild),
+                      ),
                     ),
                   ),
                 ),

@@ -1,16 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive.dart';
-import 'package:tawaq/core/layout/split_pane_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_section.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/hero_header/prayer_hero_header.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/prayer_link_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_setup_alert.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/prayer_calendar_button.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_schedule_list.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/today/today_prayers_card.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/today/week_glance_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
 class _PrayerSetupScreen extends StatelessWidget {
@@ -78,38 +78,15 @@ class _NoLiveTimes extends StatelessWidget {
   }
 }
 
-/// Whether the prayer page uses a horizontal hero/schedule vs analysis split.
-bool prayerPageUsesSplit(double containerWidth) {
-  return canUseHorizontalSplit(
-    containerWidth: containerWidth,
-    sideMin: kStudyPanelMinExtent,
-    mainMin: kMainPaneMinExtent,
-    spacer: AppSpacing.lg,
-  );
-}
-
-/// Width available to the analysis column for the given page layout.
-double prayerAnalysisColumnWidth({
-  required double containerWidth,
-  required bool pageSplit,
-}) {
-  if (!pageSplit) return containerWidth;
-  return (containerWidth - AppSpacing.lg) * 4 / 10;
-}
-
-/// Whether daily and trend analysis cards render side-by-side.
-bool prayerAnalysisCardsSideBySide(BuildContext context, double analysisWidth) {
-  final lg = context.theme.breakpoints.lg;
-  return analysisWidth >= 2 * kMainPaneMinExtent || analysisWidth >= lg;
-}
-
-/// Screen that displays prayer times with hero header, schedule, and stats.
+/// Today: the sky and the prayers under it, then what to go on with.
 class PrayerScreen extends ConsumerWidget {
   /// Creates a [PrayerScreen] instance.
   const new({
     this.onSetLocation,
     this.onSetMethod,
     this.onOpenCalendar,
+    this.onOpenLog,
+    this.companions = const [],
     super.key,
   });
 
@@ -121,6 +98,12 @@ class PrayerScreen extends ConsumerWidget {
 
   /// Opens the prayer times calendar, supplied by the app router.
   final VoidCallback? onOpenCalendar;
+
+  /// Opens the prayer log on a day, or on today when null.
+  final ValueChanged<DateTime?>? onOpenLog;
+
+  /// Cards of other features, placed before the week's prayers.
+  final List<Widget> companions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,43 +117,58 @@ class PrayerScreen extends ConsumerWidget {
       );
     }
 
+    final l10n = context.l10n;
     final gap = ref.watch(prayerTimesGapProvider);
-    final maxContentWidth = responsiveValue<double>(
-      context,
-      belowSm: double.infinity,
-      lg: 1200,
-      xl2: 1400,
-    );
+    final cards = [
+      ...companions,
+      WeekGlanceCard(onOpenDay: (day) => onOpenLog?.call(day)),
+    ];
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxContentWidth),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final pageSplit = prayerPageUsesSplit(constraints.maxWidth);
-              final analysisWidth = prayerAnalysisColumnWidth(
-                containerWidth: constraints.maxWidth,
-                pageSplit: pageSplit,
-              );
-              final analysisSideBySide = prayerAnalysisCardsSideBySide(
-                context,
-                analysisWidth,
-              );
-
-              return _PrayerMainContent(
-                pageSplit: pageSplit,
-                analysisSideBySide: analysisSideBySide,
-                notice: gap == null
-                    ? null
-                    : _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
-                // Wider windows list the calendar in the sidebar.
-                tools: isAtLeast(context, FBreakpoint.sm)
-                    ? null
-                    : PrayerCalendarButton(onPress: onOpenCalendar),
-              );
-            },
+          constraints: const BoxConstraints(maxWidth: 1320),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.lg,
+            children: [
+              if (gap == null)
+                const AnimationEntry(
+                  animateOnce: true,
+                  child: TodayPrayersCard(key: ValueKey('today_prayers_card')),
+                )
+              else
+                _NoLiveTimes(gap: gap, onOpenCalendar: onOpenCalendar),
+              // Wider windows list these pages in the sidebar.
+              if (isLessThan(context, FBreakpoint.sm))
+                Row(
+                  spacing: AppSpacing.sm,
+                  children: [
+                    Expanded(
+                      child: PrayerLinkButton(
+                        key: const ValueKey('prayer-open-calendar'),
+                        icon: FLucideIcons.calendarDays,
+                        label: l10n.prayerCalendarOpen,
+                        onPress: onOpenCalendar,
+                      ),
+                    ),
+                    Expanded(
+                      child: PrayerLinkButton(
+                        key: const ValueKey('prayer-open-log'),
+                        icon: FLucideIcons.listChecks,
+                        label: l10n.prayerLog,
+                        onPress: () => onOpenLog?.call(null),
+                      ),
+                    ),
+                  ],
+                ),
+              AnimationEntry(
+                delay: const Duration(milliseconds: 140),
+                animateOnce: true,
+                child: _Cards(children: cards),
+              ),
+            ],
           ),
         ),
       ),
@@ -178,74 +176,45 @@ class PrayerScreen extends ConsumerWidget {
   }
 }
 
-class _PrayerMainContent extends StatelessWidget {
-  const new({
-    required this.pageSplit,
-    required this.analysisSideBySide,
-    required this.notice,
-    required this.tools,
-  });
+/// Cards side by side while each has room, else one under another.
+class _Cards extends StatelessWidget {
+  const new({required this.children});
 
-  final bool pageSplit;
-  final bool analysisSideBySide;
+  final List<Widget> children;
 
-  /// Shown instead of the live times and today's schedule.
-  final Widget? notice;
-  final Widget? tools;
-
-  static const _hero = AnimationEntry(
-    delay: Duration(milliseconds: 100),
-    animateOnce: true,
-    child: PrayerHeroHeader(key: ValueKey('prayer_hero_header')),
-  );
-
-  static const _schedule = AnimationEntry(
-    delay: Duration(milliseconds: 250),
-    animateOnce: true,
-    child: PrayerScheduleList(key: ValueKey('prayer_schedule_list')),
-  );
+  static const _minWidth = 280.0;
+  static const _height = 216.0;
 
   @override
   Widget build(BuildContext context) {
-    final analysis = AnimationEntry(
-      delay: const Duration(milliseconds: 400),
-      animateOnce: true,
-      child: AnalysisSection(
-        key: const ValueKey('prayer_analysis_section'),
-        sideBySide: analysisSideBySide,
-      ),
-    );
-
-    if (pageSplit) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 6,
-            child: Column(
-              spacing: AppSpacing.lg,
-              children: [
-                notice ?? _hero,
-                ?tools,
-                if (notice == null) _schedule,
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(flex: 4, child: analysis),
-        ],
-      );
-    }
-
-    return Column(
-      spacing: AppSpacing.md,
-      children: [
-        notice ?? _hero,
-        ?tools,
-        if (notice == null)
-          PrayerScheduleList(compact: MediaQuery.sizeOf(context).height <= 700),
-        analysis,
-      ],
+    final scale = (context.theme.typography.body.sm.fontSize ?? 14) / 14;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perRow =
+            ((constraints.maxWidth + AppSpacing.lg) /
+                    (_minWidth * scale + AppSpacing.lg))
+                .floor()
+                .clamp(1, children.length);
+        final rows = [
+          for (var i = 0; i < children.length; i += perRow)
+            children.sublist(i, math.min(i + perRow, children.length)),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.lg,
+          children: [
+            for (final row in rows)
+              SizedBox(
+                height: _height * scale,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.lg,
+                  children: [for (final card in row) Expanded(child: card)],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
