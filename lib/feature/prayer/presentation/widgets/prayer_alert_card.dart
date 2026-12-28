@@ -155,7 +155,7 @@ class _CompactAlertBody extends StatelessWidget {
                 ),
               ),
               FButton(
-                variant: .secondary,
+                variant: .outline,
                 onPress: () => unawaited(onDismiss()),
                 child: Text(dismissLabel),
               ),
@@ -307,7 +307,7 @@ class _AlertHeader extends StatelessWidget {
         ),
         if (showCloseButton)
           FButton.icon(
-            variant: .secondary,
+            variant: .outline,
             onPress: () => unawaited(onDismiss()),
             child: const Icon(FLucideIcons.x, size: 18),
           ),

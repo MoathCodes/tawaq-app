@@ -78,7 +78,7 @@ void showSavedFileToast({
     title: Text(title),
     description: Text(p.basename(file.path)),
     suffixBuilder: (toastContext, _) => FButton(
-      variant: .secondary,
+      variant: .outline,
       onPress: () async {
         final opened = await revealFolderInFileManager(file.parent.path);
         if (!opened && toastContext.mounted) {

@@ -206,7 +206,7 @@ class HadithShareDialog extends HookConsumerWidget {
                   ),
                 ),
                 FButton(
-                  variant: .secondary,
+                  variant: .outline,
                   onPress: retryDetails,
                   child: Text(l10n.retryAction),
                 ),

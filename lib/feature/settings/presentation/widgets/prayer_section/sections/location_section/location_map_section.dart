@@ -305,7 +305,7 @@ class LocationMapContainer extends HookConsumerWidget {
                               ),
                               child: FButton.icon(
                                 semanticsTooltip: l10n.useMyLocation,
-                                variant: .secondary,
+                                variant: .outline,
                                 onPress: handleLocate,
                                 child: const Icon(FLucideIcons.locate),
                               ),

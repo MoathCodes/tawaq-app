@@ -129,7 +129,7 @@ class NotesSection extends HookConsumerWidget {
           ),
           if (draft.status == QuranNoteSaveStatus.failed)
             FButton(
-              variant: .secondary,
+              variant: .outline,
               onPress: () => store.flushAyah(ayahId!).catchError((Object _) {}),
               child: Text(l10n.retryAction),
             ),

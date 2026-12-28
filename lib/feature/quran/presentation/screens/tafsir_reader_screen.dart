@@ -206,7 +206,7 @@ class TafsirReaderScreen extends HookConsumerWidget {
   }
 }
 
-class _AyahCard extends ConsumerWidget {
+class _AyahCard extends StatelessWidget {
   const new(this.ayah, {required this.maxHeight});
 
   final Ayah ayah;
@@ -215,47 +215,22 @@ class _AyahCard extends ConsumerWidget {
   final double maxHeight;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = context.theme;
-    final surah = ref
-        .watch(quranMushafControllerProvider)
-        .getSurahSync(ayah.surahNumber);
-    final name = AyahReferenceLogic.surahName(
-      surah,
-      ayah.surahNumber,
-      preferArabic: context.isArabic,
-      fallbackName: '',
-    );
     return AppCard(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: ScrollEdgeFade(
           color: context.theme.colors.card,
           child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm,
-              children: [
-                ScopedSelectableText(
-                  ayahSearchPreviewText(ayah),
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.center,
-                  style: theme.typography.body.xl2.copyWith(
-                    fontFamily: FontFamily.uthmanicHafs,
-                    height: 1.9,
-                  ),
-                ),
-                SurahNameWithSuffix(
-                  surahName: name,
-                  suffix: localizedDigits(
-                    context.l10n,
-                    ' • ${context.l10n.ayahLabel} ${ayah.numberInSurah}',
-                  ),
-                  style: theme.typography.body.sm.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
-                ),
-              ],
+            child: ScopedSelectableText(
+              ayahSearchPreviewText(ayah),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: theme.typography.body.xl2.copyWith(
+                fontFamily: FontFamily.uthmanicHafs,
+                height: 1.9,
+              ),
             ),
           ),
         ),

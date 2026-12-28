@@ -490,7 +490,7 @@ class _ShareState extends ConsumerState<FortressShareDialog> {
           FButton(
             mainAxisSize: MainAxisSize.min,
             prefix: const Icon(FLucideIcons.folderOpen, size: 16),
-            variant: .secondary,
+            variant: .outline,
             onPress: () async {
               if (!await revealFolderInFileManager(_saved!.path) &&
                   context.mounted)
