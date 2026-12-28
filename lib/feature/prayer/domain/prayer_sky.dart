@@ -3,6 +3,7 @@ import 'dart:ui' show Offset;
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/foundation.dart';
+import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
 
@@ -28,13 +29,17 @@ class PrayerSky {
   ///
   /// From Fajr to Isha it follows the sun, which crosses the horizon exactly
   /// at sunrise and maghrib. From Isha to the next Fajr it follows the night,
-  /// with midnight and its last third.
+  /// with midnight and its last third. At high latitudes the evening can run
+  /// past midnight, so the sun keeps yesterday's path until Isha.
   factory of(PrayerDaySnapshot snapshot) {
     final timeline = snapshot.timeline;
     final now = snapshot.now;
-    final isNight =
-        now.isBefore(timeline.fajrToday) || !now.isBefore(timeline.ishaToday);
-    return isNight ? _night(snapshot) : _day(snapshot);
+    final beforeFajr = now.isBefore(timeline.fajrToday);
+    if (beforeFajr && now.isBefore(timeline.ishaYesterday)) {
+      return _day(snapshot, snapshot.yesterday);
+    }
+    final isNight = beforeFajr || !now.isBefore(timeline.ishaToday);
+    return isNight ? _night(snapshot) : _day(snapshot, snapshot.today);
   }
 
   static const _pathSteps = 240;
@@ -51,13 +56,14 @@ class PrayerSky {
   /// Points along the whole path, in time order.
   final List<Offset> path;
 
-  static PrayerSky _day(PrayerDaySnapshot snapshot) {
-    final t = snapshot.timeline;
-    final noon = t.dhuhrToday;
+  static PrayerSky _day(PrayerDaySnapshot snapshot, PrayerTimes times) {
+    DateTime of(Prayer prayer) =>
+        times.getTimesForPrayer(prayer, snapshot.location);
+    final noon = of(Prayer.dhuhr);
 
     double height(DateTime time) {
       final beforeNoon = time.isBefore(noon);
-      final edge = beforeNoon ? t.sunriseToday : t.maghribToday;
+      final edge = of(beforeNoon ? Prayer.sunrise : Prayer.maghrib);
       final span = edge.difference(noon).inSeconds.abs();
       if (span == 0) return 1;
       final angle =
@@ -67,17 +73,20 @@ class PrayerSky {
 
     return _build(
       isNight: false,
-      start: t.fajrToday,
-      end: t.ishaToday,
+      start: of(Prayer.fajr),
+      end: of(Prayer.isha),
       now: snapshot.now,
       height: height,
       marks: [
-        (Prayer.fajr, t.fajrToday),
-        (Prayer.sunrise, t.sunriseToday),
-        (Prayer.dhuhr, t.dhuhrToday),
-        (Prayer.asr, t.asrToday),
-        (Prayer.maghrib, t.maghribToday),
-        (Prayer.isha, t.ishaToday),
+        for (final prayer in const [
+          Prayer.fajr,
+          Prayer.sunrise,
+          Prayer.dhuhr,
+          Prayer.asr,
+          Prayer.maghrib,
+          Prayer.isha,
+        ])
+          (prayer, of(prayer)),
       ],
     );
   }

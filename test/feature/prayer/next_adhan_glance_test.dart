@@ -1,7 +1,9 @@
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_day_models.dart';
+import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
 import 'package:tawaq/feature/prayer/domain/prayer_slots.dart';
+import 'package:tawaq/feature/prayer/domain/services/prayer_day_computer.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
@@ -36,6 +38,8 @@ PrayerDaySnapshot _buildSnapshot({
     asrToday: TZDateTime.from(today.asr, location),
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
+    asrYesterday: TZDateTime.from(yesterday.asr, location),
+    maghribYesterday: TZDateTime.from(yesterday.maghrib, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
     middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(
@@ -106,6 +110,25 @@ void main() {
 
       expect(glance.prayer, Prayer.maghrib);
       expect(glance.dayKey, 20260621);
+    });
+
+    test("the user's adjustments can put isha before maghrib", () {
+      final location = getLocation('Atlantic/Reykjavik');
+      final inputs = PrayerTimeInputs(
+        method: const UmmAlQura().copyWith(ishaInterval: 10),
+        coordinates: Coordinates(64.1466, -21.9426),
+        location: location,
+        adhanAdjustments: const {Prayer.maghrib: 15},
+      );
+      final now = TZDateTime(location, 2026, 6, 22, 0, 5);
+      final glance = resolveNextAdhanGlance(
+        PrayerDaySnapshot(
+          now: now,
+          location: location,
+          bundle: computePrayerDayBundle(inputs: inputs, anchorNow: now),
+        ),
+      )!;
+      expect((glance.prayer, glance.dayKey), (Prayer.isha, 20260621));
     });
 
     test('after isha wraps to tomorrow fajr', () {

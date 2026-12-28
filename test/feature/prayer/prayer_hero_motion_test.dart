@@ -51,7 +51,8 @@ PrayerDaySnapshot _london({required int hour, required int minute}) {
 void main() {
   setUpAll(tz.initializeTimeZones);
 
-  testWidgets('isha that starts after midnight belongs to the day before', (
+  final evening = ValueVariant({Prayer.maghrib, Prayer.isha});
+  testWidgets('a prayer that began before fajr belongs to the day before', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 860);
@@ -69,7 +70,7 @@ void main() {
           hijriClockProvider.overrideWithValue(''),
           prayerCardCountdownProvider.overrideWithValue('00:08:00'),
           prayerCardStaticProvider.overrideWithValue((
-            prayer: Prayer.isha,
+            prayer: evening.currentValue!,
             adhanTime: '12:22 AM',
             iqamahTime: '12:22 AM',
             canSetStatus: true,
@@ -99,7 +100,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(requestedDays.last, 20260525);
-  });
+  }, variant: evening);
 
   for (final (language, hour) in [('en', 0), ('ar', 0), ('en', 14)]) {
     testWidgets(

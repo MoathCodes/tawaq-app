@@ -76,6 +76,10 @@ DateTime _slotTimeOf({
       location: location,
     ),
     Prayer.fajr => timeline.fajrToday,
+    Prayer.asr when currentTime.isBefore(timeline.fajrToday) =>
+      timeline.asrYesterday,
+    Prayer.maghrib when currentTime.isBefore(timeline.fajrToday) =>
+      timeline.maghribYesterday,
     _ => todaysPrayerTimes.getTimesForPrayer(prayer, location),
   };
 }
@@ -118,7 +122,11 @@ Prayer getCurrentPrayer({
   late final List<DateTime> pts;
   late final List<Prayer> labels;
   if (beforeFajr) {
+    // At high latitudes last night's maghrib and isha can still be ahead after
+    // midnight.
     pts = [
+      timeline.asrYesterday,
+      timeline.maghribYesterday,
       nIsha,
       nMiddle,
       nLastThird,
@@ -133,6 +141,8 @@ Prayer getCurrentPrayer({
       timeline.fajrTomorrow,
     ];
     labels = const [
+      Prayer.asr,
+      Prayer.maghrib,
       Prayer.isha,
       Prayer.fajrAfter,
       Prayer.ishaBefore,
@@ -319,7 +329,7 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
     // midnight.
     (
       prayer: Prayer.maghrib,
-      adhanTime: snapshot.yesterday.getTimesForPrayer(Prayer.maghrib, location),
+      adhanTime: timeline.maghribYesterday,
       dayKey: yesterday,
     ),
     if (timeline.ishaYesterday.isBefore(timeline.fajrToday))
@@ -346,10 +356,11 @@ Prayer? scheduleNextPrayer(Prayer currentPrayer) {
     ),
   ];
 
-  for (final candidate in candidates) {
-    if (candidate.adhanTime.isAfter(now)) return candidate;
-  }
-  return null;
+  // The user's own adjustments can put one prayer before the last.
+  final ahead = candidates.where((next) => next.adhanTime.isAfter(now));
+  return ahead.isEmpty
+      ? null
+      : ahead.reduce((a, b) => b.adhanTime.isBefore(a.adhanTime) ? b : a);
 }
 
 /// The obligatory prayer that began last, and the calendar day it belongs to.
