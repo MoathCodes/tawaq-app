@@ -61,7 +61,7 @@ Future<void> main() async {
   _omarchy = OmarchyThemeSource().read();
   _mushaf = MushafReaderController();
   await _mushaf.ensureReady();
-  runApp(const _Gallery());
+  runApp(const ProviderScope(child: _Gallery()));
 }
 
 class _Gallery extends StatefulWidget {
