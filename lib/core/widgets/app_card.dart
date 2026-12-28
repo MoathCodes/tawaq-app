@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// The app's card: one surface, one corner, one hover and one selected look.
@@ -66,9 +67,12 @@ class AppCard extends StatelessWidget {
         style: FFocusedOutlineStyleDelta.delta(
           borderRadius: context.theme.radii.lg,
         ),
-        child: _surface(
-          context,
-          hovered: states.contains(FTappableVariant.hovered),
+        // A press anywhere opens the card, so its text cannot be selected.
+        child: NonSelectable(
+          child: _surface(
+            context,
+            hovered: states.contains(FTappableVariant.hovered),
+          ),
         ),
       ),
     );

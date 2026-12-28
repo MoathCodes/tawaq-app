@@ -10,7 +10,6 @@ import 'package:flutter/foundation.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_accessibility.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/results/hadith_source_ruling.dart';
@@ -179,7 +178,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(hadith.categories.single.name), findsNothing);
-    final trigger = find.text(
+    final trigger = find.bySemanticsLabel(
       lookupAppLocalizations(const Locale('en')).hadithTopics,
     );
     await tester.ensureVisible(trigger);
@@ -469,13 +468,14 @@ void main() {
           final surface = find
               .descendant(
                 of: find.byType(HadithResultCard).first,
-                matching: find.byType(Container),
+                matching: find.byType(AnimatedContainer),
               )
               .first;
           BoxDecoration decoration() =>
-              tester.widget<Container>(surface).decoration! as BoxDecoration;
+              tester.widget<AnimatedContainer>(surface).decoration!
+                  as BoxDecoration;
           final before = decoration();
-          await mouse.moveTo(tester.getCenter(find.byType(MouseClick).first));
+          await mouse.moveTo(tester.getCenter(find.byType(HadithResultCard)));
           await tester.pumpAndSettle();
           final after = decoration();
           expect(before.boxShadow, isNull);
@@ -543,7 +543,7 @@ void main() {
       );
       expect(find.text(l10n.menuOpen), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel(l10n.close));
+      await tester.tap(find.bySemanticsLabel(l10n.close).last);
       await tester.pumpAndSettle();
       await tester.pumpWidget(
         _wrapCard(

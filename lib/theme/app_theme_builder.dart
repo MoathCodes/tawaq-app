@@ -44,6 +44,9 @@ FThemeData buildAppTheme({
   final colors =
       palette == AppPalette.omarchy && omarchyTheme?.isAvailable == true
       ? buildOmarchyColors(omarchyTheme!)
+      : palette == AppPalette.neutral && effectiveMode == ThemeMode.light
+      // Forui's own grey is too faint on a chosen row.
+      ? base.colors.copyWith(mutedForeground: const Color(0xFF5E5E62))
       : base.colors;
   final typeface = FTypeface.inherit(
     colors: colors,

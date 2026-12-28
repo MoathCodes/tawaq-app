@@ -92,7 +92,7 @@ void main() {
         await tester.pumpAndSettle();
         final l10n = lookupAppLocalizations(locale);
         final benefit = tester.getRect(find.text(l10n.fortressBenefit));
-        final share = tester.getRect(find.text(l10n.fortressShare));
+        final share = tester.getRect(find.bySemanticsLabel(l10n.fortressShare));
         expect(
           benefit.center.dx,
           locale.languageCode == 'ar'
@@ -100,12 +100,16 @@ void main() {
               : lessThan(share.center.dx),
         );
         final card = tester.getRect(find.byType(FortressDuaPreviewCard));
-        final collapse = tester.getRect(find.text(l10n.fortressShowLess));
+        final collapse = tester.getRect(
+          find.bySemanticsLabel(
+            FortressA11y.previewCollapseLabel(l10n, oneBasedIndex: 1),
+          ),
+        );
         expect(
           (locale.languageCode == 'ar'
-              ? card.right - collapse.right
-              : collapse.left - card.left),
-          lessThan(100),
+              ? collapse.left - card.left
+              : card.right - collapse.right),
+          lessThan(40),
         );
         expect(tester.takeException(), isNull);
       },
@@ -432,7 +436,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FortressShareDialog), findsOneWidget);
     expect(expanded, isFalse);
-    await tester.tap(find.bySemanticsLabel(l10n.close));
+    await tester.tap(find.bySemanticsLabel(l10n.close).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(_fixtureText));
     await tester.pumpAndSettle();
@@ -563,16 +567,14 @@ void main() {
         expect(find.semantics.byValue(_fixtureBenefit).evaluate(), isEmpty);
         expect(find.text(l10n.fortressBenefit), findsOneWidget);
         expect(find.text(l10n.fortressRelatedHadith), findsOneWidget);
-        expect(find.textContaining('Fixture source reference'), findsOneWidget);
-        expect(find.text('Fixture source reference'), findsNothing);
-        expect(find.text(l10n.fortressSourceReference), findsNothing);
+        expect(find.text('Fixture source reference'), findsOneWidget);
         expect(find.byType(FTabs), findsNothing);
         expect(find.semantics.byValue(_fixtureHadith).evaluate(), isEmpty);
 
         await tester.tap(find.bySemanticsLabel(l10n.fortressShare));
         await tester.pumpAndSettle();
         expect(find.byType(FortressShareDialog), findsOneWidget);
-        await tester.tap(find.bySemanticsLabel(l10n.close));
+        await tester.tap(find.bySemanticsLabel(l10n.close).last);
         await tester.pumpAndSettle();
         expect(find.bySemanticsLabel(expandedLabel), findsOneWidget);
         expect(find.semantics.byValue(_fixtureBenefit).evaluate(), isEmpty);

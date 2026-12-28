@@ -85,7 +85,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(requestedSelector, 'selector 0 ');
       expect(find.byType(FBreadcrumb), findsOneWidget);
-      await tester.tap(find.byIcon(FLucideIcons.chevronDown));
+      await tester.tap(find.byIcon(FLucideIcons.listTree));
       await tester.pumpAndSettle();
       expect(
         container.read(hadithSessionControllerProvider).topicPath.length,

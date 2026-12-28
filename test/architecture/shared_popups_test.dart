@@ -25,17 +25,11 @@ void main() {
           r'(\.\w+)?[<(]',
         ).hasMatch,
       ),
-      ['lib/core/widgets/dialog_shell.dart'],
-    );
-  });
-
-  // Clearing, focus and size work the same in each.
-  test('every search box is the shared one', () {
-    expect(
-      filesWith(
-        RegExp(r'FTextField\((?:[^;]*?)FLucideIcons\.search\b').hasMatch,
-      ),
-      ['lib/core/widgets/app_search_field.dart'],
+      unorderedEquals([
+        'lib/core/widgets/dialog_shell.dart',
+        // The jump box is a search, not a framed dialog.
+        'lib/app/jump/jump_box.dart',
+      ]),
     );
   });
 

@@ -51,7 +51,7 @@ void main() {
     );
     await tester.pump();
     final l10n = lookupAppLocalizations(const Locale('en'));
-    await tester.tap(find.text(l10n.hadithSource));
+    await tester.tap(find.bySemanticsLabel(l10n.hadithOpenOnDorar));
     await tester.pump(const Duration(seconds: 1));
     // dorar.net/sharh/<id> answers 404.
     expect(opened.single.path, '/hadith/sharh/91511');

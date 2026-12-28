@@ -92,6 +92,17 @@ class AppShellRoute extends ShellRouteData {
   }
 }
 
+/// A page of the shell, which fades the pages in itself.
+class AppPage extends NoTransitionPage<void> {
+  /// Creates an [AppPage].
+  ///
+  /// Opening a page inside another builds the outer one without laying it out.
+  /// Text selection fails on text without a size, so a page builds its content
+  /// only once it has a size.
+  AppPage({required Widget child, super.key})
+    : super(child: LayoutBuilder(builder: (_, _) => child));
+}
+
 /// Shared route base for app navigation metadata and page transitions.
 abstract class AppNavigationRoute extends GoRouteData {
   /// Creates a navigation route.
@@ -123,10 +134,7 @@ abstract class AppNavigationRoute extends GoRouteData {
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return NoTransitionPage<void>(
-      key: state.pageKey,
-      child: build(context, state),
-    );
+    return AppPage(key: state.pageKey, child: build(context, state));
   }
 }
 
@@ -172,7 +180,7 @@ class PrayerCalendarRoute extends GoRouteData with $PrayerCalendarRoute {
   @override
   /// Shows the calendar without a transition, like the other destinations.
   Page<void> buildPage(BuildContext context, GoRouterState state) {
-    return NoTransitionPage<void>(
+    return AppPage(
       key: state.pageKey,
       child: PrayerCalendarScreen(
         onBack: () => const PrayerRoute().go(context),
@@ -197,20 +205,18 @@ class PrayerLogRoute extends GoRouteData with $PrayerLogRoute {
   final int? day;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      NoTransitionPage<void>(
-        key: state.pageKey,
-        child: PrayerLogScreen(
-          day: day,
-          onBack: () => const PrayerRoute().go(context),
-          onSetLocation: () =>
-              const SettingsRoute(tab: kSettingsLocationTabKey)
-                  .push<void>(context),
-          onSetMethod: () =>
-              const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
-                  .push<void>(context),
-        ),
-      );
+  Page<void> buildPage(BuildContext context, GoRouterState state) => AppPage(
+    key: state.pageKey,
+    child: PrayerLogScreen(
+      day: day,
+      onBack: () => const PrayerRoute().go(context),
+      onSetLocation: () =>
+          const SettingsRoute(tab: kSettingsLocationTabKey).push<void>(context),
+      onSetMethod: () =>
+          const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
+              .push<void>(context),
+    ),
+  );
 }
 
 /// Route for the Quran screen.
@@ -254,15 +260,14 @@ class TafsirReaderRoute extends GoRouteData with $TafsirReaderRoute {
   final int aya;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      NoTransitionPage<void>(
-        key: state.pageKey,
-        child: TafsirReaderScreen(
-          sura: sura,
-          aya: aya,
-          onBack: () => _backToQuran(context),
-        ),
-      );
+  Page<void> buildPage(BuildContext context, GoRouterState state) => AppPage(
+    key: state.pageKey,
+    child: TafsirReaderScreen(
+      sura: sura,
+      aya: aya,
+      onBack: () => _backToQuran(context),
+    ),
+  );
 }
 
 /// Route for choosing and downloading tafsirs and translations.
@@ -275,14 +280,13 @@ class EditionLibraryRoute extends GoRouteData with $EditionLibraryRoute {
   final QuranEditionKind kind;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      NoTransitionPage<void>(
-        key: state.pageKey,
-        child: EditionLibraryScreen(
-          kind: kind,
-          onBack: () => _backToQuran(context),
-        ),
-      );
+  Page<void> buildPage(BuildContext context, GoRouterState state) => AppPage(
+    key: state.pageKey,
+    child: EditionLibraryScreen(
+      kind: kind,
+      onBack: () => _backToQuran(context),
+    ),
+  );
 }
 
 /// Returns to the page below, or to the Quran when opened by address.
@@ -366,15 +370,14 @@ class TasbihRoute extends GoRouteData with $TasbihRoute {
   final bool fromToday;
 
   @override
-  Page<void> buildPage(BuildContext context, GoRouterState state) =>
-      NoTransitionPage<void>(
-        key: state.pageKey,
-        child: TasbihScreen(
-          onBack: () => fromToday
-              ? const PrayerRoute().go(context)
-              : const MuslimFortressRoute().go(context),
-        ),
-      );
+  Page<void> buildPage(BuildContext context, GoRouterState state) => AppPage(
+    key: state.pageKey,
+    child: TasbihScreen(
+      onBack: () => fromToday
+          ? const PrayerRoute().go(context)
+          : const MuslimFortressRoute().go(context),
+    ),
+  );
 }
 
 /// Route for the settings screen.
@@ -442,10 +445,7 @@ GoRouter appRouter(Ref ref) {
     },
     errorPageBuilder: (context, state) {
       ref.read(loggerProvider).w('Could not open route', error: state.error);
-      return NoTransitionPage(
-        key: state.pageKey,
-        child: const NotFoundScreen(),
-      );
+      return AppPage(key: state.pageKey, child: const NotFoundScreen());
     },
   );
   ref

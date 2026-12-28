@@ -333,7 +333,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.text(fixture.hukm), findsOneWidget);
           await tester.tap(
-            find.bySemanticsLabel(lookupAppLocalizations(locale).close),
+            find.bySemanticsLabel(lookupAppLocalizations(locale).close).last,
           );
           await tester.pumpAndSettle();
         }
