@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:desktop_tray/desktop_tray.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -173,7 +174,29 @@ void main() {
     expect(icons, 1);
     gate.complete();
     await Future.wait([first, second]);
-    expect(tray.isAvailable, isTrue);
+    expect(await tray.checkAvailable(), isTrue);
+  });
+
+  test('the tray is ready for a panel that starts after the app', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    var panel = false;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(trayChannel, (call) async {
+      calls.add(call.method);
+      return call.method != 'checkAvailable' || panel;
+    });
+    final tray = container.read(desktopTrayServiceProvider);
+    final window = container.read(desktopWindowControllerProvider);
+    await tray.ensureInitialized();
+    await tray.applyMenu(const TrayMenu(items: []));
+    expect(calls, ['setIcon', 'setContextMenu']);
+
+    await window.hideMainWindow();
+    expect(visible, isTrue);
+    panel = true;
+    await window.hideMainWindow();
+    expect(visible, isFalse);
   });
 
   test(
@@ -188,7 +211,7 @@ void main() {
       final tray = container.read(desktopTrayServiceProvider);
       await tray.ensureInitialized();
       await container.read(desktopWindowControllerProvider).hideMainWindow();
-      expect(tray.isAvailable, isFalse);
+      expect(await tray.checkAvailable(), isFalse);
       expect(desktopTray.hasListeners, isFalse);
       expect(visible, isTrue);
       expect(commands, isNot(contains('hide')));

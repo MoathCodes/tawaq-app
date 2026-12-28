@@ -14,6 +14,8 @@ from gi.repository import Gio, GLib
 bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
 context = GLib.MainContext.default()
 registrations = []
+refusals = []
+refuse = True
 xml = GLib.Variant
 watcher_info = Gio.DBusNodeInfo.new_for_xml("""
 <node><interface name="org.kde.StatusNotifierWatcher">
@@ -22,6 +24,10 @@ watcher_info = Gio.DBusNodeInfo.new_for_xml("""
 
 
 def register(connection, sender, path, interface, method, arguments, invocation):
+    if refuse:
+        refusals.append(sender)
+        invocation.return_dbus_error("org.freedesktop.DBus.Error.UnknownMethod", "No tray here")
+        return
     registrations.append((sender, arguments.unpack()[0]))
     invocation.return_value(None)
 
@@ -47,7 +53,6 @@ def pump_until(predicate):
         time.sleep(0.01)
 
 
-request_name("RequestName")
 process = subprocess.Popen([sys.argv[1], sys.argv[2]], stdout=subprocess.PIPE, text=True)
 try:
     pump_until(lambda: bool(select.select([process.stdout], [], [], 0)[0]))
@@ -62,7 +67,21 @@ try:
         return call("/StatusNotifierItem", "org.freedesktop.DBus.Properties", "Get",
                     xml("(ss)", ("org.kde.StatusNotifierItem", key)))[0]
 
-    assert registrations and registrations[0] == (name, "/StatusNotifierItem")
+    def registered():
+        return call("/Test", "me.tawaq.TrayTest", "Registered") == (True,)
+
+    # A panel that starts after the app still gets the item. Something that
+    # owns the name but refuses the item is no tray.
+    assert not registered()
+    request_name("RequestName")
+    pump_until(lambda: bool(refusals))
+    time.sleep(0.1)
+    assert not registered()
+    request_name("ReleaseName")
+    refuse = False
+    request_name("RequestName")
+    pump_until(registered)
+    assert registrations[0] == (name, "/StatusNotifierItem")
     assert property_value("ItemIsMenu") is False
     assert property_value("Menu") == "/StatusNotifierItem/Menu"
     assert property_value("IconName") == os.path.splitext(os.path.basename(sys.argv[2]))[0]
@@ -130,9 +149,10 @@ try:
         context.iteration(False)
     before = len(registrations)
     request_name("ReleaseName")
-    time.sleep(0.1)
+    pump_until(lambda: not registered())
     request_name("RequestName")
-    pump_until(lambda: len(registrations) > before)
+    pump_until(registered)
+    assert len(registrations) > before
     assert registrations[-1] == (name, "/StatusNotifierItem")
     call("/Test", "me.tawaq.TrayTest", "Destroy")
     try:
@@ -142,7 +162,7 @@ try:
         pass
     call("/Test", "me.tawaq.TrayTest", "Quit")
     assert process.wait(timeout=5) == 0
-    print("Native tray contract passed: activation, menu selection/update, host restart, cleanup")
+    print("Native tray contract passed: activation, menu selection/update, late host, refusing host, host restart, cleanup")
 finally:
     if process.poll() is None:
         process.terminate()

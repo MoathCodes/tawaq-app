@@ -65,11 +65,8 @@ class DesktopWindowController {
     await _ref.read(nativeWindowStateProvider.notifier).refresh();
   }
 
-  Future<bool> _trayAvailable() async {
-    final tray = _ref.read(desktopTrayServiceProvider);
-    await tray.ensureInitialized();
-    return tray.isAvailable;
-  }
+  Future<bool> _trayAvailable() =>
+      _ref.read(desktopTrayServiceProvider).checkAvailable();
 
   /// Shows and focuses the main window.
   Future<void> showMainWindow() async {

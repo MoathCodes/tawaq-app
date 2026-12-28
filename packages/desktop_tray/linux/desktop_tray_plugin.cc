@@ -77,7 +77,8 @@ static void destroy_tray() {
 
 static FlMethodResponse* handle_check_available(FlValue* /*args*/) {
   return FL_METHOD_RESPONSE(fl_method_success_response_new(
-      fl_value_new_bool(StatusNotifierItem::IsAvailable())));
+      fl_value_new_bool(g_item != nullptr ? g_item->IsRegistered()
+                                          : StatusNotifierItem::IsAvailable())));
 }
 
 static FlMethodResponse* handle_destroy(FlValue* /*args*/) {

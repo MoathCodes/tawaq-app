@@ -21,7 +21,10 @@ class StatusNotifierItem {
   void SetToolTip(const char* title, const char* description);
   // An item that needs attention is one the panel should bring forward.
   bool SetIcon(const char* icon_path, bool needs_attention, GError** error);
+  // Whether a panel owns the watcher name. It may still refuse the item.
   static bool IsAvailable();
+  // Whether the current panel has accepted this item.
+  bool IsRegistered() const { return registered_; }
 
  private:
   void Emit(const char* signal, GVariant* parameters = nullptr);
@@ -35,9 +38,12 @@ class StatusNotifierItem {
                                const gchar*, const gchar*, GError**, gpointer);
   static void WatcherAppeared(GDBusConnection*, const gchar*, const gchar*,
                               gpointer);
+  static void WatcherVanished(GDBusConnection*, const gchar*, gpointer);
 
   std::function<void()> activate_;
   GDBusConnection* connection_ = nullptr;
+  GCancellable* cancellable_ = g_cancellable_new();
+  bool registered_ = false;
   guint registration_ = 0;
   guint watcher_ = 0;
   std::string icon_name_;
