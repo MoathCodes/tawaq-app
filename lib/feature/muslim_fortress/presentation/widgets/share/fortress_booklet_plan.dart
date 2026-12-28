@@ -3,7 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/services/fortress_commentary_parser.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_share_include.dart';
@@ -191,7 +193,8 @@ class FortressBookletPlan {
       if (options.contains(FortressShareInclude.source))
         add(
           'source',
-          '${l10n.fortressSourceReference} [${index + 1}]',
+          '${l10n.fortressSourceReference} '
+              '[${localizedDigits(l10n, '${index + 1}')}]',
           item.sourceText(l10n) ?? '',
           source: true,
         );
@@ -267,8 +270,7 @@ class FortressBookletPlan {
           ? colors.mutedForeground
           : colors.foreground,
     );
-    String itemHeading(FortressBookletBlock block) =>
-        '${block.itemNumber}.${block.target > 0 ? "  ×${block.target}" : ""}';
+    String itemHeading(FortressBookletBlock block) => _itemHeading(l10n, block);
     for (final (blockIndex, block) in blocks.indexed) {
       if (cancelled?.call() ?? false) throw const FortressBookletCancelled();
       final style = styleFor(block);
@@ -400,6 +402,14 @@ class FortressBookletPlan {
     );
   }
 
+  static String _itemHeading(
+    AppLocalizations l10n,
+    FortressBookletBlock block,
+  ) => localizedDigits(
+    l10n,
+    '${block.itemNumber}.${block.target > 0 ? '  ×${block.target}' : ''}',
+  );
+
   static double _measure(String text, TextStyle style) {
     final painter = _painter(text, style)..layout(maxWidth: bodyWidth);
     final height = painter.height;
@@ -411,6 +421,7 @@ class FortressBookletPlan {
     String text,
     TextStyle style, {
     TextAlign align = TextAlign.start,
+    TextDirection? direction,
   }) => TextPainter(
     text: TextSpan(
       text: style.fontFamily == FontFamily.uthmanicHafs
@@ -420,7 +431,7 @@ class FortressBookletPlan {
         fontFamilyFallback: const [FontFamily.iBMPlexSansArabic],
       ),
     ),
-    textDirection: dhikrDirection(text),
+    textDirection: direction ?? dhikrDirection(text),
     textAlign: align,
     textScaler: TextScaler.noScaling,
   );
@@ -436,8 +447,9 @@ class FortressBookletPlan {
       Offset at, {
       double maxWidth = bodyWidth,
       TextAlign align = TextAlign.start,
+      TextDirection? direction,
     }) {
-      final painter = _painter(value, style, align: align)
+      final painter = _painter(value, style, align: align, direction: direction)
         ..layout(minWidth: maxWidth, maxWidth: maxWidth);
       painter.paint(canvas, at);
       painter.dispose();
@@ -474,7 +486,15 @@ class FortressBookletPlan {
         );
       }
       if (slice.heading.isNotEmpty) {
-        text(slice.heading, slice.headingStyle, Offset(margin, top));
+        // "١. ×٣" has no letters to tell its direction from.
+        text(
+          slice.heading,
+          slice.headingStyle,
+          Offset(margin, top),
+          direction: Bidi.isRtlLanguage(l10n.localeName)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+        );
         top += _measure(slice.heading, slice.headingStyle) + 8;
       }
       text(slice.text, slice.style, Offset(margin, top));
@@ -515,7 +535,7 @@ class FortressBookletPlan {
   String get plainText => [
     title,
     for (final block in blocks)
-      '${block.heading.isEmpty ? '${block.itemNumber}.${block.target > 0 ? ' ×${block.target}' : ''}' : block.heading}\n${block.text}',
+      '${block.heading.isEmpty ? _itemHeading(l10n, block) : block.heading}\n${block.text}',
   ].join('\n\n');
 }
 

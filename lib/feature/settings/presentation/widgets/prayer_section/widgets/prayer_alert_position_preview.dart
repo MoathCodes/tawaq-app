@@ -1,5 +1,6 @@
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
@@ -7,17 +8,18 @@ import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_alert_copy.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_alert_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// An inert example using exactly the live notification's presentation.
-class PrayerAlertPositionPreview extends StatelessWidget {
+class PrayerAlertPositionPreview extends ConsumerWidget {
   const new({required this.position, required this.enabled, super.key});
   final AdhanAlertPosition position;
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = context.theme;
     return Column(
@@ -48,7 +50,9 @@ class PrayerAlertPositionPreview extends StatelessWidget {
                         PrayerAlertKind.adhan,
                         Prayer.fajr.getLocaleName(l10n),
                       ),
-                      timeLabel: '05:00',
+                      timeLabel: ref
+                          .watch(timeFormatterProvider)
+                          .format(DateTime(2000, 1, 1, 5)),
                       showCloseButton: true,
                       showPlayback: true,
                       progress: .4,

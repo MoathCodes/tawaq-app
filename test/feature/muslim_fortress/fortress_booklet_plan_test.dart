@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:characters/characters.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,10 @@ import 'package:tawaq/theme/theme_model.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // Loads the digits of each language, as the app does.
+  setUpAll(
+    () => GlobalMaterialLocalizations.delegate.load(const Locale('ar')),
+  );
   final l10n = lookupAppLocalizations(const Locale('ar'));
   final colors = buildAppTheme(
     palette: AppPalette.manuscript,
@@ -135,6 +141,51 @@ void main() {
       blocks.skip(1).map((b) => b.text).join(),
     );
   });
+  for (final (language, heading, side) in [
+    ('ar', '١.  ×٣', 'right'),
+    ('en', '1.  ×3', 'left'),
+  ]) {
+    test('the $language item number starts on the $side', () async {
+      final plan = await FortressBookletPlan.create(
+        title: '',
+        blocks: const [
+          FortressBookletBlock(
+            id: '1',
+            itemId: 1,
+            itemNumber: 1,
+            target: 3,
+            heading: '',
+            text: 'نص',
+            dhikr: true,
+          ),
+        ],
+        colors: colors,
+        l10n: lookupAppLocalizations(Locale(language)),
+        appName: false,
+      );
+      final slice = plan.pages.single.slices.single;
+      expect(slice.heading, heading);
+      expect(plan.plainText, contains(heading));
+
+      final image = await decodeImageFromList(await plan.png(0));
+      final pixels = (await image.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      ))!;
+      // The heading line, at the image's double scale.
+      final inked = [
+        for (var y = slice.y.toInt() * 2; y < (slice.y + 21) * 2; y++)
+          for (var x = 0; x < image.width; x++)
+            if (pixels.getUint32((y * image.width + x) * 4) !=
+                pixels.getUint32(0))
+              x,
+      ];
+      expect(inked, isNotEmpty);
+      expect(
+        inked.every((x) => (x > image.width / 2) == (side == 'right')),
+        isTrue,
+      );
+    });
+  }
   test('cancelled plan yields no partial result', () async {
     await expectLater(
       FortressBookletPlan.create(
