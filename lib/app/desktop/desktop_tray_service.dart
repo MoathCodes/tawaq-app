@@ -30,12 +30,16 @@ class DesktopTrayService with DesktopTrayListener {
   bool _alerting = false;
   (String, String)? _lastTooltip;
 
-  /// Whether the tray backend is active.
-  bool get isAvailable => _initialized;
+  /// Whether a panel shows the icon now, so that a hidden window can come back.
+  Future<bool> checkAvailable() async {
+    await ensureInitialized();
+    return _initialized && await desktopTray.checkAvailable();
+  }
 
   /// Sets up the tray icon and listener.
   ///
-  /// Menu content is applied separately via [applyMenu].
+  /// On Linux the icon waits for a panel, which can start after the app. Menu
+  /// content is applied separately via [applyMenu].
   Future<void> ensureInitialized() async {
     if (!isDesktopPlatform || _initialized) return;
     final pending = _initialization;
@@ -51,14 +55,6 @@ class DesktopTrayService with DesktopTrayListener {
 
   Future<void> _initialize() async {
     final log = _ref.read(loggerProvider);
-    final available = await desktopTray.checkAvailable();
-    if (!available) {
-      log.w(
-        '[DesktopTrayService] Tray unavailable on this desktop environment',
-      );
-      return;
-    }
-
     desktopTray.addListener(this);
     try {
       await _setIcon();

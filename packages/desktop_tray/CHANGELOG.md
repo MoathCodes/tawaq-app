@@ -7,7 +7,7 @@
 - Linux icons can ask for attention, follow the panel colour as `-symbolic` icons, and carry a tooltip description. The title stays the app name.
 - Menus can read from right to left on every system. macOS icons can be templates. An update to an open Windows menu waits until it closes, and its old submenus are freed.
 - Menu items can carry their own `onSelected`.
-- Tray registration recovers when the host restarts, and destruction releases exports and menus.
+- The Linux item registers whenever a host starts, also when that is after the app, and destruction releases exports and menus.
 - Windows double-click activation reaches the same completion callback.
 - Native Linux contract tests and Dart event/cleanup regressions cover the fork.
 

@@ -67,9 +67,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
     // Only launch hidden when a tray icon exists to restore the window.
     var launchHidden = settings.launchToTray;
     if (launchHidden) {
-      final tray = ref.read(desktopTrayServiceProvider);
-      await tray.ensureInitialized();
-      launchHidden = tray.isAvailable;
+      launchHidden = await ref.read(desktopTrayServiceProvider).checkAvailable();
     }
 
     if (!mounted) return;

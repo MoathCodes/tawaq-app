@@ -146,7 +146,10 @@ void main() {
     await container.read(editionLibraryProvider.future);
     final library = container.read(editionLibraryProvider.notifier)
       ..download(_mujahid);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // Closing a stream nobody listens to never finishes.
+    while (!body.hasListener) {
+      await Future<void>.delayed(Duration.zero);
+    }
     expect(state().transfers['mujahid'], isA<EditionTransferRunning>());
     library.cancel(_mujahid);
     expect(state().transfers, isEmpty);

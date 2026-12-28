@@ -47,6 +47,11 @@ static void Control(GDBusConnection*, const gchar*, const gchar*, const gchar*,
         call, g_variant_new("(ii)", state->activations, state->selected));
     return;
   }
+  if (g_str_equal(method, "Registered")) {
+    g_dbus_method_invocation_return_value(
+        call, g_variant_new("(b)", state->tray->IsRegistered()));
+    return;
+  }
   if (g_str_equal(method, "Update")) {
     GError* error = nullptr;
     state->tray->SetToolTip("Next prayer · updated", "<b>Asr</b>");
@@ -80,6 +85,7 @@ int main(int argc, char** argv) {
   g_autoptr(GDBusNodeInfo) info = g_dbus_node_info_new_for_xml(R"(
     <node><interface name="me.tawaq.TrayTest">
       <method name="Counts"><arg type="i" direction="out"/><arg type="i" direction="out"/></method>
+      <method name="Registered"><arg type="b" direction="out"/></method>
       <method name="Update"/><method name="Destroy"/><method name="Quit"/>
     </interface></node>)",
                                                                nullptr);
