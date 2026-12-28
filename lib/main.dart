@@ -103,8 +103,11 @@ class AppBootstrap extends ConsumerWidget {
 
     // Forui 0.24 widgets (FScaffold, FCircularProgress, …) read
     // FAccessibilityScope via FTheme — wrap splash/error shells too.
-    Widget foruiShell({required Widget child}) =>
-        FTheme(data: themeapp, child: child);
+    Widget foruiShell({required Widget child}) => FTheme(
+      data: themeapp,
+      motion: const FThemeMotion(duration: Duration.zero),
+      child: child,
+    );
 
     Widget splash() => MaterialApp(
       debugShowCheckedModeBanner: false,
