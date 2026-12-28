@@ -10,9 +10,11 @@ import 'package:path/path.dart' as p;
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
+import 'package:tawaq/core/utils/clipboard_image.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
 import 'package:tawaq/core/utils/share_card_export.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/popover_focus.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/export/prayer_calendar_export.dart';
@@ -22,7 +24,6 @@ import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/date_formatter.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
-import 'package:tawaq/core/widgets/popover_focus.dart';
 
 /// Copies or saves the open month.
 class PrayerCalendarExportMenu extends ConsumerStatefulWidget {
@@ -49,6 +50,7 @@ class PrayerCalendarExportMenu extends ConsumerStatefulWidget {
 }
 
 enum _Format {
+  image('png'),
   csv('csv'),
   ics('ics'),
   pdf('pdf');
@@ -68,7 +70,45 @@ class _PrayerCalendarExportMenuState
     super.dispose();
   }
 
-  Future<void> _copy() async {
+  PrayerCalendarPrintPage _page() {
+    final labels = PrayerCalendarLabels(context.l10n);
+    return PrayerCalendarPrintPage(
+      month: widget.month,
+      place: widget.subtitle,
+      notes: [
+        ?labels.hijriAdjustment(ref.read(hijriAdjustmentDaysProvider)),
+        if (widget.days.any((day) => day.estimated.isNotEmpty))
+          labels.l10n.prayerCalendarEstimatedHint,
+      ].join(' '),
+      days: widget.days,
+      labels: labels,
+      timeFormat: ref.read(timeFormatterProvider),
+      theme: context.theme,
+    );
+  }
+
+  Future<void> _copyImage() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final l10n = context.l10n;
+    try {
+      final failure = await copyPngToClipboard(await _page().png(), l10n: l10n);
+      if (!mounted) return;
+      showFToast(
+        context: context,
+        icon: Icon(
+          failure == null ? FLucideIcons.circleCheck : FLucideIcons.circleX,
+        ),
+        title: Text(failure ?? l10n.shareImageCopied),
+      );
+    } on Object catch (error, stack) {
+      _failed(l10n.shareImageExportFailed, error, stack);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _copyText() async {
     final l10n = context.l10n;
     final labels = PrayerCalendarLabels(l10n);
     try {
@@ -100,15 +140,17 @@ class _PrayerCalendarExportMenuState
     final l10n = context.l10n;
     final primary = context.theme.colors.primary;
     try {
-      final directory = await exportDirectory();
       final month = widget.month;
-      final file = await _unusedFile(
-        directory,
-        'tawaq-prayer-times-${month.paging.name}-${month.year}-'
-        '${'${month.month}'.padLeft(2, '0')}',
-        format.extension,
-      );
-      await _write(format, file);
+      final file = await exportFiles((directory) async {
+        final file = unusedFile(
+          directory,
+          'tawaq-prayer-times-${month.paging.name}-${month.year}-'
+          '${'${month.month}'.padLeft(2, '0')}',
+          format.extension,
+        );
+        await _write(format, file);
+        return file;
+      });
       if (!mounted) return;
       showSavedFileToast(
         context: context,
@@ -128,6 +170,8 @@ class _PrayerCalendarExportMenuState
     final labels = PrayerCalendarLabels(context.l10n);
     final title = labels.monthTitle(widget.month);
     switch (format) {
+      case _Format.image:
+        await file.writeAsBytes(await _page().png(), flush: true);
       case _Format.csv:
         await file.writeAsString(
           prayerCalendarCsv(days: widget.days, labels: labels),
@@ -150,19 +194,7 @@ class _PrayerCalendarExportMenuState
           flush: true,
         );
       case _Format.pdf:
-        final span = labels.otherCalendarSpan(widget.month.paging, widget.days);
-        final page = await PrayerCalendarPrintPage(
-          title: '${labels.l10n.prayerCalendarTitle} · $title',
-          subtitle: '$span · ${widget.subtitle}',
-          footer: [
-            ?labels.hijriAdjustment(ref.read(hijriAdjustmentDaysProvider)),
-            if (widget.days.any((day) => day.estimated.isNotEmpty))
-              labels.l10n.prayerCalendarEstimatedHint,
-          ].join(' '),
-          days: widget.days,
-          labels: labels,
-          timeFormat: ref.read(timeFormatterProvider),
-        ).png();
+        final page = await _page().png();
         final staging = await Directory.systemTemp.createTemp(
           'tawaq-calendar-',
         );
@@ -211,10 +243,25 @@ class _PrayerCalendarExportMenuState
           return [
             FItemGroup(
               children: [
+                item(FLucideIcons.copy, l10n.shareCopyImage, then(_copyImage)),
                 item(
-                  FLucideIcons.copy,
+                  FLucideIcons.type,
                   l10n.prayerCalendarCopyText,
-                  then(_copy),
+                  then(_copyText),
+                ),
+              ],
+            ),
+            FItemGroup(
+              children: [
+                item(
+                  FLucideIcons.image,
+                  l10n.shareSaveImage,
+                  then(() => _save(_Format.image)),
+                ),
+                item(
+                  FLucideIcons.printer,
+                  l10n.prayerCalendarExportPdf,
+                  then(() => _save(_Format.pdf)),
                 ),
                 item(
                   FLucideIcons.table,
@@ -225,11 +272,6 @@ class _PrayerCalendarExportMenuState
                   FLucideIcons.calendarPlus,
                   l10n.prayerCalendarExportIcs,
                   then(() => _save(_Format.ics)),
-                ),
-                item(
-                  FLucideIcons.printer,
-                  l10n.prayerCalendarExportPdf,
-                  then(() => _save(_Format.pdf)),
                 ),
               ],
             ),
@@ -248,18 +290,4 @@ class _PrayerCalendarExportMenuState
       ),
     );
   }
-}
-
-/// A file in [directory] that does not exist yet, so an earlier export the user
-/// may have edited is never overwritten.
-Future<File> _unusedFile(
-  Directory directory,
-  String name,
-  String extension,
-) async {
-  var file = File(p.join(directory.path, '$name.$extension'));
-  for (var i = 2; file.existsSync(); i++) {
-    file = File(p.join(directory.path, '$name ($i).$extension'));
-  }
-  return file;
 }

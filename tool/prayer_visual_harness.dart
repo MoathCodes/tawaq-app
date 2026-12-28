@@ -24,6 +24,8 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_calendar_provi
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/time_section.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/app_theme_builder.dart';
+import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/timezone.dart';
 
 import '../test/feature/prayer/calendar/prayer_page_harness.dart';
@@ -196,17 +198,18 @@ void main() {
       final days = page.container.read(prayerCalendarDaysProvider).value!;
       await tester.runAsync(() async {
         final png = await PrayerCalendarPrintPage(
-          title: labels.monthTitle(
-            page.container.read(prayerCalendarControllerProvider)!.month,
-          ),
-          subtitle: labels.otherCalendarSpan(
-            PrayerCalendarPaging.gregorian,
-            days,
-          ),
-          footer: '',
+          month: page.container.read(prayerCalendarControllerProvider)!.month,
+          place: '',
+          notes: '',
           days: days,
           labels: labels,
           timeFormat: page.container.read(timeFormatterProvider),
+          theme: buildAppTheme(
+            palette: AppPalette.manuscript,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
         ).png();
         await File('$folder/print-page-$language.png').writeAsBytes(png);
       });

@@ -456,6 +456,10 @@ void main() {
       expect(String.fromCharCodes(pdf.readAsBytesSync().take(5)), '%PDF-');
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
+      final image = await export(tester, 'Save image', '$name.png');
+      expect(image.readAsBytesSync().skip(1).take(3), 'PNG'.codeUnits);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('says when the file could not be saved', (tester) async {
