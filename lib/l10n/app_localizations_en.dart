@@ -121,9 +121,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about => 'About';
 
   @override
-  String get addReflection => 'Add a reflection...';
-
-  @override
   String get adhan => 'Adhan';
 
   @override
@@ -800,7 +797,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithNumberOrPage => 'Number or page';
 
   @override
-  String get hadithSimilarHadith => 'Similar Hadith';
+  String get hadithSimilarHadith => 'Similar';
 
   @override
   String get hadithSource => 'Source';

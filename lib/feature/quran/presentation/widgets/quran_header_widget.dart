@@ -207,7 +207,7 @@ class _HeaderAction extends StatelessWidget {
     final FButtonStyleDelta style = selected
         ? .delta(
             decoration: .delta([
-              .all(.shapeDelta(color: context.theme.surfaces.picked)),
+              .all(.shapeDelta(color: context.theme.surfaces.selected)),
             ]),
           )
         : const .context();

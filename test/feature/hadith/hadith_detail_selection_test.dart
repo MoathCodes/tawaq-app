@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_reader_text.dart';
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,7 +122,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final reader = find.byType(HadithReaderText);
+    final reader = find.byWidgetPredicate(
+      (widget) => widget is ScopedSelectableText && widget.data == text,
+    );
     final paragraph = tester.renderObject<RenderParagraph>(
       find.descendant(of: reader, matching: find.byType(RichText)),
     );
@@ -235,7 +237,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final l10n = lookupAppLocalizations(const Locale('en'));
-    await tester.tap(find.text(l10n.hadithAlternateHadithSahih));
+    await tester.tap(find.text(l10n.hadithAuthenticAlternative));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(_alternate.hadith));
     await tester.tap(find.text(_alternate.hadith));

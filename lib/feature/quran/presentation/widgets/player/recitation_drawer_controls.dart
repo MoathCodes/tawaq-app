@@ -622,7 +622,9 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
       repeatLabel: l10n.quranRecitationRepeatProgress,
       remainingLabel: l10n.quranRecitationPlaysRemaining,
       semanticsLabel: l10n.quranRecitationSeekBarLabel,
-      unavailableLabel: l10n.quranRecitationUnavailable,
+      unavailableLabel: playback.reciter == null
+          ? l10n.quranRecitationUnavailable
+          : localizedDigits(l10n, formatPlaybackDuration(position)),
     );
   }
 }

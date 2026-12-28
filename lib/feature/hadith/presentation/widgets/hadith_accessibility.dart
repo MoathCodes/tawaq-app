@@ -24,7 +24,7 @@ String hadithResultRowSemanticsLabel(
   int? resultOrdinal,
 }) {
   final narrator =
-      '${l10n.hadithFieldLabel(l10n.hadithNarrator)}'
+      '${l10n.hadithFieldLabel(l10n.hadithNarrator)} '
       '${hadithSemanticsSnippet(hadith.rawi)}';
   final parts = <String>[
     if (resultOrdinal != null) l10n.hadithResultIdentity(resultOrdinal),

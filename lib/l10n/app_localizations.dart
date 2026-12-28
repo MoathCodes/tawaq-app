@@ -287,12 +287,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get about;
 
-  /// No description provided for @addReflection.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a reflection...'**
-  String get addReflection;
-
   /// No description provided for @adhan.
   ///
   /// In en, this message translates to:
@@ -1454,7 +1448,7 @@ abstract class AppLocalizations {
   /// No description provided for @hadithSimilarHadith.
   ///
   /// In en, this message translates to:
-  /// **'Similar Hadith'**
+  /// **'Similar'**
   String get hadithSimilarHadith;
 
   /// No description provided for @hadithSource.

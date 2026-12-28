@@ -73,9 +73,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: FTheme(
               data: theme,
-              child: Scaffold(
-                body: AyahShareDialog(ayah: ayah, style: theme.dialogStyle),
-              ),
+              child: Scaffold(body: AyahShareDialog(ayah: ayah)),
             ),
           ),
         ),

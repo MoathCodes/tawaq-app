@@ -163,7 +163,7 @@ void main() {
       embeddedHadith: body,
       sharhMetadata: SharhMetadata(id: '1', sharh: 'old plain commentary'),
     );
-    Future<void> render(String label, {bool commentaryOnly = false}) =>
+    Future<void> render(String label, {bool export = false}) =>
         tester.pumpWidget(
           ProviderScope(
             child: FTheme(
@@ -180,7 +180,7 @@ void main() {
                   body: SingleChildScrollView(
                     child: HadithSharhContent(
                       sharh: sharh,
-                      commentaryOnly: commentaryOnly,
+                      export: export,
                       origin: ExplanationReference(
                         id: '1',
                         uri: Uri.parse('https://dorar.net/sharh/1'),
@@ -203,7 +203,7 @@ void main() {
     expect(find.text('similar origin'), findsNothing);
     expect(find.text('direct origin'), findsOneWidget);
     expect(find.text('old plain commentary'), findsOneWidget);
-    await render('direct origin', commentaryOnly: true);
+    await render('direct origin', export: true);
     await tester.pumpAndSettle();
     expect(find.text('header matn'), findsNothing);
     expect(find.text('body matn'), findsNothing);

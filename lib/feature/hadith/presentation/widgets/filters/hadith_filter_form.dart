@@ -248,7 +248,6 @@ class HadithFilterForm extends HookConsumerWidget {
       ref.read(hadithSessionControllerProvider.notifier).setFilters(next),
     );
     return ScrollEdgeFade(
-      color: context.theme.colors.card,
       child: SingleChildScrollView(
         key: const PageStorageKey('hadith-filter-scroll'),
         controller: ui.scroll,

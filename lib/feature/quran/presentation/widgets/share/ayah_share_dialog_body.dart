@@ -54,7 +54,6 @@ class AyahShareDialogBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final colors = theme.colors;
     final l10n = context.l10n;
 
     return Directionality(

@@ -309,7 +309,7 @@ class _Choice extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: selected
-              ? theme.surfaces.picked
+              ? theme.surfaces.selected
               : variants.contains(FTappableVariant.hovered)
               ? colors.secondary
               : colors.background,

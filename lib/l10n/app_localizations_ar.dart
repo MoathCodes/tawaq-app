@@ -117,9 +117,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get about => 'عن التطبيق';
 
   @override
-  String get addReflection => 'أضف خاطرة...';
-
-  @override
   String get adhan => 'الأذان';
 
   @override

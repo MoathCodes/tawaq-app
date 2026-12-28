@@ -113,7 +113,7 @@ class _SurahRow extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: theme.radii.md,
             color: selected
-                ? theme.surfaces.picked
+                ? theme.surfaces.selected
                 : colors.foreground.withValues(
                     alpha: states.contains(FTappableVariant.hovered) ? 0.05 : 0,
                   ),

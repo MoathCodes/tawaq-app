@@ -795,46 +795,48 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
                           },
                         ),
                       ),
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(end: thumbCenter),
-                        duration: _dragging || _reducedMotion
-                            ? Duration.zero
-                            : widget.style.thumbTweenDuration,
-                        curve: Curves.easeOutCubic,
-                        builder: (context, center, child) => Positioned(
-                          left: center - radius,
-                          top: 0,
-                          bottom: 0,
-                          child: Center(
-                            child: ScaleTransition(
-                              scale: _snapScale,
-                              child: child,
-                            ),
-                          ),
-                        ),
-                        child: Container(
-                          key: const Key('seek-thumb'),
-                          width: radius * 2,
-                          height: radius * 2,
-                          decoration: BoxDecoration(
-                            color: widget.style.thumbColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: widget.style.thumbBorderColor,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: widget.style.thumbColor.withValues(
-                                  alpha: 0.35,
-                                ),
-                                blurRadius: 6,
-                                spreadRadius: 0.5,
+                      // With no known length there is no place to put it.
+                      if (widget.duration > Duration.zero)
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(end: thumbCenter),
+                          duration: _dragging || _reducedMotion
+                              ? Duration.zero
+                              : widget.style.thumbTweenDuration,
+                          curve: Curves.easeOutCubic,
+                          builder: (context, center, child) => Positioned(
+                            left: center - radius,
+                            top: 0,
+                            bottom: 0,
+                            child: Center(
+                              child: ScaleTransition(
+                                scale: _snapScale,
+                                child: child,
                               ),
-                            ],
+                            ),
+                          ),
+                          child: Container(
+                            key: const Key('seek-thumb'),
+                            width: radius * 2,
+                            height: radius * 2,
+                            decoration: BoxDecoration(
+                              color: widget.style.thumbColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: widget.style.thumbBorderColor,
+                                width: 2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: widget.style.thumbColor.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 6,
+                                  spreadRadius: 0.5,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
                       if (widget.segments.isNotEmpty &&
                           previewAnchor != null &&
                           previewPosition != null)

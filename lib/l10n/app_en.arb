@@ -53,7 +53,6 @@
   "a11yWindowMinimize": "Minimize window",
   "a11yWindowRestore": "Restore window",
   "about": "About",
-  "addReflection": "Add a reflection...",
   "adhan": "Adhan",
   "adhanAdjustments": "Adhan adjustments (minutes)",
   "adhanAlertPositionCenter": "Center",
@@ -337,7 +336,7 @@
   "hadithSharh": "Explanation",
   "hadithShare": "Share hadith",
   "hadithNumberOrPage": "Number or page",
-  "hadithSimilarHadith": "Similar Hadith",
+  "hadithSimilarHadith": "Similar",
   "hadithSource": "Source",
   "hadithSourceCitation": "{book} ({reference})",
   "@hadithSourceCitation": {

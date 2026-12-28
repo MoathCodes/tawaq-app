@@ -29,11 +29,28 @@ void main() {
           'sky muted ink': (s.skyInkMuted, s.skyBottom),
           'sky accent': (s.skyAccent, s.skyBottom),
           'step number': (s.skyTop, s.skyAccent),
-          'sidebar': (c.foreground, s.chrome),
-          'sidebar muted': (c.mutedForeground, s.chrome),
-          'sidebar selected': (c.foreground, s.selected),
-          'card': (c.foreground, c.card),
-          'card muted': (c.mutedForeground, c.card),
+          'main button': (c.primaryForeground, c.primary),
+          for (final (name, surface) in [
+            ('page', c.background),
+            ('card', c.card),
+            ('sidebar', s.chrome),
+          ]) ...{
+            name: (c.foreground, surface),
+            '$name muted': (c.mutedForeground, surface),
+            '$name accent': (c.primary, surface),
+            '$name chosen': (
+              c.foreground,
+              Color.alphaBlend(s.selected, surface),
+            ),
+            '$name chosen muted': (
+              c.mutedForeground,
+              Color.alphaBlend(s.selected, surface),
+            ),
+            '$name chosen accent': (
+              c.primary,
+              Color.alphaBlend(s.selected, surface),
+            ),
+          },
         };
         // Borders are quiet lines. Anything stronger outlines every card.
         expect(
@@ -50,13 +67,10 @@ void main() {
           greaterThan(3),
           reason: 'switch thumb',
         );
-        for (final MapEntry(:key, value: (ink, surface)) in pairs.entries) {
-          expect(
-            _contrast(ink, surface),
-            greaterThanOrEqualTo(4.5),
-            reason: key,
-          );
-        }
+        expect({
+          for (final MapEntry(:key, value: (ink, surface)) in pairs.entries)
+            if (_contrast(ink, surface) < 4.5) key: _contrast(ink, surface),
+        }, isEmpty);
       });
     }
   }

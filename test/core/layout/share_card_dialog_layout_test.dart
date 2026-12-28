@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/share_card_dialog_layout.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
@@ -27,10 +26,12 @@ void main() {
                 child: SizedBox(
                   width: width,
                   height: 480,
-                  child: ForuiDialogLayout(
-                    style: theme.dialogStyle,
-                    title: const Text('Share'),
-                    body: ShareCardDialogLayout(
+                  child: ShareCardDialog(
+                    title: 'Share',
+                    actions: [
+                      FButton(onPress: () {}, child: const Text('Copy')),
+                    ],
+                    child: ShareCardDialogLayout(
                       preview: const Column(
                         children: [
                           Text('Preview'),
@@ -50,9 +51,6 @@ void main() {
                         ],
                       ),
                     ),
-                    actions: [
-                      FButton(onPress: () {}, child: const Text('Copy')),
-                    ],
                   ),
                 ),
               ),

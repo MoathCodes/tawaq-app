@@ -11,7 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_number_editing.dart';
@@ -26,7 +25,6 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provi
 import 'package:tawaq/feature/settings/domain/services/timezone_catalog.dart';
 import 'package:tawaq/feature/settings/presentation/provider/location_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
-import 'package:tawaq/feature/settings/presentation/widgets/settings_semantics.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
 import 'package:timezone/timezone.dart' as tz;
