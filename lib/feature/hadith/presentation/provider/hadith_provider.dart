@@ -560,16 +560,30 @@ Future<ApiResponse<AsbabResult>> hadithAsbab(
   Ref ref,
   HadithRecordId id,
 ) async => (await ref.watch(dorarClientProvider.future)).getAsbab(id.value);
+
+/// Topics already read stay for the session, so going back shows them at once.
+/// A failed read is not kept.
+Future<T> _kept<T>(Ref ref, Future<T> read) async {
+  final result = await read;
+  if (ref.mounted) ref.keepAlive();
+  return result;
+}
+
 @riverpod
-Future<ApiResponse<List<ThematicRoot>>> hadithTopicRoots(Ref ref) async =>
-    (await ref.watch(dorarClientProvider.future)).categories.getRoots();
+Future<ApiResponse<List<ThematicRoot>>> hadithTopicRoots(Ref ref) async {
+  final client = await ref.watch(dorarClientProvider.future);
+  return _kept(ref, client.categories.getRoots());
+}
+
 @riverpod
 Future<ApiResponse<List<ThematicCategory>>> hadithTopicChildren(
   Ref ref,
   CategorySelector parent,
-) async =>
-    (await ref.watch(dorarClientProvider.future)).categories
-        .getChildren(parent);
+) async {
+  final client = await ref.watch(dorarClientProvider.future);
+  return _kept(ref, client.categories.getChildren(parent));
+}
+
 @riverpod
 Future<ApiResponse<List<ThematicCategory>>> hadithTopicSearch(
   Ref ref,

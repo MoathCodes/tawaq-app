@@ -271,9 +271,12 @@ class HadithAsyncDetailsSection<T> extends StatelessWidget {
     required this.value,
     required this.dataBuilder,
     required this.onRetry,
+    this.page = false,
     super.key,
   });
 
+  /// Whether this is all the page has to show, and not one part of it.
+  final bool page;
   final VoidCallback onRetry;
   final AsyncValue<T> value;
   final Widget Function(T value) dataBuilder;
@@ -281,9 +284,18 @@ class HadithAsyncDetailsSection<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (value) {
-      AsyncLoading() => const Padding(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Center(child: FCircularProgress.loader()),
+      AsyncLoading() => Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: page ? AppSpacing.xxxl : AppSpacing.md,
+        ),
+        child: const Center(child: FCircularProgress.loader()),
+      ),
+      AsyncError() when page => Center(
+        child: ErrorStatePanel(
+          message: hadithFailureMessage(value.error, context.l10n),
+          retryLabel: context.l10n.retryAction,
+          onRetry: onRetry,
+        ),
       ),
       AsyncError() => InlineError(
         message: hadithFailureMessage(value.error, context.l10n),

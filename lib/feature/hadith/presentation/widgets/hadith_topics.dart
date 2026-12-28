@@ -132,6 +132,7 @@ class _TopicCatalogue extends ConsumerWidget {
           ? hadithTopicSearchProvider(query)
           : hadithTopicChildrenProvider(path.last.selector);
       return HadithAsyncDetailsSection<ApiResponse<List<ThematicCategory>>>(
+        page: true,
         value: ref.watch(provider),
         onRetry: () {
           controller.retryInitialization();
@@ -156,6 +157,7 @@ class _TopicCatalogue extends ConsumerWidget {
       );
     }
     return HadithAsyncDetailsSection<ApiResponse<List<ThematicRoot>>>(
+      page: true,
       value: ref.watch(hadithTopicRootsProvider),
       onRetry: () {
         controller.retryInitialization();

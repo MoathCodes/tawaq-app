@@ -36,6 +36,7 @@ class HadithReferences extends HookConsumerWidget {
       required String Function(T) searchText,
       required Widget Function(T) card,
     }) => HadithAsyncDetailsSection<List<T>>(
+      page: true,
       value: ref.watch(provider),
       onRetry: () {
         ref

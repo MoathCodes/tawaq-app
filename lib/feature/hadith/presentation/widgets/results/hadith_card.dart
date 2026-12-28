@@ -1,6 +1,7 @@
 import 'package:dorar_hadith/dorar_hadith.dart' show findArabicMatches;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/text/card_text.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -85,8 +86,7 @@ class HadithCard extends StatelessWidget {
           ],
           ExcludeSemantics(
             child: Text.rich(
-              // Some of Dorar's texts end in blank lines.
-              _highlight(text.trim(), query, theme.colors),
+              _highlight(cardText(text), query, theme.colors),
               maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.rtl,
