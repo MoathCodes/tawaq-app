@@ -47,7 +47,6 @@ def pump_until(predicate):
         time.sleep(0.01)
 
 
-request_name("RequestName")
 process = subprocess.Popen([sys.argv[1], sys.argv[2]], stdout=subprocess.PIPE, text=True)
 try:
     pump_until(lambda: bool(select.select([process.stdout], [], [], 0)[0]))
@@ -62,7 +61,11 @@ try:
         return call("/StatusNotifierItem", "org.freedesktop.DBus.Properties", "Get",
                     xml("(ss)", ("org.kde.StatusNotifierItem", key)))[0]
 
-    assert registrations and registrations[0] == (name, "/StatusNotifierItem")
+    # A panel that starts after the app still gets the item.
+    assert not registrations
+    request_name("RequestName")
+    pump_until(lambda: bool(registrations))
+    assert registrations[0] == (name, "/StatusNotifierItem")
     assert property_value("ItemIsMenu") is False
     assert property_value("Menu") == "/StatusNotifierItem/Menu"
     assert property_value("IconName") == os.path.splitext(os.path.basename(sys.argv[2]))[0]
@@ -142,7 +145,7 @@ try:
         pass
     call("/Test", "me.tawaq.TrayTest", "Quit")
     assert process.wait(timeout=5) == 0
-    print("Native tray contract passed: activation, menu selection/update, host restart, cleanup")
+    print("Native tray contract passed: activation, menu selection/update, late host, host restart, cleanup")
 finally:
     if process.poll() is None:
         process.terminate()
