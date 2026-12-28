@@ -251,7 +251,6 @@ class _FollowedList extends StatefulWidget {
     required this.header,
     required this.backLabel,
     required this.itemBuilder,
-    super.key,
   });
 
   final int length;

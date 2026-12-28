@@ -1835,12 +1835,6 @@ abstract class AppLocalizations {
   /// **'Add bookmark'**
   String get menuAddBookmark;
 
-  /// No description provided for @menuAddFavorite.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to bookmarks'**
-  String get menuAddFavorite;
-
   /// No description provided for @menuCopyText.
   ///
   /// In en, this message translates to:
@@ -1858,12 +1852,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove bookmark'**
   String get menuRemoveBookmark;
-
-  /// No description provided for @menuRemoveFavorite.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove from bookmarks'**
-  String get menuRemoveFavorite;
 
   /// No description provided for @midnight.
   ///
@@ -4463,12 +4451,6 @@ abstract class AppLocalizations {
   /// **'{completed} of {target}'**
   String fortressCountProgress(int completed, int target);
 
-  /// No description provided for @fortressStudyPaused.
-  ///
-  /// In en, this message translates to:
-  /// **'Counting paused'**
-  String get fortressStudyPaused;
-
   /// No description provided for @fortressReachedEnd.
   ///
   /// In en, this message translates to:
@@ -4612,12 +4594,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo count'**
   String get shortcutFortressUndoLabel;
-
-  /// No description provided for @fortressItemPosition.
-  ///
-  /// In en, this message translates to:
-  /// **'Item {item} of {total}'**
-  String fortressItemPosition(int item, int total);
 
   /// No description provided for @fortressItemIdentity.
   ///

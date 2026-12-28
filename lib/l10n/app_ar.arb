@@ -440,11 +440,9 @@
     }
   },
   "menuAddBookmark": "إضافة إلى المحفوظات",
-  "menuAddFavorite": "إضافة إلى المحفوظات",
   "menuCopyText": "نسخ النص",
   "menuOpen": "فتح",
   "menuRemoveBookmark": "إزالة من المحفوظات",
-  "menuRemoveFavorite": "إزالة من المحفوظات",
   "midnight": "منتصف الليل",
   "minute": "دقيقة",
   "missed": "فائتة",
@@ -1237,7 +1235,6 @@
       }
     }
   },
-  "fortressStudyPaused": "العد متوقف",
   "fortressReachedEnd": "وصلت إلى نهاية الباب",
   "fortressChapterProgress": "أتممت {completed} من {total} أذكار",
   "@fortressChapterProgress": {
@@ -1274,19 +1271,6 @@
   "fortressExportScope": "المحتوى",
   "fortressExportEdition": "النسخة",
   "shortcutFortressUndoLabel": "التراجع عن العد",
-  "fortressItemPosition": "الذكر {item} من {total}",
-  "@fortressItemPosition": {
-    "placeholders": {
-      "item": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressItemIdentity": "الذكر {item}",
   "@fortressItemIdentity": {
     "placeholders": {

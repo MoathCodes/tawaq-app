@@ -215,11 +215,11 @@ class LocationMapContainer extends HookConsumerWidget {
               aspectRatio: _aspectRatio,
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: colors.border),
+                  borderRadius: context.theme.radii.md,
+                  border: Border.all(color: context.theme.surfaces.hairline),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.theme.radii.md,
                   child: Stack(
                     children: [
                       if (mapActive)
@@ -258,7 +258,7 @@ class LocationMapContainer extends HookConsumerWidget {
                                     child: Icon(
                                       FLucideIcons.mapPin,
                                       size: 40,
-                                      color: colors.destructive,
+                                      color: colors.primary,
                                     ),
                                   ),
                                 ],

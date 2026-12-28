@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_a11y.dart';
@@ -146,7 +147,7 @@ void main() {
                   alignment: Alignment.topLeft,
                   child: Builder(
                     builder: (context) => SizedBox(
-                      width: FortressStudyPanel.minimumTabWidth(
+                      width: FortressStudyPanel.minimumWidth(
                         context,
                         dua,
                       ).clamp(420, 1200),
@@ -169,7 +170,7 @@ void main() {
           for (final kind in FortressDetailKind.available(dua)) {
             final text = kind.label(lookupAppLocalizations(locale));
             final label = find.descendant(
-              of: find.byType(FTabs),
+              of: find.byType(SegmentedChoice<FortressDetailKind>),
               matching: find.text(text),
             );
             final paragraph = tester.renderObject<RenderParagraph>(
@@ -229,7 +230,7 @@ void main() {
       final l10n = lookupAppLocalizations(const Locale('en'));
       await tester.tap(
         find.descendant(
-          of: find.byType(FTabs),
+          of: find.byType(SegmentedChoice<FortressDetailKind>),
           matching: find.text(l10n.fortressBenefit),
         ),
       );
@@ -244,7 +245,7 @@ void main() {
       );
       await tester.tap(
         find.descendant(
-          of: find.byType(FTabs),
+          of: find.byType(SegmentedChoice<FortressDetailKind>),
           matching: find.text(l10n.fortressRelatedHadith),
         ),
       );
@@ -259,7 +260,7 @@ void main() {
       );
       await tester.tapAt(const Offset(100, 300));
       await tester.pumpAndSettle();
-      expect(find.byType(FTabs), findsNothing);
+      expect(find.byType(SegmentedChoice<FortressDetailKind>), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -295,7 +296,7 @@ void main() {
       await tester.tap(find.textContaining('Fixture source reference'));
       await tester.pumpAndSettle();
       expect(expanded, isTrue);
-      expect(find.byType(FTabs), findsOneWidget);
+      expect(find.byType(SegmentedChoice<FortressDetailKind>), findsOneWidget);
       await tester.tapAt(const Offset(100, 700));
       await tester.pumpAndSettle();
       await tester.tap(find.text(_fixtureText));
@@ -568,7 +569,7 @@ void main() {
         expect(find.text(l10n.fortressBenefit), findsOneWidget);
         expect(find.text(l10n.fortressRelatedHadith), findsOneWidget);
         expect(find.text('Fixture source reference'), findsOneWidget);
-        expect(find.byType(FTabs), findsNothing);
+        expect(find.byType(SegmentedChoice<FortressDetailKind>), findsNothing);
         expect(find.semantics.byValue(_fixtureHadith).evaluate(), isEmpty);
 
         await tester.tap(find.bySemanticsLabel(l10n.fortressShare));

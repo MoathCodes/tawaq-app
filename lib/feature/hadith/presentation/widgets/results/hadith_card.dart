@@ -86,7 +86,12 @@ class HadithCard extends StatelessWidget {
           ],
           ExcludeSemantics(
             child: Text.rich(
-              _highlight(cardText(text), query, theme.colors),
+              _highlight(
+                cardText(text),
+                query,
+                theme.colors,
+                on: AppCard.decoration(theme, selected: selected).color!,
+              ),
               maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.rtl,
@@ -145,7 +150,13 @@ class HadithNote extends StatelessWidget {
   }
 }
 
-TextSpan _highlight(String source, String query, FColors colors) {
+/// Marks [query] in [source], where the text lies [on] this colour.
+TextSpan _highlight(
+  String source,
+  String query,
+  FColors colors, {
+  required Color on,
+}) {
   final ranges = findArabicMatches(source, query);
   if (ranges.isEmpty) return TextSpan(text: source);
   var offset = 0;
@@ -159,7 +170,7 @@ TextSpan _highlight(String source, String query, FColors colors) {
         style: TextStyle(
           backgroundColor: Color.alphaBlend(
             colors.primary.withValues(alpha: 0.18),
-            colors.card,
+            on,
           ),
           // No other weight: a match can end inside a word, and a second
           // font would break the joining of its Arabic letters.

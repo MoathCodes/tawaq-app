@@ -39,6 +39,7 @@ class _PhrasePicker extends ConsumerWidget {
     }
 
     Widget group(String label, Iterable<FortressDuaItem> items) => FTileGroup(
+      style: pickOneTileStyle(context),
       label: Text(label),
       divider: FItemDivider.full,
       children: [

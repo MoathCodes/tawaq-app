@@ -1044,9 +1044,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuAddBookmark => 'إضافة إلى المحفوظات';
 
   @override
-  String get menuAddFavorite => 'إضافة إلى المحفوظات';
-
-  @override
   String get menuCopyText => 'نسخ النص';
 
   @override
@@ -1054,9 +1051,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menuRemoveBookmark => 'إزالة من المحفوظات';
-
-  @override
-  String get menuRemoveFavorite => 'إزالة من المحفوظات';
 
   @override
   String get midnight => 'منتصف الليل';
@@ -2729,9 +2723,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fortressStudyPaused => 'العد متوقف';
-
-  @override
   String get fortressReachedEnd => 'وصلت إلى نهاية الباب';
 
   @override
@@ -2812,19 +2803,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortcutFortressUndoLabel => 'التراجع عن العد';
-
-  @override
-  String fortressItemPosition(int item, int total) {
-    final intl.NumberFormat itemNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String itemString = itemNumberFormat.format(item);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'الذكر $itemString من $totalString';
-  }
 
   @override
   String fortressItemIdentity(int item) {

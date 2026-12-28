@@ -636,6 +636,7 @@ class _ReciterListPane extends StatelessWidget {
     );
 
     return FTileGroup.builder(
+      style: pickOneTileStyle(context),
       divider: FItemDivider.full,
       tileBuilder: (context, index) {
         if (index >= entries.length) return null;

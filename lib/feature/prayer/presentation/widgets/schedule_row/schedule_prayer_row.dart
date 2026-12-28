@@ -131,9 +131,7 @@ class SchedulePrayerRow extends ConsumerWidget {
     final times = _TimeRail(row: row, rows: rows.isEmpty ? [row] : rows);
 
     return ColoredBox(
-      color: isActive
-          ? colors.primary.withValues(alpha: 0.07)
-          : Colors.transparent,
+      color: isActive ? theme.surfaces.current : Colors.transparent,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,

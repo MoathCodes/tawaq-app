@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
+import 'package:tawaq/core/widgets/choice_tile.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/segmented_choice.dart';
@@ -265,26 +266,18 @@ class _MonthGrid extends HookWidget {
                     number++
                   )
                     Expanded(
-                      child: FButton(
-                        variant: .outline,
+                      child: ChoiceTile(
+                        label: labels.monthName(month.paging, number),
                         selected: number == month.month && typed == month.year,
-                        style: number == month.month && typed == month.year
-                            ? .delta(
-                                decoration: .delta([
-                                  .all(
-                                    .shapeDelta(color: theme.surfaces.selected),
-                                  ),
-                                ]),
-                              )
-                            : const .context(),
-                        size: .sm,
                         onPress: valid
                             ? () => onChoose(_at(typed, number))
                             : null,
-                        child: Flexible(
-                          child: Text(
-                            labels.monthName(month.paging, number),
-                            textAlign: TextAlign.center,
+                        child: Text(
+                          labels.monthName(month.paging, number),
+                          textAlign: TextAlign.center,
+                          style: theme.typography.body.sm.copyWith(
+                            height: 1.2,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),

@@ -466,11 +466,9 @@
     }
   },
   "menuAddBookmark": "Add bookmark",
-  "menuAddFavorite": "Add to bookmarks",
   "menuCopyText": "Copy text",
   "menuOpen": "Open",
   "menuRemoveBookmark": "Remove bookmark",
-  "menuRemoveFavorite": "Remove from bookmarks",
   "midnight": "Midnight",
   "minute": "min",
   "missed": "Missed",
@@ -1297,7 +1295,6 @@
       }
     }
   },
-  "fortressStudyPaused": "Counting paused",
   "fortressReachedEnd": "Reached the end",
   "fortressChapterProgress": "{completed} of {total} adhkar completed",
   "@fortressChapterProgress": {
@@ -1334,19 +1331,6 @@
   "fortressExportScope": "Content",
   "fortressExportEdition": "Edition",
   "shortcutFortressUndoLabel": "Undo count",
-  "fortressItemPosition": "Item {item} of {total}",
-  "@fortressItemPosition": {
-    "placeholders": {
-      "item": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressItemIdentity": "Item {item}",
   "@fortressItemIdentity": {
     "placeholders": {

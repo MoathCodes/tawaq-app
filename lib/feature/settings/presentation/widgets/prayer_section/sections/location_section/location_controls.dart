@@ -12,7 +12,6 @@ import 'package:tawaq/core/layout/responsive_field_row.dart';
 import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
@@ -311,60 +310,63 @@ class TimezoneSelect extends HookConsumerWidget {
             title: Text(l10n.timezone),
             subtitle: Text(l10n.deviceTimezoneUnavailable),
           ),
-        if (settings?.useSystemTimezone == true)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  location?.name ?? l10n.deviceTimezoneUnavailable,
-                  style: context.theme.typography.body.sm,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(
+              child: FSelect<tz.Location>.searchBuilder(
+                enabled: enabled && !settings.useSystemTimezone,
+                contentConstraints: selectPopoverPortalConstraints(context),
+                control: .lifted(
+                  value: location,
+                  onChange: (v) {
+                    if (v != null) unawaited(_setTimezone(context, ref, v));
+                  },
                 ),
-              ),
-              FlushEnd(
-                child: FButton.icon(
-                  variant: .ghost,
-                  semanticsTooltip: l10n.retryAction,
-                  onPress: enabled ? () => useDevice(true) : null,
-                  child: const Icon(FLucideIcons.refreshCw, size: 16),
+                label: Text(l10n.timezone),
+                format: (loc) => loc.name,
+                searchFieldProperties: FSelectSearchFieldProperties(
+                  hint: l10n.searchForMore,
                 ),
+                prefixBuilder: (_, _, _) => Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Icon(
+                    FLucideIcons.clock,
+                    color: enabled && !settings.useSystemTimezone
+                        ? colors.secondaryForeground
+                        : colors.mutedForeground.withValues(alpha: 0.5),
+                  ),
+                ),
+                filter: (query) async {
+                  final catalog = ref.read(timezoneCatalogProvider);
+                  final locations = location == null
+                      ? catalog
+                      : sortTimezones(locations: catalog, selected: location);
+                  return query.isEmpty
+                      ? locations
+                      : locations.where(
+                          (l) => l.name.toLowerCase().contains(
+                            query.toLowerCase(),
+                          ),
+                        );
+                },
+                contentBuilder: (_, _, data) => data
+                    .take(16)
+                    .map((l) => FSelectItem(title: Text(l.name), value: l))
+                    .toList(),
+                contentEmptyBuilder: (_, _) => buildSelectEmptyContent(context),
+                contentLoadingBuilder: (_, _) => const FCircularProgress(),
               ),
-            ],
-          ),
-        FSelect<tz.Location>.searchBuilder(
-          enabled: enabled && !settings.useSystemTimezone,
-          contentConstraints: selectPopoverPortalConstraints(context),
-          control: .lifted(
-            value: location,
-            onChange: (v) {
-              if (v != null) unawaited(_setTimezone(context, ref, v));
-            },
-          ),
-          label: Text(l10n.timezone),
-          format: (loc) => loc.name,
-          searchFieldProperties: FSelectSearchFieldProperties(
-            hint: l10n.searchForMore,
-          ),
-          prefixBuilder: (_, _, _) => Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Icon(FLucideIcons.clock, color: colors.secondaryForeground),
-          ),
-          filter: (query) async {
-            final catalog = ref.read(timezoneCatalogProvider);
-            final locations = location == null
-                ? catalog
-                : sortTimezones(locations: catalog, selected: location);
-            return query.isEmpty
-                ? locations
-                : locations.where(
-                    (l) => l.name.toLowerCase().contains(query.toLowerCase()),
-                  );
-          },
-          contentBuilder: (_, _, data) => data
-              .take(16)
-              .map((l) => FSelectItem(title: Text(l.name), value: l))
-              .toList(),
-          contentEmptyBuilder: (_, _) => buildSelectEmptyContent(context),
-          contentLoadingBuilder: (_, _) => const FCircularProgress(),
+            ),
+            if (settings?.useSystemTimezone == true)
+              FButton.icon(
+                variant: .outline,
+                semanticsTooltip: l10n.retryAction,
+                onPress: enabled ? () => useDevice(true) : null,
+                child: const Icon(FLucideIcons.refreshCw, size: 16),
+              ),
+          ],
         ),
       ],
     );

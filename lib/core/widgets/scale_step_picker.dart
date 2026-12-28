@@ -1,8 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/animated_box.dart';
+import 'package:tawaq/core/widgets/choice_tile.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
-import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Default preview font sizes for the four standard scale steps.
@@ -106,57 +105,45 @@ class _ScaleStepChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final colors = theme.colors;
-    final duration = theme.durations.fast;
 
-    return MouseClick(
-      disabled: !enabled,
-      onClick: onPress,
-      semanticsLabel: label,
-      child: AnimatedBox(
-        duration: duration,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? theme.surfaces.selected : colors.card,
-          borderRadius: theme.radii.md,
-          border: Border.all(
-            color: selected ? colors.primary : theme.surfaces.hairline,
-            width: 1,
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.xs,
-          children: [
-            if (previewSize != null)
-              SizedBox(
-                height: 22,
-                child: Center(
-                  child: Text(
-                    'Aa',
-                    style: theme.typography.body.sm.copyWith(
-                      fontSize: previewSize,
-                      fontWeight: FontWeight.w600,
-                      height: 1,
-                      color: selected ? colors.primary : colors.foreground,
-                    ),
+    return ChoiceTile(
+      label: label,
+      selected: selected,
+      onPress: enabled ? onPress : null,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.sm,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.xs,
+        children: [
+          if (previewSize != null)
+            SizedBox(
+              height: 22,
+              child: Center(
+                child: Text(
+                  'Aa',
+                  style: theme.typography.body.sm.copyWith(
+                    fontSize: previewSize,
+                    fontWeight: FontWeight.w600,
+                    height: 1,
+                    color: colors.foreground,
                   ),
                 ),
               ),
-            Text(
-              label,
-              style: theme.typography.body.xs.copyWith(
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? colors.foreground : colors.mutedForeground,
-              ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
-          ],
-        ),
+          Text(
+            label,
+            style: theme.typography.body.xs.copyWith(
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: selected ? colors.foreground : colors.mutedForeground,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

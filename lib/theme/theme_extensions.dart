@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/durations.dart';
 import 'package:tawaq/theme/radii.dart';
 import 'package:tawaq/theme/surfaces.dart';
-import 'package:tawaq/theme/tabs_styles.dart';
 
 /// Convenience extension on [FThemeData] for accessing app design tokens.
 ///
@@ -18,9 +17,6 @@ extension AppTokensExtension on FThemeData {
 
   /// Access the [AppDurations] theme extension.
   AppDurations get durations => extension<AppDurations>();
-
-  /// Access the [AppTabsStyles] theme extension.
-  AppTabsStyles get tabs => extension<AppTabsStyles>();
 
   /// Access the [AppSurfaces] theme extension.
   AppSurfaces get surfaces => extension<AppSurfaces>();
@@ -39,3 +35,20 @@ FResizableDividerStyleDelta splitPaneDividerStyle(BuildContext context) {
     ),
   );
 }
+
+/// Style of a tile group where one tile is chosen: it has the chosen tint.
+///
+/// A group where several can be ticked stays plain, or it would be one slab.
+FTileGroupStyleDelta pickOneTileStyle(BuildContext context) => .delta(
+  tileStyles: .delta([
+    .all(
+      .delta(
+        contentDecoration: .delta([
+          .exact({
+            .selected,
+          }, .shapeDelta(color: context.theme.surfaces.selected)),
+        ]),
+      ),
+    ),
+  ]),
+);

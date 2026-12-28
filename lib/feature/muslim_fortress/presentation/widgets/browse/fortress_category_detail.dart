@@ -612,7 +612,6 @@ class FortressDuaPreviewCard extends StatelessWidget {
       child: FortressReadingTapRegion(
         onTap: onToggleExpanded,
         child: AppCard(
-          selected: true,
           padding: _padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -2,6 +2,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/prayer/presentation/models/prayer_images.dart';
+import 'package:tawaq/theme/theme.dart';
 
 /// Compact prayer glyph for schedule rows.
 class PrayerIcon extends StatelessWidget {
@@ -34,7 +35,7 @@ class PrayerIcon extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isActive ? colors.primary : colors.muted,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: theme.radii.md,
         ),
         child: Icon(
           prayer.icon,

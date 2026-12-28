@@ -46,8 +46,8 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/segmented_seek_b
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_search_result_item.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_content_section.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 

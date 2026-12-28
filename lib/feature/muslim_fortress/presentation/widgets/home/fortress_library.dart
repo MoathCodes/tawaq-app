@@ -52,7 +52,9 @@ class FortressLibrary extends ConsumerWidget {
         (v) => v.value?.favoriteChapterIds ?? const <int>[],
       ),
     );
-    // The chapters of the day are always at the top of the page.
+    // The chapters of the day are always at the top of the page, so Bookmarks
+    // does not repeat them. Their shelf does: only a shelf opens the chapter
+    // itself, where the top starts reading it.
     final daily = {
       for (final chapter in ref.watch(fortressDailyCategoriesProvider))
         chapter.chapterId,

@@ -128,6 +128,7 @@ class RestoreDialog extends HookConsumerWidget {
           spacing: AppSpacing.lg,
           children: [
             FSelectTileGroup<RestoreMode>(
+              style: pickOneTileStyle(context),
               enabled: !applying.value,
               control: FMultiValueControl.lifted(
                 value: {mode.value},
@@ -136,7 +137,7 @@ class RestoreDialog extends HookConsumerWidget {
                     mode.value,
               ),
               children: [
-                FSelectTile(
+                FSelectTile.suffix(
                   value: RestoreMode.merge,
                   title: Text(l10n.backupMerge),
                   subtitle: Text(
@@ -145,7 +146,7 @@ class RestoreDialog extends HookConsumerWidget {
                     style: muted,
                   ),
                 ),
-                FSelectTile(
+                FSelectTile.suffix(
                   value: RestoreMode.replace,
                   title: Text(l10n.backupReplace),
                   subtitle: Text(

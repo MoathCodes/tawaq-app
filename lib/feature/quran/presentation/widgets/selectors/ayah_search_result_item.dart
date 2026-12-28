@@ -57,8 +57,8 @@ FAutocompleteItem<Ayah> buildAyahSearchResultItem({
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: .1),
-              borderRadius: BorderRadius.circular(4),
+              color: colors.primary.withValues(alpha: 0.12),
+              borderRadius: context.theme.radii.full,
             ),
             child: SurahNameWithSuffix(
               surahName: surahName,

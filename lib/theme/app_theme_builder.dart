@@ -64,7 +64,7 @@ FThemeData buildAppTheme({
   );
 
   const radii = AppRadii.standard();
-  final tabs = AppTabsStyles.inherit(
+  final tabsStyle = buildTabsStyle(
     colors: colors,
     typography: typography,
     style: style,
@@ -79,11 +79,21 @@ FThemeData buildAppTheme({
     typography: typography,
     style: style,
     icons: base.icons,
-    tabsStyle: tabs.standard,
+    tabsStyle: tabsStyle,
     switchStyle: _switchStyle(colors, style),
-    extensions: [radii, const AppDurations.standard(), tabs, surfaces],
+    extensions: [radii, const AppDurations.standard(), surfaces],
   );
-  // Forui sets the second line of a row in 10 px, below every other text.
+  final tile = FTileStyleDelta.delta(
+    // Forui sets the second line of a row in 10 px, below every other text.
+    contentStyle: .delta(
+      subtitleTextStyle: .delta([
+        .all(.delta(fontSize: typography.body.xs.fontSize)),
+      ]),
+      suffixIconStyle: .delta([
+        .exact({.selected}, .delta(color: colors.primary)),
+      ]),
+    ),
+  );
   return theme.copyWith(
     // The open page of a list is marked like any other chosen option.
     paginationStyle: .delta(
@@ -96,21 +106,9 @@ FThemeData buildAppTheme({
         }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
       ]),
     ),
-    tileStyles: .delta([
-      .all(
-        .delta(
-          // Marked like the chosen option of any other list.
-          contentDecoration: .delta([
-            .match({.selected}, .shapeDelta(color: surfaces.selected)),
-          ]),
-          contentStyle: .delta(
-            subtitleTextStyle: .delta([
-              .all(.delta(fontSize: typography.body.xs.fontSize)),
-            ]),
-          ),
-        ),
-      ),
-    ]),
+    tileStyles: .delta([.all(tile)]),
+    // A group carries its own copy of the tile style.
+    tileGroupStyle: .delta(tileStyles: .delta([.all(tile)])),
   );
 }
 

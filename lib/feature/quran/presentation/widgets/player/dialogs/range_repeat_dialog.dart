@@ -384,109 +384,92 @@ class _RangeRepeatDialog extends HookConsumerWidget {
             : const Icon(TawaqIcons.play, size: 16),
         child: Text(l10n.quranRangePlay),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final narrow = constraints.maxWidth < 560;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (reciter.value == null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: FButton(
-                    variant: .outline,
-                    onPress: pickReciter,
-                    child: Text(l10n.quranSelectReciter),
-                  ),
-                ),
-              if (showTimingAlert)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: FAlert(
-                    icon: const Icon(FLucideIcons.info),
-                    title: Text(l10n.quranRangeRequiresTimedReciter),
-                    subtitle: Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.sm),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: FButton(
-                          size: .sm,
-                          mainAxisSize: MainAxisSize.min,
-                          onPress: pickSyncedReciter,
-                          child: Text(l10n.quranRangeChooseSyncedReciter),
-                        ),
-                      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (reciter.value == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              child: FButton(
+                variant: .outline,
+                onPress: pickReciter,
+                child: Text(l10n.quranSelectReciter),
+              ),
+            ),
+          if (showTimingAlert)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+              child: FAlert(
+                icon: const Icon(FLucideIcons.info),
+                title: Text(l10n.quranRangeRequiresTimedReciter),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FButton(
+                      size: .sm,
+                      mainAxisSize: MainAxisSize.min,
+                      onPress: pickSyncedReciter,
+                      child: Text(l10n.quranRangeChooseSyncedReciter),
                     ),
                   ),
                 ),
-              for (final row
-                  in narrow
-                      ? [
-                          _presetTabOrder.sublist(0, 3),
-                          _presetTabOrder.sublist(3),
-                        ]
-                      : [_presetTabOrder]) ...[
-                SegmentedChoice<RangeScopePreset>(
-                  value: range.preset.value,
-                  onChange: range.isResolving.value ? null : range.applyPreset,
-                  options: [
-                    for (final preset in row)
-                      SegmentedOption(
-                        value: preset,
-                        label: presetLabel(preset),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              RangeEndpointRow(
-                prefix: l10n.quranRangeFromShort,
-                surah: range.fromSurah.value,
-                ayah: range.fromAyah.value,
-                surahLabel: l10n.quranRangeFromSurah,
-                ayahLabel: l10n.quranRangeFromAyah,
-                onSurahChanged: range.editFromSurah,
-                onAyahChanged: range.editFromAyah,
               ),
-              if (!isOpenEnded) ...[
-                const SizedBox(height: AppSpacing.md),
-                RangeEndpointRow(
-                  prefix: l10n.quranRangeToShort,
-                  surah: range.toSurah.value,
-                  ayah: range.toAyah.value,
-                  surahLabel: l10n.quranRangeToSurah,
-                  ayahLabel: l10n.quranRangeToAyah,
-                  onSurahChanged: range.editToSurah,
-                  onAyahChanged: range.editToAyah,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.xs),
-              divider,
-              SettingsRow(
-                title: l10n.quranRecitationRepeatScopeEachAyah,
-                shrinkControl: true,
-                control: _RepeatStepper(
-                  label: l10n.quranRecitationRepeatScopeEachAyah,
-                  count: hasTiming ? ayahRepeat.value : 1,
-                  enabled: hasTiming,
-                  onChanged: (v) => ayahRepeat.value = v.clamp(1, 99),
-                ),
-              ),
-              divider,
-              SettingsRow(
-                title: l10n.quranRecitationRepeatScopeSelection,
-                shrinkControl: true,
-                control: _RepeatStepper(
-                  label: l10n.quranRecitationRepeatScopeSelection,
-                  count: rangeRepeat.value,
-                  onChanged: (v) => rangeRepeat.value = v.clamp(1, 99),
-                ),
-              ),
+            ),
+          SegmentedChoice<RangeScopePreset>(
+            value: range.preset.value,
+            onChange: range.isResolving.value ? null : range.applyPreset,
+            options: [
+              for (final preset in _presetTabOrder)
+                SegmentedOption(value: preset, label: presetLabel(preset)),
             ],
-          );
-        },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          RangeEndpointRow(
+            prefix: l10n.quranRangeFromShort,
+            surah: range.fromSurah.value,
+            ayah: range.fromAyah.value,
+            surahLabel: l10n.quranRangeFromSurah,
+            ayahLabel: l10n.quranRangeFromAyah,
+            onSurahChanged: range.editFromSurah,
+            onAyahChanged: range.editFromAyah,
+          ),
+          if (!isOpenEnded) ...[
+            const SizedBox(height: AppSpacing.md),
+            RangeEndpointRow(
+              prefix: l10n.quranRangeToShort,
+              surah: range.toSurah.value,
+              ayah: range.toAyah.value,
+              surahLabel: l10n.quranRangeToSurah,
+              ayahLabel: l10n.quranRangeToAyah,
+              onSurahChanged: range.editToSurah,
+              onAyahChanged: range.editToAyah,
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xs),
+          divider,
+          SettingsRow(
+            title: l10n.quranRecitationRepeatScopeEachAyah,
+            shrinkControl: true,
+            control: _RepeatStepper(
+              label: l10n.quranRecitationRepeatScopeEachAyah,
+              count: hasTiming ? ayahRepeat.value : 1,
+              enabled: hasTiming,
+              onChanged: (v) => ayahRepeat.value = v.clamp(1, 99),
+            ),
+          ),
+          divider,
+          SettingsRow(
+            title: l10n.quranRecitationRepeatScopeSelection,
+            shrinkControl: true,
+            control: _RepeatStepper(
+              label: l10n.quranRecitationRepeatScopeSelection,
+              count: rangeRepeat.value,
+              onChanged: (v) => rangeRepeat.value = v.clamp(1, 99),
+            ),
+          ),
+        ],
       ),
     );
   }

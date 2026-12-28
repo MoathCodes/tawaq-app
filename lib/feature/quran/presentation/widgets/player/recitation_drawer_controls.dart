@@ -67,6 +67,25 @@ class _DrawerIdle extends ConsumerWidget {
   }
 }
 
+/// The recited ayah, and which round of a repeated range this is.
+@visibleForTesting
+String playbackProgress(
+  AppLocalizations l10n, {
+  required int? ayah,
+  required int rangeRepeat,
+  required int repeatsRemaining,
+}) => localizedDigits(
+  l10n,
+  [
+    if (ayah != null) '${l10n.ayahLabel} $ayah',
+    if (rangeRepeat > 1)
+      l10n.quranRecitationSelectionLoopProgress(
+        (rangeRepeat - repeatsRemaining + 1).clamp(1, rangeRepeat),
+        rangeRepeat,
+      ),
+  ].join(' · '),
+);
+
 /// Header row for the expanded recitation drawer.
 class _DrawerHeader extends ConsumerWidget {
   /// Creates the drawer header.
@@ -106,23 +125,13 @@ class _DrawerHeader extends ConsumerWidget {
 
     final surah = header.surah;
     final isMetadataLoading = isInitializing || header.isInitializing;
-    final rangeRepeat = settings?.rangeRepeatCount ?? 1;
-    final ayah = header.currentAyah;
     final progress = !header.active
         ? ''
-        : localizedDigits(
+        : playbackProgress(
             l10n,
-            [
-              if (ayah != null) '${l10n.ayahLabel} $ayah',
-              if (rangeRepeat > 1)
-                l10n.quranRecitationSelectionLoopProgress(
-                  (rangeRepeat - header.repeatsRemaining + 1).clamp(
-                    1,
-                    rangeRepeat,
-                  ),
-                  rangeRepeat,
-                ),
-            ].join(' · '),
+            ayah: header.currentAyah,
+            rangeRepeat: settings?.rangeRepeatCount ?? 1,
+            repeatsRemaining: header.repeatsRemaining,
           );
     final canListen =
         !isMetadataLoading &&

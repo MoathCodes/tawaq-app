@@ -483,6 +483,7 @@ class _MissedDays extends ConsumerWidget {
       ),
     );
     return FSelectTileGroup<KhatmahCatchUp>(
+      style: pickOneTileStyle(context),
       label: Text(l10n.khatmahMissedTitle),
       control: FMultiValueControl.lifted(
         value: {plan.catchUp},
@@ -498,12 +499,12 @@ class _MissedDays extends ConsumerWidget {
         },
       ),
       children: [
-        FSelectTile(
+        FSelectTile.suffix(
           value: KhatmahCatchUp.keepFinishDate,
           title: Text(l10n.khatmahKeepDate),
           subtitle: hint(l10n.khatmahKeepDateHint),
         ),
-        FSelectTile(
+        FSelectTile.suffix(
           value: KhatmahCatchUp.keepDailyPortion,
           title: Text(l10n.khatmahKeepPortion),
           subtitle: hint(l10n.khatmahKeepPortionHint),
