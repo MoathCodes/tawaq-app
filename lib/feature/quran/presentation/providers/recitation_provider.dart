@@ -1461,7 +1461,8 @@ class RecitationController extends _$RecitationController {
 
     final seekTo =
         resumeFrom ??
-        (isRange && !isUntimedFullSurah && localStartAyah != null
+        // A range that goes on without an end still has a start.
+        (localStartAyah != null && !isUntimedFullSurah
             ? _session.timeline.startOfAyah(localStartAyah)
             : null) ??
         Duration.zero;
