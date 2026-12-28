@@ -52,8 +52,18 @@ class _HeroBody extends ConsumerWidget {
     final surfaces = theme.surfaces;
     final l10n = context.l10n;
     final card = ref.watch(prayerCardStaticProvider);
+    // The row under the sky logs today's prayers. Only last night's isha,
+    // still current before fajr, has no place there.
     final canLog =
-        card.canSetStatus && ref.watch(prayerCalendarDayKeyProvider) != 0;
+        card.canSetStatus &&
+        ref.watch(
+          prayerDayProvider.select(
+            (day) => switch (day.value) {
+              final day? => day.now.isBefore(day.timeline.fajrToday),
+              null => false,
+            },
+          ),
+        );
     final windowHeight = MediaQuery.sizeOf(context).height;
     final shortWindow = windowHeight <= 700;
     // The sky takes the height the rest of the page leaves free.
