@@ -125,7 +125,11 @@ class TodayQuranCard extends HookConsumerWidget {
                 FButton(
                   key: const ValueKey('today-quran-continue'),
                   onPress: open,
-                  child: Text(l10n.tafsirContinueReading),
+                  child: Text(
+                    page == 1
+                        ? l10n.fortressStartReading
+                        : l10n.tafsirContinueReading,
+                  ),
                 ),
               ],
             ),

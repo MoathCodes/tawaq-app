@@ -379,10 +379,7 @@ class OnboardingWelcomeStep extends StatelessWidget {
           children: [
             Container(
               // Leaves the tiles and the language in view on a small window.
-              height: (MediaQuery.sizeOf(context).height * 0.36).clamp(
-                150.0,
-                340.0,
-              ),
+              height: (MediaQuery.sizeOf(context).height - 446).clamp(140, 330),
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(borderRadius: theme.radii.xl),
               foregroundDecoration: BoxDecoration(
