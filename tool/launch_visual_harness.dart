@@ -30,7 +30,6 @@ import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_event.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
-import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
 
 import 'package:tawaq/app/onboarding/onboarding_screen.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
@@ -2057,18 +2056,6 @@ Future<void> reviewFortress(
         .writeAsBytes(bytes!.buffer.asUint8List());
     image.dispose();
     captures.add(name);
-  }
-
-  void button(String label) {
-    final match = elements(FButton)
-        .where(
-          (element) => elements(
-            Text,
-            element,
-          ).any((text) => (text.widget as Text).data == label),
-        )
-        .single;
-    (match.widget as FButton).onPress!();
   }
 
   Future<void> search(String value) async {
