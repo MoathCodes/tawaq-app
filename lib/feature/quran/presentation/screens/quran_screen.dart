@@ -49,7 +49,7 @@ class QuranScreen extends HookConsumerWidget {
     }, [page, resolvedPage, onPageChanged]);
 
     useQuranAyahSelectionSync(ref, page: resolvedPage);
-    _usePlaybackFollower(ref);
+    _usePlaybackFollower(ref, openedOnPage: page != null);
 
     final viewMode = ref.watch(
       quranScreenSettingsProvider.select(
@@ -175,7 +175,9 @@ class QuranScreen extends HookConsumerWidget {
 }
 
 /// Projects playback highlighting into the mounted Quran reader only.
-void _usePlaybackFollower(WidgetRef ref) {
+///
+/// A reader [openedOnPage] stays there until the recitation moves on.
+void _usePlaybackFollower(WidgetRef ref, {required bool openedOnPage}) {
   final controller = ref.watch(quranMushafControllerProvider);
   final target = ref.watch(
     recitationControllerProvider.select((s) => (s.surah, s.currentAyah)),
@@ -183,6 +185,7 @@ void _usePlaybackFollower(WidgetRef ref) {
   final preferences = ref.watch(recitationSettingsProvider).value;
   final highlight = preferences?.highlightAyah ?? true;
   final autoScroll = preferences?.autoScroll ?? true;
+  final leftAlone = useRef(openedOnPage ? target : null);
 
   useEffect(() {
     final surah = target.$1;
@@ -190,6 +193,8 @@ void _usePlaybackFollower(WidgetRef ref) {
     if (surah == null || ayahNumber == null || (!highlight && !autoScroll)) {
       return null;
     }
+    if (target == leftAlone.value) return null;
+    leftAlone.value = null;
     var cancelled = false;
     unawaited(
       Future<void>(() async {

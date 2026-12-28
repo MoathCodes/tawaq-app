@@ -18,6 +18,7 @@ import 'package:tawaq/core/widgets/localized_number_editing.dart';
 import 'package:tawaq/core/widgets/localized_search_clear_button.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
 import 'package:tawaq/core/widgets/text_menu.dart';
+import 'package:tawaq/feature/prayer/domain/models/location_constants.dart';
 import 'package:tawaq/feature/prayer/domain/models/location_failure.dart';
 import 'package:tawaq/feature/prayer/presentation/location_display_name.dart';
 import 'package:tawaq/feature/prayer/domain/models/place.dart';
@@ -186,7 +187,10 @@ class PlaceSearchField extends HookConsumerWidget {
       }());
     }
 
-    final hint = locationName == null
+    final hint =
+        locationName == null ||
+            locationName == LocationConstants.defaultLocationName ||
+            locationName == LocationConstants.legacyDefaultLocationName
         ? l10n.searchPlaceQueryHint
         : resolveLocationDisplayName(l10n, locationName);
 

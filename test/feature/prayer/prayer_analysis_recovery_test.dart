@@ -17,7 +17,6 @@ import 'package:tawaq/core/widgets/f_skeletonizer.dart';
 import 'package:tawaq/feature/prayer/data/database/prayer_database.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_settings.dart';
-import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_repair_provider.dart';
@@ -199,7 +198,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final logged = find.byIcon(CompletionStatus.jamaah.getIcon()!);
+    final logged = find.text('100%');
     expect(logged, findsNothing);
 
     final shown = <AsyncValue<Object?>>[];
@@ -213,7 +212,7 @@ void main() {
       await tester.pump();
       expect(find.byType(FSkeletonizer), findsNothing);
     }
-    expect(logged, findsOneWidget);
+    expect(logged, findsWidgets);
     expect(shown.where((state) => state.isLoading), isEmpty);
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());

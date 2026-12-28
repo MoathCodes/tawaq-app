@@ -20,6 +20,7 @@ class ShellShortcutScope extends ConsumerStatefulWidget {
     AppShortcut.toggleTheme,
     AppShortcut.toggleLocale,
     AppShortcut.openSettings,
+    AppShortcut.jump,
     AppShortcut.focusSearch,
   ];
 

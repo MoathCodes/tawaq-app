@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
+import 'package:tawaq/app/jump/jump_box.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
@@ -10,6 +11,7 @@ import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_hint.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/hijri_provider.dart';
+import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
@@ -66,6 +68,23 @@ class ShellAppBar extends ConsumerWidget {
           Row(
             spacing: AppSpacing.xs,
             children: [
+              // Wider windows have it at the top of the sidebar.
+              if (isLessThan(context, FBreakpoint.sm))
+                ShortcutTooltip(
+                  shortcut: AppShortcut.jump,
+                  child: FButton.icon(
+                    key: const ValueKey('title-bar-search'),
+                    variant: .ghost,
+                    size: FButtonSizeVariant.xs,
+                    semanticsLabel: context.l10n.jumpOpen,
+                    onPress: () => toggleJumpBox(context),
+                    child: Icon(
+                      FLucideIcons.search,
+                      size: 16,
+                      color: colors.mutedForeground,
+                    ),
+                  ),
+                ),
               ShortcutTooltip(
                 shortcut: AppShortcut.toggleLocale,
                 child: FButton.icon(
@@ -104,6 +123,8 @@ class _PlaceAndDate extends ConsumerWidget {
     final name = locationName;
     final place = name == null || name.isEmpty
         ? null
+        : ref.watch(prayerSetupNeededProvider) == PrayerSetupStep.location
+        ? context.l10n.prayerLocationRequiredTitle
         : resolveLocationDisplayName(context.l10n, name);
 
     return MouseClick(
@@ -136,15 +157,16 @@ class _PlaceAndDate extends ConsumerWidget {
                         height: 1.25,
                       ),
                     ),
-                  Text(
-                    hijriDate,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.xs.copyWith(
-                      color: colors.mutedForeground,
-                      height: 1.25,
+                  if (hijriDate.isNotEmpty)
+                    Text(
+                      hijriDate,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.xs.copyWith(
+                        color: colors.mutedForeground,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

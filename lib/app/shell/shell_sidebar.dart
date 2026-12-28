@@ -3,15 +3,18 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/app/jump/jump_box.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/app/shell/shell_next_prayer.dart';
 import 'package:tawaq/core/layout/responsive.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
 import 'package:tawaq/core/widgets/page_shell/sidebar_settings_provider.dart';
 import 'package:tawaq/core/widgets/shell_a11y.dart';
+import 'package:tawaq/core/widgets/shortcuts/shortcut_indicator.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/gen/assets.gen.dart';
@@ -113,7 +116,9 @@ class ShellSidebar extends HookConsumerWidget {
           children: [
             const SizedBox(height: AppSpacing.sm),
             _Brand(expansion: animation),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            _SearchEntry(expansion: animation),
+            const SizedBox(height: AppSpacing.md),
             Expanded(
               child: SingleChildScrollView(
                 child: Column(
@@ -217,6 +222,87 @@ class _Brand extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the jump box, and names its shortcut.
+class _SearchEntry extends StatelessWidget {
+  const new({required this.expansion});
+
+  final Animation<double> expansion;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.theme;
+    final colors = theme.colors;
+    final label = context.l10n.jumpOpen;
+    return AppTooltip(
+      tipBuilder: (_, _) => Text(label),
+      child: FTappable(
+        key: const ValueKey('sidebar-search'),
+        semanticsLabel: label,
+        excludeSemantics: true,
+        onPress: () => toggleJumpBox(context),
+        builder: (context, states, _) => FFocusedOutline(
+          focused: states.contains(FTappableVariant.primaryFocused),
+          child: AnimatedContainer(
+            duration: reduceMotion(context)
+                ? Duration.zero
+                : theme.durations.fast,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: theme.radii.md,
+              border: Border.all(color: theme.surfaces.hairline),
+              color: colors.foreground.withValues(
+                alpha: states.contains(FTappableVariant.hovered) ? 0.09 : 0.04,
+              ),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  // One pixel each side belongs to the border.
+                  width: _kIconSlot - 2,
+                  child: Center(
+                    child: Icon(
+                      FLucideIcons.search,
+                      size: 18,
+                      color: colors.mutedForeground,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: FadeTransition(
+                    opacity: expansion,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: theme.typography.body.sm.copyWith(
+                        height: 1.3,
+                        color: colors.mutedForeground,
+                      ),
+                    ),
+                  ),
+                ),
+                if (supportsKeyboardShortcuts)
+                  SizeTransition(
+                    axis: Axis.horizontal,
+                    sizeFactor: expansion,
+                    fixedCrossAxisSizeFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: AppSpacing.sm,
+                      ),
+                      child: ShortcutIndicator(shortcut: AppShortcut.jump),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -350,7 +436,7 @@ class _SidebarItem extends StatelessWidget {
   }
 }
 
-/// The prayer calendar sits beneath Prayer times while it is open.
+/// The calendar and the prayer log sit beneath Today while it is open.
 class _PrayerItems extends StatelessWidget {
   const new({
     required this.location,
@@ -386,6 +472,15 @@ class _PrayerItems extends StatelessWidget {
           label: l10n.prayerCalendarOpen,
           selected: location == const PrayerCalendarRoute().location,
           onPress: () => const PrayerCalendarRoute().go(context),
+          expansion: expansion,
+          child: true,
+        ),
+        _SidebarItem(
+          key: const ValueKey('prayer-sidebar-log'),
+          icon: FLucideIcons.listChecks,
+          label: l10n.prayerLog,
+          selected: location == const PrayerLogRoute().location,
+          onPress: () => const PrayerLogRoute().go(context),
           expansion: expansion,
           child: true,
         ),

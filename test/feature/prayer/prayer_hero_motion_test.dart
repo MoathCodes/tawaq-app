@@ -21,17 +21,31 @@ import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
-class _PendingDay extends PrayerDay {
-  @override
-  Stream<PrayerDaySnapshot> build() => const Stream.empty();
-}
-
 class _FixedDay extends PrayerDay {
   new(this.snapshot);
   final PrayerDaySnapshot snapshot;
 
   @override
   Stream<PrayerDaySnapshot> build() => Stream.value(snapshot);
+}
+
+/// 26 May 2026 in London, where isha falls after midnight.
+PrayerDaySnapshot _london({required int hour, required int minute}) {
+  final london = getLocation('Europe/London');
+  final now = TZDateTime(london, 2026, 5, 26, hour, minute);
+  return PrayerDaySnapshot(
+    now: now,
+    location: london,
+    bundle: computePrayerDayBundle(
+      inputs: PrayerTimeInputs(
+        method: CalculationMethod.muslimWorldLeague,
+        coordinates: Coordinates(51.5074, -0.1278),
+        location: london,
+        adhanAdjustments: const {},
+      ),
+      anchorNow: now,
+    ),
+  );
 }
 
 void main() {
@@ -43,21 +57,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 860);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final london = getLocation('Europe/London');
-    final now = TZDateTime(london, 2026, 5, 26, 0, 30);
-    final snapshot = PrayerDaySnapshot(
-      now: now,
-      location: london,
-      bundle: computePrayerDayBundle(
-        inputs: PrayerTimeInputs(
-          method: CalculationMethod.muslimWorldLeague,
-          coordinates: Coordinates(51.5074, -0.1278),
-          location: london,
-          adhanAdjustments: const {},
-        ),
-        anchorNow: now,
-      ),
-    );
+    final snapshot = _london(hour: 0, minute: 30);
     expect(snapshot.timeline.ishaYesterday.day, 26);
     final requestedDays = <int>{};
     await tester.pumpWidget(
@@ -101,9 +101,9 @@ void main() {
     expect(requestedDays.last, 20260525);
   });
 
-  for (final language in ['en', 'ar']) {
+  for (final (language, hour) in [('en', 0), ('ar', 0), ('en', 14)]) {
     testWidgets(
-      'hero status remains usable with reduced motion in $language',
+      'at $hour:30 in $language the sky logs only the night before',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(1200, 860));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -117,12 +117,14 @@ void main() {
           ProviderScope(
             overrides: [
               prayerDayIsLoadingProvider.overrideWithValue(false),
-              prayerCalendarDayKeyProvider.overrideWithValue(20261005),
-              prayerDayProvider.overrideWith(_PendingDay.new),
+              prayerCalendarDayKeyProvider.overrideWithValue(20260526),
+              prayerDayProvider.overrideWith(
+                () => _FixedDay(_london(hour: hour, minute: 30)),
+              ),
               hijriClockProvider.overrideWithValue(''),
               prayerCardCountdownProvider.overrideWithValue('00:29:00'),
               prayerCardStaticProvider.overrideWithValue((
-                prayer: Prayer.dhuhr,
+                prayer: hour == 0 ? Prayer.isha : Prayer.dhuhr,
                 adhanTime: '11:42 AM',
                 iqamahTime: '11:52 AM',
                 canSetStatus: true,
@@ -153,6 +155,12 @@ void main() {
           of: find.byType(PrayerHeroHeader),
           matching: find.byType(MouseClick),
         );
+        if (hour != 0) {
+          // The row under the sky logs the prayers of the day.
+          expect(trigger, findsNothing);
+          await tester.pumpWidget(const SizedBox.shrink());
+          return;
+        }
         expect(trigger, findsOneWidget);
         final animated = find.descendant(
           of: trigger,

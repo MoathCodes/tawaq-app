@@ -12,6 +12,8 @@ import 'package:tawaq/app/onboarding/onboarding_screen.dart';
 import 'package:tawaq/app/routing/not_found_screen.dart';
 import 'package:tawaq/app/shell/page_shell.dart';
 import 'package:tawaq/app/shell/shell_feature_layer.dart';
+import 'package:tawaq/app/today/today_adhkar_card.dart';
+import 'package:tawaq/app/today/today_quran_card.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/feature/about/presentation/about_dialog.dart';
@@ -19,11 +21,14 @@ import 'package:tawaq/feature/about/presentation/screens/about_screen.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/screens/hadith_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/models/fortress_routes.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/tasbih_screen.dart';
 import 'package:tawaq/feature/onboarding/presentation/providers/onboarding_state_provider.dart';
+import 'package:tawaq/feature/prayer/domain/prayer_calendar.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_settings_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_calendar_screen.dart';
+import 'package:tawaq/feature/prayer/presentation/screens/prayer_log_screen.dart';
 import 'package:tawaq/feature/prayer/presentation/screens/prayer_screen.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_study_routes.dart';
@@ -58,6 +63,7 @@ class OnboardingRoute extends GoRouteData with $OnboardingRoute {
       path: '/prayer',
       routes: [
         TypedGoRoute<PrayerCalendarRoute>(path: 'calendar'),
+        TypedGoRoute<PrayerLogRoute>(path: 'log'),
       ],
     ),
     TypedGoRoute<QuranRoute>(path: '/quran'),
@@ -126,7 +132,7 @@ abstract class AppNavigationRoute extends GoRouteData {
   }
 }
 
-/// Route for the prayer screen.
+/// Route for Today, the opening page.
 @immutable
 class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
   /// Creates the prayer route.
@@ -137,9 +143,9 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
   IconData get icon => TawaqIcons.prayer;
 
   @override
-  /// Returns the localized prayer label.
+  /// Returns the localized Today label.
   String localizedLabel(AppLocalizations? localization) =>
-      _labelLocalization(localization?.prayerTimes, 'مواقيت الصلاة');
+      _labelLocalization(localization?.todayPage, 'اليوم');
 
   @override
   /// Builds the prayer screen.
@@ -151,6 +157,10 @@ class PrayerRoute extends AppNavigationRoute with $PrayerRoute {
           const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
               .push<void>(context),
       onOpenCalendar: () => const PrayerCalendarRoute().go(context),
+      onOpenLog: (day) => PrayerLogRoute(
+        day: day == null ? null : calendarDayKeyFromDate(day),
+      ).go(context),
+      companions: const [TodayQuranCard(), TodayAdhkarCard()],
     );
   }
 }
@@ -177,6 +187,32 @@ class PrayerCalendarRoute extends GoRouteData with $PrayerCalendarRoute {
       ),
     );
   }
+}
+
+/// Route for the prayer log, opened from Today.
+@immutable
+class PrayerLogRoute extends GoRouteData with $PrayerLogRoute {
+  /// Creates the prayer log route.
+  const new({this.day});
+
+  /// Day to show first, as a `yyyymmdd` key. Null shows today.
+  final int? day;
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) =>
+      NoTransitionPage<void>(
+        key: state.pageKey,
+        child: PrayerLogScreen(
+          day: day,
+          onBack: () => const PrayerRoute().go(context),
+          onSetLocation: () =>
+              const SettingsRoute(tab: kSettingsLocationTabKey)
+                  .push<void>(context),
+          onSetMethod: () =>
+              const SettingsRoute(tab: kSettingsPrayerTimesTabKey)
+                  .push<void>(context),
+        ),
+      );
 }
 
 /// Route for the Quran screen.
@@ -290,7 +326,10 @@ class HadithRoute extends AppNavigationRoute with $HadithRoute {
 @immutable
 class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
   /// Creates the Muslim Fortress route.
-  const new();
+  const new({this.fromToday = false});
+
+  /// Whether reading began on Today, and so ends there.
+  final bool fromToday;
 
   @override
   IconData get icon => TawaqIcons.fortress;
@@ -300,8 +339,22 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
       _labelLocalization(localization?.muslimFortress, 'حصن المسلم');
 
   @override
+  /// Comes back to the open chapter, or leaves it when already here.
+  void activate(BuildContext context) {
+    if (GoRouter.of(context).state.uri.path == path) {
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(fortressScreenControllerProvider.notifier).showHome();
+    }
+    go(context);
+  }
+
+  @override
   Widget build(BuildContext context, GoRouterState state) {
-    return const MuslimFortressScreen();
+    return MuslimFortressScreen(
+      onReadingClosed: fromToday ? () => const PrayerRoute().go(context) : null,
+    );
   }
 }
 
@@ -309,14 +362,19 @@ class MuslimFortressRoute extends AppNavigationRoute with $MuslimFortressRoute {
 @immutable
 class TasbihRoute extends GoRouteData with $TasbihRoute {
   /// Creates the tasbih route.
-  const new();
+  const new({this.fromToday = false});
+
+  /// Whether the counter was opened from Today, and so goes back there.
+  final bool fromToday;
 
   @override
   Page<void> buildPage(BuildContext context, GoRouterState state) =>
       NoTransitionPage<void>(
         key: state.pageKey,
         child: TasbihScreen(
-          onBack: () => const MuslimFortressRoute().go(context),
+          onBack: () => fromToday
+              ? const PrayerRoute().go(context)
+              : const MuslimFortressRoute().go(context),
         ),
       );
 }

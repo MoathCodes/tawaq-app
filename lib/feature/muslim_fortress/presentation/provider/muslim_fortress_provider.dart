@@ -31,7 +31,10 @@ abstract class FortressFlowState with _$FortressFlowState {
 }
 
 /// Coordinates fortress screen session state and navigation actions.
-@riverpod
+///
+/// Kept while other pages are open, so a chapter can be opened from Today and
+/// reading goes on where it stopped.
+@Riverpod(keepAlive: true)
 class FortressScreenController extends _$FortressScreenController {
   @override
   FortressFlowState build() => const FortressFlowState();
@@ -59,6 +62,9 @@ class FortressScreenController extends _$FortressScreenController {
       query: '',
     );
   }
+
+  /// Closes the open chapter and any search, back to the first view.
+  void showHome() => state = const FortressFlowState();
 
   /// Enters focus-reading mode for the selected chapter.
   ///

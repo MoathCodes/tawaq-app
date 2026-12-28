@@ -189,22 +189,16 @@ class TrendChart extends ConsumerWidget {
           ),
         );
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ExcludeSemantics(
-              child: RepaintBoundary(
-                child: needsHorizontalScroll
-                    ? SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: chart,
-                      )
-                    : chart,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const _LegendRow(),
-          ],
+        // The shares above the chart name its colours.
+        return ExcludeSemantics(
+          child: RepaintBoundary(
+            child: needsHorizontalScroll
+                ? SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: chart,
+                  )
+                : chart,
+          ),
         );
       },
     );
@@ -251,6 +245,8 @@ class TrendChart extends ConsumerWidget {
             toY: total,
             width: barWidth,
             borderRadius: borderRadius,
+            // Unset, the chart paints its own cyan behind the stack.
+            color: Colors.transparent,
             borderSide: .none,
             rodStackItems: [
               BarChartRodStackItem(0, jamaah, jamaahColor, borderSide: .none),
@@ -326,71 +322,6 @@ class _BottomTitle extends ConsumerWidget {
             style: theme.typography.body.xs.copyWith(
               color: theme.colors.mutedForeground,
               fontWeight: showStreakMarker ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LegendRow extends StatelessWidget {
-  const new();
-
-  static const List<CompletionStatus> _statuses = [
-    CompletionStatus.jamaah,
-    CompletionStatus.onTime,
-    CompletionStatus.late,
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.theme.colors;
-    final l10n = context.l10n;
-
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.sm,
-      children: [
-        for (final status in _statuses)
-          _LegendItem(
-            label: status.getLocaleName(l10n),
-            color: status.getBadgeColor(colors),
-          ),
-      ],
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const new({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
-    return MergeSemantics(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ExcludeSemantics(
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            label,
-            style: theme.typography.body.xs.copyWith(
-              color: theme.colors.mutedForeground,
             ),
           ),
         ],

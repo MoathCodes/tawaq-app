@@ -8,6 +8,7 @@ extension ShortcutDefL10n on ShortcutDef {
     'toggleTheme' => l10n.shortcutToggleThemeLabel,
     'toggleLocale' => l10n.shortcutToggleLocaleLabel,
     'openSettings' => l10n.shortcutOpenSettingsLabel,
+    'jump' => l10n.shortcutJumpLabel,
     'focusSearch' => l10n.shortcutFocusSearchLabel,
     'quranPageNext' => l10n.shortcutQuranPageNextLabel,
     'quranPagePrev' => l10n.shortcutQuranPagePrevLabel,

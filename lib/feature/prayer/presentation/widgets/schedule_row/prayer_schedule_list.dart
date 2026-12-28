@@ -14,7 +14,6 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/prayer_schedule_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_schedule/schedule_selected_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/sunnah_times_card.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Today's prayer schedule with inline status selectors.
@@ -30,7 +29,7 @@ class PrayerScheduleList extends ConsumerWidget {
     final theme = FTheme.of(context);
     final l10n = context.l10n;
     final selectedDate = ref.watch(scheduleSelectedDateProvider);
-    final todayKey = ref.watch(prayerCalendarDayKeyProvider);
+    final todayKey = ref.watch(prayerClockDayKeyProvider);
     final hijriAdjustment = ref.watch(hijriAdjustmentDaysProvider);
     // Wait for a stable calendar day — do not subscribe to the 1 Hz clock.
     if (todayKey == 0) {
@@ -128,8 +127,6 @@ class PrayerScheduleList extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const SunnahTimesCard(),
       ],
     );
   }

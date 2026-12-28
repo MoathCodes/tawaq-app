@@ -1030,7 +1030,6 @@
   "shortcutCategoryHadith": "Hadith",
   "shortcutCategoryQuran": "Quran",
   "shortcutFocusSearchLabel": "Focus search",
-  "shortcutFocusSearchUnavailable": "Search is not available on this screen.",
   "shortcutFortressCountLabel": "Count thikr",
   "shortcutFortressThikrNextLabel": "Next thikr",
   "shortcutFortressThikrPrevLabel": "Previous thikr",
@@ -2191,5 +2190,39 @@
         "format": "decimalPattern"
       }
     }
-  }
+  },
+  "todayPage": "Today",
+  "prayerLog": "Prayer log",
+  "prayerLogHistory": "Past months",
+  "prayersLogged": "{count} of {total} prayers logged",
+  "@prayersLogged": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "jumpOpen": "Search",
+  "jumpHint": "Surah, page 50, 2:255, adhkar, settings",
+  "jumpSearchHadith": "Search hadith for “{query}”",
+  "@jumpSearchHadith": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "jumpNoMatches": "Nothing matches “{query}”",
+  "@jumpNoMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutJumpLabel": "Search or go to any page",
+  "showAll": "Show all"
 }

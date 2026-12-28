@@ -13,7 +13,11 @@ import 'package:tawaq/theme/theme.dart';
 
 /// Source-backed topic entry points. The complete catalogue is searchable.
 class HadithTopics extends HookConsumerWidget {
-  const HadithTopics({super.key});
+  const HadithTopics({this.limit = 40, super.key});
+
+  /// Most topics shown before a search or a choice.
+  final int limit;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final path = ref.watch(
@@ -167,7 +171,7 @@ class HadithTopics extends HookConsumerWidget {
                 if (matches.isNotEmpty) roots.add(matches.first);
               }
               for (final root in response.data) {
-                if (roots.length >= 8) break;
+                if (roots.length >= limit) break;
                 if (!roots.contains(root)) roots.add(root);
               }
               return roots.isEmpty
@@ -186,7 +190,7 @@ class HadithTopics extends HookConsumerWidget {
                           spacing: 10,
                           runSpacing: 10,
                           children: [
-                            for (final root in roots.take(8))
+                            for (final root in roots.take(limit))
                               SizedBox(
                                 width: width,
                                 child: _TopicTile(

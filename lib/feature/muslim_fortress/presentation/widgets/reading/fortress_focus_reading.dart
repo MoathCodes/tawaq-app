@@ -26,16 +26,21 @@ import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortres
 import 'package:tawaq/gen/fonts.gen.dart';
 
 class FortressFocusReadingView extends ConsumerWidget {
-  const FortressFocusReadingView({super.key});
+  const FortressFocusReadingView({this.onClosed, super.key});
+
+  /// Called after reading closes, for a caller that opened it elsewhere.
+  final VoidCallback? onClosed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final category = ref.watch(fortressSelectedCategoryProvider);
     if (category == null) return const SizedBox.shrink();
     final state = ref.watch(fortressScreenControllerProvider);
-    final exit = ref
-        .read(fortressScreenControllerProvider.notifier)
-        .exitFocusMode;
+    void exit() {
+      ref.read(fortressScreenControllerProvider.notifier).exitFocusMode();
+      onClosed?.call();
+    }
+
     return ref
         .watch(fortressRepositoryProvider)
         .when(

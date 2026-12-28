@@ -7,11 +7,24 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 - `theme.surfaces.chrome` is the window frame: title bar and sidebar.
 - `theme.colors.background` is the page. `theme.colors.card` is paper on top of it.
 - `theme.surfaces.hairline` outlines a card and separates its rows.
-- `theme.surfaces.sky*` colours belong to the prayer sky and the setup rail. Use
-  them nowhere else.
+- `theme.surfaces.sky*` colours belong to the prayer sky, the Fortress card for
+  the current hour, and setup. Use them nowhere else.
+- The sky follows the real sun: `PrayerSkyTone.of` picks its colours from the
+  day's prayer times. The upper half stays dark enough for white text, and
+  `test/feature/prayer/prayer_sky_tone_test.dart` checks that for a whole day.
 - One filled `primary` button per view. Everything else is outline or ghost.
 
 `test/theme/surfaces_test.dart` checks text contrast for every palette.
+
+## Pages
+
+- The app opens on Today: the next prayer, the five prayers, then one card each
+  for reading, adhkar and the prayer log. A card there shows where the person
+  is and opens the page it names. Statistics live in the prayer log.
+- The search box (`Ctrl+K`) reaches every page, surah, chapter of adhkar and
+  setting. Add a new page to `lib/app/jump/jump_items.dart`.
+- `TodayCard` is the card for Today. Cards from other features are put together
+  in `lib/app/today/`, because features do not import each other.
 
 ## Shape and spacing
 
@@ -51,3 +64,11 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 
 - 150 to 250 ms for state changes, and none when `reduceMotion(context)` is true.
 - The sun is the one larger moment: on the prayer sky and in setup.
+- A new page fades in and rises 10 px through `PageEntrance`. Only the page
+  moves; the sidebar and title bar stay still.
+
+## Drawing
+
+- Draw a gradient longer than 256 px in a small space and scale the canvas up,
+  as `sky_backdrop.dart` does. Flutter's OpenGL renderer cuts longer ones off
+  with a hard edge.

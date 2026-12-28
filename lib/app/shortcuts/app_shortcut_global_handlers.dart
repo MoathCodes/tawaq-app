@@ -1,7 +1,5 @@
-import 'package:forui/forui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/app/jump/jump_box.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
-import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/shortcuts/app_search_focus_registry.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut.dart';
@@ -26,15 +24,13 @@ void invokeGlobalShortcut(
       if (invocation.context.mounted) {
         const SettingsRoute().go(invocation.context);
       }
+    case 'jump':
+      if (invocation.context.mounted) toggleJumpBox(invocation.context);
     case 'focusSearch':
-      if (AppSearchFocusRegistry.instance.focus()) {
-        return;
-      }
-      if (invocation.context.mounted) {
-        showFToast(
-          context: invocation.context,
-          title: Text(invocation.context.l10n.shortcutFocusSearchUnavailable),
-        );
+      // A page without its own search still answers with one.
+      if (!AppSearchFocusRegistry.instance.focus() &&
+          invocation.context.mounted) {
+        toggleJumpBox(invocation.context);
       }
   }
 }

@@ -2090,10 +2090,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutFocusSearchLabel => 'Focus search';
 
   @override
-  String get shortcutFocusSearchUnavailable =>
-      'Search is not available on this screen.';
-
-  @override
   String get shortcutFortressCountLabel => 'Count thikr';
 
   @override
@@ -2826,7 +2822,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String prayersLogged(String count, String total) {
-    return '$count of $total logged';
+    return '$count of $total prayers logged';
   }
 
   @override
@@ -4152,4 +4148,35 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get todayPage => 'Today';
+
+  @override
+  String get prayerLog => 'Prayer log';
+
+  @override
+  String get prayerLogHistory => 'Past months';
+
+  @override
+  String get jumpOpen => 'Search';
+
+  @override
+  String get jumpHint => 'Surah, page 50, 2:255, adhkar, settings';
+
+  @override
+  String jumpSearchHadith(String query) {
+    return 'Search hadith for “$query”';
+  }
+
+  @override
+  String jumpNoMatches(String query) {
+    return 'Nothing matches “$query”';
+  }
+
+  @override
+  String get shortcutJumpLabel => 'Search or go to any page';
+
+  @override
+  String get showAll => 'Show all';
 }

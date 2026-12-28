@@ -27,6 +27,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     required this.skyInk,
     required this.skyInkMuted,
     required this.skyAccent,
+    required this.skyDaylight,
     required this.cardShadow,
   });
 
@@ -68,6 +69,11 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       skyInk: const Color(0xFFFBF5E9),
       skyInkMuted: const Color(0xFFCFD3DC),
       skyAccent: skyAccent,
+      skyDaylight: switch (palette) {
+        AppPalette.manuscript => 1,
+        AppPalette.sage || AppPalette.omarchy => 0.35,
+        AppPalette.neutral => 0.2,
+      },
       cardShadow: [
         BoxShadow(
           color: Colors.black.withValues(alpha: dark ? 0.18 : 0.045),
@@ -102,6 +108,9 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Highlight on the sky panel: countdown, sun and the travelled path.
   final Color skyAccent;
 
+  /// How much of the real sky's colour the palette lets through, 0 to 1.
+  final double skyDaylight;
+
   /// Soft lift for cards that need to stand off the canvas.
   final List<BoxShadow> cardShadow;
 
@@ -123,6 +132,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     Color? skyInk,
     Color? skyInkMuted,
     Color? skyAccent,
+    double? skyDaylight,
     List<BoxShadow>? cardShadow,
   }) => AppSurfaces(
     chrome: chrome ?? this.chrome,
@@ -133,6 +143,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     skyInk: skyInk ?? this.skyInk,
     skyInkMuted: skyInkMuted ?? this.skyInkMuted,
     skyAccent: skyAccent ?? this.skyAccent,
+    skyDaylight: skyDaylight ?? this.skyDaylight,
     cardShadow: cardShadow ?? this.cardShadow,
   );
 
@@ -148,6 +159,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       skyInk: Color.lerp(skyInk, other.skyInk, t)!,
       skyInkMuted: Color.lerp(skyInkMuted, other.skyInkMuted, t)!,
       skyAccent: Color.lerp(skyAccent, other.skyAccent, t)!,
+      skyDaylight: skyDaylight + (other.skyDaylight - skyDaylight) * t,
       cardShadow: BoxShadow.lerpList(cardShadow, other.cardShadow, t)!,
     );
   }

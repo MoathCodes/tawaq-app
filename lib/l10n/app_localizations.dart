@@ -3497,12 +3497,6 @@ abstract class AppLocalizations {
   /// **'Focus search'**
   String get shortcutFocusSearchLabel;
 
-  /// No description provided for @shortcutFocusSearchUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Search is not available on this screen.'**
-  String get shortcutFocusSearchUnavailable;
-
   /// No description provided for @shortcutFortressCountLabel.
   ///
   /// In en, this message translates to:
@@ -4724,7 +4718,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayersLogged.
   ///
   /// In en, this message translates to:
-  /// **'{count} of {total} logged'**
+  /// **'{count} of {total} prayers logged'**
   String prayersLogged(String count, String total);
 
   /// No description provided for @clearPrayerStatus.
@@ -6700,6 +6694,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1 {1 round finished} other {{count} rounds finished}}'**
   String fortressTasbihRounds(int count);
+
+  /// No description provided for @todayPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayPage;
+
+  /// No description provided for @prayerLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer log'**
+  String get prayerLog;
+
+  /// No description provided for @prayerLogHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Past months'**
+  String get prayerLogHistory;
+
+  /// No description provided for @jumpOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get jumpOpen;
+
+  /// No description provided for @jumpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah, page 50, 2:255, adhkar, settings'**
+  String get jumpHint;
+
+  /// No description provided for @jumpSearchHadith.
+  ///
+  /// In en, this message translates to:
+  /// **'Search hadith for “{query}”'**
+  String jumpSearchHadith(String query);
+
+  /// No description provided for @jumpNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”'**
+  String jumpNoMatches(String query);
+
+  /// No description provided for @shortcutJumpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search or go to any page'**
+  String get shortcutJumpLabel;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
 }
 
 class _AppLocalizationsDelegate

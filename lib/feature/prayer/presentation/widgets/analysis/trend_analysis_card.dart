@@ -10,7 +10,6 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/presentation/extensions/completion_status_ui.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics/prayer_analytics_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_analytics_settings_provider.dart';
-import 'package:tawaq/feature/prayer/presentation/widgets/analysis/analysis_metric_bar.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/analysis/trend_chart.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -134,8 +133,8 @@ class _PeriodTrendBody extends ConsumerWidget {
           completionPercentage: analytics.completionPercentage,
           subtitle: localizedDigits(l10n, _periodSubtitle(l10n, period)),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        const _PeriodRateBars(),
+        const SizedBox(height: AppSpacing.md),
+        _StatusShares(analytics: analytics),
         const SizedBox(height: AppSpacing.lg),
         const TrendChart(),
       ],
@@ -226,105 +225,100 @@ class _PeriodCompletionSummary extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AnalysisMetricBar(
-          value: completionPercentage,
-          color: colors.primary,
-          backgroundColor: colors.mutedForeground.withValues(alpha: 0.12),
-        ),
       ],
     );
   }
 }
 
-class _PeriodRateBars extends ConsumerWidget {
-  const new();
+/// How the logged prayers were prayed: one bar, then what each colour means.
+class _StatusShares extends StatelessWidget {
+  const new({required this.analytics});
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final analytics = ref.watch(
-      prayerAnalysisSectionProvider.select(
-        (state) => state.value?.periodAnalytics,
-      ),
-    );
-
-    if (analytics == null) {
-      return const SizedBox.shrink();
-    }
-
-    return Column(
-      spacing: AppSpacing.sm,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _RateBarRow(
-          label: l10n.jamaahRate,
-          value: analytics.jamaahPercentage,
-          status: CompletionStatus.jamaah,
-        ),
-        _RateBarRow(
-          label: l10n.onTimeRate,
-          value: analytics.onTimePercentage,
-          status: CompletionStatus.onTime,
-        ),
-        _RateBarRow(
-          label: l10n.lateRate,
-          value: analytics.latePercentage,
-          status: CompletionStatus.late,
-        ),
-      ],
-    );
-  }
-}
-
-class _RateBarRow extends StatelessWidget {
-  const new({required this.label, required this.value, required this.status});
-
-  final String label;
-  final double value;
-  final CompletionStatus status;
+  final PrayerAnalytics analytics;
 
   @override
   Widget build(BuildContext context) {
-    final theme = FTheme.of(context);
+    final theme = context.theme;
     final colors = theme.colors;
-    final color = status.getBadgeColor(colors);
-    final percent = (value * 100).round();
+    final l10n = context.l10n;
+    final shares = [
+      (CompletionStatus.jamaah, l10n.jamaahRate, analytics.jamaahPercentage),
+      (CompletionStatus.onTime, l10n.onTimeRate, analytics.onTimePercentage),
+      (CompletionStatus.late, l10n.lateRate, analytics.latePercentage),
+    ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
       children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.typography.body.xs.copyWith(
-              color: colors.mutedForeground,
+        ClipRRect(
+          borderRadius: theme.radii.full,
+          child: SizedBox(
+            height: 12,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: [
+                for (final (status, _, share) in shares)
+                  if (share > 0)
+                    Expanded(
+                      flex: (share * 1000).round(),
+                      child: ColoredBox(color: status.getBadgeColor(colors)),
+                    ),
+                if (shares.every((share) => share.$3 == 0))
+                  Expanded(
+                    child: ColoredBox(
+                      color: colors.foreground.withValues(alpha: 0.08),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
-        Expanded(
-          flex: 4,
-          child: AnalysisMetricBar(
-            value: value,
-            minHeight: 6,
-            color: color,
-            backgroundColor: colors.mutedForeground.withValues(alpha: 0.1),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            localizedDigits(context.l10n, '$percent%'),
-            maxLines: 1,
-            softWrap: false,
-            textAlign: TextAlign.end,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: FontWeight.w600,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
+        Row(
+          spacing: AppSpacing.sm,
+          children: [
+            for (final (status, label, share) in shares)
+              Expanded(
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        spacing: 6,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: status.getBadgeColor(colors),
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.typography.body.xs.copyWith(
+                                color: colors.mutedForeground,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        localizedDigits(l10n, '${(share * 100).round()}%'),
+                        style: theme.typography.body.md.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );

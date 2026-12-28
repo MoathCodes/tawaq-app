@@ -70,7 +70,7 @@ void main() {
               home: const Scaffold(
                 body: SingleChildScrollView(
                   child: Column(
-                    children: [HadithDeskBreadcrumbs(), HadithTopics()],
+                    children: [HadithDeskBreadcrumbs(), HadithTopics(limit: 8)],
                   ),
                 ),
               ),

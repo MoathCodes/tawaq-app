@@ -17,6 +17,7 @@ import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/scroll_overflow_hint_viewport.dart';
 import 'package:tawaq/feature/settings/presentation/provider/desktop_settings_provider.dart';
 import 'package:tawaq/gen/assets.gen.dart';
+import 'package:tawaq/core/widgets/sky_backdrop.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Shared onboarding layout — header, animated step body, and navigation.
@@ -166,65 +167,61 @@ class _StepRail extends StatelessWidget {
     final theme = context.theme;
     final surfaces = theme.surfaces;
 
-    return Container(
-      width: 288,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        borderRadius: theme.radii.xl,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [surfaces.skyTop, surfaces.skyBottom],
-        ),
-      ),
-      child: CustomScrollView(
-        slivers: [
-          SliverList.list(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: Row(
-                  spacing: AppSpacing.sm,
-                  children: [
-                    ExcludeSemantics(
-                      child: Assets.images.appIcon.image(
-                        width: 40,
-                        height: 40,
-                        cacheWidth: 120,
+    return SkyBackdrop(
+      child: Container(
+        width: 288,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: CustomScrollView(
+          slivers: [
+            SliverList.list(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
+                  child: Row(
+                    spacing: AppSpacing.sm,
+                    children: [
+                      ExcludeSemantics(
+                        child: Assets.images.appIcon.image(
+                          width: 40,
+                          height: 40,
+                          cacheWidth: 120,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'توّاق',
-                      style: theme.typography.body.xl2.copyWith(
-                        color: surfaces.skyInk,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
+                      Text(
+                        'توّاق',
+                        style: theme.typography.body.xl2.copyWith(
+                          color: surfaces.skyInk,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              for (final (index, name) in stepNames.indexed)
-                _StepRailItem(
-                  name: name,
-                  number: index + 1,
-                  done: index < stepIndex,
-                  current: index == stepIndex,
-                  onPress: index < stepIndex && onStepSelected != null
-                      ? () => onStepSelected!(index)
-                      : null,
-                ),
-            ],
-          ),
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: _RailSun(progress: stepIndex / (stepNames.length - 1)),
+                const SizedBox(height: AppSpacing.xl),
+                for (final (index, name) in stepNames.indexed)
+                  _StepRailItem(
+                    name: name,
+                    number: index + 1,
+                    done: index < stepIndex,
+                    current: index == stepIndex,
+                    onPress: index < stepIndex && onStepSelected != null
+                        ? () => onStepSelected!(index)
+                        : null,
+                  ),
+              ],
             ),
-          ),
-        ],
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: _RailSun(progress: stepIndex / (stepNames.length - 1)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
