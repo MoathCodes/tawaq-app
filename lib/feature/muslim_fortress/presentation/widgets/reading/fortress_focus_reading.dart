@@ -38,16 +38,26 @@ import 'package:tawaq/theme/theme.dart';
 const _sitting = Duration(minutes: 10);
 
 class FortressFocusReadingView extends HookConsumerWidget {
-  const FortressFocusReadingView({this.onClosed, super.key});
+  const FortressFocusReadingView({
+    required this.chapterId,
+    this.startIndex,
+    this.onClosed,
+    super.key,
+  });
+
+  /// Chapter being read.
+  final int chapterId;
+
+  /// The dhikr to start at. Null goes on where today's reading stopped.
+  final int? startIndex;
 
   /// Called after reading closes, for a caller that opened it elsewhere.
   final VoidCallback? onClosed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final category = ref.watch(fortressSelectedCategoryProvider);
+    final category = ref.watch(fortressChapterProvider(chapterId));
     if (category == null) return const SizedBox.shrink();
-    final state = ref.watch(fortressScreenControllerProvider);
     void exit() {
       ref.read(fortressScreenControllerProvider.notifier).exitFocusMode();
       onClosed?.call();
@@ -74,14 +84,10 @@ class FortressFocusReadingView extends HookConsumerWidget {
         .watch(fortressRepositoryProvider)
         .when(
           data: (repository) => FortressFocusReadingSurface(
-            key: ValueKey((
-              category.chapterId,
-              state.focusStartIndex,
-              day.value,
-            )),
+            key: ValueKey((chapterId, startIndex, day.value)),
             category: category,
             duas: repository.loadDuas(category.chapterId),
-            initialIndex: state.focusStartIndex,
+            initialIndex: startIndex,
             progress: ref.read(chapterProgressProvider(category.chapterId)),
             onCounted: (counts) {
               lastCount.value = DateTime.now();

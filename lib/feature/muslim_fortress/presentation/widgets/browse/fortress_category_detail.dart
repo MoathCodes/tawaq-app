@@ -43,11 +43,15 @@ const _duneHeight = 40.0;
 
 /// One chapter: its header under the sky, and every dhikr in it.
 class FortressCategoryDetailView extends ConsumerWidget {
-  const new({super.key});
+  /// Creates the page of one chapter.
+  const new({required this.chapterId, super.key});
+
+  /// Chapter to show.
+  final int chapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final category = ref.watch(fortressSelectedCategoryProvider);
+    final category = ref.watch(fortressChapterProvider(chapterId));
     if (category == null) return const SizedBox.shrink();
 
     final l10n = context.l10n;

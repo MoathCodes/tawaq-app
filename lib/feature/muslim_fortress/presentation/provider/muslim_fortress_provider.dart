@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart' show HisnFeaturedTitles;
-import 'package:hooks_riverpod/hooks_riverpod.dart'
-    show ProviderListenableSelect, WidgetRef;
+import 'package:hooks_riverpod/hooks_riverpod.dart' show WidgetRef;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -126,13 +125,12 @@ class FortressScreenController extends _$FortressScreenController {
   }
 }
 
-/// Selected category derived from the repository snapshot and canonical id.
+/// The chapter with [chapterId], or null while the chapters load.
+///
+/// Views name their own chapter instead of asking for the open one, which is
+/// already another while they fade out.
 @riverpod
-FortressCategory? fortressSelectedCategory(Ref ref) {
-  final chapterId = ref.watch(
-    fortressScreenControllerProvider.select((state) => state.selectedChapterId),
-  );
-  if (chapterId == null) return null;
+FortressCategory? fortressChapter(Ref ref, int chapterId) {
   final repository = ref.watch(fortressRepositoryProvider).value;
   return repository
       ?.loadChapters()

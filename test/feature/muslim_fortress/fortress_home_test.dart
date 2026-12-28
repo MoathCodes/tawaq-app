@@ -205,6 +205,30 @@ void main() {
     });
   }
 
+  testWidgets('a view stays whole while the next one fades in', (tester) async {
+    await FortressHarness.pump(tester, client: client);
+    final surface = find.byType(FortressFocusReadingSurface);
+    final home = find.byType(FortressHome);
+
+    // The first view leaves like any other.
+    await tester.tap(find.byKey(const ValueKey('fortress-now')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(home, findsOneWidget);
+    expect(surface, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(home, findsNothing);
+
+    // Closing clears the open chapter, but not what is still on screen.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(home, findsOneWidget);
+    expect(surface, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(surface, findsNothing);
+  });
+
   testWidgets('surah banners suit the sky in the light theme', (tester) async {
     final app = await FortressHarness.pump(tester, client: client);
     // The evening adhkar have three surahs in a row.

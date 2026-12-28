@@ -29,9 +29,9 @@ class MuslimFortressScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final searchFocus = useFocusNode();
     final controller = ref.read(fortressScreenControllerProvider.notifier);
-    final (chapterId, reading) = ref.watch(
+    final (chapterId, reading, startIndex) = ref.watch(
       fortressScreenControllerProvider.select(
-        (s) => (s.selectedChapterId, s.isFocusMode),
+        (s) => (s.selectedChapterId, s.isFocusMode, s.focusStartIndex),
       ),
     );
     final repository = ref.watch(fortressRepositoryProvider);
@@ -40,8 +40,11 @@ class MuslimFortressScreen extends HookConsumerWidget {
     useRegisterAppSearchFocus(
       useCallback(() {
         controller.closeChapter();
-        // The field takes the focus once it is on the page.
-        searchFocus.requestFocus();
+        // The field takes the focus once it is on the page, and the view it
+        // replaces has let go of it.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) searchFocus.requestFocus();
+        });
       }, [searchFocus]),
       enabled: !reading,
     );
@@ -52,9 +55,11 @@ class MuslimFortressScreen extends HookConsumerWidget {
     arrived.value = arrived.value || repository.hasValue;
 
     final Widget view;
-    if (reading) {
+    if (reading && chapterId != null) {
       view = FortressFocusReadingView(
         key: const ValueKey('reading'),
+        chapterId: chapterId,
+        startIndex: startIndex,
         onClosed: onReadingClosed,
       );
     } else if (repository.hasError) {
@@ -78,25 +83,42 @@ class MuslimFortressScreen extends HookConsumerWidget {
                 const SingleActivator(LogicalKeyboardKey.escape):
                     controller.closeChapter,
               },
-              child: const FortressCategoryDetailView(),
+              child: FortressCategoryDetailView(chapterId: chapterId),
             );
     } else {
       // Opens in a moment, so nothing flashes by before it.
       view = const SizedBox.expand(key: ValueKey('loading'));
     }
 
+    final durations = context.theme.durations;
+    final fade = reading ? durations.slow : durations.normal;
     return FortressStudyHost(
       chapterId: chapterId,
       child: AnimatedSwitcher(
-        duration: still
-            ? Duration.zero
-            : reading
-            ? context.theme.durations.slow
-            : context.theme.durations.normal,
+        duration: still ? Duration.zero : fade,
+        // The way out is fixed when a view arrives, also for the first one.
+        reverseDuration: reduceMotion(context) ? Duration.zero : fade,
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: _fade,
         child: view,
       ),
     );
   }
 }
+
+/// Fades a view in and out. One on its way out takes no more presses or keys.
+Widget _fade(Widget child, Animation<double> animation) => FadeTransition(
+  opacity: animation,
+  child: AnimatedBuilder(
+    animation: animation,
+    builder: (_, child) {
+      final leaving = animation.status == AnimationStatus.reverse;
+      return IgnorePointer(
+        ignoring: leaving,
+        child: ExcludeFocus(excluding: leaving, child: child!),
+      );
+    },
+    child: child,
+  ),
+);
