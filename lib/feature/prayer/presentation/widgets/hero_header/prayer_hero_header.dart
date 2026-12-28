@@ -330,22 +330,20 @@ class _HeroStatusPopover extends ConsumerWidget {
     if (!canSetStatus || dayKey == 0) {
       return const SizedBox.shrink();
     }
-    // Pre-Fajr Isha is yesterday's slot — log against that completion day.
+    // A prayer that began before fajr is yesterday's, so it is logged there.
     // Select so 1 Hz ticks do not rebuild until fajr/day boundary.
-    final ishaPreFajrDay = ref.watch(
+    final dayBefore = ref.watch(
       prayerDayProvider.select((asyncDay) {
         final day = asyncDay.value;
         if (day == null || !day.now.isBefore(day.timeline.fajrToday)) {
           return null;
         }
-        // The schedule's own date: this isha can start after midnight.
+        // The schedule's own date: these can start after midnight.
         final y = completionCalendarDay(day.yesterday.date, day.location);
         return DateTime(y.year, y.month, y.day);
       }),
     );
-    final completionDay = prayer == Prayer.isha && ishaPreFajrDay != null
-        ? ishaPreFajrDay
-        : dateFromCalendarDayKey(dayKey);
+    final completionDay = dayBefore ?? dateFromCalendarDayKey(dayKey);
     final status = ref.watch(
       completionStatusProvider(prayer, calendarDayKeyFromDate(completionDay)),
     );

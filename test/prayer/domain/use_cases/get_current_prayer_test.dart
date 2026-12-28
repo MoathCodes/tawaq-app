@@ -19,6 +19,8 @@ PrayerDayTimeline _buildTimeline({
     asrToday: TZDateTime.from(todaysPrayerTimes.asr, location),
     maghribToday: TZDateTime.from(todaysPrayerTimes.maghrib, location),
     ishaToday: TZDateTime.from(todaysPrayerTimes.isha, location),
+    asrYesterday: TZDateTime.from(yesterdaysPrayerTimes.asr, location),
+    maghribYesterday: TZDateTime.from(yesterdaysPrayerTimes.maghrib, location),
     ishaYesterday: TZDateTime.from(yesterdaysPrayerTimes.isha, location),
     middleOfNightToday: TZDateTime.from(
       todaysSunnahTimes.middleOfTheNight,

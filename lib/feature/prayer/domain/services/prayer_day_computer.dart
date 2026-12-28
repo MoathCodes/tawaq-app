@@ -108,6 +108,8 @@ PrayerDayBundle computePrayerDayBundle({
     asrToday: TZDateTime.from(today.asr, location),
     maghribToday: TZDateTime.from(today.maghrib, location),
     ishaToday: TZDateTime.from(today.isha, location),
+    asrYesterday: TZDateTime.from(yesterday.asr, location),
+    maghribYesterday: TZDateTime.from(yesterday.maghrib, location),
     ishaYesterday: TZDateTime.from(yesterday.isha, location),
     middleOfNightToday: TZDateTime.from(todaySunnah.middleOfTheNight, location),
     middleOfNightYesterday: TZDateTime.from(

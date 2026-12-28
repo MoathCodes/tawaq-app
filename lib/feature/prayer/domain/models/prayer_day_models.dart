@@ -14,6 +14,8 @@ class PrayerDayTimeline {
     required this.asrToday,
     required this.maghribToday,
     required this.ishaToday,
+    required this.asrYesterday,
+    required this.maghribYesterday,
     required this.ishaYesterday,
     required this.middleOfNightToday,
     required this.middleOfNightYesterday,
@@ -28,6 +30,10 @@ class PrayerDayTimeline {
   final TZDateTime asrToday;
   final TZDateTime maghribToday;
   final TZDateTime ishaToday;
+  final TZDateTime asrYesterday;
+
+  /// At high latitudes this and [ishaYesterday] can fall after midnight.
+  final TZDateTime maghribYesterday;
   final TZDateTime ishaYesterday;
   final TZDateTime middleOfNightToday;
   final TZDateTime middleOfNightYesterday;

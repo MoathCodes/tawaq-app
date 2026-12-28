@@ -177,7 +177,14 @@ List<TrayMenuItem> _prayerRows(
   ];
 }
 
-/// Silences the next adhan this once. Absent when it would not sound anyway.
+/// The key of a row that acts on [prayer].
+///
+/// An open menu can still show the last prayer when the next one begins. A
+/// press there must find no row, not the same row for another prayer.
+String _keyOf(String row, PrayerOnDay prayer) =>
+    '$row-${prayer.prayer.name}-${prayer.dayKey}';
+
+/// Silences the next prayer this once. Absent when it would not sound anyway.
 List<TrayMenuItem> _muteRow(Ref ref, AppLocalizations l10n) {
   final day = ref.watch(prayerMinuteSnapshotProvider);
   final next = day == null ? null : resolveNextAdhanGlance(day);
@@ -196,8 +203,8 @@ List<TrayMenuItem> _muteRow(Ref ref, AppLocalizations l10n) {
   return [
     TrayMenuItem.separator(key: 'mute-line'),
     TrayMenuItem.checkbox(
-      key: 'mute',
-      label: l10n.trayMuteAdhan(
+      key: _keyOf('mute', prayer),
+      label: l10n.trayMuteAlerts(
         next.prayer.getLocaleName(l10n, date: next.adhanTime),
       ),
       checked: ref.watch(mutedPrayersProvider).contains(prayer),
@@ -216,6 +223,7 @@ List<TrayMenuItem> _logRow(Ref ref, AppLocalizations l10n) {
   );
   if (status != CompletionStatus.none) return const [];
   final actions = ref.read(trayActionsProvider);
+  final prayer = (prayer: latest.prayer, dayKey: latest.dayKey);
   return [
     TrayMenuItem.submenu(
       key: 'log',
@@ -225,12 +233,9 @@ List<TrayMenuItem> _logRow(Ref ref, AppLocalizations l10n) {
       children: [
         for (final choice in kTrackerCycleStatuses)
           TrayMenuItem(
-            key: 'log-${choice.name}',
+            key: _keyOf('log-${choice.name}', prayer),
             label: choice.getLocaleName(l10n),
-            onSelected: () => actions.log((
-              prayer: latest.prayer,
-              dayKey: latest.dayKey,
-            ), choice),
+            onSelected: () => actions.log(prayer, choice),
           ),
       ],
     ),

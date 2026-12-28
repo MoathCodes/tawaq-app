@@ -3749,11 +3749,11 @@ abstract class AppLocalizations {
   /// **'Log {prayer}'**
   String trayLogPrayer(String prayer);
 
-  /// Silences only the next adhan, not every day's.
+  /// Silences the adhan and iqamah of the next prayer once, not every day.
   ///
   /// In en, this message translates to:
-  /// **'Mute {prayer} adhan'**
-  String trayMuteAdhan(String prayer);
+  /// **'Mute {prayer} alerts'**
+  String trayMuteAlerts(String prayer);
 
   /// No description provided for @trayPauseRecitation.
   ///
