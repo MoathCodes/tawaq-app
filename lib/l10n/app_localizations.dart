@@ -3779,11 +3779,29 @@ abstract class AppLocalizations {
   /// **'Hide Tawaq'**
   String get trayHideApp;
 
-  /// No description provided for @trayNextPrayerStatus.
+  /// No description provided for @trayLogPrayer.
   ///
   /// In en, this message translates to:
-  /// **'Next: {prayer} · {time} · in {remaining}'**
-  String trayNextPrayerStatus(String prayer, String time, String remaining);
+  /// **'Log {prayer}'**
+  String trayLogPrayer(String prayer);
+
+  /// Silences only the next adhan, not every day's.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute {prayer} adhan'**
+  String trayMuteAdhan(String prayer);
+
+  /// No description provided for @trayPauseRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {surah}'**
+  String trayPauseRecitation(String surah);
+
+  /// No description provided for @trayPlayRecitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Play {surah}'**
+  String trayPlayRecitation(String surah);
 
   /// No description provided for @trayQuit.
   ///

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
+import 'package:tawaq/app/desktop/tray_actions.dart';
 import 'package:tawaq/core/desktop/window_state_provider.dart';
 
 void main() {
@@ -124,9 +125,7 @@ void main() {
 
   test('the context menu still explicitly hides the visible window', () async {
     await container.read(nativeWindowStateProvider.future);
-    container
-        .read(desktopTrayServiceProvider)
-        .onTrayMenuItemClick(TrayMenuItem(key: 'show', label: 'Hide Tawaq'));
+    container.read(trayActionsProvider).toggleWindow();
     await Future<void>.delayed(Duration.zero);
 
     expect(commands, ['hide']);

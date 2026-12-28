@@ -9,6 +9,7 @@ find_package(PkgConfig REQUIRED)
 add_library(${PLUGIN_NAME} SHARED
   "desktop_tray_plugin.cc"
   "status_notifier_item.cc"
+  "tray_menu.cc"
 )
 apply_standard_settings(${PLUGIN_NAME})
 set_target_properties(${PLUGIN_NAME} PROPERTIES
@@ -19,7 +20,7 @@ target_include_directories(${PLUGIN_NAME} INTERFACE
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 
-pkg_check_modules(DBUSMENU REQUIRED IMPORTED_TARGET dbusmenu-gtk3-0.4)
+pkg_check_modules(DBUSMENU REQUIRED IMPORTED_TARGET dbusmenu-glib-0.4)
 target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::DBUSMENU)
 
 set(desktop_tray_bundled_libraries

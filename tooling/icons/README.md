@@ -95,6 +95,10 @@ macOS catalog metadata and unrelated platform files. About and media-session art
 use the Flutter app icon. Asset paths remain stable, so FlutterGen and localization
 regeneration are unnecessary.
 
+The one-colour tray pictures (`tawaq_tray-symbolic.svg`, `tawaq_tray_alert-symbolic.svg`,
+`tray_template.png`, `tray_template_alert.png`) and `tray_icon_alert.png` were drawn once
+from the same mark. `render.py` does not make them, so a new mark needs new ones.
+
 When their `public/` directories exist, `--install` also syncs the website icon to
 `website/sakinah/public/images/app-icon.png` and
 `website/concepts/public/images/app-icon.png`. Both sites already use that path

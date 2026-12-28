@@ -6,7 +6,7 @@
 #include <functional>
 #include <string>
 
-// Owns the StatusNotifierItem export. GTK/dbusmenu owns the menu export at
+// Owns the StatusNotifierItem export. TrayMenu owns the menu export at
 // /StatusNotifierItem/Menu on the same shared session-bus connection.
 class StatusNotifierItem {
  public:
@@ -15,14 +15,18 @@ class StatusNotifierItem {
   StatusNotifierItem(const StatusNotifierItem&) = delete;
   StatusNotifierItem& operator=(const StatusNotifierItem&) = delete;
 
-  bool Start(const char* icon_path, GError** error);
-  void SetTitle(const char* title);
-  bool SetIcon(const char* icon_path, GError** error);
+  bool Start(const char* icon_path, bool needs_attention, GError** error);
+  // `description` may hold the tooltip markup of the StatusNotifierItem
+  // specification; `title` is plain text.
+  void SetToolTip(const char* title, const char* description);
+  // An item that needs attention is one the panel should bring forward.
+  bool SetIcon(const char* icon_path, bool needs_attention, GError** error);
   static bool IsAvailable();
 
  private:
   void Emit(const char* signal, GVariant* parameters = nullptr);
   void RegisterWithWatcher();
+  const char* Status() const;
   GVariant* Property(const char* name);
   static void MethodCall(GDBusConnection*, const gchar*, const gchar*,
                          const gchar*, const gchar*, GVariant*,
@@ -38,7 +42,9 @@ class StatusNotifierItem {
   guint watcher_ = 0;
   std::string icon_name_;
   std::string icon_directory_;
-  std::string title_ = "Tawaq";
+  std::string tooltip_title_;
+  std::string tooltip_description_;
+  bool needs_attention_ = false;
 };
 
 #endif

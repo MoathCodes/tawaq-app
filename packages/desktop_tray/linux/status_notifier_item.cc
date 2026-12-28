@@ -32,6 +32,7 @@ constexpr char kXml[] = R"XML(
   <method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
   <signal name="NewTitle"/>
   <signal name="NewIcon"/>
+  <signal name="NewAttentionIcon"/>
   <signal name="NewIconThemePath"><arg type="s"/></signal>
   <signal name="NewToolTip"/>
   <signal name="NewStatus"><arg type="s"/></signal>
@@ -62,8 +63,9 @@ bool StatusNotifierItem::IsAvailable() {
   return owned;
 }
 
-bool StatusNotifierItem::Start(const char* icon_path, GError** error) {
-  if (!SetIcon(icon_path, error)) return false;
+bool StatusNotifierItem::Start(const char* icon_path, bool needs_attention,
+                               GError** error) {
+  if (!SetIcon(icon_path, needs_attention, error)) return false;
   connection_ = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, error);
   if (connection_ == nullptr) return false;
   g_autoptr(GDBusNodeInfo) info = g_dbus_node_info_new_for_xml(kXml, error);
@@ -106,7 +108,8 @@ void StatusNotifierItem::WatcherAppeared(GDBusConnection*, const gchar*,
   static_cast<StatusNotifierItem*>(data)->RegisterWithWatcher();
 }
 
-bool StatusNotifierItem::SetIcon(const char* path, GError** error) {
+bool StatusNotifierItem::SetIcon(const char* path, bool needs_attention,
+                                 GError** error) {
   if (g_path_is_absolute(path) && !g_file_test(path, G_FILE_TEST_IS_REGULAR)) {
     g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
                 "Tray icon not found: %s", path);
@@ -118,14 +121,22 @@ bool StatusNotifierItem::SetIcon(const char* path, GError** error) {
   if (dot != nullptr && dot != basename) *dot = '\0';
   icon_name_ = basename;
   icon_directory_ = directory;
+  needs_attention_ = needs_attention;
   Emit("NewIconThemePath", g_variant_new("(s)", icon_directory_.c_str()));
   Emit("NewIcon");
+  Emit("NewAttentionIcon");
+  Emit("NewStatus", g_variant_new("(s)", Status()));
   return true;
 }
 
-void StatusNotifierItem::SetTitle(const char* title) {
-  title_ = title;
-  Emit("NewTitle");
+const char* StatusNotifierItem::Status() const {
+  return needs_attention_ ? "NeedsAttention" : "Active";
+}
+
+void StatusNotifierItem::SetToolTip(const char* title,
+                                    const char* description) {
+  tooltip_title_ = title;
+  tooltip_description_ = description;
   Emit("NewToolTip");
 }
 
@@ -142,9 +153,11 @@ GVariant* StatusNotifierItem::Property(const char* name) {
   if (strcmp(name, "Category") == 0)
     return g_variant_new_string("ApplicationStatus");
   if (strcmp(name, "Id") == 0) return g_variant_new_string("tawaq");
-  if (strcmp(name, "Status") == 0) return g_variant_new_string("Active");
-  if (strcmp(name, "Title") == 0) return g_variant_new_string(title_.c_str());
-  if (strcmp(name, "IconName") == 0)
+  if (strcmp(name, "Status") == 0) return g_variant_new_string(Status());
+  if (strcmp(name, "Title") == 0) return g_variant_new_string("Tawaq");
+  // Both always name the icon shown now, so a panel that hears of the status
+  // before the icon never has nothing to draw.
+  if (strcmp(name, "IconName") == 0 || strcmp(name, "AttentionIconName") == 0)
     return g_variant_new_string(icon_name_.c_str());
   if (strcmp(name, "IconThemePath") == 0)
     return g_variant_new_string(icon_directory_.c_str());
@@ -155,7 +168,7 @@ GVariant* StatusNotifierItem::Property(const char* name) {
     return g_variant_new(
         "(s@a(iiay)ss)", icon_name_.c_str(),
         g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0),
-        title_.c_str(), "");
+        tooltip_title_.c_str(), tooltip_description_.c_str());
   if (g_str_has_suffix(name, "Pixmap"))
     return g_variant_new_array(G_VARIANT_TYPE("(iiay)"), nullptr, 0);
   return g_variant_new_string("");

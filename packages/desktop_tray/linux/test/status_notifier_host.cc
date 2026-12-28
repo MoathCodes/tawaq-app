@@ -1,20 +1,42 @@
 // Native contract harness: real SNI and dbusmenu exports on a private test bus.
-#include <gtk/gtk.h>
-#include <libdbusmenu-glib/server.h>
-#include <libdbusmenu-gtk/parser.h>
+#include <gio/gio.h>
 
+#include <cstdio>
 #include <memory>
 
 #include "../status_notifier_item.h"
+#include "../tray_menu.h"
 
 struct State {
   std::unique_ptr<StatusNotifierItem> tray;
+  std::unique_ptr<TrayMenu> menu;
+  std::string icon;
   GMainLoop* loop;
-  GtkWidget* menu;
-  DbusmenuServer* server;
   int activations = 0;
-  int selections = 0;
+  int selected = 0;
 };
+
+static TrayMenuRow Row(int id, const char* type, const char* label) {
+  TrayMenuRow row;
+  row.id = id;
+  row.type = type;
+  row.label = label;
+  return row;
+}
+
+// The menu before and after a minute in which a row went away, one came in
+// above it and the others changed their text.
+static std::vector<TrayMenuRow> Rows(bool updated) {
+  TrayMenuRow times =
+      Row(1, "submenu", updated ? "Asr in 37m" : "Asr in 38m");
+  times.children = {Row(2, "normal", "Asr 2:53"), Row(3, "checkbox", "Mute")};
+  times.children[0].disabled = updated;
+  times.children[1].checked = updated;
+  TrayMenuRow show = Row(5, "normal", updated ? "Hide Tawaq" : "Show Tawaq");
+  if (updated)
+    return {times, Row(6, "normal", "Log Asr"), Row(4, "separator", ""), show};
+  return {times, Row(7, "normal", "Gone"), Row(4, "separator", ""), show};
+}
 
 static void Control(GDBusConnection*, const gchar*, const gchar*, const gchar*,
                     const gchar* method, GVariant*, GDBusMethodInvocation* call,
@@ -22,19 +44,17 @@ static void Control(GDBusConnection*, const gchar*, const gchar*, const gchar*,
   auto* state = static_cast<State*>(data);
   if (g_str_equal(method, "Counts")) {
     g_dbus_method_invocation_return_value(
-        call, g_variant_new("(ii)", state->activations, state->selections));
+        call, g_variant_new("(ii)", state->activations, state->selected));
     return;
   }
   if (g_str_equal(method, "Update")) {
-    state->tray->SetTitle("Next prayer · updated");
-    GList* children = gtk_container_get_children(GTK_CONTAINER(state->menu));
-    gtk_menu_item_set_label(GTK_MENU_ITEM(children->data), "Hide Tawaq");
-    g_list_free(children);
-    DbusmenuMenuitem* root = dbusmenu_gtk_parse_menu_structure(state->menu);
-    dbusmenu_server_set_root(state->server, root);
-    g_object_unref(root);
+    GError* error = nullptr;
+    state->tray->SetToolTip("Next prayer · updated", "<b>Asr</b>");
+    state->tray->SetIcon(state->icon.c_str(), true, &error);
+    state->menu->Update(Rows(true), true);
   } else if (g_str_equal(method, "Destroy")) {
     state->tray.reset();
+    state->menu.reset();
   } else if (g_str_equal(method, "Quit")) {
     g_main_loop_quit(state->loop);
   }
@@ -42,27 +62,16 @@ static void Control(GDBusConnection*, const gchar*, const gchar*, const gchar*,
 }
 
 int main(int argc, char** argv) {
-  gtk_init(&argc, &argv);
+  if (argc < 2) return 1;
   State state;
+  state.icon = argv[1];
   state.loop = g_main_loop_new(nullptr, FALSE);
-  state.menu = gtk_menu_new();
-  g_object_ref_sink(state.menu);
-  GtkWidget* row = gtk_menu_item_new_with_label("Show Tawaq");
-  g_signal_connect(row, "activate",
-                   G_CALLBACK(+[](GtkMenuItem*, gpointer data) {
-                     static_cast<State*>(data)->selections++;
-                   }),
-                   &state);
-  gtk_menu_shell_append(GTK_MENU_SHELL(state.menu), row);
-  gtk_widget_show_all(state.menu);
-  state.server = dbusmenu_server_new("/StatusNotifierItem/Menu");
-  DbusmenuMenuitem* root = dbusmenu_gtk_parse_menu_structure(state.menu);
-  dbusmenu_server_set_root(state.server, root);
-  g_object_unref(root);
+  state.menu = std::make_unique<TrayMenu>([&](int id) { state.selected = id; });
+  state.menu->Update(Rows(false), false);
   state.tray =
       std::make_unique<StatusNotifierItem>([&]() { state.activations++; });
   g_autoptr(GError) error = nullptr;
-  if (!state.tray->Start(argv[1], &error)) {
+  if (!state.tray->Start(argv[1], false, &error)) {
     g_printerr("%s\n", error->message);
     return 1;
   }
@@ -80,10 +89,7 @@ int main(int argc, char** argv) {
   g_print("%s\n", g_dbus_connection_get_unique_name(bus));
   fflush(stdout);
   g_main_loop_run(state.loop);
-  state.tray.reset();
-  g_object_unref(state.server);
-  gtk_widget_destroy(state.menu);
-  g_object_unref(state.menu);
+  g_dbus_connection_flush_sync(bus, nullptr, nullptr);
   g_main_loop_unref(state.loop);
   return 0;
 }

@@ -39,6 +39,9 @@ class DesktopTray {
   /// The most recently set menu, used for mapping native id → [TrayMenuItem].
   TrayMenu? _menu;
 
+  /// What the native side shows, to leave it alone when nothing changed.
+  String? _sentMenu;
+
   // ──────────────────────── Public API ────────────────────────
 
   bool get hasListeners => _listeners.isNotEmpty;
@@ -70,12 +73,22 @@ class DesktopTray {
   /// - **Windows**: `.ico`, `.png`, `.jpg`, `.bmp`, `.gif` (non-`.ico` files
   ///   are decoded via GDI+). `.ico` still gives the sharpest result.
   /// - **macOS**: any format `NSImage` understands (PNG recommended).
-  /// - **Linux**: PNG in an icon-theme-compatible path.
+  /// - **Linux**: PNG or SVG in an icon-theme-compatible path.
   ///
   /// Throws a [PlatformException] with code `ICON_LOAD_FAILED` on Windows
   /// when the image cannot be decoded.
-  Future<void> setIcon(String assetPath) async {
+  ///
+  /// On Linux a name ending in `-symbolic` lets the panel draw the icon in its
+  /// own text colour, and [needsAttention] asks it to bring the icon forward.
+  /// On macOS [isTemplate] does the first: the image then holds only a shape.
+  Future<void> setIcon(
+    String assetPath, {
+    bool needsAttention = false,
+    bool isTemplate = false,
+  }) async {
     final Map<String, dynamic> arguments = {
+      'needsAttention': needsAttention,
+      'isTemplate': isTemplate,
       'iconPath': p.joinAll([
         p.dirname(Platform.resolvedExecutable),
         'data',
@@ -98,15 +111,27 @@ class DesktopTray {
     await _channel.invokeMethod<void>('setIcon', arguments);
   }
 
-  /// Set the hover tooltip text (also the StatusNotifierItem title on Linux).
-  Future<void> setToolTip(String toolTip) async {
-    await _channel.invokeMethod<void>('setToolTip', {'toolTip': toolTip});
+  /// Set the hover tooltip text.
+  ///
+  /// [description] is a second part that only Linux panels show. It may hold
+  /// the few tags of the StatusNotifierItem specification, such as `<b>`.
+  Future<void> setToolTip(String toolTip, {String description = ''}) async {
+    await _channel.invokeMethod<void>('setToolTip', {
+      'toolTip': toolTip,
+      'description': description,
+    });
   }
 
   /// Replace the context menu displayed on right-click.
+  ///
+  /// Nothing is sent when the menu looks the same as the one shown.
   Future<void> setContextMenu(TrayMenu menu) async {
     _menu = menu;
-    await _channel.invokeMethod<void>('setContextMenu', {'menu': menu.toJson()});
+    final json = menu.toJson();
+    final sent = jsonEncode(json);
+    if (sent == _sentMenu) return;
+    _sentMenu = sent;
+    await _channel.invokeMethod<void>('setContextMenu', {'menu': json});
   }
 
   /// Programmatically open the context menu at the current cursor position.
@@ -124,11 +149,15 @@ class DesktopTray {
     await _channel.invokeMethod<void>('destroy');
     _listeners.clear();
     _menu = null;
+    _sentMenu = null;
   }
 
   // ──────────────────── Method-channel handler ────────────────────
 
   Future<void> _handleMethodCall(MethodCall call) async {
+    if (call.method == 'onTrayMenuItemClick') {
+      _menu?.findById(call.arguments['id'] as int)?.onSelected?.call();
+    }
     for (final DesktopTrayListener listener in _listeners) {
       switch (call.method) {
         case 'onTrayIconMouseDown':
