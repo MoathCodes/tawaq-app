@@ -170,6 +170,32 @@ void main() {
       expect(segmentIndexForPosition(segments, const Duration(seconds: -1)), 1);
     });
 
+    test('a pause belongs to the ayah before it, not to the last one', () {
+      const segments = [
+        SeekBarSegment(
+          index: 1,
+          start: Duration(seconds: 1),
+          end: Duration(seconds: 4),
+        ),
+        SeekBarSegment(
+          index: 2,
+          start: Duration(seconds: 5),
+          end: Duration(seconds: 8),
+        ),
+        SeekBarSegment(
+          index: 3,
+          start: Duration(seconds: 9),
+          end: Duration(seconds: 12),
+        ),
+      ];
+      const pause = Duration(milliseconds: 4500);
+      expect(segmentIndexForPosition(segments, pause), 1);
+      expect(
+        segmentStartForPosition(segments, pause),
+        const Duration(seconds: 1),
+      );
+    });
+
     test('seek target snaps to the containing ayah start', () {
       expect(
         segmentStartForPosition(_segments(), const Duration(seconds: 9)),

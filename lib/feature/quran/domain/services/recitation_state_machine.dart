@@ -1226,7 +1226,6 @@ RecitationTransition _onAudioPosition(
         state: state.copyWith(
           status: RecitationStatus.paused,
           position: event.position,
-          currentAyah: null,
           sleep: RecitationSleep.off,
         ),
         effects: const [PauseAudio()],

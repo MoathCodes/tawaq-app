@@ -133,6 +133,31 @@ bool detectAyahLoopWrap(
   return wasNearEnd && isNearStart && jumpedBack;
 }
 
+/// Where to continue from later: the start of the current ayah, or the exact
+/// position once that ayah has ended, so it is not recited a second time.
+Duration checkpointPosition(
+  RecitationState state,
+  RecitationTimeline timeline,
+) {
+  final ayah = state.currentAyah;
+  if (ayah == null || state.moshaf?.hasTiming != true) return state.position;
+  final end = timeline.endOfAyah(ayah);
+  if (end != null && state.position >= end) return state.position;
+  return timeline.startOfAyah(ayah) ?? state.position;
+}
+
+/// End of the current ayah, or null in the pause after it.
+///
+/// A sleep timer set in that pause waits for the next ayah.
+Duration? _endOfUnfinishedAyah(
+  RecitationState state,
+  RecitationTimeline timeline,
+) {
+  final ayah = state.currentAyah;
+  final end = ayah == null ? null : timeline.endOfAyah(ayah);
+  return end == null || state.position >= end ? null : end;
+}
+
 /// Content boundary for [state.sleep], or null when sleep is off / countdown.
 Duration? sleepBoundary(
   RecitationState state, {
@@ -140,8 +165,7 @@ Duration? sleepBoundary(
 }) {
   return switch (state.sleep) {
     RecitationSleep.off => null,
-    RecitationSleep.endOfAyah =>
-      state.currentAyah == null ? null : timeline.endOfAyah(state.currentAyah!),
+    RecitationSleep.endOfAyah => _endOfUnfinishedAyah(state, timeline),
     // [timeline] ends with the loaded surah, which is not the end of a range
     // that goes on to another one. The end of the track decides there.
     RecitationSleep.endOfRange =>

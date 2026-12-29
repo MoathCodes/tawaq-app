@@ -36,6 +36,29 @@ void main() {
       expect(timeline.ayahAt(const Duration(milliseconds: 1000)), isNull);
     });
 
+    test('the ayah just recited lasts until the next one starts', () {
+      // Read 282, surah 20: the pause after ayah 112 has no ayah of its own.
+      const timeline = RecitationTimeline(
+        timing: SurahTiming(
+          surah: 20,
+          readId: 282,
+          ayat: [
+            AyahTiming(ayah: 0, startMs: 0, endMs: 900000),
+            AyahTiming(ayah: 111, startMs: 970010, endMs: 982581),
+            AyahTiming(ayah: 112, startMs: 982870, endMs: 992141),
+            AyahTiming(ayah: 113, startMs: 992610, endMs: 1007941),
+          ],
+        ),
+      );
+      int? at(int ms) => timeline.ayahAt(Duration(milliseconds: ms));
+      expect(at(992140), 112);
+      expect(at(992141), 112);
+      expect(at(992609), 112);
+      expect(at(992610), 113);
+      expect(at(970009), isNull, reason: 'before the first ayah');
+      expect(at(1009000), 113, reason: 'after the last ayah');
+    });
+
     test('startOfAyah and endOfAyah return segment bounds', () {
       const timeline = RecitationTimeline(timing: timing);
       expect(timeline.startOfAyah(2), const Duration(milliseconds: 5000));
