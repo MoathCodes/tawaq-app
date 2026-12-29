@@ -30,6 +30,7 @@ import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controll
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
+import 'package:tawaq/theme/app_icon.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
@@ -177,6 +178,7 @@ class QuranStudyHarness {
       retry: (_, _) => null,
       overrides: [
         localeProvider.overrideWith(() => _Locale(language)),
+        appIconProvider.overrideWithValue(AppIcon.standard),
         sidebarSettingsProvider.overrideWith(_Sidebar.new),
         // The sidebar shows no next prayer before a location is set.
         prayerMinuteSnapshotProvider.overrideWithValue(null),

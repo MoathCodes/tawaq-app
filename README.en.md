@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/app_icon.png" alt="Tawaq app icon" width="128" height="128" />
+  <img src="assets/app_icons/manuscript-light-256.png" alt="Tawaq app icon" width="128" height="128" />
 </p>
 
 # Tawaq

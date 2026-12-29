@@ -1,0 +1,26 @@
+{
+ "about": "tile, letter, dots. dots = letter colour when a theme has no accent.",
+ "app_about": "The themes that the app carries, one for each look a person can pick. default is the icon of the installed app.",
+ "app": [
+  "manuscript-light",
+  "manuscript-dark",
+  "neutral-light",
+  "neutral-dark",
+  "sage-light",
+  "sage-dark"
+ ],
+ "default": "manuscript-light",
+ "themes": {
+  "manuscript-light": {"tile": "#EFE7D6", "letter": "#2A1C12", "dots": "#9A6A22", "status": "approved"},
+  "manuscript-dark": {"tile": "#16130F", "letter": "#E9DFCB", "dots": "#C79A4B", "status": "approved"},
+  "sage-light": {"tile": "#1E3226", "letter": "#E9E4D2", "dots": "#C2A25E", "status": "approved"},
+  "sage-dark": {"tile": "#121A15", "letter": "#B9C78D", "dots": "#B9C78D", "status": "approved"},
+  "neutral-light": {"tile": "#FAFAFA", "letter": "#1A1A1A", "dots": "#1A1A1A", "status": "approved"},
+  "neutral-dark": {"tile": "#0C0C0C", "letter": "#EDEDED", "dots": "#EDEDED", "status": "approved"},
+  "oxblood": {"tile": "#4A1716", "letter": "#EBDCC4", "dots": "#C99A55", "status": "approved"},
+  "midnight": {"tile": "#141B2B", "letter": "#E6DFD0", "dots": "#C79A4B", "status": "approved"},
+  "gold": {"tile": "#16130F", "letter": "#C9A05A", "dots": "#C9A05A", "status": "approved"},
+  "oxblood-paper": {"tile": "#F1E7DA", "letter": "#4A1716", "dots": "#A06A28", "status": "proposal"},
+  "midnight-paper": {"tile": "#E9EAE8", "letter": "#18233A", "dots": "#97712F", "status": "proposal"}
+ }
+}

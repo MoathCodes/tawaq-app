@@ -6,6 +6,7 @@ import 'package:mpv_audio_kit/mpv_audio_kit.dart' hide PlaybackState;
 import 'package:tawaq/core/audio/audio_lease.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
+import 'package:tawaq/theme/app_icon_files.dart';
 
 /// Converts an [AudioTrack] into the mpv [Media] representation used by
 /// [TawaqAudioService.openAll].
@@ -34,9 +35,6 @@ const kTawaqPlayerConfiguration = PlayerConfiguration(
   resumePlayback: false,
   forceSeekable: true,
 );
-
-/// Bundled artwork published to the OS media session for recitation.
-const kMediaSessionAppIconAsset = 'assets/images/app_icon.png';
 
 const kRecitationSeekLogName = 'tawaq.recitation.seek';
 
@@ -216,6 +214,7 @@ class TawaqAudioService {
   AudioTrack? _activeTrack;
   PlaybackState _state = const PlaybackIdle();
   MediaSessionPublishMetadata? _publishedMetadata;
+  String _artworkAsset = AppIcon.standard.picture(512);
   CoverArt? _appIconArtwork;
   bool _trackCompleted = false;
   bool _disposed = false;
@@ -492,10 +491,26 @@ class TawaqAudioService {
     await _player.setMediaSession(current.copyWith(duration: nextDuration));
   }
 
+  /// Shows the picture [asset] in the system's media controls from now on.
+  Future<void> showArtwork(String asset) async {
+    if (asset == _artworkAsset) return;
+    _artworkAsset = asset;
+    _appIconArtwork = null;
+    if (_publishedMetadata == null) return;
+    await _ensureAppIconArtwork();
+    // The session may have ended, or the picture changed again, meanwhile.
+    if (asset != _artworkAsset || _player.state.settings.mediaSession == null) {
+      return;
+    }
+    await _player.setMediaSession(_buildMediaSession());
+  }
+
   Future<void> _ensureAppIconArtwork() async {
     if (_appIconArtwork != null) return;
+    final asset = _artworkAsset;
     try {
-      final data = await rootBundle.load(kMediaSessionAppIconAsset);
+      final data = await rootBundle.load(asset);
+      if (asset != _artworkAsset) return await _ensureAppIconArtwork();
       _appIconArtwork = CoverArt(
         bytes: data.buffer.asUint8List(),
         mimeType: 'image/png',

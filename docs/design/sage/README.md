@@ -1,6 +1,6 @@
 # Sage palette
 
-Sage is a selectable palette inspired by the approved Turning ت icon. Light
+Sage is a selectable palette inspired by an earlier app icon. Light
 mode pairs warm parchment with deep green actions and quiet sage surfaces.
 Dark mode uses green charcoal, elevated olive planes and readable sage actions.
 Manuscript remains the default. Neutral and Omarchy retain their existing colors,
@@ -8,10 +8,7 @@ wire values and behavior. No persisted schema or religious content changes.
 
 ## Color authority and roles
 
-The [authoritative SVG](../../../tooling/icons/artwork/folio_ribbon.svg),
-[approved icon](../../../tooling/icons/source/app_icon.png) and
-[refinement comparison](../icons/turning-refined-comparison.png) supply the
-parchment and green family. The SVG's #F7F4ED parchment, #FFFDF7 paper,
+The earlier icon supplied the parchment and green family. Its #F7F4ED parchment, #FFFDF7 paper,
 #37583C fold and #B9C78D leaf highlight anchor the theme. Supporting shades
 are adjusted for UI contrast. Pale icon highlights are not light-theme text.
 

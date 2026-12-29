@@ -5,6 +5,7 @@ import 'package:mpv_audio_kit/mpv_audio_kit.dart' as mpv show PlaybackState;
 import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/audio/audio_track.dart';
 import 'package:tawaq/core/audio/playback_state.dart';
+import 'package:tawaq/theme/app_icon_files.dart';
 
 import 'fake_audio_player.dart';
 
@@ -91,6 +92,33 @@ void main() {
         );
       },
     );
+
+    test('a new app icon replaces the artwork of a running session', () async {
+      final handles = buildFakeAudioPlayer(
+        initialState: const PlayerState(
+          settings: PlayerSettings(mediaSession: MediaSession(title: 'x')),
+        ),
+      );
+      final service = TawaqAudioService(player: handles.player);
+      addTearDown(() async {
+        await handles.dispose();
+        await service.dispose();
+      });
+
+      // Nothing plays yet, so there is nothing to publish.
+      await service.showArtwork(AppIcon.sageDark.picture(512));
+      verifyNever(() => handles.player.setMediaSession(any()));
+
+      await service.publishMediaSession(_metadata);
+      await service.showArtwork(AppIcon.neutralDark.picture(512));
+      await service.showArtwork(AppIcon.neutralDark.picture(512));
+      final sessions = verify(
+        () => handles.player.setMediaSession(captureAny()),
+      ).captured.cast<MediaSession>();
+      expect(sessions, hasLength(2));
+      expect(sessions.last.title, sessions.first.title);
+      expect(sessions.last.artwork, isNot(sessions.first.artwork));
+    });
 
     test('play uses published metadata instead of file tags', () async {
       final handles = buildFakeAudioPlayer();

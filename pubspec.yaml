@@ -222,6 +222,7 @@ flutter:
     - assets/fonts/Noto_Sans_Bengali/OFL.txt
     - assets/fonts/Noto_Sans_SC/OFL.txt
     - assets/fonts/Noto_Nastaliq_Urdu/OFL.txt
+    - assets/app_icons/
     - assets/images/
     - assets/audio/adhan/
     - assets/audio/iqamah/
@@ -229,6 +230,10 @@ flutter:
 
 flutter_gen:
   output: lib/gen/
+  assets:
+    # AppIcon names these, one set for each look.
+    exclude:
+      - assets/app_icons/*
 
 flutter_intl:
   enabled: true

@@ -75,7 +75,7 @@ enum AppPalette {
   /// Forui neutral (shadcn) palette.
   neutral('Neutral'),
 
-  /// Sage and parchment inspired by the Turning ت icon.
+  /// Sage and parchment.
   sage('Sage'),
 
   /// Uses the active Omarchy desktop palette when running in an Omarchy

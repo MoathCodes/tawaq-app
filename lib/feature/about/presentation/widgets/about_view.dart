@@ -12,7 +12,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/feature/about/data/new_version_provider.dart';
 import 'package:tawaq/feature/about/domain/models/about_content.dart';
 import 'package:tawaq/feature/about/presentation/about_strings.dart';
-import 'package:tawaq/gen/assets.gen.dart';
+import 'package:tawaq/theme/app_icon.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// What the About section of Settings shows.
@@ -165,8 +165,6 @@ class _AboutHeader extends StatelessWidget {
 
   final AboutContent content;
 
-  static const _iconSize = 48.0;
-
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -176,17 +174,7 @@ class _AboutHeader extends StatelessWidget {
     return Row(
       spacing: AppSpacing.md,
       children: [
-        ClipRRect(
-          borderRadius: theme.radii.md,
-          child: Assets.images.appIcon.image(
-            width: _iconSize,
-            height: _iconSize,
-            // The file is far larger than it is shown, and an opened picture
-            // stays in memory.
-            cacheWidth: (_iconSize * MediaQuery.devicePixelRatioOf(context))
-                .ceil(),
-          ),
-        ),
+        const TawaqAppIcon(size: 48),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

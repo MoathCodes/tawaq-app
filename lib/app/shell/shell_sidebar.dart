@@ -19,7 +19,7 @@ import 'package:tawaq/core/widgets/shell_a11y.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_indicator.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
-import 'package:tawaq/gen/assets.gen.dart';
+import 'package:tawaq/theme/app_icon.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Sidebar width when only icons show.
@@ -200,11 +200,7 @@ class _Brand extends StatelessWidget {
             width: _kIconSlot,
             child: Center(
               child: ExcludeSemantics(
-                child: Assets.images.appIcon.image(
-                  width: 34,
-                  height: 34,
-                  cacheWidth: 102,
-                ),
+                child: TawaqAppIcon(size: 34),
               ),
             ),
           ),

@@ -27,6 +27,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/reminder_settings_pro
 import 'package:tawaq/feature/prayer/presentation/widgets/prayer_link_button.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
+import 'package:tawaq/theme/app_icon.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -106,6 +107,7 @@ class PrayerPageHarness {
           ),
         ),
         localeProvider.overrideWith(() => _FakeLocale(language)),
+        appIconProvider.overrideWithValue(AppIcon.standard),
         sidebarSettingsProvider.overrideWith(_FakeSidebar.new),
         reminderSettingsProvider.overrideWith(() => _FakeReminders(reminders)),
         appClockProvider.overrideWith(
