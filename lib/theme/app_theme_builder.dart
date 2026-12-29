@@ -120,6 +120,16 @@ FThemeData buildAppTheme({
         }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
       ]),
     ),
+    // Forui's own track is the secondary colour, which some cards have too.
+    sliderStyles: .delta([
+      .all(
+        .delta(
+          inactiveColor: .delta([
+            .all(Color.lerp(colors.secondary, colors.foreground, 0.1)!),
+          ]),
+        ),
+      ),
+    ]),
     tileStyles: .delta([.all(tile)]),
     // A group carries its own copy of the tile style.
     tileGroupStyle: .delta(tileStyles: .delta([.all(tile)])),

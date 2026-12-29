@@ -58,6 +58,14 @@ void main() {
           lessThan(2),
           reason: 'hairline',
         );
+        expect(
+          _contrast(
+            theme.sliderStyles.horizontal.inactiveColor.resolve({}),
+            c.card,
+          ),
+          greaterThan(1.15),
+          reason: 'slider track',
+        );
         final on = <FSwitchVariant>{FSwitchVariant.selected};
         expect(
           _contrast(
