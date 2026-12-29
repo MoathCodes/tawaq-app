@@ -1083,6 +1083,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sage => 'المريمية';
 
   @override
+  String get oxbloodTheme => 'العنابي';
+
+  @override
+  String get midnightTheme => 'الكحلي';
+
+  @override
   String get neutral => 'محايد';
 
   @override

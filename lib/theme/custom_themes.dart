@@ -126,16 +126,10 @@ class ManuscriptTheme {
 /// without changing the app's spacing, typography, or component geometry.
 class SageTheme {
   /// Light Sage in desktop and touch densities.
-  static final FPlatformThemeData lightSage = FPlatformThemeData(
-    touch: () => _build(lightColors, touch: true),
-    desktop: () => _build(lightColors, touch: false),
-  );
+  static final FPlatformThemeData lightSage = _platformTheme(lightColors);
 
   /// Dark Sage in desktop and touch densities.
-  static final FPlatformThemeData darkSage = FPlatformThemeData(
-    touch: () => _build(darkColors, touch: true),
-    desktop: () => _build(darkColors, touch: false),
-  );
+  static final FPlatformThemeData darkSage = _platformTheme(darkColors);
 
   /// Shared semantic light roles, also consumed by the Material bridge.
   static final FColors lightColors = FColors(
@@ -178,7 +172,118 @@ class SageTheme {
     error: const Color(0xFFFFA49A),
     errorForeground: const Color(0xFF351C18),
   );
-
-  static FThemeData _build(FColors colors, {required bool touch}) =>
-      FThemeData(colors: colors, touch: touch);
 }
+
+/// The leather binding of a book, its ivory pages and its brass.
+///
+/// The accent is wine on paper and brass on leather, and never a mid red, which
+/// only an error or a delete button has. Dark surfaces hold the icon's hue at
+/// about half its strength, so a long page does not glow red.
+class OxbloodTheme {
+  /// Light Oxblood in desktop and touch densities.
+  static final FPlatformThemeData lightOxblood = _platformTheme(lightColors);
+
+  /// Dark Oxblood in desktop and touch densities.
+  static final FPlatformThemeData darkOxblood = _platformTheme(darkColors);
+
+  /// Ivory pages with wine ink.
+  static final FColors lightColors = FColors(
+    brightness: Brightness.light,
+    systemOverlayStyle: SystemUiOverlayStyle.dark,
+    barrier: const Color(0xFF1E1210).withValues(alpha: 0.28),
+    background: const Color(0xFFF9F3EC),
+    foreground: const Color(0xFF351D1B),
+    primary: const Color(0xFF6D2126),
+    primaryForeground: const Color(0xFFFFFBF6),
+    card: const Color(0xFFFFFCF9),
+    secondary: const Color(0xFFEFE1D7),
+    secondaryForeground: const Color(0xFF4A2624),
+    muted: const Color(0xFFF4EBE2),
+    mutedForeground: const Color(0xFF6C524D),
+    border: const Color(0xFFDFCCC1),
+    destructive: const Color(0xFFC61C15),
+    destructiveForeground: const Color(0xFFFFFBF6),
+    error: const Color(0xFFC61C15),
+    errorForeground: const Color(0xFFFFFBF6),
+  );
+
+  /// Leather planes with ivory ink and brass.
+  static final FColors darkColors = FColors(
+    brightness: Brightness.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
+    barrier: const Color(0xFF140808).withValues(alpha: 0.75),
+    background: const Color(0xFF221111),
+    foreground: const Color(0xFFF1E9DC),
+    primary: const Color(0xFFDFB67D),
+    primaryForeground: const Color(0xFF27140D),
+    card: const Color(0xFF2F1A19),
+    secondary: const Color(0xFF412725),
+    secondaryForeground: const Color(0xFFEDE1D1),
+    muted: const Color(0xFF38201F),
+    mutedForeground: const Color(0xFFC4AEA0),
+    border: const Color(0xFF593A36),
+    destructive: const Color(0xFFFF8276),
+    destructiveForeground: const Color(0xFF290B0A),
+    error: const Color(0xFFFF8276),
+    errorForeground: const Color(0xFF290B0A),
+  );
+}
+
+/// A clear night: navy planes, ivory ink and moonlight.
+///
+/// Gold stays in the sky, where it is the moon. Controls take the pale blue of
+/// moonlight instead, because gold buttons on navy look like a bank.
+class MidnightTheme {
+  /// Light Midnight in desktop and touch densities.
+  static final FPlatformThemeData lightMidnight = _platformTheme(lightColors);
+
+  /// Dark Midnight in desktop and touch densities.
+  static final FPlatformThemeData darkMidnight = _platformTheme(darkColors);
+
+  /// White pages in moonlight with night ink.
+  static final FColors lightColors = FColors(
+    brightness: Brightness.light,
+    systemOverlayStyle: SystemUiOverlayStyle.dark,
+    barrier: const Color(0xFF0B1125).withValues(alpha: 0.24),
+    background: const Color(0xFFEFF2F7),
+    foreground: const Color(0xFF192239),
+    primary: const Color(0xFF2A3A6A),
+    primaryForeground: const Color(0xFFFDFCF9),
+    card: const Color(0xFFFCFCFE),
+    secondary: const Color(0xFFDEE3EE),
+    secondaryForeground: const Color(0xFF263151),
+    muted: const Color(0xFFE8EBF3),
+    mutedForeground: const Color(0xFF515A6E),
+    border: const Color(0xFFC8CEDD),
+    destructive: const Color(0xFFB12725),
+    destructiveForeground: const Color(0xFFFDFCF9),
+    error: const Color(0xFFB12725),
+    errorForeground: const Color(0xFFFDFCF9),
+  );
+
+  /// The night ground of the icon, and planes above it.
+  static final FColors darkColors = FColors(
+    brightness: Brightness.dark,
+    systemOverlayStyle: SystemUiOverlayStyle.light,
+    barrier: const Color(0xFF080C16).withValues(alpha: 0.75),
+    background: const Color(0xFF141B2B),
+    foreground: const Color(0xFFECE7DA),
+    primary: const Color(0xFFBAC7E6),
+    primaryForeground: const Color(0xFF131B31),
+    card: const Color(0xFF1D2537),
+    secondary: const Color(0xFF2A3349),
+    secondaryForeground: const Color(0xFFE4DFD4),
+    muted: const Color(0xFF232C40),
+    mutedForeground: const Color(0xFFAAB3C5),
+    border: const Color(0xFF3D475F),
+    destructive: const Color(0xFFF98C80),
+    destructiveForeground: const Color(0xFF2B0E0C),
+    error: const Color(0xFFF98C80),
+    errorForeground: const Color(0xFF2B0E0C),
+  );
+}
+
+FPlatformThemeData _platformTheme(FColors colors) => FPlatformThemeData(
+  touch: () => FThemeData(colors: colors, touch: true),
+  desktop: () => FThemeData(colors: colors, touch: false),
+);

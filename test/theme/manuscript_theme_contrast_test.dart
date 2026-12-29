@@ -145,6 +145,29 @@ void _expectPaletteContrast(FThemeData theme) {
     pair: 'errorForeground/error control',
   );
 
+  // A delete button, on its own tint and under the pointer.
+  final delete = theme.buttonStyles.destructive.resolve({
+    FButtonSizeVariant.md,
+  });
+  for (final states in <Set<FTappableVariant>>[
+    {},
+    {.hovered},
+    {.pressed},
+  ]) {
+    final tint = (delete.decoration.resolve(states) as ShapeDecoration).color!;
+    for (final label in [
+      delete.contentStyle.textStyle.resolve(states).color!,
+      delete.contentStyle.iconStyle.resolve(states).color!,
+      delete.iconContentStyle.iconStyle.resolve(states).color!,
+    ]) {
+      _expectTextContrast(
+        label,
+        Color.alphaBlend(tint, colors.card),
+        pair: 'delete button label $states',
+      );
+    }
+  }
+
   // The tab bar's own labels, against the colours it is really drawn with.
   final tabs = theme.tabsStyle;
   expect(tabs.labelTextStyle.base.color, colors.mutedForeground);
@@ -174,10 +197,18 @@ void _expectPaletteContrast(FThemeData theme) {
 }
 
 void main() {
-  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+  for (final (palette, mode) in [
+    for (final palette in [
+      AppPalette.sage,
+      AppPalette.oxblood,
+      AppPalette.midnight,
+    ])
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) (palette, mode),
+  ]) {
     for (final touch in [false, true]) {
-      test('Sage ${mode.name} contrast and Material roles (touch: $touch)', () {
-        final theme = _paletteTheme(AppPalette.sage, mode, touch: touch);
+      test('${palette.key} ${mode.name} contrast and Material roles '
+          '(touch: $touch)', () {
+        final theme = _paletteTheme(palette, mode, touch: touch);
         _expectPaletteContrast(theme);
         final colors = theme.colors;
         for (final surface in [
@@ -197,7 +228,7 @@ void main() {
             pair: 'secondaryForeground/content',
           );
         }
-        final material = buildAppMaterialTheme(theme, palette: AppPalette.sage);
+        final material = buildAppMaterialTheme(theme, palette: palette);
         expect(material.colorScheme.primary, colors.primary);
         expect(material.colorScheme.onPrimary, colors.primaryForeground);
         expect(material.colorScheme.surface, colors.background);
@@ -222,6 +253,21 @@ void main() {
         expect(material.colorScheme.brightness, colors.brightness);
       });
     }
+  }
+
+  // Oxblood is a red theme, so its accent must never pass for an error.
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    test('Oxblood ${mode.name} keeps red for errors', () {
+      final colors = _paletteTheme(AppPalette.oxblood, mode).colors;
+      final accent = HSVColor.fromColor(colors.primary);
+      final error = HSVColor.fromColor(colors.error);
+      final sameHue = (accent.hue - error.hue + 180) % 360 - 180;
+      expect(
+        sameHue.abs() > 20 || error.value - accent.value > 0.3,
+        isTrue,
+        reason: '$accent and $error look alike',
+      );
+    });
   }
 
   test(

@@ -363,6 +363,8 @@ void main() {
       for (final palette in [
         AppPalette.manuscript,
         AppPalette.sage,
+        AppPalette.oxblood,
+        AppPalette.midnight,
         AppPalette.neutral,
       ]) {
         for (final mode in [ThemeMode.light, ThemeMode.dark]) {

@@ -1064,6 +1064,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sage => 'Sage';
 
   @override
+  String get oxbloodTheme => 'Oxblood';
+
+  @override
+  String get midnightTheme => 'Midnight';
+
+  @override
   String get neutral => 'Neutral';
 
   @override
