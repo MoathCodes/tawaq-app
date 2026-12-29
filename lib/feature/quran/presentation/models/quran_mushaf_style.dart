@@ -5,6 +5,7 @@ import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/reader/surah_header_panel.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 
 part 'quran_mushaf_style.g.dart';
@@ -38,10 +39,11 @@ MushafStyle buildQuranMushafStyle(
     backgroundColor: quranHighlightColor(theme, paper: paper),
     color: theme.colors.foreground,
   ),
-  headerSurahNameStyleModifier: (s) => s.copyWith(
-    // Banner SVG switches with theme; secondaryForeground contrasts on both.
-    color: theme.colors.secondaryForeground,
-  ),
+  // One em high, so the panel can centre the letters.
+  headerSurahNameStyleModifier: (s) =>
+      s.copyWith(color: theme.colors.foreground, height: 1),
+  surahHeaderBuilder: (_, width, name) =>
+      SurahHeaderPanel(width: width, colors: theme.colors, name: name),
 );
 
 /// Stable mushaf style keyed by palette, brightness, and mushaf zoom.
