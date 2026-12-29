@@ -6,14 +6,11 @@ import 'package:tawaq/theme/theme.dart';
 /// that sets it apart from the page it covers.
 class SheetSurface extends StatelessWidget {
   /// Creates a [SheetSurface] around the sheet's [child].
-  const new({required this.atEnd, required this.child, this.color, super.key});
+  const new({required this.atEnd, required this.child, super.key});
 
   /// Whether the sheet stands at the end of the page, so its edge is at its
   /// start.
   final bool atEnd;
-
-  /// The page background when null.
-  final Color? color;
 
   /// The sheet.
   final Widget child;
@@ -24,7 +21,7 @@ class SheetSurface extends StatelessWidget {
     final edge = BorderSide(color: theme.surfaces.hairline);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color ?? theme.colors.background,
+        color: theme.colors.background,
         border: BorderDirectional(
           start: atEnd ? edge : BorderSide.none,
           end: atEnd ? BorderSide.none : edge,

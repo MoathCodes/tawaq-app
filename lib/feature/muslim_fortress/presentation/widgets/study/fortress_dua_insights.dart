@@ -139,52 +139,55 @@ class _FortressStudyHostState extends State<FortressStudyHost> {
   }
 
   @override
-  Widget build(BuildContext context) => PageKeys(
-    // The details close first. The page under them keeps its own Escape.
-    bindings: {
-      if (_sheet != null)
-        const SingleActivator(LogicalKeyboardKey.escape): close,
-    },
-    child: FSheets(
-      child: Builder(
-        builder: (context) {
-          _sheetContext = context;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              PageCover(covered: _sheet != null, child: widget.child),
-              Positioned.fill(
-                child: IgnorePointer(
-                  ignoring: _sheet == null,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: _sheet == null ? 0 : 1),
-                    duration: reduceMotion(context)
-                        ? Duration.zero
-                        : context
-                              .theme
-                              .persistentSheetStyle
-                              .motion
-                              .expandDuration,
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) => value == 0
-                        ? const SizedBox.shrink()
-                        : ModalBarrier(
-                            key: const ValueKey('fortress-study-backdrop'),
-                            color: kDialogBackdrop.withValues(
-                              alpha: kDialogBackdrop.a * value,
+  Widget build(BuildContext context) {
+    final covered = _sheet != null || !PageCover.isOnTop(context);
+    return PageKeys(
+      // The details close first. The page under them keeps its own Escape.
+      bindings: {
+        if (_sheet != null)
+          const SingleActivator(LogicalKeyboardKey.escape): close,
+      },
+      child: FSheets(
+        child: Builder(
+          builder: (context) {
+            _sheetContext = context;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                PageCover(covered: covered, child: widget.child),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: _sheet == null,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: _sheet == null ? 0 : 1),
+                      duration: reduceMotion(context)
+                          ? Duration.zero
+                          : context
+                                .theme
+                                .persistentSheetStyle
+                                .motion
+                                .expandDuration,
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => value == 0
+                          ? const SizedBox.shrink()
+                          : ModalBarrier(
+                              key: const ValueKey('fortress-study-backdrop'),
+                              color: kDialogBackdrop.withValues(
+                                alpha: kDialogBackdrop.a * value,
+                              ),
+                              semanticsLabel: context.l10n.close,
+                              onDismiss: close,
                             ),
-                            semanticsLabel: context.l10n.close,
-                            onDismiss: close,
-                          ),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 Future<void> showFortressStudySheet(

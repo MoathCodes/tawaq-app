@@ -18,7 +18,7 @@ import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_p
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_desk_breadcrumbs.dart';
 import 'package:tawaq/theme/theme.dart';
 
-/// Dorar's topics, as a part of the search page.
+/// Dorar's topics, as a part of the search page. A sliver.
 class HadithTopics extends HookWidget {
   /// Creates [HadithTopics].
   const HadithTopics({super.key});
@@ -26,13 +26,18 @@ class HadithTopics extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final submitted = useState('');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
-      children: [
-        PageHeader.section(
-          title: context.l10n.hadithTopics,
-          search: _TopicSearch(submitted: submitted),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: PageColumn(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: PageHeader.section(
+                title: context.l10n.hadithTopics,
+                search: _TopicSearch(submitted: submitted),
+              ),
+            ),
+          ),
         ),
         _TopicCatalogue(query: submitted.value),
       ],
@@ -75,10 +80,14 @@ class HadithTopicsPage extends HookConsumerWidget {
         ),
         Expanded(
           child: ScrollEdgeFade(
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               controller: controller,
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: PageColumn(child: _TopicCatalogue(query: submitted.value)),
+              slivers: [
+                const SliverPadding(
+                  padding: EdgeInsets.only(top: AppSpacing.md),
+                ),
+                _TopicCatalogue(query: submitted.value),
+              ],
             ),
           ),
         ),
@@ -110,12 +119,10 @@ class _TopicSearch extends HookWidget {
   }
 }
 
+/// The topics as a sliver, so a window builds only the rows it shows.
 class _TopicCatalogue extends ConsumerWidget {
   const _TopicCatalogue({required this.query});
   final String query;
-
-  /// Enough empty tiles to fill a window while the topics load.
-  static const _loading = 32;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,57 +134,70 @@ class _TopicCatalogue extends ConsumerWidget {
       final provider = query.isNotEmpty
           ? hadithTopicSearchProvider(query)
           : hadithTopicChildrenProvider(path.last.selector);
-      return HadithAsyncDetailsSection<ApiResponse<List<ThematicCategory>>>(
-        page: true,
-        loading: const _LoadingTopics(count: 8, minWidth: 280),
+      return _topics<ThematicCategory>(
         value: ref.watch(provider),
+        minWidth: 280,
+        loading: 8,
         onRetry: () {
           controller.retryInitialization();
           ref.invalidate(provider);
         },
-        dataBuilder: (response) => response.data.isEmpty
-            ? const HadithSectionPlaceholder()
-            : _TopicGrid(
-                minWidth: 280,
-                children: [
-                  for (final item in response.data)
-                    _TopicTile(
-                      name: item.name,
-                      onPress: () => controller.openCategory(item),
-                      onOpenInside: () => controller.navigateTopics([
-                        ...path,
-                        HadithTopicStep(CategorySelector(item.id), item.name),
-                      ]),
-                    ),
-                ],
-              ),
+        tile: (item) => _TopicTile(
+          name: item.name,
+          onPress: () => controller.openCategory(item),
+          onOpenInside: () => controller.navigateTopics([
+            ...path,
+            HadithTopicStep(CategorySelector(item.id), item.name),
+          ]),
+        ),
       );
     }
-    return HadithAsyncDetailsSection<ApiResponse<List<ThematicRoot>>>(
-      page: true,
-      loading: const _LoadingTopics(count: _loading, minWidth: 160),
+    return _topics<ThematicRoot>(
       value: ref.watch(hadithTopicRootsProvider),
+      minWidth: 160,
+      // Enough empty tiles to fill a window.
+      loading: 32,
+      arrange: _familiarFirst,
       onRetry: () {
         controller.retryInitialization();
         ref.invalidate(hadithTopicRootsProvider);
       },
-      dataBuilder: (response) {
-        final roots = _familiarFirst(response.data);
-        return roots.isEmpty
-            ? const HadithSectionPlaceholder()
-            : _TopicGrid(
-                minWidth: 160,
-                children: [
-                  for (final root in roots)
-                    _TopicTile(
-                      name: root.name,
-                      onPress: () => controller.navigateTopics([
-                        HadithTopicStep(root.selector, root.name),
-                      ]),
-                    ),
-                ],
-              );
-      },
+      tile: (root) => _TopicTile(
+        name: root.name,
+        onPress: () => controller.navigateTopics([
+          HadithTopicStep(root.selector, root.name),
+        ]),
+      ),
+    );
+  }
+
+  static Widget _topics<T>({
+    required AsyncValue<ApiResponse<List<T>>> value,
+    required double minWidth,
+    required int loading,
+    required VoidCallback onRetry,
+    required Widget Function(T topic) tile,
+    List<T> Function(List<T> topics)? arrange,
+  }) {
+    if (value case AsyncData(value: ApiResponse(:final data))
+        when data.isNotEmpty) {
+      final topics = arrange?.call(data) ?? data;
+      return _TopicGrid(
+        count: topics.length,
+        minWidth: minWidth,
+        tile: (index) => tile(topics[index]),
+      );
+    }
+    return SliverToBoxAdapter(
+      child: PageColumn(
+        child: HadithAsyncDetailsSection<ApiResponse<List<T>>>(
+          page: true,
+          loading: _LoadingTopics(count: loading, minWidth: minWidth),
+          value: value,
+          onRetry: onRetry,
+          dataBuilder: (_) => const HadithSectionPlaceholder(),
+        ),
+      ),
     );
   }
 
@@ -209,40 +229,66 @@ class _TopicCatalogue extends ConsumerWidget {
   }
 }
 
-/// Tiles of one width in up to four columns, as high as the tallest in a row.
+int _columns(double width, double minWidth) =>
+    ((width + AppSpacing.md) / (minWidth + AppSpacing.md)).floor().clamp(1, 4);
+
+/// Tiles of one width in up to four columns.
 class _TopicGrid extends StatelessWidget {
-  const _TopicGrid({required this.children, required this.minWidth});
-  final List<Widget> children;
+  const _TopicGrid({
+    required this.count,
+    required this.minWidth,
+    required this.tile,
+  });
+  final int count;
   final double minWidth;
+  final Widget Function(int index) tile;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => SliverLayoutBuilder(
     builder: (context, constraints) {
-      const gap = AppSpacing.md;
-      final columns = ((constraints.maxWidth + gap) / (minWidth + gap))
-          .floor()
-          .clamp(1, 4);
-      return Column(
-        spacing: gap,
-        children: [
-          for (var i = 0; i < children.length; i += columns)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: gap,
-                children: [
-                  for (var j = i; j < i + columns; j++)
-                    Expanded(
-                      child: j < children.length
-                          ? children[j]
-                          : const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-            ),
-        ],
+      final width = constraints.crossAxisExtent;
+      final columns = _columns(width - pageGutter(width) * 2, minWidth);
+      return SliverList.builder(
+        itemCount: (count / columns).ceil(),
+        itemBuilder: (context, row) => PageColumn(
+          child: _TopicRow(
+            first: row * columns,
+            columns: columns,
+            count: count,
+            tile: tile,
+          ),
+        ),
       );
     },
+  );
+}
+
+/// One row, as high as its tallest tile.
+class _TopicRow extends StatelessWidget {
+  const _TopicRow({
+    required this.first,
+    required this.columns,
+    required this.count,
+    required this.tile,
+  });
+  final int first;
+  final int columns;
+  final int count;
+  final Widget Function(int index) tile;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+    child: IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          for (var i = first; i < first + columns; i++)
+            Expanded(child: i < count ? tile(i) : const SizedBox.shrink()),
+        ],
+      ),
+    ),
   );
 }
 
@@ -254,21 +300,30 @@ class _LoadingTopics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LoadingBones(
-    child: _TopicGrid(
-      minWidth: minWidth,
-      children: [
-        for (var i = 0; i < count; i++)
-          const AppCard(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: SizedBox(
-              height: 62,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: LoadingBone(width: 96),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = _columns(constraints.maxWidth, minWidth);
+        return Column(
+          children: [
+            for (var i = 0; i < count; i += columns)
+              _TopicRow(
+                first: i,
+                columns: columns,
+                count: count,
+                tile: (_) => const AppCard(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  child: SizedBox(
+                    height: 62,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: LoadingBone(width: 96),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     ),
   );
 }

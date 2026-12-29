@@ -132,7 +132,12 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: _theme(
-          const Center(child: SizedBox(width: 880, child: HadithTopics())),
+          const Center(
+            child: SizedBox(
+              width: 880,
+              child: CustomScrollView(slivers: [HadithTopics()]),
+            ),
+          ),
         ),
       ),
     );

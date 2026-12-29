@@ -26,6 +26,50 @@ void main() {
     expect(topicLabel('صلاة'), 'صلاة');
   });
 
+  testWidgets('a long topic builds only the tiles in the window', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        hadithSessionControllerProvider.overrideWith(_Session.new),
+        hadithTopicRootsProvider.overrideWith(
+          (ref) async => ApiResponse(
+            data: [
+              for (var i = 0; i < 2000; i++)
+                ThematicRoot(value: '$i', name: 'Fixture root $i'),
+            ],
+            metadata: const SearchMetadata(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: FTheme(
+          data: buildAppTheme(
+            palette: AppPalette.manuscript,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
+          child: const MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: CustomScrollView(slivers: [HadithTopics()])),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Fixture root 0'), findsOneWidget);
+    expect(
+      find.textContaining('Fixture root', skipOffstage: false).evaluate(),
+      hasLength(lessThan(100)),
+    );
+  });
+
   testWidgets(
     'bounded roots, searched categories and breadcrumb ancestors preserve exact selectors',
     (tester) async {
@@ -73,10 +117,11 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: const Scaffold(
-                body: SingleChildScrollView(
-                  child: Column(
-                    children: [HadithDeskBreadcrumbs(), HadithTopics()],
-                  ),
+                body: CustomScrollView(
+                  slivers: [
+                    SliverToBoxAdapter(child: HadithDeskBreadcrumbs()),
+                    HadithTopics(),
+                  ],
                 ),
               ),
             ),
@@ -86,7 +131,17 @@ void main() {
       await tester.pumpAndSettle();
       // Every topic is listed. A list that stops early has no way to the rest.
       expect(find.text('Fixture root 0'), findsOneWidget);
-      expect(find.text('Fixture root 14'), findsOneWidget);
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Fixture root 14'),
+        200,
+        scrollable: list,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Fixture root 0'),
+        -200,
+        scrollable: list,
+      );
       await tester.tap(find.text('Fixture root 0'));
       await tester.pumpAndSettle();
       expect(requestedSelector, 'selector 0 ');
