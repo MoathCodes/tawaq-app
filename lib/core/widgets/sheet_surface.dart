@@ -22,10 +22,6 @@ class SheetSurface extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colors.background,
-        border: BorderDirectional(
-          start: atEnd ? edge : BorderSide.none,
-          end: atEnd ? BorderSide.none : edge,
-        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.12),
@@ -33,7 +29,17 @@ class SheetSurface extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // In front, because most sheets paint their own background.
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: BorderDirectional(
+            start: atEnd ? edge : BorderSide.none,
+            end: atEnd ? BorderSide.none : edge,
+          ),
+        ),
+        child: child,
+      ),
     );
   }
 }
