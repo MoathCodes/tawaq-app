@@ -99,7 +99,7 @@ class StudyPanel extends HookConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const StudyPanelHeader(),
+            StudyPanelHeader(collapsible: onBackToReading == null),
             Expanded(
               child: ScrollEdgeFade(
                 color: context.theme.colors.card,

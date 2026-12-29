@@ -7,6 +7,7 @@ import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
@@ -198,6 +199,47 @@ void main() {
       }
     },
   );
+  testWidgets('Escape closes the details before the chapter', (tester) async {
+    var left = 0;
+    await tester.binding.setSurfaceSize(const Size(1200, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _wrap(
+        SizedBox(
+          width: 1000,
+          height: 800,
+          child: FortressStudyHost(
+            child: PageKeys(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.escape): () => left++,
+              },
+              child: Builder(
+                builder: (context) => Align(
+                  alignment: Alignment.topLeft,
+                  child: FButton(
+                    onPress: () =>
+                        showFortressStudySheet(context, _fixtureDua()),
+                    child: const Text('Open fixture details'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open fixture details'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FortressStudyPanel), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(FortressStudyPanel), findsNothing);
+    expect(left, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(left, 1);
+  });
   testWidgets(
     'persistent sheet tabs replace visible content and outside tap dismisses',
     (tester) async {

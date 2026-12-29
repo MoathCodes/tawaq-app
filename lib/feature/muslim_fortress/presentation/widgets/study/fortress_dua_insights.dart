@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart' show TickerCanceled;
+import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/dialog_shell.dart';
+import 'package:tawaq/core/widgets/page_keys.dart';
+import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 import 'package:tawaq/core/widgets/sheet_surface.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_commentary_text.dart';
@@ -135,42 +139,50 @@ class _FortressStudyHostState extends State<FortressStudyHost> {
   }
 
   @override
-  Widget build(BuildContext context) => FSheets(
-    child: Builder(
-      builder: (context) {
-        _sheetContext = context;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            widget.child,
-            Positioned.fill(
-              child: IgnorePointer(
-                ignoring: _sheet == null,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: _sheet == null ? 0 : 1),
-                  duration: reduceMotion(context)
-                      ? Duration.zero
-                      : context
-                            .theme
-                            .persistentSheetStyle
-                            .motion
-                            .expandDuration,
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => value == 0
-                      ? const SizedBox.shrink()
-                      : FModalBarrier(
-                          key: const ValueKey('fortress-study-backdrop'),
-                          filter: context.theme.dialogRouteStyle.barrierFilter
-                              ?.call(context, value),
-                          semanticsLabel: context.l10n.close,
-                          onDismiss: close,
-                        ),
+  Widget build(BuildContext context) => PageKeys(
+    // The details close first. The page under them keeps its own Escape.
+    bindings: {
+      if (_sheet != null)
+        const SingleActivator(LogicalKeyboardKey.escape): close,
+    },
+    child: FSheets(
+      child: Builder(
+        builder: (context) {
+          _sheetContext = context;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              PageCover(covered: _sheet != null, child: widget.child),
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: _sheet == null,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: _sheet == null ? 0 : 1),
+                    duration: reduceMotion(context)
+                        ? Duration.zero
+                        : context
+                              .theme
+                              .persistentSheetStyle
+                              .motion
+                              .expandDuration,
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) => value == 0
+                        ? const SizedBox.shrink()
+                        : ModalBarrier(
+                            key: const ValueKey('fortress-study-backdrop'),
+                            color: kDialogBackdrop.withValues(
+                              alpha: kDialogBackdrop.a * value,
+                            ),
+                            semanticsLabel: context.l10n.close,
+                            onDismiss: close,
+                          ),
+                  ),
                 ),
               ),
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     ),
   );
 }

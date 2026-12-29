@@ -19,7 +19,10 @@ import 'package:tawaq/theme/theme.dart';
 /// Header widget for the study panel.
 class StudyPanelHeader extends HookConsumerWidget {
   /// Creates a [StudyPanelHeader] instance.
-  const new({super.key});
+  const new({required this.collapsible, super.key});
+
+  /// Whether the split pane lays its collapse button over the corner.
+  final bool collapsible;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,9 +74,6 @@ class StudyPanelHeader extends HookConsumerWidget {
         ? '${l10n.studyMode}, ${l10n.surahAyahInfo(surahName, ayahNumber)}'
         : l10n.studyMode;
 
-    // Room for the collapse button that the split pane lays over this corner.
-    const collapseHandleInset = 44.0;
-
     Widget step({
       required String name,
       required IconData icon,
@@ -95,10 +95,10 @@ class StudyPanelHeader extends HookConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         AppSpacing.md,
-        collapseHandleInset,
+        collapsible ? 44 : AppSpacing.sm,
         AppSpacing.sm,
       ),
       child: Column(

@@ -112,7 +112,7 @@ class _HeroBody extends ConsumerWidget {
                 child: Text(
                   card.prayer.getLocaleName(l10n),
                   style:
-                      (!showPath
+                      (skyHeight < 200
                               ? theme.typography.body.xl2
                               : low
                               ? theme.typography.body.xl4
@@ -146,9 +146,7 @@ class _HeroBody extends ConsumerWidget {
         );
         final countdown = _HeroCountdownLabel(
           prayer: card.prayer,
-          style: showPath && low
-              ? theme.typography.body.xl4
-              : theme.typography.body.xl5,
+          style: low ? theme.typography.body.xl4 : theme.typography.body.xl5,
           alignment: stacked
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.end,
