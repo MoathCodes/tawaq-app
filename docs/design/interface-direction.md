@@ -58,6 +58,8 @@ How Tawaq's screens are put together. Read this before adding or restyling one.
 - One panel at a time beside the book: the contents or the study panel. In a
   narrow window the contents become a dialog and the study panel hangs from its
   button. Everything in either panel must fit in 304 px.
+- A surah opens with `SurahHeaderPanel`, in the colours of the theme. It is the
+  one ornament on the page. Nothing on it has a colour of its own.
 - `MushafPageTurn` turns a leaf over whenever the open pages change. Turning
   fast shows the pages and no leaf. Never slide the pages sideways: a spread
   has a fold.
