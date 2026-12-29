@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/app_clock_provider.dart';
@@ -96,6 +95,7 @@ class _PrayerCalendarExportMenuState
       if (!mounted) return;
       showFToast(
         context: context,
+        variant: failure == null ? .primary : .destructive,
         icon: Icon(
           failure == null ? FLucideIcons.circleCheck : FLucideIcons.circleX,
         ),
@@ -141,16 +141,15 @@ class _PrayerCalendarExportMenuState
     final primary = context.theme.colors.primary;
     try {
       final month = widget.month;
-      final file = await exportFiles((directory) async {
-        final file = unusedFile(
+      final file = await exportFiles(
+        (directory) => saveFile(
           directory,
           'tawaq-prayer-times-${month.paging.name}-${month.year}-'
           '${'${month.month}'.padLeft(2, '0')}',
           format.extension,
-        );
-        await _write(format, file);
-        return file;
-      });
+          (made) => _write(format, made),
+        ),
+      );
       if (!mounted) return;
       showSavedFileToast(
         context: context,
@@ -194,24 +193,14 @@ class _PrayerCalendarExportMenuState
           flush: true,
         );
       case _Format.pdf:
-        final page = await _page().png();
-        final staging = await Directory.systemTemp.createTemp(
-          'tawaq-calendar-',
+        final page = _page();
+        await ImagePdfExport().run(
+          count: 1,
+          draw: (_) => page.image(),
+          destination: file.path,
+          pageSize: PrayerCalendarPrintPage.pageSize,
+          onProgress: (_) {},
         );
-        try {
-          final image = File(p.join(staging.path, 'page.png'));
-          await image.writeAsBytes(page, flush: true);
-          final made = p.join(staging.path, 'page.pdf');
-          await ImagePdfExport().run(
-            pages: [image.path],
-            destination: made,
-            pageSize: PrayerCalendarPrintPage.pageSize,
-            onProgress: (_) {},
-          );
-          await File(made).copy(file.path);
-        } finally {
-          await staging.delete(recursive: true);
-        }
     }
   }
 
@@ -220,7 +209,12 @@ class _PrayerCalendarExportMenuState
         .read(loggerProvider)
         .e('Prayer calendar export failed', error: error, stackTrace: stack);
     if (mounted) {
-      showFToast(context: context, variant: .destructive, title: Text(message));
+      showFToast(
+        context: context,
+        variant: .destructive,
+        icon: const Icon(FLucideIcons.circleX),
+        title: Text(message),
+      );
     }
   }
 
@@ -246,11 +240,7 @@ class _PrayerCalendarExportMenuState
             FItemGroup(
               children: [
                 item(FLucideIcons.copy, l10n.shareCopyImage, then(_copyImage)),
-                item(
-                  FLucideIcons.type,
-                  l10n.prayerCalendarCopyText,
-                  then(_copyText),
-                ),
+                item(FLucideIcons.type, l10n.menuCopyText, then(_copyText)),
               ],
             ),
             FItemGroup(

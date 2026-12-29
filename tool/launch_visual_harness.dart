@@ -1293,7 +1293,7 @@ Future<void> captureMain() async {
                 await inspectLocalDialog(
                   context,
                   'fortress-share',
-                  () => showFortressShareDialog(context, dua),
+                  () => showFortressShareDialog(context, dua, number: 1),
                 );
                 flow.exitFocusMode();
                 flow.openChapter(category.chapterId);
@@ -2801,6 +2801,7 @@ Future<void> reviewFinalFixes(
         final dialog = showFortressShareDialog(
           elements(MuslimFortressScreen).single,
           quranDua,
+          number: 1,
         );
         await snap('$prefix-quran-share');
         Navigator.of(elements(ShareCardWindow).single).pop();

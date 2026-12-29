@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
+import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/share_card/share_card_preview.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
@@ -113,7 +114,7 @@ Future<void> press(String label) async {
   FButton? button;
   visit(capture.currentContext! as Element, (e) {
     if (e.widget is! FButton) return;
-    var matches = false;
+    var matches = (e.widget as FButton).semanticsLabel == label;
     visit(e, (child) {
       if (child.widget is Text && (child.widget as Text).data == label)
         matches = true;
@@ -138,7 +139,7 @@ Future<void> tapText(String label) async {
   });
   if (pick == null) throw StateError('Tab not found: $label');
   pick!();
-  await Future<void>.delayed(const Duration(milliseconds: 700));
+  await Future<void>.delayed(const Duration(milliseconds: 1200));
 }
 
 Future<void> snap(Directory output, String name) async {
@@ -813,7 +814,7 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   if (previewExpanded.value)
     throw StateError('Actual body pointer did not collapse card');
   await snap(output, 'collapsed-preview');
-  await tapProductionWidget<FTile>();
+  await tapProductionWidget<FortressDuaPreviewCard>();
   await Future<void>.delayed(const Duration(milliseconds: 400));
   await press(l10n.fortressBenefit);
   await snap(output, 'browse-benefit-backdrop');
@@ -831,8 +832,9 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   await press(l10n.fortressSourceReference);
   await tapText(l10n.fortressBenefit);
   await snap(output, 'focus-benefit-after-tab');
-  await scene();
+  await scene(browse: false);
   await press(l10n.fortressShare);
+  await tapText(l10n.fortressEntireChapter);
   await selectIncludes({...FortressShareInclude.values});
   await tapText(localizedDigits(l10n, '130%'));
   await Future<void>.delayed(const Duration(seconds: 1));
@@ -908,7 +910,8 @@ Future<void> followup(Directory output, FortressRepository repository) async {
   });
   final after = await measure(
     () => ImagePdfExport().run(
-      pages: paths,
+      count: plan.pages.length,
+      draw: plan.image,
       destination: '${measurement.path}/after.pdf',
       pageSize: (width: 432, height: 540),
       onProgress: (_) {},

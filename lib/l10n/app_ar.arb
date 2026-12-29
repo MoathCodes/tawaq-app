@@ -196,7 +196,7 @@
   "footnote": "الحاشية",
   "fortressBenefit": "الفائدة",
   "fortressShareDetailsFailed": "تعذّر تحميل تفاصيل الدراسة المحددة. أعد المحاولة، أو ألغِ تحديدها لمشاركة الذكر.",
-  "fortressShare": "مشاركة الدعاء",
+  "fortressShare": "مشاركة الذكر",
   "fortressRepetition": "عدد التكرار",
   "fortressBrowseWeakHadith": "الأحاديث الضعيفة والموضوعة",
   "fortressCompleted": "انتهى",
@@ -1004,7 +1004,7 @@
       }
     }
   },
-  "shareImageCopied": "تم نسخ الصورة إلى الحافظة",
+  "shareImageCopied": "نُسخت الصورة",
   "shareImageCopyFailed": "تعذر نسخ الصورة: {error}",
   "@shareImageCopyFailed": {
     "placeholders": {
@@ -1013,7 +1013,7 @@
       }
     }
   },
-  "shareImageSavedTitle": "تم حفظ الصورة",
+  "shareImageSavedTitle": "حُفظت الصورة",
   "shareIncludeInImage": "تضمين في الصورة",
   "shareSaveImage": "حفظ الصورة",
   "shareSurahHeader": "رأس السورة",
@@ -1259,7 +1259,7 @@
   "fortressEntireChapter": "الباب كاملًا",
   "fortressReadingEdition": "نسخة القراءة",
   "fortressStudyEdition": "نسخة الدراسة",
-  "fortressBooklet": "كتيّب الأذكار",
+  "fortressShareChapter": "مشاركة الباب",
   "fortressSavePdf": "حفظ PDF",
   "fortressCopyText": "نسخ النص كاملًا",
   "fortressExportTextSize": "حجم النص",
@@ -1444,13 +1444,12 @@
   "prayerCalendarLoading": "جارٍ تحميل تقويم مواقيت الصلاة",
   "prayerCalendarLoadFailed": "تعذّر حساب مواقيت الصلاة لهذا الشهر.",
   "prayerCalendarExport": "تصدير",
-  "prayerCalendarCopyText": "نسخ كنص",
   "prayerCalendarExportCsv": "جدول بيانات (CSV)",
   "prayerCalendarExportIcs": "ملف تقويم (ICS)",
   "prayerCalendarExportPdf": "صفحة للطباعة (PDF)",
-  "prayerCalendarCopied": "تم نسخ الشهر",
+  "prayerCalendarCopied": "نُسخ الشهر",
   "prayerCalendarCopyFailed": "تعذّر نسخ الشهر. حاول مرة أخرى.",
-  "prayerCalendarSaved": "تم حفظ التقويم",
+  "prayerCalendarSaved": "حُفظ التقويم",
   "prayerCalendarExportFailed": "تعذّر حفظ الملف. حاول مرة أخرى.",
   "prayerCalendarOccasionRamadan": "رمضان",
   "prayerCalendarOccasionEidAlFitr": "عيد الفطر",

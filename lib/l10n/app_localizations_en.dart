@@ -501,7 +501,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load the selected study details. Retry, or deselect them to share the thikr.';
 
   @override
-  String get fortressShare => 'Share dua';
+  String get fortressShare => 'Share dhikr';
 
   @override
   String get fortressRepetition => 'Repetition count';
@@ -2095,7 +2095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get shareImageCopied => 'Image copied to clipboard';
+  String get shareImageCopied => 'Image copied';
 
   @override
   String shareImageCopyFailed(String error) {
@@ -2721,9 +2721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fortressStudyEdition => 'Study edition';
 
   @override
-  String get fortressBooklet => 'Chapter booklet';
-
-  @override
   String get fortressSavePdf => 'Save PDF';
 
   @override
@@ -3191,9 +3188,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerCalendarExport => 'Export';
-
-  @override
-  String get prayerCalendarCopyText => 'Copy as text';
 
   @override
   String get prayerCalendarExportCsv => 'Spreadsheet (CSV)';

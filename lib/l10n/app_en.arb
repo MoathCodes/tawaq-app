@@ -208,7 +208,7 @@
   "footnote": "Footnote",
   "fortressBenefit": "Benefit",
   "fortressShareDetailsFailed": "Could not load the selected study details. Retry, or deselect them to share the thikr.",
-  "fortressShare": "Share dua",
+  "fortressShare": "Share dhikr",
   "fortressRepetition": "Repetition count",
   "fortressBrowseWeakHadith": "Weak & fabricated hadiths",
   "fortressCompleted": "Completed",
@@ -1028,7 +1028,7 @@
       }
     }
   },
-  "shareImageCopied": "Image copied to clipboard",
+  "shareImageCopied": "Image copied",
   "shareImageCopyFailed": "Could not copy image: {error}",
   "@shareImageCopyFailed": {
     "placeholders": {
@@ -1319,7 +1319,7 @@
   "fortressEntireChapter": "Entire chapter",
   "fortressReadingEdition": "Reading edition",
   "fortressStudyEdition": "Study edition",
-  "fortressBooklet": "Chapter booklet",
+  "fortressShareChapter": "Share chapter",
   "fortressSavePdf": "Save PDF",
   "fortressCopyText": "Copy complete text",
   "fortressExportTextSize": "Text size",
@@ -1654,7 +1654,6 @@
   "prayerCalendarLoading": "Loading the prayer times calendar",
   "prayerCalendarLoadFailed": "Could not work out the prayer times for this month.",
   "prayerCalendarExport": "Export",
-  "prayerCalendarCopyText": "Copy as text",
   "prayerCalendarExportCsv": "Spreadsheet (CSV)",
   "prayerCalendarExportIcs": "Calendar file (ICS)",
   "prayerCalendarExportPdf": "Printable page (PDF)",

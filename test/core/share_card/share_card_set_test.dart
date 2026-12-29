@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -362,6 +363,85 @@ void main() {
     });
   }
 
+  test('the ruling is on every card of a set', () async {
+    const ruling = ShareSourceLine(
+      'Fixture ruling',
+      tone: ShareSourceTone.negative,
+    );
+    final set = await compose(
+      ShareCardContent(
+        name: 'Fixture',
+        blocks: [_hero(_words(400))],
+        source: const [...source, ruling],
+      ),
+    );
+    expect(set.pages.length, greaterThan(2));
+    final fill = set.colors.negativeFill.toARGB32();
+    for (var index = 0; index < set.pages.length; index++) {
+      final (pixels, width) = await _pixels(set, index);
+      final box = pixels.where((color) => color == fill).length;
+      // At least as wide as the text and as high as a line of it.
+      expect(box, greaterThan((width - 100) * 20), reason: 'card $index');
+    }
+  });
+
+  test('no text ends with a word alone on its line', () async {
+    const word = 'تجريبيّ';
+    for (var words = 4; words < 34; words++) {
+      final set = await compose(card(List.filled(words, word).join(' ')));
+      final slice = set.pages.single.slices.single;
+      final (pixels, width) = await _pixels(set, 0);
+      final line = slice.size * slice.block.lineHeight;
+      if (slice.height < line * 1.5) continue;
+      final bottom = set.bodyTopOf(0) + slice.bottom;
+      final ink = set.colors.ink.toARGB32();
+      final columns = [
+        for (var x = 40; x < width - 40; x++)
+          if ([
+            for (var y = bottom - line * 0.9; y < bottom - 2; y++)
+              pixels[y.round() * width + x],
+          ].contains(ink))
+            x,
+      ];
+      final painter = TextPainter(
+        text: TextSpan(
+          text: word,
+          style: TextStyle(
+            fontSize: slice.size,
+            fontFamily: slice.block.runs.single.family,
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+      )..layout();
+      expect(
+        columns.last - columns.first,
+        greaterThan(painter.width * 1.4),
+        reason: '$words words',
+      );
+      painter.dispose();
+    }
+  });
+
+  test('a card ends between two passages when the next one fits', () async {
+    // Short surahs inside one dhikr, with a stop after each ayah.
+    final text = List.filled(7, _words(6)).join('\n');
+    final block = ShareBlock(
+      id: 'text',
+      role: ShareTextRole.hero,
+      runs: [ShareRun(text)],
+      stops: [for (final match in RegExp(r'\. ').allMatches(text)) match.end],
+    );
+    final set = await compose(
+      ShareCardContent(name: 'Fixture', blocks: [block], source: source),
+    );
+    expectWhole(set);
+    expect(set.pages.length, greaterThan(1));
+    for (final page in set.pages.skip(1)) {
+      final start = page.slices.first.start;
+      expect(text[start - 1], '\n', reason: 'a card opens at $start');
+    }
+  });
+
   test('a newer layout stops an older one', () {
     expect(
       compose(card(_words(2000)), cancelled: () => true),
@@ -400,12 +480,15 @@ void main() {
               colors.groundMuted,
               colors.groundAccent,
               colors.positive,
-              colors.negative,
             ]) {
               expect(
                 contrastBetween(color, colors.ground),
                 greaterThanOrEqualTo(4.5),
               );
+            }
+            for (final tone in ShareSourceTone.values) {
+              final (:fill, :ink) = colors.ruling(tone);
+              expect(contrastBetween(ink, fill), greaterThanOrEqualTo(4.5));
             }
             // Full cards, whose last line lies closest to the horizon.
             for (final content in [
@@ -433,25 +516,34 @@ void main() {
 /// The colours of the sky beside the lines of the card at [index], in the
 /// margins that no text reaches.
 Future<Set<Color>> _behindText(ShareCardSet set, int index) async {
-  final recorder = ui.PictureRecorder();
-  set.paint(Canvas(recorder), index);
-  final (width, height) = (
-    ShareCardSet.size.width.round(),
-    ShareCardSet.size.height.round(),
-  );
-  final image = await recorder.endRecording().toImage(width, height);
-  final pixels = (await image.toByteData())!;
+  final (pixels, width) = await _pixels(set, index);
   final top = set.bodyTopOf(index).round();
   final bottom = (set.bodyTopOf(index) + set.pages[index].slices.last.bottom)
       .round();
   return {
     for (var y = top; y <= bottom; y += 6)
       for (final x in [4, 14, 26, width - 26, width - 14, width - 4])
-        Color.fromARGB(
-          255,
-          pixels.getUint8((y * width + x) * 4),
-          pixels.getUint8((y * width + x) * 4 + 1),
-          pixels.getUint8((y * width + x) * 4 + 2),
-        ),
+        Color(pixels[y * width + x]),
   };
+}
+
+/// The colour of every point of the card at [index], and the card's width.
+Future<(Uint32List, int)> _pixels(ShareCardSet set, int index) async {
+  final recorder = ui.PictureRecorder();
+  set.paint(Canvas(recorder), index);
+  final width = ShareCardSet.size.width.round();
+  final image = await recorder.endRecording().toImage(
+    width,
+    ShareCardSet.size.height.round(),
+  );
+  final bytes = (await image.toByteData())!;
+  image.dispose();
+  return (
+    Uint32List.fromList([
+      for (var at = 0; at < bytes.lengthInBytes; at += 4)
+        // The bytes are red, green, blue, alpha.
+        0xFF000000 | bytes.getUint32(at) >>> 8,
+    ]),
+    width,
+  );
 }
