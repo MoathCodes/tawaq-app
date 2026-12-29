@@ -18,7 +18,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/share_card/share_card_preview.dart';
 import 'package:tawaq/core/utils/image_pdf_export.dart';
