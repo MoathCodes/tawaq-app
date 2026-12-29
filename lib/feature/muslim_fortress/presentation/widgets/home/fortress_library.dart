@@ -263,6 +263,21 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
       chapterProgressProvider(id).select((p) => p?.done ?? false),
     );
     final author = fortressChapterAuthor(chapter, l10n);
+    // A screen reader finds the button without a pointer.
+    final built =
+        saved || _hasBookmark || SemanticsBinding.instance.semanticsEnabled;
+    final bookmark = !FortressFavoriteToggle.offeredFor(ref, id)
+        ? null
+        : built
+        ? FortressFavoriteToggle(
+            chapterId: id,
+            iconSize: 16,
+            focusNode: _bookmarkFocus,
+          )
+        : Focus(
+            focusNode: _bookmarkFocus,
+            child: const SizedBox.square(dimension: 16),
+          );
 
     return MouseRegion(
       onEnter: (_) => _setNear(true),
@@ -350,20 +365,7 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                   duration: reduceMotion(context)
                       ? Duration.zero
                       : theme.durations.instant,
-                  // A screen reader finds the button without a pointer.
-                  child:
-                      saved ||
-                          _hasBookmark ||
-                          SemanticsBinding.instance.semanticsEnabled
-                      ? FortressFavoriteToggle(
-                          chapterId: id,
-                          iconSize: 16,
-                          focusNode: _bookmarkFocus,
-                        )
-                      : Focus(
-                          focusNode: _bookmarkFocus,
-                          child: const SizedBox.square(dimension: 16),
-                        ),
+                  child: bookmark,
                 ),
               ),
             ),

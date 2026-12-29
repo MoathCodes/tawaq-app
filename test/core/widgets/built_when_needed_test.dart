@@ -43,4 +43,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(shown(), ['a', 'b', 'c']);
   });
+
+  testWidgets('with reduced motion the sections come together', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: ColumnInSteps(
+            spacing: 0,
+            children: [Text('a'), Text('b'), Text('c')],
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(Text), findsNWidgets(3));
+  });
 }

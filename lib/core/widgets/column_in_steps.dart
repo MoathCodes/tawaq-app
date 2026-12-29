@@ -1,7 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 
 /// A column that builds one more of its [children] in every frame, for sections
 /// of a page that start below the edge of the window.
+///
+/// With reduced motion all of them are there from the first frame.
 class ColumnInSteps extends StatefulWidget {
   /// Creates a [ColumnInSteps].
   const new({required this.spacing, required this.children, super.key});
@@ -21,6 +24,7 @@ class _ColumnInStepsState extends State<ColumnInSteps> {
 
   @override
   Widget build(BuildContext context) {
+    if (reduceMotion(context)) _built = widget.children.length;
     if (_built < widget.children.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) setState(() => _built++);

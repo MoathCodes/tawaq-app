@@ -22,6 +22,14 @@ void main() {
 
   const settings = FortressScreenState(defaultBookmarksSeeded: true);
 
+  // Every chapter in the library is one button.
+  Finder chapters() => find.descendant(
+    of: find.byType(FortressLibrary),
+    matching: find.bySubtype<FTappable>(),
+  );
+  // The first shelf begins with the daily chapters, which cannot be saved.
+  const ordinary = 5;
+
   testWidgets('a chapter gets its bookmark button when it is pointed at', (
     tester,
   ) async {
@@ -35,13 +43,7 @@ void main() {
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await mouse.addPointer(location: Offset.zero);
     addTearDown(mouse.removePointer);
-    // The heading of a shelf is its first text, its first chapter the second.
-    final chapter = find
-        .descendant(
-          of: find.byType(FortressLibrary),
-          matching: find.byType(Text),
-        )
-        .at(1);
+    final chapter = chapters().at(ordinary);
     await tester.ensureVisible(chapter);
     await tester.pumpAndSettle();
     await mouse.moveTo(tester.getCenter(chapter));
@@ -57,13 +59,8 @@ void main() {
       client: client,
       settings: settings,
     );
-    final chapters = find.descendant(
-      of: find.byType(FortressLibrary),
-      matching: find.bySubtype<FTappable>(),
-    );
-    // Stand on the second chapter and go back.
     final second = find.descendant(
-      of: chapters.at(1),
+      of: chapters().at(ordinary + 1),
       matching: find.byType(Text),
     );
     await tester.ensureVisible(second.first);
@@ -97,6 +94,29 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(saved().difference(before), hasLength(1));
+  }, semanticsEnabled: false);
+
+  testWidgets('going back with Shift+Tab stays at every stop it lands on', (
+    tester,
+  ) async {
+    await FortressHarness.pump(tester, client: client, settings: settings);
+    FocusNode nodeOf(Finder chapter) => Focus.of(
+      tester.element(
+        find.descendant(of: chapter, matching: find.byType(Text)).first,
+      ),
+    );
+    final first = nodeOf(chapters().first);
+    nodeOf(chapters().at(ordinary)).requestFocus();
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    for (var stop = 0; !first.hasFocus; stop++) {
+      expect(stop, lessThan(40));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      final landed = primaryFocus;
+      await tester.pumpAndSettle();
+      expect(primaryFocus, landed, reason: 'stop $stop');
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
   }, semanticsEnabled: false);
 
   testWidgets('a screen reader started later finds every bookmark button', (
