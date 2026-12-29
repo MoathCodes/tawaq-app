@@ -2,6 +2,7 @@
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -10,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mushaf_reader/mushaf_reader.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
@@ -54,15 +56,16 @@ void main() {
   Widget host(Widget child, {VoidCallback? onEscape}) =>
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          home: FTheme(
-            data: buildAppTheme(
-              palette: AppPalette.neutral,
-              themeMode: ThemeMode.light,
-              touch: false,
-              textScale: 1,
-            ),
-            child: Scaffold(
+        // Around the whole app, as menus stand above its pages.
+        child: FTheme(
+          data: buildAppTheme(
+            palette: AppPalette.neutral,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
+          child: MaterialApp(
+            home: Scaffold(
               body: DesktopSelectionArea(
                 child: QuranReadingShortcuts(onEscape: onEscape, child: child),
               ),
@@ -138,6 +141,61 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     expect(closed, 1);
   });
+  testWidgets('Escape closes only the menu that is open over the reader', (
+    tester,
+  ) async {
+    var closed = 0;
+    final menu = FocusScopeNode();
+    addTearDown(menu.dispose);
+    await tester.pumpWidget(
+      host(
+        FocusScope(node: menu, child: const SizedBox()),
+        onEscape: () => closed++,
+      ),
+    );
+    // A menu that has just opened holds the focus on its scope.
+    menu.requestFocus();
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus, menu);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, 0);
+  });
+  testWidgets('Escape closes the menu of selected text before the ayah', (
+    tester,
+  ) async {
+    var closed = 0;
+    await tester.pumpWidget(
+      host(
+        const Center(
+          child: ScopedSelectableText(
+            'Fixture prose',
+            style: TextStyle(fontSize: 20),
+          ),
+        ),
+        onEscape: () => closed++,
+      ),
+    );
+    final prose = tester.getRect(find.text('Fixture prose'));
+    await tester.dragFrom(
+      prose.centerLeft + const Offset(1, 0),
+      Offset(prose.width - 2, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    await tester.tapAt(
+      prose.center,
+      buttons: kSecondaryButton,
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextMenu), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextMenu), findsNothing);
+    expect(closed, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, 1);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   testWidgets('readonly prose keeps Up and Down for ayah selection', (
     tester,
   ) async {

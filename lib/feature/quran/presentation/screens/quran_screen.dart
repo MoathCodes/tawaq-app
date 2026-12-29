@@ -132,7 +132,7 @@ class QuranScreen extends HookConsumerWidget {
             ? () => focusModeNotifier.set(on: false)
             : !split && studyOpen
             ? closeStudy
-            : selectedAyahId != null && !studyOpen
+            : selectedAyahId != null
             ? () => setQuranSelectedAyah(ref, null)
             : null;
 

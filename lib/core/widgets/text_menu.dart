@@ -26,6 +26,14 @@ class TextMenu extends StatefulWidget {
         onHide: region.hideToolbar,
       );
 
+  static int _shown = 0;
+
+  /// Whether a text menu is on screen, so that Escape is its key.
+  ///
+  /// Flutter gives an early key to every early handler, also when one of them
+  /// has handled it. A handler that takes Escape early has to ask.
+  static bool get isOpen => _shown > 0;
+
   /// Where the pointer was pressed, in the window.
   final Offset at;
 
@@ -43,6 +51,7 @@ class _TextMenuState extends State<TextMenu> {
   @override
   void initState() {
     super.initState();
+    TextMenu._shown++;
     // The text keeps the focus, or its selection would be lost. So Escape is
     // caught here, before the page takes it as "go back".
     FocusManager.instance.addEarlyKeyEventHandler(_closeOnEscape);
@@ -50,6 +59,7 @@ class _TextMenuState extends State<TextMenu> {
 
   @override
   void dispose() {
+    TextMenu._shown--;
     FocusManager.instance.removeEarlyKeyEventHandler(_closeOnEscape);
     super.dispose();
   }

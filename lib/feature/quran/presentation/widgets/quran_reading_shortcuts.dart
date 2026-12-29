@@ -10,6 +10,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/page_shell/focus_mode_provider.dart';
+import 'package:tawaq/core/widgets/text_menu.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
@@ -101,9 +102,9 @@ class QuranReadingShortcuts extends HookConsumerWidget {
             primary == FocusManager.instance.rootScope ||
             primary == focus.enclosingScope;
         if (!focus.hasFocus && !nothingFocused) return KeyEventResult.ignored;
-        // Portal controls have their own scope and arrow-key navigation.
-        if (!nothingFocused &&
-            primary?.enclosingScope != focus.enclosingScope) {
+        // Portal controls have their own scope and arrow-key navigation. A menu
+        // that has just opened holds the focus on that scope itself.
+        if (!nothingFocused && primary?.nearestScope != focus.enclosingScope) {
           return KeyEventResult.ignored;
         }
         final editable = primary?.context
@@ -113,7 +114,7 @@ class QuranReadingShortcuts extends HookConsumerWidget {
         }
         if (event.logicalKey == LogicalKeyboardKey.escape) {
           final close = escape.value;
-          if (close == null) return KeyEventResult.ignored;
+          if (close == null || TextMenu.isOpen) return KeyEventResult.ignored;
           close();
           return KeyEventResult.handled;
         }

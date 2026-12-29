@@ -858,6 +858,25 @@ void main() {
     );
 
     testWidgets(
+      'Escape lets go of the ayah while Study is open beside the book',
+      (tester) async {
+        final container = await open(tester, wide);
+        await tester.tap(find.byIcon(FLucideIcons.bookOpenText).first);
+        await tester.pumpAndSettle();
+        expect(find.byType(StudyPanel).hitTestable(), findsOneWidget);
+        await press(tester, LogicalKeyboardKey.escape);
+        expect(container.read(quranSelectedAyahIdProvider), isNull);
+        expect(find.byType(StudyPanel).hitTestable(), findsNothing);
+        // Study mode stays on for the next ayah.
+        container.read(quranSelectedAyahIdProvider.notifier).select(262);
+        await tester.pumpAndSettle();
+        expect(find.byType(StudyPanel).hitTestable(), findsOneWidget);
+      },
+      semanticsEnabled: false,
+      variant: linux,
+    );
+
+    testWidgets(
       'the contents open beside the book, by button and by keys',
       (tester) async {
         final container = await open(tester, wide);
