@@ -8,6 +8,7 @@ import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/stepped_loop.dart';
+import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 
 /// One ayah (or arbitrary) segment on the seek timeline.
@@ -34,24 +35,19 @@ List<SeekBarSegment> _sortedSegments(List<SeekBarSegment> segments) {
     ..sort((a, b) => a.start.compareTo(b.start));
 }
 
-/// Resolves the segment containing [position], clamping outside the timeline.
+/// Resolves the segment recited at [position] from [segments] sorted by start.
+///
+/// The pause after a segment belongs to it, and so does the time before the
+/// first one.
 @visibleForTesting
 int? segmentIndexForPosition(List<SeekBarSegment> segments, Duration position) {
   if (segments.isEmpty) return null;
-
-  final sorted = _sortedSegments(segments);
-  final positionMs = position.inMilliseconds;
-  for (final segment in sorted) {
-    if (positionMs >= segment.start.inMilliseconds &&
-        positionMs < segment.end.inMilliseconds) {
-      return segment.index;
-    }
-  }
-
-  if (positionMs < sorted.first.start.inMilliseconds) {
-    return sorted.first.index;
-  }
-  return sorted.last.index;
+  final started = lastStartedIndex(
+    segments.length,
+    (i) => segments[i].start.inMilliseconds,
+    position.inMilliseconds,
+  );
+  return segments[max(0, started)].index;
 }
 
 /// Returns the start of the segment containing [position].
@@ -402,7 +398,8 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
     return segmentIndexForPosition(_segments, _positionForValue(value));
   }
 
-  int? get _playbackSegmentIndex => _segmentIndexForPosition(widget.position);
+  int? get _playbackSegmentIndex =>
+      segmentIndexForPosition(_segments, widget.position);
 
   void _updateAnimations() {
     if (!_reducedMotion && widget.repeat != null && widget.repeat!.total > 1) {
@@ -417,27 +414,6 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
     _segmentsByIndex = {
       for (final segment in _segments) segment.index: segment,
     };
-  }
-
-  int? _segmentIndexForPosition(Duration position) {
-    if (_segments.isEmpty) return null;
-    final positionMs = position.inMilliseconds;
-    var low = 0;
-    var high = _segments.length - 1;
-    while (low <= high) {
-      final middle = (low + high) >> 1;
-      final segment = _segments[middle];
-      if (positionMs < segment.start.inMilliseconds) {
-        high = middle - 1;
-      } else if (positionMs >= segment.end.inMilliseconds) {
-        low = middle + 1;
-      } else {
-        return segment.index;
-      }
-    }
-    return positionMs < _segments.first.start.inMilliseconds
-        ? _segments.first.index
-        : _segments.last.index;
   }
 
   void _cacheBufferedRanges() {
@@ -493,7 +469,7 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
 
   Duration _targetForValue(double value) {
     final raw = _positionForValue(value);
-    final index = _segmentIndexForPosition(raw);
+    final index = segmentIndexForPosition(_segments, raw);
     return index == null ? raw : _segmentsByIndex[index]!.start;
   }
 
