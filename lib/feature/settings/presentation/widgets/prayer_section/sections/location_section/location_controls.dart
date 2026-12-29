@@ -237,6 +237,8 @@ class _PlaceSearchResults extends StatelessWidget {
         context,
       ),
       AsyncData(:final value) => FItemGroup(
+        // The menu's own rows, so they don't paint over the popover's edge.
+        style: context.theme.popoverMenuStyle.itemGroupStyle,
         maxHeight: 280,
         children: [
           for (final place in value)

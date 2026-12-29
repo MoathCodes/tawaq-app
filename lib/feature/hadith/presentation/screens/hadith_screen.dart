@@ -143,7 +143,9 @@ class _HadithPageState extends ConsumerState<HadithPage> {
         }
       });
     }
-    final opensReader = session.reader != null && _previousSelection == null;
+    final opensHadith =
+        session.reader != null &&
+        session.reader!.selection.key != _previousSelection?.key;
     _previousSelection = session.reader?.selection;
     final landing =
         session.isSearchMode &&
@@ -170,7 +172,7 @@ class _HadithPageState extends ConsumerState<HadithPage> {
                 policy.areas >= 2;
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
-              if ((inlineFilters || !session.supportsFilters || opensReader) &&
+              if ((inlineFilters || !session.supportsFilters || opensHadith) &&
                   _filterSheet != null)
                 unawaited(_hideFilters());
               if ((inlineReader || session.reader == null) &&

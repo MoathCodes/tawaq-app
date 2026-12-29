@@ -487,6 +487,41 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('choosing another result closes the filters over it', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        hadithSessionControllerProvider.overrideWith(_Session.new),
+        hadithScreenSettingsProvider.overrideWith(_Settings.new),
+        hadithFavoritesProvider.overrideWith((ref) async => []),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.binding.setSurfaceSize(const Size(900, 800));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: _theme(const HadithPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_record.hadith));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
+    await tester.pumpAndSettle();
+    final surface = find.byKey(const ValueKey('hadith-filter-sheet-surface'));
+    expect(surface, findsOneWidget);
+
+    await container
+        .read(hadithSessionControllerProvider.notifier)
+        .selectHadith(_record.copyWith(hadithId: 'another'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HadithSelectedDetailsPane), findsOneWidget);
+    expect(surface, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'resize preserves selection and compact Back restores result focus',
     (tester) async {

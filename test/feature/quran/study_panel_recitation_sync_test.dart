@@ -355,4 +355,30 @@ void main() {
     final container = ProviderScope.containerOf(element);
     expect(container.read(quranSelectedAyahIdProvider), 1);
   });
+
+  testWidgets('the play menu closes when its ayah changes', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        recitationState: const RecitationState(),
+        child: const StudyPanel(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FPopoverMenu),
+        matching: find.byType(FButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Play this ayah'), findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(StudyPanel)))
+        .read(quranSelectedAyahIdProvider.notifier)
+        .select(7);
+    await tester.pumpAndSettle();
+    expect(find.text('Play this ayah'), findsNothing);
+    expect(find.byType(FPopoverMenu), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

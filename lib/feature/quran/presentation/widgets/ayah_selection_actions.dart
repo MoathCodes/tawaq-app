@@ -145,6 +145,9 @@ class AyahActionButtons extends ConsumerWidget {
   Widget _playMenu(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return PopoverFocus(
+      // The panel's ayah changes while a recitation plays, and an open menu
+      // would play one it was not opened for.
+      key: ValueKey(ayah.ayahId),
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
         groupId: focus,
