@@ -6,6 +6,7 @@ import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/app/desktop/tray_menu.dart';
 import 'package:tawaq/core/utils/platform.dart';
+import 'package:tawaq/theme/app_icon.dart';
 
 part 'desktop_tray_sync_provider.g.dart';
 
@@ -29,6 +30,7 @@ void desktopTraySync(Ref ref) {
 
   ref
     ..listen(alerting, (_, _) => syncIcon())
+    ..listen(appIconProvider, (_, _) => syncIcon())
     ..listen(trayMenuProvider, (_, _) => syncMenu())
     ..listen(trayTextsProvider, (_, _) => syncTooltip())
     ..listen(trayStatusProvider, (_, _) => syncTooltip())

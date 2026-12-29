@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
+import 'package:tawaq/theme/app_icon.dart';
 
 part 'desktop_tray_service.g.dart';
 
@@ -28,6 +29,7 @@ class DesktopTrayService with DesktopTrayListener {
   bool _initialized = false;
   Future<void>? _initialization;
   bool _alerting = false;
+  String? _shownIcon;
   (String, String)? _lastTooltip;
 
   /// Whether a panel shows the icon now, so that a hidden window can come back.
@@ -70,26 +72,28 @@ class DesktopTrayService with DesktopTrayListener {
     }
   }
 
-  /// Shows the icon of an alert while [alerting], else the usual one.
+  /// Shows the icon of an alert while [alerting], else the usual one, in the
+  /// colours of the app where the tray shows colours.
   Future<void> applyIcon({required bool alerting}) async {
-    if (alerting == _alerting) return;
     _alerting = alerting;
-    if (_initialized) await _setIcon();
+    if (_initialized && _icon != _shownIcon) await _setIcon();
   }
 
   /// Linux and macOS colour a plain shape to suit the panel. Windows shows the
-  /// picture as it is, so there it brings its own background.
+  /// picture as it is, so there it brings its own background and follows the
+  /// theme.
+  String get _icon => switch (Platform.operatingSystem) {
+    'linux' when _alerting => 'assets/images/tawaq_tray_alert-symbolic.svg',
+    'linux' => 'assets/images/tawaq_tray-symbolic.svg',
+    'macos' when _alerting => 'assets/images/tray_template_alert.png',
+    'macos' => 'assets/images/tray_template.png',
+    _ => _ref.read(appIconProvider).windowsTray(alerting: _alerting),
+  };
+
   Future<void> _setIcon() {
-    final name = switch (Platform.operatingSystem) {
-      'linux' when _alerting => 'tawaq_tray_alert-symbolic.svg',
-      'linux' => 'tawaq_tray-symbolic.svg',
-      'macos' when _alerting => 'tray_template_alert.png',
-      'macos' => 'tray_template.png',
-      _ when _alerting => 'tray_icon_alert.png',
-      _ => 'tray_icon.png',
-    };
+    final icon = _shownIcon = _icon;
     return desktopTray.setIcon(
-      'assets/images/$name',
+      icon,
       needsAttention: _alerting,
       isTemplate: true,
     );
@@ -133,5 +137,6 @@ class DesktopTrayService with DesktopTrayListener {
     await desktopTray.destroy();
     _initialized = false;
     _lastTooltip = null;
+    _shownIcon = null;
   }
 }

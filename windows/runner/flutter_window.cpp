@@ -2,6 +2,7 @@
 
 #include <optional>
 #include <flutter/standard_method_codec.h>
+#include <flutter_windows.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -63,6 +64,24 @@ bool FlutterWindow::OnCreate() {
         }
       });
 
+  app_icon_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "tawaq/app_icon",
+          &flutter::StandardMethodCodec::GetInstance());
+  app_icon_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        if (call.method_name() != "show") {
+          result->NotImplemented();
+          return;
+        }
+        const auto* path = std::get_if<std::string>(call.arguments());
+        if (path != nullptr && SetAppIcon(*path)) {
+          result->Success();
+        } else {
+          result->Error("ICON_LOAD_FAILED", "Could not load the app icon");
+        }
+      });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -77,11 +96,17 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   activation_channel_ = nullptr;
+  app_icon_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
 
   Win32Window::OnDestroy();
+
+  if (small_icon_ != nullptr) DestroyIcon(small_icon_);
+  if (big_icon_ != nullptr) DestroyIcon(big_icon_);
+  small_icon_ = nullptr;
+  big_icon_ = nullptr;
 }
 
 LRESULT
@@ -118,4 +143,37 @@ void FlutterWindow::ActivateMainWindow() {
   SetWindowPos(window, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
   SetForegroundWindow(window);
   SetFocus(flutter_controller_->view()->GetNativeWindow());
+}
+
+bool FlutterWindow::SetAppIcon(const std::string& path) {
+  const int length =
+      MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
+  if (length <= 0) return false;
+  std::wstring file(length, L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, file.data(), length);
+
+  // Load the size this display needs. A smaller one would be blurred.
+  HWND window = GetHandle();
+  const int dpi = static_cast<int>(FlutterDesktopGetDpiForHWND(window));
+  const auto load = [&](int size) {
+    const int pixels = MulDiv(size, dpi, 96);
+    return static_cast<HICON>(LoadImageW(nullptr, file.c_str(), IMAGE_ICON,
+                                         pixels, pixels, LR_LOADFROMFILE));
+  };
+  HICON small_icon = load(16);
+  HICON big_icon = load(32);
+  if (small_icon == nullptr || big_icon == nullptr) {
+    if (small_icon != nullptr) DestroyIcon(small_icon);
+    if (big_icon != nullptr) DestroyIcon(big_icon);
+    return false;
+  }
+
+  SendMessage(window, WM_SETICON, ICON_SMALL,
+              reinterpret_cast<LPARAM>(small_icon));
+  SendMessage(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(big_icon));
+  if (small_icon_ != nullptr) DestroyIcon(small_icon_);
+  if (big_icon_ != nullptr) DestroyIcon(big_icon_);
+  small_icon_ = small_icon;
+  big_icon_ = big_icon;
+  return true;
 }

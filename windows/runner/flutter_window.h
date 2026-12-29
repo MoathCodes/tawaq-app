@@ -7,6 +7,7 @@
 #include <flutter/encodable_value.h>
 
 #include <memory>
+#include <string>
 
 #include "win32_window.h"
 
@@ -27,10 +28,18 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // Shows the .ico file at |path| on the window. The taskbar button follows,
+  // unless it is pinned: then Windows shows the icon of the shortcut.
+  bool SetAppIcon(const std::string& path);
+
   bool bootstrap_complete_ = false;
   bool pending_activation_ = false;
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       activation_channel_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      app_icon_channel_;
+  HICON small_icon_ = nullptr;
+  HICON big_icon_ = nullptr;
 
   // The project to run.
   flutter::DartProject project_;

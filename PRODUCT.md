@@ -50,7 +50,7 @@ The product name is **Tawaq** (**تَوَّاق**), evoking deep longing and a p
 
 The product should feel calm, focused, trustworthy, attractive, fast, lightweight, and respectful of the person using it. The interface and experience should continually improve and must not regress in usability or quality.
 
-Existing application icons live at `assets/images/app_icon.png` and in the platform runner asset directories. Existing Arabic and English product copy lives in `lib/l10n/app_ar.arb` and `lib/l10n/app_en.arb`.
+The application icon is the letter ق drawn as three pen strokes, with its two dots as diamonds. It has one version for each palette in light and dark, and the app shows the one that matches the chosen look. `tooling/icons/` draws every version. The installed app starts with the light Manuscript icon. Existing Arabic and English product copy lives in `lib/l10n/app_ar.arb` and `lib/l10n/app_en.arb`.
 
 ## Evidence on Hand
 

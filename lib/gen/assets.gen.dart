@@ -53,24 +53,12 @@ class $AssetsFontsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/app_icon.png
-  AssetGenImage get appIcon =>
-      const AssetGenImage('assets/images/app_icon.png');
-
   /// File path: assets/images/tawaq_tray-symbolic.svg
   String get tawaqTraySymbolic => 'assets/images/tawaq_tray-symbolic.svg';
 
   /// File path: assets/images/tawaq_tray_alert-symbolic.svg
   String get tawaqTrayAlertSymbolic =>
       'assets/images/tawaq_tray_alert-symbolic.svg';
-
-  /// File path: assets/images/tray_icon.png
-  AssetGenImage get trayIcon =>
-      const AssetGenImage('assets/images/tray_icon.png');
-
-  /// File path: assets/images/tray_icon_alert.png
-  AssetGenImage get trayIconAlert =>
-      const AssetGenImage('assets/images/tray_icon_alert.png');
 
   /// File path: assets/images/tray_template.png
   AssetGenImage get trayTemplate =>
@@ -82,11 +70,8 @@ class $AssetsImagesGen {
 
   /// List of all assets
   List<dynamic> get values => [
-    appIcon,
     tawaqTraySymbolic,
     tawaqTrayAlertSymbolic,
-    trayIcon,
-    trayIconAlert,
     trayTemplate,
     trayTemplateAlert,
   ];

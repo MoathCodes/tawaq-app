@@ -1,2 +1,2 @@
+numpy>=1.26
 Pillow>=10.1.0
-PyYAML>=6.0

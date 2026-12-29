@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_scheduler_provider.dart';
 import 'package:tawaq/app/desktop/alerts/reminder_scheduler_provider.dart';
+import 'package:tawaq/app/desktop/app_icon_sync_provider.dart';
 import 'package:tawaq/app/desktop/desktop_tray_service.dart';
 import 'package:tawaq/app/desktop/desktop_tray_sync_provider.dart';
 import 'package:tawaq/app/desktop/desktop_window_controller.dart';
@@ -106,6 +107,7 @@ class _DesktopShellState extends ConsumerState<DesktopShell>
         ..watch(prayerAlertSchedulerProvider)
         ..watch(reminderSchedulerProvider)
         ..watch(desktopTraySyncProvider)
+        ..watch(appIconSyncProvider)
         ..watch(mediaSessionCommandRouterProvider);
     }
     return widget.child;
