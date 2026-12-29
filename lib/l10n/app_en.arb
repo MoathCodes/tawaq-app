@@ -312,7 +312,6 @@
   "hadithMoreActions": "More hadith actions",
   "hadithNarrator": "Narrator",
   "hadithNarrators": "Narrators",
-  "hadithOpenFilters": "Filters",
   "hadithRecentSearches": "Recent searches",
   "hadithResetFilters": "Reset filters",
   "hadithResultIdentity": "Result {number}",
@@ -467,11 +466,9 @@
     }
   },
   "menuAddBookmark": "Add bookmark",
-  "menuAddFavorite": "Add to bookmarks",
   "menuCopyText": "Copy text",
   "menuOpen": "Open",
   "menuRemoveBookmark": "Remove bookmark",
-  "menuRemoveFavorite": "Remove from bookmarks",
   "midnight": "Midnight",
   "minute": "min",
   "missed": "Missed",
@@ -496,7 +493,7 @@
   "noReflectionsMatchSearch": "No reflections match your search",
   "noReflectionsYet": "No reflections yet",
   "quranReflection": "Reflection",
-  "noReflectionsYetHint": "Select an ayah and write one to see it here.",
+  "noReflectionsYetHint": "Select an ayah to write one.",
   "noResults": "No results found.",
   "noResultsFound": "No results found",
   "northAmerica": "North America (ISNA)",
@@ -1298,7 +1295,6 @@
       }
     }
   },
-  "fortressStudyPaused": "Counting paused",
   "fortressReachedEnd": "Reached the end",
   "fortressChapterProgress": "{completed} of {total} adhkar completed",
   "@fortressChapterProgress": {
@@ -1335,19 +1331,6 @@
   "fortressExportScope": "Content",
   "fortressExportEdition": "Edition",
   "shortcutFortressUndoLabel": "Undo count",
-  "fortressItemPosition": "Item {item} of {total}",
-  "@fortressItemPosition": {
-    "placeholders": {
-      "item": {
-        "type": "int",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "fortressItemIdentity": "Item {item}",
   "@fortressItemIdentity": {
     "placeholders": {

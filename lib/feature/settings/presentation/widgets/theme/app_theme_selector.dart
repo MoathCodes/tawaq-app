@@ -1,9 +1,9 @@
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/widgets/choice_tile.dart';
 import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/settings_section.dart';
@@ -75,9 +75,11 @@ class ColorThemeSelectorContent extends ConsumerWidget {
           stacked: true,
           control: LayoutBuilder(
             builder: (context, constraints) {
-              final columns = constraints.maxWidth < 560
-                  ? 2
-                  : visiblePalettes.length;
+              // Every palette on one line, or two even lines.
+              final count = visiblePalettes.length;
+              final columns = constraints.maxWidth >= count * 120
+                  ? count
+                  : (count / 2).ceil();
               final width =
                   (constraints.maxWidth - AppSpacing.md * (columns - 1)) /
                   columns;
@@ -136,59 +138,23 @@ class _PaletteTile extends StatelessWidget {
           ).colors;
     final name = palette.getLocaleName(context.l10n);
 
-    return FTappable(
+    return ChoiceTile(
+      label: name,
       selected: selected,
-      semanticsLabel: name,
-      excludeSemantics: true,
       onPress: onPress,
-      builder: (context, states, _) => FFocusedOutline(
-        focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedBox(
-          duration: theme.durations.fast,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            borderRadius: theme.radii.lg,
-            color: states.contains(FTappableVariant.hovered)
-                ? theme.colors.foreground.withValues(alpha: 0.05)
-                : theme.colors.foreground.withValues(alpha: 0),
-            border: Border.all(
-              color: selected ? theme.colors.primary : theme.surfaces.hairline,
+      child: Column(
+        spacing: AppSpacing.sm,
+        children: [
+          _PaletteMiniature(colors: colors, palette: palette),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.typography.body.sm.copyWith(
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
-          child: Column(
-            spacing: AppSpacing.sm,
-            children: [
-              _PaletteMiniature(colors: colors, palette: palette),
-              Row(
-                spacing: AppSpacing.xs,
-                children: [
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.sm.copyWith(
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  SizedBox.square(
-                    dimension: 16,
-                    child: selected
-                        ? Icon(
-                            FLucideIcons.check,
-                            size: 16,
-                            color: theme.colors.primary,
-                          )
-                        : null,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -5,16 +5,13 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/mouse_click.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Bookmark control shared by the browse sidebar and chapter detail header.
 class FortressFavoriteToggle extends ConsumerWidget {
   /// Creates a chapter favorite toggle.
-  const new({
-    required this.chapterId,
-    this.iconSize = 18,
-    super.key,
-  });
+  const new({required this.chapterId, this.iconSize = 18, super.key});
 
   /// Hisn chapter id to favorite.
   final int chapterId;
@@ -32,20 +29,28 @@ class FortressFavoriteToggle extends ConsumerWidget {
       ),
     );
 
+    // Always at the top of the Fortress, so there is nothing to keep.
+    final daily = ref.watch(
+      fortressDailyCategoriesProvider.select(
+        (daily) => daily.any((chapter) => chapter.chapterId == chapterId),
+      ),
+    );
+    if (daily) return const SizedBox.shrink();
+    final label = isFavorite ? l10n.menuRemoveBookmark : l10n.menuAddBookmark;
+
     return MouseClick(
       onClick: () => ref
           .read(fortressScreenSettingsProvider.notifier)
           .toggleFavorite(chapterId),
-      semanticsLabel: l10n.fortressFavorites,
+      semanticsLabel: label,
       child: AppTooltip(
-        tipBuilder: (_, _) => Text(l10n.fortressFavorites),
+        tipBuilder: (_, _) => Text(label),
         child: ExcludeSemantics(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xs),
             child: Icon(
               isFavorite ? FLucideIcons.bookmarkCheck : FLucideIcons.bookmark,
               size: iconSize,
-              semanticLabel: l10n.fortressFavorites,
               color: isFavorite
                   ? theme.colors.primary
                   : theme.colors.mutedForeground,

@@ -12,6 +12,7 @@ class PageHeader extends HookWidget {
   const new({
     required this.title,
     this.subtitle,
+    this.path,
     this.onBack,
     this.trailing,
     this.search,
@@ -25,6 +26,7 @@ class PageHeader extends HookWidget {
     this.search,
     super.key,
   }) : subtitle = null,
+       path = null,
        onBack = null,
        _section = true;
 
@@ -34,8 +36,11 @@ class PageHeader extends HookWidget {
   /// Name of the page.
   final String title;
 
-  /// Optional line under the title.
+  /// Optional few words after the title.
   final Widget? subtitle;
+
+  /// The pages above this one, before its title.
+  final Widget? path;
 
   /// Returns to the page this one was opened from.
   final VoidCallback? onBack;
@@ -75,10 +80,32 @@ class PageHeader extends HookWidget {
         children: [
           if (onBack case final onBack?) PageBackButton(onPress: onBack),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // On one line, so the title stands at the same height on every
+            // page. Only a narrow window puts the second part below it.
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.md,
               children: [
+                if (path case final path?)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: AppSpacing.md,
+                    children: [
+                      Flexible(
+                        child: DefaultTextStyle.merge(
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                          child: path,
+                        ),
+                      ),
+                      Icon(
+                        FLucideIcons.chevronRight,
+                        size: 14,
+                        color: theme.colors.mutedForeground,
+                      ),
+                    ],
+                  ),
                 Semantics(
                   header: true,
                   child: Text(

@@ -184,8 +184,8 @@ List<JumpItem> jumpAdhkarMatches(FortressSearchResults results) => [
         id: 'dhikr-${hit.item.contentId}',
         group: JumpGroup.adhkar,
         icon: FLucideIcons.quote,
-        title: hit.item.text.replaceAll(RegExp(r'\s+'), ' ').trim(),
-        detail: hit.categoryTitle,
+        title: hit.categoryTitle,
+        arabicText: hit.item.text.replaceAll(RegExp(r'\s+'), ' ').trim(),
         open: (target) {
           unawaited(
             target.container

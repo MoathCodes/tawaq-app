@@ -262,6 +262,19 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 6));
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
+  testWidgets('Escape goes one topic up, as the way back does', (tester) async {
+    final controller = await pumpDesk(tester);
+    controller.navigateTopics([
+      HadithTopicStep(CategorySelector('1'), 'Fixture root'),
+    ]);
+    await tester.pumpAndSettle();
+    expect(controller.state.topicPath, hasLength(1));
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(controller.state.topicPath, isEmpty);
+    expect(controller.state.context, isA<TopicsCollection>());
+  });
+
   testWidgets('a topic is narrowed by its own filters and can be widened', (
     tester,
   ) async {

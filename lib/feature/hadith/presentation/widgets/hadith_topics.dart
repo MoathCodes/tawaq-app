@@ -9,6 +9,7 @@ import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -68,12 +69,10 @@ class HadithTopicsPage extends HookConsumerWidget {
             title: path.isEmpty
                 ? context.l10n.hadithTopics
                 : path.last.label.trim(),
-            subtitle: path.isEmpty ? null : const HadithDeskBreadcrumbs(),
+            path: path.isEmpty ? null : const HadithDeskBreadcrumbs(),
             onBack: path.isEmpty
                 ? null
-                : () => ref
-                      .read(hadithSessionControllerProvider.notifier)
-                      .navigateTopics(path.sublist(0, path.length - 1)),
+                : ref.read(hadithSessionControllerProvider.notifier).leaveTopic,
             search: _TopicSearch(key: ObjectKey(path), submitted: submitted),
           ),
         ),
@@ -133,6 +132,7 @@ class _TopicCatalogue extends ConsumerWidget {
           : hadithTopicChildrenProvider(path.last.selector);
       return HadithAsyncDetailsSection<ApiResponse<List<ThematicCategory>>>(
         page: true,
+        loading: const _LoadingTopics(count: 8, minWidth: 280),
         value: ref.watch(provider),
         onRetry: () {
           controller.retryInitialization();
@@ -158,6 +158,7 @@ class _TopicCatalogue extends ConsumerWidget {
     }
     return HadithAsyncDetailsSection<ApiResponse<List<ThematicRoot>>>(
       page: true,
+      loading: _LoadingTopics(count: limit, minWidth: 160),
       value: ref.watch(hadithTopicRootsProvider),
       onRetry: () {
         controller.retryInitialization();
@@ -245,6 +246,33 @@ class _TopicGrid extends StatelessWidget {
         ],
       );
     },
+  );
+}
+
+/// Tiles without their names yet.
+class _LoadingTopics extends StatelessWidget {
+  const _LoadingTopics({required this.count, required this.minWidth});
+  final int count;
+  final double minWidth;
+
+  @override
+  Widget build(BuildContext context) => LoadingBones(
+    child: _TopicGrid(
+      minWidth: minWidth,
+      children: [
+        for (var i = 0; i < count; i++)
+          const AppCard(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: SizedBox(
+              height: 62,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LoadingBone(width: 96),
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 }
 

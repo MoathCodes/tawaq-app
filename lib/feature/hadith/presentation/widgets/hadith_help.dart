@@ -1,7 +1,6 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/theme/theme.dart';
 
 /// A filter's name, with [help] behind a button where the name is not enough.
 class HadithFieldLabel extends StatelessWidget {
@@ -17,33 +16,32 @@ class HadithFieldLabel extends StatelessWidget {
         fontWeight: FontWeight.w500,
       ),
     );
-    if (help == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: name,
-      );
-    }
-    return Row(
-      children: [
-        Expanded(child: name),
-        AppTooltip(
-          tipBuilder: (_, _) => ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: Text(help),
-          ),
-          builder: (_, controller, _) => FButton.icon(
-            variant: .ghost,
-            size: .sm,
-            semanticsLabel: '$label: $help',
-            onPress: controller.toggle,
-            child: Icon(
-              FLucideIcons.circleHelp,
-              size: 15,
-              color: context.theme.colors.mutedForeground,
+    return ConstrainedBox(
+      // As high with a button as without, so every name is as near its field.
+      constraints: const BoxConstraints(minHeight: 32),
+      child: Row(
+        children: [
+          Expanded(child: name),
+          if (help != null)
+            AppTooltip(
+              tipBuilder: (_, _) => ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 280),
+                child: Text(help),
+              ),
+              builder: (_, controller, _) => FButton.icon(
+                variant: .ghost,
+                size: .sm,
+                semanticsLabel: '$label: $help',
+                onPress: controller.toggle,
+                child: Icon(
+                  FLucideIcons.circleHelp,
+                  size: 15,
+                  color: context.theme.colors.mutedForeground,
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

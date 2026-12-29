@@ -9,6 +9,7 @@ import 'package:tawaq/feature/prayer/domain/models/prayer_schedule_row.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/schedule_status_chips.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -68,5 +69,70 @@ void main() {
         if (width == 700) expect(heights[1], heights[0]);
       });
     }
+  }
+
+  for (final language in ['ar', 'en']) {
+    testWidgets('the choices of every row start at one place ($language)', (
+      tester,
+    ) async {
+      final day = DateTime(2026, 10, 6);
+      final rows = [
+        for (final (prayer, hour, adhan, iqamah) in [
+          (Prayer.fajr, 4, '4:19 AM', '4:39 AM'),
+          (Prayer.dhuhr, 12, '11:39 AM', '11:59 AM'),
+          (Prayer.asr, 15, '3:00 PM', null),
+        ])
+          PrayerScheduleRow(
+            prayer: prayer,
+            prayerTime: day.add(Duration(hours: hour)),
+            formattedAdhanTime: adhan,
+            formattedIqamahTime: iqamah,
+          ),
+      ];
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            completionStatusProvider.overrideWith((ref, args) => null),
+            prayerMinuteSnapshotProvider.overrideWithValue(null),
+          ],
+          child: MaterialApp(
+            locale: Locale(language),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: FTheme(
+              data: buildAppTheme(
+                palette: AppPalette.manuscript,
+                themeMode: ThemeMode.light,
+                touch: false,
+                textScale: 1,
+              ),
+              child: Scaffold(
+                body: Column(
+                  children: [
+                    for (final row in rows)
+                      SchedulePrayerRow(
+                        row: row,
+                        rows: rows,
+                        isToday: false,
+                        currentPrayer: null,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final chips = find.byType(ScheduleStatusChips);
+      expect(chips, findsNWidgets(3));
+      final ends = {
+        for (var i = 0; i < 3; i++)
+          language == 'ar'
+              ? tester.getRect(chips.at(i)).left
+              : tester.getRect(chips.at(i)).right,
+      };
+      expect(ends, hasLength(1));
+    });
   }
 }

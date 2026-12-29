@@ -35,7 +35,6 @@ FButtonStyle windowControlButtonStyle({
     hoverBg: colors.foreground.withValues(alpha: 0.08),
     hoverColor: colors.foreground,
     normalColor: colors.mutedForeground,
-    borderRadius: BorderRadius.circular(6),
   );
 }
 
@@ -46,9 +45,8 @@ FButtonStyle _windowButton({
   required Color hoverBg,
   required Color hoverColor,
   required Color normalColor,
-  BorderRadiusGeometry? borderRadius,
 }) {
-  final radius = borderRadius ?? style.borderRadius.md;
+  final radius = style.borderRadius.md;
   final disabledColor = colors.disable(normalColor);
 
   return FButtonStyle(

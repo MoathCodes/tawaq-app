@@ -339,11 +339,7 @@ String _moshafPrimaryLabel(Moshaf moshaf, AppLocalizations l10n) {
 /// Icon-only meta badge with tooltip for reciter/moshaf rows.
 class _ReciterMetaIcon extends StatelessWidget {
   /// Creates a meta icon.
-  const new({
-    required this.message,
-    required this.icon,
-    required this.color,
-  });
+  const new({required this.message, required this.icon, required this.color});
 
   /// Tooltip and semantics label.
   final String message;
@@ -353,7 +349,6 @@ class _ReciterMetaIcon extends StatelessWidget {
 
   /// Icon color.
   final Color color;
-
 
   @override
   Widget build(BuildContext context) {
@@ -641,6 +636,7 @@ class _ReciterListPane extends StatelessWidget {
     );
 
     return FTileGroup.builder(
+      style: pickOneTileStyle(context),
       divider: FItemDivider.full,
       tileBuilder: (context, index) {
         if (index >= entries.length) return null;
@@ -703,7 +699,6 @@ FTile _buildReciterTile(
       overflow: TextOverflow.ellipsis,
       style: context.theme.typography.body.md.copyWith(
         fontWeight: FontWeight.w600,
-        color: isApplied ? colors.primary : colors.foreground,
       ),
     ),
     subtitle: Text(
@@ -726,10 +721,20 @@ FTile _buildReciterTile(
             child: FCircularProgress(size: FCircularProgressSizeVariant.sm),
           )
         : multi
-        ? Icon(
-            isFocused ? FLucideIcons.chevronDown : FLucideIcons.chevronRight,
-            size: 16,
-            color: colors.mutedForeground,
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.sm,
+            children: [
+              if (isApplied)
+                Icon(FLucideIcons.check, size: 16, color: colors.primary),
+              Icon(
+                isFocused
+                    ? FLucideIcons.chevronDown
+                    : FLucideIcons.chevronRight,
+                size: 16,
+                color: colors.mutedForeground,
+              ),
+            ],
           )
         : (isApplied
               ? Icon(FLucideIcons.check, size: 16, color: colors.primary)

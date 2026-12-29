@@ -9,8 +9,10 @@ import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/page_width.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
@@ -28,8 +30,8 @@ class FortressHome extends HookConsumerWidget {
   /// Creates the view.
   const new({required this.repository, required this.searchFocus, super.key});
 
-  /// The adhkar.
-  final FortressRepository repository;
+  /// The adhkar, or null while they load.
+  final FortressRepository? repository;
 
   /// Focus of the search field.
   final FocusNode searchFocus;
@@ -40,40 +42,62 @@ class FortressHome extends HookConsumerWidget {
       fortressScreenControllerProvider.select((s) => s.query),
     );
     final searching = query.length >= fortressSearchMinQueryLength;
+    final chapters = repository?.loadChapters();
+    // Already there, they come in with the page.
+    final waited = useRef(repository == null).value;
+    Widget library(List<FortressCategory> chapters) => ScrollEdgeFade(
+      child: LayoutBuilder(
+        builder: (context, constraints) => CustomScrollView(
+          // Coming back from a chapter finds the same place.
+          key: const PageStorageKey('fortress-home'),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                pageGutter(constraints.maxWidth),
+                AppSpacing.xs,
+                pageGutter(constraints.maxWidth),
+                AppSpacing.xl,
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.lg,
+                        children: [FortressDayCard(), _Tools()],
+                      ),
+                    ),
+                  ),
+                  FortressLibrary(chapters: chapters),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            top: AppSpacing.lg,
-            bottom: AppSpacing.md,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: PageColumn(
+            child: PageHeader(
+              title: context.l10n.muslimFortress,
+              search: _Search(focusNode: searchFocus),
+            ),
           ),
-          child: PageColumn(child: _Search(focusNode: searchFocus)),
         ),
         Expanded(
           child: searching
               ? const FortressSearchResultsPane()
-              : ScrollEdgeFade(
-                  child: SingleChildScrollView(
-                    // Coming back from a chapter finds the same place.
-                    key: const PageStorageKey('fortress-home'),
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.xs,
-                      bottom: AppSpacing.xl,
-                    ),
-                    child: PageColumn(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpacing.lg,
-                        children: [
-                          const FortressDayCard(),
-                          const _Tools(),
-                          FortressLibrary(chapters: repository.loadChapters()),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              : chapters == null
+              ? const SizedBox.shrink()
+              : waited
+              ? AnimationEntry(child: library(chapters))
+              : library(chapters),
         ),
       ],
     );

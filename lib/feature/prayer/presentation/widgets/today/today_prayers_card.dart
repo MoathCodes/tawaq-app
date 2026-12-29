@@ -75,6 +75,13 @@ class _Prayers extends ConsumerWidget {
     final current = ref.watch(scheduleCurrentPrayerProvider);
     final scale = (theme.typography.body.sm.fontSize ?? 14) / 14;
     final short = MediaQuery.sizeOf(context).height <= 700;
+    // Before fajr there is nothing to log, and no space is kept for it.
+    final begun = ref.watch(
+      prayerMinuteSnapshotProvider.select(
+        (day) =>
+            day != null && rows.any((row) => !row.prayerTime.isAfter(day.now)),
+      ),
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -87,6 +94,7 @@ class _Prayers extends ConsumerWidget {
                   Container(height: 1, color: theme.surfaces.hairline),
                 SchedulePrayerRow(
                   row: row,
+                  rows: rows,
                   compact: short,
                   isToday: true,
                   currentPrayer: current,
@@ -114,6 +122,7 @@ class _Prayers extends ConsumerWidget {
                   child: _PrayerColumn(
                     key: ValueKey('today-${row.prayer.name}'),
                     row: row,
+                    begun: begun,
                     active:
                         current != null &&
                         isScheduleRowCurrent(
@@ -133,12 +142,20 @@ class _Prayers extends ConsumerWidget {
 
 /// One prayer: its name, its time, its alert, and how it was prayed.
 class _PrayerColumn extends StatelessWidget {
-  const new({required this.row, required this.active, super.key});
+  const new({
+    required this.row,
+    required this.active,
+    required this.begun,
+    super.key,
+  });
 
   final PrayerScheduleRow row;
 
   /// Whether this is the prayer to pray now, or the one coming up.
   final bool active;
+
+  /// Whether any prayer of the day has begun, and can be logged.
+  final bool begun;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +174,9 @@ class _PrayerColumn extends StatelessWidget {
         AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: colors.primary.withValues(alpha: active ? 0.08 : 0),
+        color: active
+            ? theme.surfaces.current
+            : theme.surfaces.current.withValues(alpha: 0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,16 +229,17 @@ class _PrayerColumn extends StatelessWidget {
                 PrayerAlertButton(row: row, kind: PrayerAlertKind.iqamah),
               ],
             ),
-          const SizedBox(height: AppSpacing.sm),
-          // Holds its height, so logging a prayer moves nothing.
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 34),
-            child: ScheduleStatusChips(
-              prayer: row.prayer,
-              completionDay: DateTime(day.year, day.month, day.day),
-              prayerTime: row.prayerTime,
+          if (begun)
+            Container(
+              margin: const EdgeInsets.only(top: AppSpacing.sm),
+              // Holds its height, so logging a prayer moves nothing.
+              constraints: const BoxConstraints(minHeight: 34),
+              child: ScheduleStatusChips(
+                prayer: row.prayer,
+                completionDay: DateTime(day.year, day.month, day.day),
+                prayerTime: row.prayerTime,
+              ),
             ),
-          ),
         ],
       ),
     );

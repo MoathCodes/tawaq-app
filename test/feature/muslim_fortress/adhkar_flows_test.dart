@@ -36,6 +36,13 @@ void main() {
 
   final dialogs = find.byType(TawaqDialogShell);
 
+  final home = find
+      .descendant(
+        of: find.byKey(const PageStorageKey('fortress-home')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+
   Future<void> tap(WidgetTester tester, String label) async {
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
@@ -234,7 +241,14 @@ void main() {
       own: [ownDhikr(0, 'الأول')],
       brokenOwn: true,
     );
-    expect(find.text('أدعية من السنة النبوية'), findsOneWidget);
+    final others = find.text('أدعية من السنة النبوية');
+    await tester.scrollUntilVisible(others, 400, scrollable: home);
+    expect(others, findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(app.l10n.fortressOwnAdhkar),
+      -400,
+      scrollable: home,
+    );
     await tap(tester, app.l10n.fortressOwnAdhkar);
     expect(find.text(app.l10n.fortressOwnLoadFailed), findsOneWidget);
     app.own.broken = false;
@@ -245,10 +259,7 @@ void main() {
   testWidgets('tasbih counts by click and key, with undo, reset and target', (
     tester,
   ) async {
-    final app = await FortressHarness.pump(
-      tester,
-      client: client,
-    );
+    final app = await FortressHarness.pump(tester, client: client);
     final l10n = app.l10n;
     await tap(tester, l10n.fortressTasbih);
     expect(app.path, kTasbihPath);

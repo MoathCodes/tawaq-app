@@ -7,8 +7,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
+import 'package:tawaq/core/widgets/choice_tile.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
@@ -91,23 +93,14 @@ class PrayerCalendarToolbar extends ConsumerWidget {
     final paging = Semantics(
       container: true,
       label: l10n.prayerCalendarPagingLabel,
-      child: SizedBox(
-        width: _tabsWidth(context, pagingLabels.values),
-        child: FTabs(
-          style: theme.tabs.compact,
-          control: .lifted(
-            index: month.paging.index,
-            onChange: (index) =>
-                controller.setPaging(PrayerCalendarPaging.values[index]),
-          ),
-          children: [
-            for (final paging in PrayerCalendarPaging.values)
-              .entry(
-                label: Text(pagingLabels[paging]!),
-                child: const SizedBox.shrink(),
-              ),
-          ],
-        ),
+      child: SegmentedChoice<PrayerCalendarPaging>(
+        shrink: true,
+        value: month.paging,
+        onChange: controller.setPaging,
+        options: [
+          for (final paging in PrayerCalendarPaging.values)
+            SegmentedOption(value: paging, label: pagingLabels[paging]!),
+        ],
       ),
     );
 
@@ -120,31 +113,6 @@ class PrayerCalendarToolbar extends ConsumerWidget {
         children: [pages, paging],
       ),
     );
-  }
-
-  /// Equal tabs wide enough for the longer label. FTabs itself always fills
-  /// the space it gets.
-  static double _tabsWidth(BuildContext context, Iterable<String> labels) {
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    );
-    var widest = 0.0;
-    for (final label in labels) {
-      painter
-        ..text = TextSpan(
-          text: label,
-          style: context.theme.typography.body.xs.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        )
-        ..layout();
-      if (painter.width > widest) widest = painter.width;
-    }
-    painter.dispose();
-    return (widest.ceilToDouble() + AppSpacing.xxl + AppSpacing.md) *
-        labels.length;
   }
 }
 
@@ -298,26 +266,18 @@ class _MonthGrid extends HookWidget {
                     number++
                   )
                     Expanded(
-                      child: FButton(
-                        variant: .outline,
+                      child: ChoiceTile(
+                        label: labels.monthName(month.paging, number),
                         selected: number == month.month && typed == month.year,
-                        style: number == month.month && typed == month.year
-                            ? .delta(
-                                decoration: .delta([
-                                  .all(
-                                    .shapeDelta(color: theme.surfaces.selected),
-                                  ),
-                                ]),
-                              )
-                            : const .context(),
-                        size: .sm,
                         onPress: valid
                             ? () => onChoose(_at(typed, number))
                             : null,
-                        child: Flexible(
-                          child: Text(
-                            labels.monthName(month.paging, number),
-                            textAlign: TextAlign.center,
+                        child: Text(
+                          labels.monthName(month.paging, number),
+                          textAlign: TextAlign.center,
+                          style: theme.typography.body.sm.copyWith(
+                            height: 1.2,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),

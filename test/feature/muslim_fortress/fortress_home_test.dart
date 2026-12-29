@@ -15,7 +15,9 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/adhkar_day_p
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/screens/muslim_fortress_screen.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_home.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/home/fortress_library.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/search/fortress_search_results.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
@@ -34,6 +36,12 @@ void main() {
   final counter = find.byKey(const ValueKey('fortress-counter'));
   final back = find.byKey(const ValueKey('fortress-chapter-back'));
   final field = find.byType(TextField);
+  final page = find
+      .descendant(
+        of: find.byKey(const PageStorageKey('fortress-home')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
 
   Future<void> press(WidgetTester tester, Finder what) async {
     await tester.ensureVisible(what);
@@ -73,22 +81,37 @@ void main() {
     testWidgets('a chapter opens from its shelf and goes back ($language)', (
       tester,
     ) async {
+      final morning = client.titles.all().firstWhere(
+        (title) => title.name.contains(HisnFeaturedTitles.morning),
+      );
       final app = await FortressHarness.pump(
         tester,
         client: client,
         language: language,
-        settings: const FortressScreenState(
-          favoriteChapterIds: [_chapter],
+        settings: FortressScreenState(
+          favoriteChapterIds: [_chapter, morning.id],
           defaultBookmarksSeeded: true,
         ),
       );
-      final screen = tester.getRect(find.byType(FortressHome));
-      final shelf = tester.getCenter(
-        find.byKey(const ValueKey('fortress-shelf-favorites')),
+      // The morning is at the top of the page, so Bookmarks leaves it out.
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('fortress-shelf-favorites')),
+          matching: find.byType(FortressFavoriteToggle),
+        ),
+        findsOneWidget,
       );
+      final screen = tester.getRect(find.byType(FortressHome));
+      final shelf = tester.getCenter(find.text(app.l10n.fortressFavorites));
       expect(shelf.dx > screen.center.dx, language == 'ar');
 
       // Far down the page, so the way back has a place to return to.
+      await tester.scrollUntilVisible(
+        find.text(FortressTopic.anyTime.label(app.l10n)),
+        300,
+        scrollable: page,
+      );
+      // The heading is the first text, the first chapter the second.
       final row = find
           .descendant(
             of: find.byKey(
@@ -96,7 +119,7 @@ void main() {
             ),
             matching: find.byType(Text),
           )
-          .last;
+          .at(1);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       final before = tester.getTopLeft(row);
@@ -180,7 +203,12 @@ void main() {
           .read(fortressRepositoryProvider)
           .requireValue
           .loadDuas(_chapter);
-      await press(tester, find.text(duas.first.category).last);
+      final row = find.descendant(
+        of: find.byType(FortressLibrary),
+        matching: find.text(duas.first.category),
+      );
+      await tester.scrollUntilVisible(row, 300, scrollable: page);
+      await press(tester, row);
       await press(tester, find.text(app.l10n.fortressStartReading));
       expect(find.byType(FortressFocusReadingView), findsOneWidget);
       if (finish) {

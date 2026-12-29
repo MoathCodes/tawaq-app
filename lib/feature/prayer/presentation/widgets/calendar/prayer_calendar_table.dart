@@ -512,7 +512,7 @@ class _DayRow extends StatelessWidget {
             : states.contains(FTappableVariant.hovered)
             ? colors.foreground.withValues(alpha: 0.05)
             : isToday
-            ? colors.primary.withValues(alpha: 0.08)
+            ? context.theme.surfaces.current
             : day.isFriday
             ? colors.secondary.withValues(alpha: 0.5)
             : Colors.transparent,

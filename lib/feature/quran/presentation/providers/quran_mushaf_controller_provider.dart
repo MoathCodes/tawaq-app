@@ -54,10 +54,13 @@ extension MushafPagesOnScreen on MushafReaderController {
 
   /// The surah that is being read, for naming one of the open ones.
   ///
-  /// [opened] while it is on the open pages, else the last one there.
+  /// [opened] while it is on the open pages, else the last one on the page
+  /// they are named after, so the Mushaf's first two pages name Al-Fatihah.
   int? surahInView({int? opened}) {
     final (first, second) = currentPagesInfo;
     final shown = [...?first?.surahNumbers, ...?second?.surahNumbers];
-    return shown.contains(opened) ? opened : shown.lastOrNull;
+    return shown.contains(opened)
+        ? opened
+        : first?.surahNumbers.lastOrNull ?? shown.lastOrNull;
   }
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -47,29 +46,13 @@ import 'package:tawaq/feature/quran/presentation/widgets/player/segmented_seek_b
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_range_formatters.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/selectors/ayah_search_result_item.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/study/study_content_section.dart';
-import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
+import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/sky_theme.dart';
 import 'package:tawaq/theme/theme.dart';
 
 part 'listening_view.dart';
 part 'recitation_drawer_controls.dart';
-
-/// Builds [_DrawerPlaybackStatus] for widget tests.
-@visibleForTesting
-Widget drawerPlaybackStatusForTest({
-  required String rangeLabel,
-  required int rangeRepeatCount,
-  required int repeatsRemaining,
-  required int ayahRepeatCount,
-  int? currentAyah,
-}) => _DrawerPlaybackStatus(
-  rangeLabel: rangeLabel,
-  rangeRepeatCount: rangeRepeatCount,
-  repeatsRemaining: repeatsRemaining,
-  ayahRepeatCount: ayahRepeatCount,
-  currentAyah: currentAyah,
-);
 
 /// The full recitation transport that drops down under the title bar when the
 /// user expands the compact transport. Rendered as an overlay (scrim + panel)
@@ -130,7 +113,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   @override
   void initState() {
     super.initState();
-    HardwareKeyboard.instance.addHandler(_onKey);
+    FocusManager.instance.addEarlyKeyEventHandler(_onKey);
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
@@ -144,16 +127,17 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   }
 
   /// Escape closes the player wherever focus is, unless one of its dialogs is
-  /// on top and should take the key first.
-  bool _onKey(KeyEvent event) {
+  /// on top and should take the key first. The control that has the focus does
+  /// not hear that key.
+  KeyEventResult _onKey(KeyEvent event) {
     if (!widget.open ||
         event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape ||
         ModalRoute.of(context)?.isCurrent == false) {
-      return false;
+      return KeyEventResult.ignored;
     }
     widget.onClose();
-    return true;
+    return KeyEventResult.handled;
   }
 
   @override
@@ -179,7 +163,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onKey);
+    FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
     _fade.dispose();
     _controller.dispose();
     super.dispose();

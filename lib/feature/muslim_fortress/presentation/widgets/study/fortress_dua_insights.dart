@@ -47,7 +47,7 @@ class _FortressStudyHostState extends State<FortressStudyHost> {
       },
       builder: (context, controller) => SizedBox(
         width: math.min(
-          math.max(480, FortressStudyPanel.minimumTabWidth(context, dua)),
+          math.max(480, FortressStudyPanel.minimumWidth(context, dua)),
           MediaQuery.sizeOf(context).width,
         ),
         height: double.infinity,

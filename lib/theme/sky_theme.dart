@@ -44,7 +44,7 @@ FThemeData buildSkyTheme(
     typography: typography,
     touch: touch,
   );
-  final tabs = AppTabsStyles.inherit(
+  final tabsStyle = buildTabsStyle(
     colors: colors,
     typography: typography,
     style: style,
@@ -56,7 +56,7 @@ FThemeData buildSkyTheme(
     typography: typography,
     style: style,
     icons: base.icons,
-    tabsStyle: tabs.standard,
-    extensions: [base.radii, base.durations, tabs, surfaces],
+    tabsStyle: tabsStyle,
+    extensions: [base.radii, base.durations, surfaces],
   );
 }

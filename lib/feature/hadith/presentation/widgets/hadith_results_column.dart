@@ -134,7 +134,11 @@ class HadithResultsColumn extends HookConsumerWidget {
     Widget list(int count, Widget Function(int index) card) => ScrollEdgeFade(
       child: ListView.separated(
         controller: scroll,
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: EdgeInsets.only(
+          // The order button already leaves room below its label.
+          top: session.supportsFilters ? AppSpacing.xs : AppSpacing.md,
+          bottom: AppSpacing.md,
+        ),
         itemCount: count,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (_, index) =>
@@ -280,7 +284,7 @@ class HadithResultsColumn extends HookConsumerWidget {
           .watch(hadithFavoritesStoreProvider)
           .when(
             data: saved,
-            loading: () => const Center(child: FCircularProgress.loader()),
+            loading: HadithLoadingCards.new,
             error: (_, _) => failed(
               l10n.hadithRequestFailed,
               () => ref.invalidate(hadithFavoritesStoreProvider),
@@ -311,8 +315,8 @@ class HadithResultsColumn extends HookConsumerWidget {
           CategoryCollection(:final category) => PageColumn(
             child: PageHeader(
               title: category.name.trim(),
-              subtitle: const HadithDeskBreadcrumbs(),
-              onBack: () => controller.navigateTopics(session.topicPath),
+              path: const HadithDeskBreadcrumbs(),
+              onBack: controller.leaveTopic,
               trailing: const NonSelectable(child: _ResultTools()),
             ),
           ),
@@ -322,8 +326,9 @@ class HadithResultsColumn extends HookConsumerWidget {
           SavedCollection() => PageColumn(
             child: PageHeader(title: l10n.bookmarks),
           ),
-          _ when session.supportsFilters => const PageColumn(
-            child: NonSelectable(child: _ResultTools()),
+          _ when session.supportsFilters => const Padding(
+            padding: EdgeInsets.only(top: AppSpacing.sm),
+            child: PageColumn(child: NonSelectable(child: _ResultTools())),
           ),
           _ => null,
         },
@@ -404,12 +409,12 @@ class _ResultTools extends ConsumerWidget {
                 children: [
                   for (final degreeOrder in [false, true])
                     FItem(
-                      prefix: Icon(
-                        filters.sort == (degreeOrder ? HadithSort.degree : null)
-                            ? FLucideIcons.check
-                            : FLucideIcons.arrowDownWideNarrow,
-                        size: 16,
-                      ),
+                      semanticsChecked:
+                          (filters.sort == HadithSort.degree) == degreeOrder,
+                      semanticsInMutuallyExclusiveGroup: true,
+                      suffix: (filters.sort == HadithSort.degree) == degreeOrder
+                          ? const Icon(FLucideIcons.check)
+                          : null,
                       title: Text(
                         degreeOrder
                             ? l10n.hadithDegreeOrder
@@ -424,13 +429,15 @@ class _ResultTools extends ConsumerWidget {
                         );
                       },
                     ),
+                ],
+              ),
+              FItemGroup(
+                children: [
                   FItem(
-                    prefix: Icon(
-                      filters.specialist
-                          ? FLucideIcons.check
-                          : FLucideIcons.link,
-                      size: 16,
-                    ),
+                    semanticsChecked: filters.specialist,
+                    suffix: filters.specialist
+                        ? const Icon(FLucideIcons.check)
+                        : null,
                     title: Text(l10n.hadithSpecialist),
                     onPress: () {
                       popover.hide();

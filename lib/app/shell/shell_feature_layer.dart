@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
+import 'package:tawaq/feature/hadith/presentation/provider/hadith_local_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_drawer.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/player/recitation_transport.dart';
@@ -28,6 +29,9 @@ class ShellContentWrapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Read before the Hadith page opens, where a row that comes late would
+    // push the topics down.
+    ref.listen(hadithRecentSearchesStoreProvider, (_, _) {});
     return RecitationErrorToastListener(child: child);
   }
 }

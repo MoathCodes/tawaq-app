@@ -333,6 +333,16 @@ class HadithSessionController extends _$HadithSessionController {
     state = state.copyWith(topicPath: List.unmodifiable(path));
   }
 
+  /// Goes from the open topic to the one it is in, as its way back does.
+  void leaveTopic() {
+    final path = state.topicPath;
+    if (state.context is CategoryCollection) {
+      navigateTopics(path);
+    } else if (path.isNotEmpty) {
+      navigateTopics(path.sublist(0, path.length - 1));
+    }
+  }
+
   Future<void> openCategory(ThematicCategory category) async {
     final path = state.context is TopicsCollection
         ? state.topicPath

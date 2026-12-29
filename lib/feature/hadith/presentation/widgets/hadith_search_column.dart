@@ -63,6 +63,8 @@ class HadithSearchColumn extends HookConsumerWidget {
       spacing: AppSpacing.sm,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.sm,
           children: [
             Expanded(
               child: AppSearchField(
@@ -78,6 +80,11 @@ class HadithSearchColumn extends HookConsumerWidget {
                         children: [
                           for (final target in HadithSearchTarget.values)
                             FItem(
+                              semanticsChecked: target == session.target,
+                              semanticsInMutuallyExclusiveGroup: true,
+                              suffix: target == session.target
+                                  ? const Icon(FLucideIcons.check)
+                                  : null,
                               title: Text(
                                 target == HadithSearchTarget.records
                                     ? l10n.hadithSearchRecords
@@ -115,20 +122,18 @@ class HadithSearchColumn extends HookConsumerWidget {
                 error: invalid.value ? Text(l10n.hadithInvalidSearch) : null,
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
             FButton.icon(
               variant: .primary,
               onPress: canSearch && !session.searchBusy ? submit : null,
               semanticsTooltip: l10n.hadithSearchAction,
-              child: const Icon(FLucideIcons.search, size: 18),
+              child: const Icon(FLucideIcons.search, size: 16),
             ),
-            if (session.supportsFilters) const SizedBox(width: AppSpacing.xs),
             if (session.supportsFilters)
               FButton.icon(
                 variant: .outline,
                 onPress: onFilters,
                 semanticsTooltip: l10n.hadithFilterTab,
-                child: const Icon(FLucideIcons.slidersHorizontal, size: 18),
+                child: const Icon(FLucideIcons.slidersHorizontal, size: 16),
               ),
           ],
         ),

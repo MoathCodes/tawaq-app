@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
-import 'package:tawaq/theme/tabs_styles.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
 double _contrastRatio(Color foreground, Color background) {
@@ -111,6 +110,11 @@ void _expectPaletteContrast(FThemeData theme) {
     pair: 'primaryForeground/primary selected ayah',
   );
   _expectTextContrast(
+    colors.primaryForeground,
+    colors.hover(colors.primary),
+    pair: 'primaryForeground/primary button under the pointer',
+  );
+  _expectTextContrast(
     colors.secondaryForeground,
     colors.secondary,
     pair: 'secondaryForeground/secondary',
@@ -141,25 +145,22 @@ void _expectPaletteContrast(FThemeData theme) {
     pair: 'errorForeground/error control',
   );
 
-  // buildAppTheme installs the actual tab extension used by the app. Verify
-  // both its unselected metadata label and selected tinted indicator against
-  // the resolved surfaces, rather than only checking the color scheme.
-  final tabs = theme.extension<AppTabsStyles>();
-  expect(theme.tabsStyle, same(tabs.standard));
-  expect(tabs.standard.labelTextStyle.base.color, colors.mutedForeground);
+  // The tab bar's own labels, against the colours it is really drawn with.
+  final tabs = theme.tabsStyle;
+  expect(tabs.labelTextStyle.base.color, colors.mutedForeground);
   expect(
-    tabs.standard.labelTextStyle.resolve({FTabVariant.selected}).color,
+    tabs.labelTextStyle.resolve({FTabVariant.selected}).color,
     colors.foreground,
   );
   _expectTextContrast(
     colors.foreground,
     colors.muted,
-    pair: 'foreground/standard selected tab',
+    pair: 'foreground/tab track',
   );
   _expectTextContrast(
     colors.foreground,
-    Color.alphaBlend(colors.primary.withValues(alpha: 0.18), colors.background),
-    pair: 'foreground/compact selected tab indicator',
+    (tabs.indicatorDecoration as ShapeDecoration).color!,
+    pair: 'foreground/chosen tab',
   );
 
   // The focused outline is an actionable state indicator and must remain
@@ -252,7 +253,6 @@ void main() {
     );
 
     expect(neutral.colors, isNot(same(manuscript.colors)));
-    expect(neutral.extension<AppTabsStyles>(), isA<AppTabsStyles>());
     expect(neutral.tabsStyle, isNotNull);
   });
 }

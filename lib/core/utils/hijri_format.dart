@@ -64,10 +64,14 @@ abstract final class HijriFormat {
       adjustmentDays: adjustmentDays,
     ).toFormat(
       _resolveLocale(languageCode) == 'ar'
-          ? pattern.replaceFirst(
-              'MMMM',
-              _arabicMonths[_month(date, adjustmentDays) - 1],
-            )
+          ? pattern
+                .replaceFirst(
+                  'MMMM',
+                  _arabicMonths[_month(date, adjustmentDays) - 1],
+                )
+                .replaceFirst('DDDD', 'ال${_arabicWeekdays[date.weekday - 1]}')
+                .replaceFirst('DD', _arabicWeekdays[date.weekday - 1])
+                .replaceAll(',', '،')
           : pattern,
     );
   }
@@ -139,6 +143,18 @@ abstract final class HijriFormat {
     'شوال',
     'ذو القعدة',
     'ذو الحجة',
+  ];
+
+  /// The weekdays without their article, from Monday. hijri_date writes Monday
+  /// with a hamza that the rest of the app, rightly, leaves out.
+  static const _arabicWeekdays = [
+    'اثنين',
+    'ثلاثاء',
+    'أربعاء',
+    'خميس',
+    'جمعة',
+    'سبت',
+    'أحد',
   ];
 
   static String _resolveLocale(String languageCode) {

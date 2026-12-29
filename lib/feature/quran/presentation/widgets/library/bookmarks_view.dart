@@ -9,10 +9,10 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
-import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/core/widgets/shortcuts/shortcut_display.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
 import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
@@ -37,7 +37,6 @@ class BookmarksView extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = context.theme;
     final newestFirst = useState(false);
     final entries = ref.watch(quranBookmarkEntriesProvider);
 
@@ -83,24 +82,19 @@ class BookmarksView extends HookConsumerWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: TawaqDialogShell.gutter,
           ),
-          child: NonSelectable(
-            child: FTabs(
-              style: theme.tabs.compact,
-              control: FTabControl.lifted(
-                index: newestFirst.value ? 1 : 0,
-                onChange: (index) => newestFirst.value = index == 1,
+          child: SegmentedChoice<bool>(
+            value: newestFirst.value,
+            onChange: (newest) => newestFirst.value = newest,
+            options: [
+              SegmentedOption(
+                value: false,
+                label: l10n.quranBookmarkOrderMushaf,
               ),
-              children: [
-                FTabEntry(
-                  label: Text(l10n.quranBookmarkOrderMushaf),
-                  child: const SizedBox.shrink(),
-                ),
-                FTabEntry(
-                  label: Text(l10n.quranBookmarkOrderNewest),
-                  child: const SizedBox.shrink(),
-                ),
-              ],
-            ),
+              SegmentedOption(
+                value: true,
+                label: l10n.quranBookmarkOrderNewest,
+              ),
+            ],
           ),
         ),
         Expanded(

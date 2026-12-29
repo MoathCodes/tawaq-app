@@ -88,43 +88,33 @@ class CustomParametersContent extends ConsumerWidget {
         children: [
           SettingsGroup(
             title: l10n.basicParametersTitle,
-            child: Column(
-              spacing: AppSpacing.md,
+            child: ResponsiveFieldRow(
+              maxColumns: 2,
               children: [
-                ResponsiveFieldRow(
-                  maxColumns: 2,
-                  children: [
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.fajrAngle,
-                      label: l10n.fajrAngleLabel,
-                      decimal: true,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.ishaAngle,
-                      label: l10n.ishaAngleLabel,
-                      decimal: true,
-                    ),
-                  ],
+                NumericField(
+                  fieldKey: CustomParamFieldKey.fajrAngle,
+                  label: l10n.fajrAngleLabel,
+                  decimal: true,
                 ),
-                ResponsiveFieldRow(
-                  maxColumns: 2,
-                  children: [
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.ishaInterval,
-                      label: l10n.ishaIntervalLabel,
-                      hint: l10n.optionalHint,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.maghribAngle,
-                      label: l10n.maghribAngleLabel,
-                      decimal: true,
-                    ),
-                  ],
+                NumericField(
+                  fieldKey: CustomParamFieldKey.ishaAngle,
+                  label: l10n.ishaAngleLabel,
+                  decimal: true,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.ishaInterval,
+                  label: l10n.ishaIntervalLabel,
+                  hint: l10n.optionalHint,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.maghribAngle,
+                  label: l10n.maghribAngleLabel,
+                  decimal: true,
                 ),
               ],
             ),
           ),
-          const FDivider(),
+          const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
           SettingsGroup(
             title: l10n.advancedSettingsTitle,
             child: ResponsiveFieldRow(
@@ -157,51 +147,41 @@ class CustomParametersContent extends ConsumerWidget {
               ],
             ),
           ),
-          const FDivider(),
+          const FDivider(style: .delta(padding: .value(EdgeInsets.zero))),
           SettingsGroup(
             title: l10n.prayerTimeAdjustmentsTitle,
-            child: Column(
-              spacing: AppSpacing.md,
+            child: ResponsiveFieldRow(
+              maxColumns: 3,
               children: [
-                ResponsiveFieldRow(
-                  maxColumns: 3,
-                  children: [
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentFajr,
-                      label: l10n.fajr,
-                      signed: true,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentSunrise,
-                      label: l10n.sunrise,
-                      signed: true,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentDhuhr,
-                      label: l10n.dhuhr,
-                      signed: true,
-                    ),
-                  ],
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentFajr,
+                  label: l10n.fajr,
+                  signed: true,
                 ),
-                ResponsiveFieldRow(
-                  maxColumns: 3,
-                  children: [
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentAsr,
-                      label: l10n.asr,
-                      signed: true,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentMaghrib,
-                      label: l10n.maghrib,
-                      signed: true,
-                    ),
-                    NumericField(
-                      fieldKey: CustomParamFieldKey.adjustmentIsha,
-                      label: l10n.isha,
-                      signed: true,
-                    ),
-                  ],
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentSunrise,
+                  label: l10n.sunrise,
+                  signed: true,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentDhuhr,
+                  label: l10n.dhuhr,
+                  signed: true,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentAsr,
+                  label: l10n.asr,
+                  signed: true,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentMaghrib,
+                  label: l10n.maghrib,
+                  signed: true,
+                ),
+                NumericField(
+                  fieldKey: CustomParamFieldKey.adjustmentIsha,
+                  label: l10n.isha,
+                  signed: true,
                 ),
               ],
             ),

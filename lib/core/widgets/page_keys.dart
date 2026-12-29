@@ -24,13 +24,17 @@ class PageKeys extends HookWidget {
   Widget build(BuildContext context) {
     final focus = useFocusNode(debugLabel: 'Page');
     final latest = useRef(bindings)..value = bindings;
+    // What covers the page closes itself on Escape before the key gets here,
+    // so this goes by what was on screen when the key was pressed.
+    final onTop = PageCover.isOnTop(context);
+    final wasOnTop = useRef(onTop)..value = onTop;
 
     useEffect(() {
       KeyEventResult handle(KeyEvent event) {
         if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
           return KeyEventResult.ignored;
         }
-        if (ModalRoute.of(context)?.isCurrent == false) {
+        if (!wasOnTop.value || ModalRoute.of(context)?.isCurrent == false) {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;
@@ -59,7 +63,7 @@ class PageKeys extends HookWidget {
 
     return DesktopSelectionFocusAnchor(
       focusNode: focus,
-      autofocus: PageCover.isOnTop(context),
+      autofocus: onTop,
       child: child,
     );
   }

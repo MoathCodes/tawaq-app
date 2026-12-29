@@ -85,17 +85,29 @@ class _HeroBody extends ConsumerWidget {
           children: [
             _HeroStateLabel(prayer: card.prayer),
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              card.prayer.getLocaleName(l10n),
-              style:
-                  (showPath
-                          ? theme.typography.body.xl5
-                          : theme.typography.body.xl2)
-                      .copyWith(
-                        color: surfaces.skyInk,
-                        fontWeight: FontWeight.w700,
-                        height: 1.15,
-                      ),
+            ConstrainedBox(
+              // A long name shrinks before it reaches the path beside it.
+              constraints: BoxConstraints(
+                maxWidth:
+                    showPath && constraints.maxWidth >= kPrayerSkyRoomBesidePath
+                    ? constraints.maxWidth * 0.3
+                    : double.infinity,
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  card.prayer.getLocaleName(l10n),
+                  style:
+                      (showPath
+                              ? theme.typography.body.xl5
+                              : theme.typography.body.xl2)
+                          .copyWith(
+                            color: surfaces.skyInk,
+                            fontWeight: FontWeight.w700,
+                            height: 1.15,
+                          ),
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Wrap(

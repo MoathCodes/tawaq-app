@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_focus_reading.dart';
@@ -130,16 +131,10 @@ void main() {
         await tester.tap(find.text(l10n.fortressSourceReference));
         await tester.pumpAndSettle();
         expect(find.byType(FortressStudyPanel), findsOneWidget);
-        expect(
-          find.textContaining(l10n.fortressItemPosition(1, 2)),
-          findsOneWidget,
-        );
         final panel = tester.getRect(find.byType(FortressStudyPanel));
         expect(panel.top, 0);
         expect(panel.height, 800);
         expect(panel.right, width);
-        final tabs = tester.widget<FTabs>(find.byType(FTabs));
-        expect(tabs.scrollable, isFalse);
         if (width >= 720) {
           final counterRect = tester.getRect(
             find.byKey(const ValueKey('fortress-counter')),
@@ -217,7 +212,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
-          of: find.byType(FTabs),
+          of: find.byType(SegmentedChoice<FortressDetailKind>),
           matching: find.text(l10n.fortressVirtue),
         ),
       );
@@ -228,7 +223,7 @@ void main() {
       );
       await tester.tap(
         find.descendant(
-          of: find.byType(FTabs),
+          of: find.byType(SegmentedChoice<FortressDetailKind>),
           matching: find.text(l10n.fortressSourceReference),
         ),
       );

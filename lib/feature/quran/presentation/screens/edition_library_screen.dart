@@ -15,6 +15,7 @@ import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/quran/data/editions/edition_downloader.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_edition.dart';
 import 'package:tawaq/feature/quran/domain/editions/quran_editions.dart';
@@ -122,20 +123,17 @@ class EditionLibraryScreen extends HookConsumerWidget {
               ),
             ),
             PageColumn(
-              child: FTabs(
-                control: .lifted(
-                  index: isTafsir ? 0 : 1,
-                  onChange: (index) =>
-                      shown.value = index == 0 ? .tafsir : .translation,
-                ),
-                children: [
-                  FTabEntry(
-                    label: Text(l10n.editionTafsirsTab),
-                    child: const SizedBox.shrink(),
+              child: SegmentedChoice<QuranEditionKind>(
+                value: shown.value,
+                onChange: (kind) => shown.value = kind,
+                options: [
+                  SegmentedOption(
+                    value: .tafsir,
+                    label: l10n.editionTafsirsTab,
                   ),
-                  FTabEntry(
-                    label: Text(l10n.editionTranslationsTab),
-                    child: const SizedBox.shrink(),
+                  SegmentedOption(
+                    value: .translation,
+                    label: l10n.editionTranslationsTab,
                   ),
                 ],
               ),

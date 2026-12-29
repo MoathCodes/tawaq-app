@@ -21,6 +21,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   const new({
     required this.chrome,
     required this.selected,
+    required this.current,
     required this.hairline,
     required this.skyTop,
     required this.skyBottom,
@@ -58,6 +59,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
           ? Color.lerp(colors.background, Colors.black, 0.24)!
           : Color.lerp(colors.background, colors.secondary, 0.5)!,
       selected: colors.primary.withValues(alpha: dark ? 0.16 : 0.12),
+      current: colors.primary.withValues(alpha: 0.08),
       hairline: colors.border.faded(dark ? 0.7 : 0.75),
       skyTop: skyTop,
       skyBottom: skyBottom,
@@ -82,8 +84,12 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Window frame: title bar and sidebar. Sits behind the page canvas.
   final Color chrome;
 
-  /// Fill of the open tab, chosen option or current row, on any surface.
+  /// Fill of the open tab or chosen option, on any surface.
   final Color selected;
+
+  /// Fill of what is current: today, the prayer now or next, the open card.
+  /// Lighter than [selected], because it lies under text that is read.
+  final Color current;
 
   /// Divider between rows that share one card.
   final Color hairline;
@@ -121,6 +127,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   AppSurfaces copyWith({
     Color? chrome,
     Color? selected,
+    Color? current,
     Color? hairline,
     Color? skyTop,
     Color? skyBottom,
@@ -132,6 +139,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   }) => AppSurfaces(
     chrome: chrome ?? this.chrome,
     selected: selected ?? this.selected,
+    current: current ?? this.current,
     hairline: hairline ?? this.hairline,
     skyTop: skyTop ?? this.skyTop,
     skyBottom: skyBottom ?? this.skyBottom,
@@ -148,6 +156,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     return AppSurfaces(
       chrome: Color.lerp(chrome, other.chrome, t)!,
       selected: Color.lerp(selected, other.selected, t)!,
+      current: Color.lerp(current, other.current, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       skyTop: Color.lerp(skyTop, other.skyTop, t)!,
       skyBottom: Color.lerp(skyBottom, other.skyBottom, t)!,

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/calendar_day_provider.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
+import 'package:tawaq/core/widgets/choice_tile.dart';
 import 'package:tawaq/core/widgets/whole_number_field.dart';
 import 'package:tawaq/feature/quran/domain/models/khatmah.dart';
 import 'package:tawaq/feature/quran/domain/models/quran_bookmark.dart';
@@ -297,32 +298,17 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
-    final colors = theme.colors;
-    return FTappable(
+    return ChoiceTile(
+      label: label,
       selected: selected,
       onPress: onPress,
-      builder: (context, variants, child) => Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? theme.surfaces.selected
-              : variants.contains(FTappableVariant.hovered)
-              ? colors.secondary
-              : colors.background,
-          borderRadius: theme.radii.md,
-          border: Border.all(
-            color: selected ? colors.primary : theme.surfaces.hairline,
-          ),
-        ),
-        child: child,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
       ),
       child: Text(
         label,
-        style: theme.typography.body.sm.copyWith(
+        style: context.theme.typography.body.sm.copyWith(
           fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
         ),
       ),

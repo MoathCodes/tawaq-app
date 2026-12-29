@@ -10,8 +10,10 @@ import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/detail/hadith_detail_pane.dart';
 import 'package:tawaq/feature/hadith/presentation/widgets/hadith_meta_field.dart';
@@ -33,10 +35,12 @@ class HadithReferences extends HookConsumerWidget {
 
     Widget section<T>(
       ProviderBase<AsyncValue<List<T>>> provider, {
+      String? note,
       required String Function(T) searchText,
       required Widget Function(T) card,
     }) => HadithAsyncDetailsSection<List<T>>(
       page: true,
+      loading: const _LoadingReferences(),
       value: ref.watch(provider),
       onRetry: () {
         ref
@@ -45,6 +49,7 @@ class HadithReferences extends HookConsumerWidget {
         ref.invalidate(provider);
       },
       dataBuilder: (items) => _ReferenceList<T>(
+        note: note,
         key: ValueKey(tab.value),
         items: items,
         query: query,
@@ -71,30 +76,19 @@ class HadithReferences extends HookConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         PageColumn(
-          child: FTabs(
-            control: .lifted(
-              index: tab.value,
-              onChange: (index) => tab.value = index,
-            ),
-            children: [
-              for (final label in [
+          child: SegmentedChoice<int>(
+            value: tab.value,
+            onChange: (index) => tab.value = index,
+            options: [
+              for (final (index, label) in [
                 l10n.hadithEditions,
                 l10n.hadithExplanationSources,
                 l10n.hadithReferenceScholars,
-              ])
-                FTabEntry(label: Text(label), child: const SizedBox.shrink()),
+              ].indexed)
+                SegmentedOption(value: index, label: label),
             ],
           ),
         ),
-        if (tab.value == 0)
-          PageColumn(
-            child: Text(
-              l10n.hadithEditionsHint,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-          ),
         Expanded(
           child: switch (tab.value) {
             2 => section(
@@ -102,6 +96,7 @@ class HadithReferences extends HookConsumerWidget {
               searchText: (scholar) => scholar.name,
               card: (scholar) => _ReferenceCard(
                 title: scholar.name,
+                prose: true,
                 children: [
                   Text(
                     scholar.biography,
@@ -115,6 +110,7 @@ class HadithReferences extends HookConsumerWidget {
               index == 0
                   ? hadithEditionsProvider
                   : hadithExplanationSourcesProvider,
+              note: index == 0 ? l10n.hadithEditionsHint : null,
               searchText: editionText,
               card: (edition) => _ReferenceCard(
                 title: edition.title,
@@ -145,8 +141,12 @@ class _ReferenceList<T> extends HookWidget {
     required this.searchText,
     required this.card,
     required this.onClear,
+    this.note,
     super.key,
   });
+
+  /// What the list is, where its name does not say it.
+  final String? note;
   final List<T> items;
   final String query;
   final String Function(T) searchText;
@@ -186,21 +186,64 @@ class _ReferenceList<T> extends HookWidget {
           ),
         ),
       );
+    final first = note == null ? 0 : 1;
     return ScrollEdgeFade(
       child: ListView.separated(
         key: ValueKey(needle),
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        itemCount: shown.length,
+        itemCount: shown.length + first,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, index) => PageColumn(child: card(shown[index])),
+        itemBuilder: (context, index) => PageColumn(
+          child: index < first
+              ? Text(
+                  note!,
+                  style: context.theme.typography.body.sm.copyWith(
+                    color: context.theme.colors.mutedForeground,
+                  ),
+                )
+              : card(shown[index - first]),
+        ),
       ),
     );
   }
 }
 
+/// Books or scholars that are on their way.
+class _LoadingReferences extends StatelessWidget {
+  const _LoadingReferences();
+
+  @override
+  Widget build(BuildContext context) => LoadingBones(
+    child: ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      itemCount: 6,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, _) => const PageColumn(
+        child: AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.md,
+            children: [
+              LoadingBone(width: 220, height: 20),
+              LoadingBone(width: 420),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 class _ReferenceCard extends StatelessWidget {
-  const _ReferenceCard({required this.title, required this.children});
+  const _ReferenceCard({
+    required this.title,
+    required this.children,
+    this.prose = false,
+  });
   final String title;
+
+  /// Whether Arabic prose follows. The name then starts where it does.
+  final bool prose;
   final List<Widget> children;
 
   @override
@@ -213,7 +256,7 @@ class _ReferenceCard extends StatelessWidget {
           title,
           textDirection: TextDirection.rtl,
           // A name, so it starts where the interface does.
-          textAlign: Directionality.of(context) == TextDirection.ltr
+          textAlign: !prose && Directionality.of(context) == TextDirection.ltr
               ? TextAlign.left
               : TextAlign.right,
           style: context.theme.typography.body.lg.copyWith(

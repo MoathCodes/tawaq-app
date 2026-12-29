@@ -6,6 +6,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_search_results.dart';
@@ -31,7 +32,8 @@ class FortressSearchResultsPane extends ConsumerWidget {
     return searchAsync.when(
       data: (results) =>
           _FortressSearchResultsBody(results: results, query: query),
-      loading: () => const Center(child: FCircularProgress.loader()),
+      skipLoadingOnReload: true,
+      loading: () => const _LoadingResults(),
       error: (_, _) => Center(
         child: ErrorStatePanel(
           message: l10n.fortressLoadError,
@@ -41,6 +43,36 @@ class FortressSearchResultsPane extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _LoadingResults extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => LoadingBones(
+    child: SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      child: PageColumn(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.md,
+          children: [
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LoadingBone(width: 140, height: 20),
+            ),
+            for (var i = 0; i < 5; i++)
+              const AppCard(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LoadingBone(width: 260, height: 18),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _FortressSearchResultsBody extends StatelessWidget {

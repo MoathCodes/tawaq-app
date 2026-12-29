@@ -41,13 +41,17 @@ FThemeData buildAppTheme({
             : ThemeMode.light)
       : themeMode;
   final base = resolveColorScheme(fallbackPalette, effectiveMode, touch: touch);
-  final colors =
+  final chosen =
       palette == AppPalette.omarchy && omarchyTheme?.isAvailable == true
       ? buildOmarchyColors(omarchyTheme!)
       : palette == AppPalette.neutral && effectiveMode == ThemeMode.light
       // Forui's own grey is too faint on a chosen row.
       ? base.colors.copyWith(mutedForeground: const Color(0xFF5E5E62))
       : base.colors;
+  // Forui brightens a button under the pointer so far that its label fades.
+  final colors = chosen.brightness == Brightness.light
+      ? chosen.copyWith(hoverLighten: 0.03)
+      : chosen;
   final typeface = FTypeface.inherit(
     colors: colors,
     touch: touch,
@@ -64,7 +68,7 @@ FThemeData buildAppTheme({
   );
 
   const radii = AppRadii.standard();
-  final tabs = AppTabsStyles.inherit(
+  final tabsStyle = buildTabsStyle(
     colors: colors,
     typography: typography,
     style: style,
@@ -79,11 +83,21 @@ FThemeData buildAppTheme({
     typography: typography,
     style: style,
     icons: base.icons,
-    tabsStyle: tabs.standard,
+    tabsStyle: tabsStyle,
     switchStyle: _switchStyle(colors, style),
-    extensions: [radii, const AppDurations.standard(), tabs, surfaces],
+    extensions: [radii, const AppDurations.standard(), surfaces],
   );
-  // Forui sets the second line of a row in 10 px, below every other text.
+  final tile = FTileStyleDelta.delta(
+    // Forui sets the second line of a row in 10 px, below every other text.
+    contentStyle: .delta(
+      subtitleTextStyle: .delta([
+        .all(.delta(fontSize: typography.body.xs.fontSize)),
+      ]),
+      suffixIconStyle: .delta([
+        .exact({.selected}, .delta(color: colors.primary)),
+      ]),
+    ),
+  );
   return theme.copyWith(
     // The open page of a list is marked like any other chosen option.
     paginationStyle: .delta(
@@ -96,17 +110,9 @@ FThemeData buildAppTheme({
         }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
       ]),
     ),
-    tileStyles: .delta([
-      .all(
-        .delta(
-          contentStyle: .delta(
-            subtitleTextStyle: .delta([
-              .all(.delta(fontSize: typography.body.xs.fontSize)),
-            ]),
-          ),
-        ),
-      ),
-    ]),
+    tileStyles: .delta([.all(tile)]),
+    // A group carries its own copy of the tile style.
+    tileGroupStyle: .delta(tileStyles: .delta([.all(tile)])),
   );
 }
 

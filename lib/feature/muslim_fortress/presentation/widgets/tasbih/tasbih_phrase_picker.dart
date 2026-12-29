@@ -39,6 +39,7 @@ class _PhrasePicker extends ConsumerWidget {
     }
 
     Widget group(String label, Iterable<FortressDuaItem> items) => FTileGroup(
+      style: pickOneTileStyle(context),
       label: Text(label),
       divider: FItemDivider.full,
       children: [
@@ -55,7 +56,11 @@ class _PhrasePicker extends ConsumerWidget {
               overflow: TextOverflow.ellipsis,
             ),
             suffix: item.contentId == selected
-                ? Icon(FLucideIcons.check, color: theme.colors.primary)
+                ? Icon(
+                    FLucideIcons.check,
+                    size: 16,
+                    color: theme.colors.primary,
+                  )
                 : null,
             onPress: () => Navigator.of(context).pop(item.contentId),
           ),

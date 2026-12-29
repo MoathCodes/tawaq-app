@@ -29,10 +29,8 @@ class ListeningViewOverlay extends HookConsumerWidget {
     }, [open, readable]);
 
     return AnimatedSwitcher(
+      // Quick, so the light page does not pass through grey to the night sky.
       duration: reduceMotion(context)
-          ? Duration.zero
-          : context.theme.durations.normal,
-      reverseDuration: reduceMotion(context)
           ? Duration.zero
           : context.theme.durations.fast,
       switchInCurve: Curves.easeOutCubic,
@@ -110,9 +108,7 @@ class _ListeningView extends HookConsumerWidget {
           child: SkyBackdrop(
             borderRadius: BorderRadius.zero,
             light: Alignment.topCenter,
-            // The sky covers the page first, so the ayat never lie over it.
             child: AnimationEntry(
-              delay: theme.durations.fast,
               child: Stack(
                 children: [
                   Column(
@@ -209,34 +205,36 @@ class _RecitedText extends HookConsumerWidget {
     final hasTiming = ref.watch(recitationHasAyahTimingProvider);
     if (ayat == null || ayat.isEmpty) return const SizedBox.shrink();
 
-    return _FollowedList(
+    return AnimationEntry(
       key: ValueKey((surah, firstAyah, last)),
-      length: ayat.length,
-      current: ((playing ?? firstAyah) - firstAyah).clamp(0, ayat.length - 1),
-      rest: _rest,
-      header: _SurahOpening(surah: surah, fromStart: firstAyah == 1),
-      backLabel: l10n.quranBackToPlayingAyah,
-      itemBuilder: (context, index) {
-        final ayah = ayat[index];
-        return _RecitedAyah(
-          ayah: ayah,
-          // Without timings no single ayah is known to be recited.
-          lit: playing == null || ayah.numberInSurah == playing,
-          onPress: hasTiming
-              ? () {
-                  final controller = ref.read(
-                    recitationControllerProvider.notifier,
-                  );
-                  final start = controller.currentTiming
-                      ?.forAyah(ayah.numberInSurah)
-                      ?.startMs;
-                  if (start == null) return;
-                  unawaited(controller.seekTo(Duration(milliseconds: start)));
-                }
-              : null,
-          theme: theme,
-        );
-      },
+      child: _FollowedList(
+        length: ayat.length,
+        current: ((playing ?? firstAyah) - firstAyah).clamp(0, ayat.length - 1),
+        rest: _rest,
+        header: _SurahOpening(surah: surah, fromStart: firstAyah == 1),
+        backLabel: l10n.quranBackToPlayingAyah,
+        itemBuilder: (context, index) {
+          final ayah = ayat[index];
+          return _RecitedAyah(
+            ayah: ayah,
+            // Without timings no single ayah is known to be recited.
+            lit: playing == null || ayah.numberInSurah == playing,
+            onPress: hasTiming
+                ? () {
+                    final controller = ref.read(
+                      recitationControllerProvider.notifier,
+                    );
+                    final start = controller.currentTiming
+                        ?.forAyah(ayah.numberInSurah)
+                        ?.startMs;
+                    if (start == null) return;
+                    unawaited(controller.seekTo(Duration(milliseconds: start)));
+                  }
+                : null,
+            theme: theme,
+          );
+        },
+      ),
     );
   }
 }
@@ -253,7 +251,6 @@ class _FollowedList extends StatefulWidget {
     required this.header,
     required this.backLabel,
     required this.itemBuilder,
-    super.key,
   });
 
   final int length;

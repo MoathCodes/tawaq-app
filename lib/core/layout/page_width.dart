@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:tawaq/theme/spacing.dart';
 
@@ -8,6 +10,12 @@ const double kPageWidth = 960;
 
 /// Widest a page that spreads over the window gets.
 const double kWidePageWidth = 1320;
+
+/// Space on each side of the page's column in a window of [width].
+///
+/// For slivers, which a [PageColumn] cannot hold.
+double pageGutter(double width) =>
+    math.max(AppSpacing.lg, (width - kPageWidth) / 2);
 
 /// Centres [child] in the page's column.
 ///

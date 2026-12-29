@@ -78,29 +78,44 @@ class AppCard extends StatelessWidget {
     );
   }
 
-  Widget _surface(BuildContext context, {bool hovered = false}) {
-    final theme = context.theme;
+  /// How the card looks, for one that is part of a scrolling list.
+  static BoxDecoration decoration(
+    FThemeData theme, {
+    Color? color,
+    bool selected = false,
+    bool hovered = false,
+  }) {
     final colors = theme.colors;
     final surface = color ?? colors.card;
+    return BoxDecoration(
+      color: selected
+          ? Color.alphaBlend(theme.surfaces.current, surface)
+          : hovered
+          ? Color.alphaBlend(colors.secondary.withValues(alpha: .4), surface)
+          : surface,
+      borderRadius: theme.radii.lg,
+      border: Border.all(
+        color: selected
+            ? colors.primary
+            : hovered
+            ? colors.mutedForeground.withValues(alpha: .55)
+            : theme.surfaces.hairline,
+      ),
+    );
+  }
+
+  Widget _surface(BuildContext context, {bool hovered = false}) {
+    final theme = context.theme;
     return AnimatedBox(
       duration: theme.durations.instant,
       padding: padding,
       // A list that reaches the edge must not paint over the round corners.
       clipBehavior: padding == EdgeInsets.zero ? Clip.antiAlias : Clip.none,
-      decoration: BoxDecoration(
-        color: selected
-            ? Color.alphaBlend(colors.primary.withValues(alpha: .04), surface)
-            : hovered
-            ? Color.alphaBlend(colors.secondary.withValues(alpha: .4), surface)
-            : surface,
-        borderRadius: theme.radii.lg,
-        border: Border.all(
-          color: selected
-              ? colors.primary
-              : hovered
-              ? colors.mutedForeground.withValues(alpha: .55)
-              : theme.surfaces.hairline,
-        ),
+      decoration: decoration(
+        theme,
+        color: color,
+        selected: selected,
+        hovered: hovered,
       ),
       child: child,
     );

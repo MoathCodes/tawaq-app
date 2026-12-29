@@ -12,16 +12,16 @@ part 'fortress_screen_settings_provider.g.dart';
 const _logPrefix = '[FortressScreenSettingsNotifier]';
 
 /// Persisted Muslim Fortress screen UI state.
-@riverpod
+///
+/// Kept, so the bookmarks are there when the page opens again.
+@Riverpod(keepAlive: true)
 @JsonPersist()
 class FortressScreenSettingsNotifier extends _$FortressScreenSettingsNotifier {
   @override
   Future<FortressScreenState> build() async {
     await persist(
       ref.watch(settingsStorageProvider.future),
-      options: const StorageOptions(
-        cacheTime: StorageCacheTime.unsafe_forever,
-      ),
+      options: const StorageOptions(cacheTime: StorageCacheTime.unsafe_forever),
     ).future;
     final hydrated = state.value ?? FortressScreenState.initial();
 

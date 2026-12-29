@@ -3,12 +3,12 @@ import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
-import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/loading_bones.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
+import 'package:tawaq/core/widgets/segmented_choice.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
-import 'package:tawaq/feature/muslim_fortress/domain/fortress_models.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/reading/fortress_text_spans.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_commentary_text.dart';
@@ -56,19 +56,15 @@ class FortressStudyPanel extends ConsumerWidget {
     required this.onKindChanged,
     required this.onClose,
     required this.bucket,
-    this.itemNumber,
-    this.itemTotal,
     this.onExpand,
     this.expanded = false,
-    this.paused = false,
+    this.beside = false,
     this.onNext,
     this.onPrevious,
     super.key,
   });
 
   final FortressDuaItem dua;
-  final int? itemNumber;
-  final int? itemTotal;
   final FortressDetailKind kind;
   final ValueChanged<FortressDetailKind> onKindChanged;
   final VoidCallback onClose;
@@ -77,39 +73,20 @@ class FortressStudyPanel extends ConsumerWidget {
   final VoidCallback? onPrevious;
   final PageStorageBucket bucket;
   final bool expanded;
-  final bool paused;
 
-  /// Width needed for full-width tabs to wrap at word boundaries, including
-  /// the user's interface text scale. Single-field readers have no tab bar.
-  static double minimumTabWidth(BuildContext context, FortressDuaItem dua) {
+  /// Whether the reading it belongs to stands next to it.
+  final bool beside;
+
+  /// Narrowest panel that keeps the parts of [dua] in one row, beside its two
+  /// buttons. A single part has no tab bar.
+  static double minimumWidth(BuildContext context, FortressDuaItem dua) {
     final kinds = FortressDetailKind.available(dua);
     if (kinds.length < 2) return 0;
-    final theme = context.theme;
-    final painter = TextPainter(
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    );
-    var widest = 0.0;
-    try {
-      for (final kind in kinds) {
-        for (final word in kind.label(context.l10n).split(RegExp(r'\s+'))) {
-          painter.text = TextSpan(
-            text: word,
-            style: theme.typography.body.xs.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          );
-          painter.layout();
-          if (painter.width > widest) widest = painter.width;
-        }
-      }
-    } finally {
-      painter.dispose();
-    }
-    final tabPadding = theme.tabs.compact.padding
-        .resolve(Directionality.of(context))
-        .horizontal;
-    return (32 + tabPadding + kinds.length * (widest + 8) + 2).ceilToDouble();
+    return SegmentedChoice.oneRowWidth(context, [
+          for (final kind in kinds) kind.label(context.l10n),
+        ]) +
+        AppSpacing.lg * 2 +
+        88;
   }
 
   @override
@@ -118,6 +95,21 @@ class FortressStudyPanel extends ConsumerWidget {
     final theme = context.theme;
     final kinds = FortressDetailKind.available(dua);
     final selected = kinds.contains(kind) ? kind : kinds.first;
+    final parts = kinds.length == 1
+        ? Text(
+            selected.label(l10n),
+            style: theme.typography.body.md.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          )
+        : SegmentedChoice<FortressDetailKind>(
+            value: selected,
+            onChange: onKindChanged,
+            options: [
+              for (final kind in kinds)
+                SegmentedOption(value: kind, label: kind.label(l10n)),
+            ],
+          );
     Widget body(String? text) {
       if (text == null || text.trim().isEmpty) {
         return ErrorStatePanel(
@@ -154,8 +146,10 @@ class FortressStudyPanel extends ConsumerWidget {
                     data: (commentary) => body(
                       commentary == null ? null : _field(commentary, selected),
                     ),
-                    loading: () =>
-                        const Center(child: FCircularProgress.loader()),
+                    loading: () => const Padding(
+                      padding: EdgeInsets.all(AppSpacing.xl),
+                      child: LoadingLines(count: 6),
+                    ),
                     error: (_, _) => ErrorStatePanel(
                       message: l10n.fortressLoadError,
                       retryLabel: l10n.fortressRetry,
@@ -174,18 +168,27 @@ class FortressStudyPanel extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.md,
+              ),
               child: Row(
+                spacing: AppSpacing.xs,
                 children: [
                   Expanded(
-                    child: Text(
-                      dua.category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.body.lg.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    // Beside the reading, its name is already in view.
+                    child: beside
+                        ? parts
+                        : Text(
+                            dua.category,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.body.lg.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                   if (onPrevious != null)
                     FButton.icon(
@@ -223,76 +226,16 @@ class FortressStudyPanel extends ConsumerWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Text(
-                itemNumber == null
-                    ? dua.collection == FortressCollection.hisn
-                          ? localizedDigits(
-                              l10n,
-                              l10n.fortressItemIdentity(dua.contentId),
-                            )
-                          : dua.collection.author(l10n)
-                    : localizedDigits(
-                        l10n,
-                        l10n.fortressItemPosition(itemNumber!, itemTotal!),
-                      ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.body.sm.copyWith(
-                  color: theme.colors.mutedForeground,
-                ),
-              ),
-            ),
-            if (paused)
+            if (!beside)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-                child: Text(
-                  l10n.fortressStudyPaused,
-                  style: theme.typography.body.xs.copyWith(
-                    color: theme.colors.mutedForeground,
-                  ),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  0,
+                  AppSpacing.lg,
+                  AppSpacing.md,
                 ),
+                child: parts,
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: kinds.length == 1
-                  ? Text(
-                      selected.label(l10n),
-                      style: theme.typography.body.md.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    )
-                  : TabBarTheme(
-                      data: TabBarTheme.of(context).copyWith(
-                        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                      ),
-                      child: FTabs(
-                        style: theme.tabs.compact,
-                        scrollable: false,
-                        control: .lifted(
-                          index: kinds.indexOf(selected),
-                          onChange: (index) => onKindChanged(kinds[index]),
-                        ),
-                        children: [
-                          for (final tab in kinds)
-                            .entry(
-                              label: NonSelectable(
-                                child: Text(
-                                  tab.label(l10n),
-                                  softWrap: true,
-                                  style: theme.typography.body.xs.copyWith(
-                                    letterSpacing: 0,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                              child: const SizedBox.shrink(),
-                            ),
-                        ],
-                      ),
-                    ),
-            ),
             Divider(height: 1, color: theme.colors.border),
             Expanded(child: content),
           ],

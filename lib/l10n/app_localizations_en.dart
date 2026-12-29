@@ -742,9 +742,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hadithNarrators => 'Narrators';
 
   @override
-  String get hadithOpenFilters => 'Filters';
-
-  @override
   String get hadithRecentSearches => 'Recent searches';
 
   @override
@@ -1028,9 +1025,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuAddBookmark => 'Add bookmark';
 
   @override
-  String get menuAddFavorite => 'Add to bookmarks';
-
-  @override
   String get menuCopyText => 'Copy text';
 
   @override
@@ -1038,9 +1032,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuRemoveBookmark => 'Remove bookmark';
-
-  @override
-  String get menuRemoveFavorite => 'Remove from bookmarks';
 
   @override
   String get midnight => 'Midnight';
@@ -1107,8 +1098,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranReflection => 'Reflection';
 
   @override
-  String get noReflectionsYetHint =>
-      'Select an ayah and write one to see it here.';
+  String get noReflectionsYetHint => 'Select an ayah to write one.';
 
   @override
   String get noResults => 'No results found.';
@@ -2686,9 +2676,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get fortressStudyPaused => 'Counting paused';
-
-  @override
   String get fortressReachedEnd => 'Reached the end';
 
   @override
@@ -2766,19 +2753,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutFortressUndoLabel => 'Undo count';
-
-  @override
-  String fortressItemPosition(int item, int total) {
-    final intl.NumberFormat itemNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String itemString = itemNumberFormat.format(item);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'Item $itemString of $totalString';
-  }
 
   @override
   String fortressItemIdentity(int item) {

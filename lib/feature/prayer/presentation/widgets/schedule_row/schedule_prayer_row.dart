@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/locale/localized_digits.dart';
+import 'package:tawaq/core/utils/platform.dart';
 import 'package:tawaq/core/utils/prayer_extensions.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_kind.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_schedule_row.dart';
@@ -13,6 +16,7 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_alert_button.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_icon.dart'
     show PrayerIcon;
+import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_alert_picker.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_status_chips.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -53,8 +57,13 @@ class SchedulePrayerRow extends ConsumerWidget {
     required this.isToday,
     required this.currentPrayer,
     this.compact = false,
+    this.rows = const [],
     super.key,
   });
+
+  /// Every row of the list this one is in. The times of all of them take the
+  /// same width, so what stands before them starts at one place in every row.
+  final List<PrayerScheduleRow> rows;
 
   /// Whether the window is too short for full-height rows.
   final bool compact;
@@ -119,12 +128,10 @@ class SchedulePrayerRow extends ConsumerWidget {
         ),
       ],
     );
-    final times = _TimeRail(row: row);
+    final times = _TimeRail(row: row, rows: rows.isEmpty ? [row] : rows);
 
     return ColoredBox(
-      color: isActive
-          ? colors.primary.withValues(alpha: 0.07)
-          : Colors.transparent,
+      color: isActive ? theme.surfaces.current : Colors.transparent,
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -150,7 +157,9 @@ class SchedulePrayerRow extends ConsumerWidget {
                 ],
               );
             }
-            final hasIqamah = row.formattedIqamahTime != null;
+            final hasIqamah =
+                row.formattedIqamahTime != null ||
+                rows.any((row) => row.formattedIqamahTime != null);
             return Row(
               children: [
                 Expanded(child: identity),
@@ -204,13 +213,49 @@ class _RelativeTimeSubtitle extends ConsumerWidget {
 }
 
 class _TimeRail extends StatelessWidget {
-  const new({required this.row});
+  const new({required this.row, required this.rows});
 
   final PrayerScheduleRow row;
+  final List<PrayerScheduleRow> rows;
+
+  /// Space the widest of [texts] takes in [style].
+  static double _widest(
+    BuildContext context,
+    Iterable<String> texts,
+    TextStyle style,
+  ) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    var widest = 0.0;
+    for (final text in texts) {
+      painter
+        ..text = TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        )
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+    return widest.ceilToDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final iqamah = row.formattedIqamahTime;
+    final iqamahs = [for (final row in rows) ?row.formattedIqamahTime];
+    final named = iqamahs.isNotEmpty;
+    double width(Iterable<String> times, String name) => math.max(
+      _widest(context, times, _AlertTime.timeStyle(context)),
+      named ? _widest(context, [name], _AlertTime.nameStyle(context)) : 0,
+    );
+    final adhanWidth = width([
+      for (final row in rows) row.formattedAdhanTime,
+    ], l10n.adhan);
+    final iqamahWidth = width(iqamahs, l10n.iqamah);
     return Wrap(
       alignment: WrapAlignment.end,
       spacing: AppSpacing.lg,
@@ -221,7 +266,8 @@ class _TimeRail extends StatelessWidget {
           row: row,
           time: row.formattedAdhanTime,
           kind: PrayerAlertKind.adhan,
-          showKind: iqamah != null,
+          showKind: named,
+          width: adhanWidth,
         ),
         if (iqamah != null)
           _AlertTime(
@@ -229,6 +275,15 @@ class _TimeRail extends StatelessWidget {
             time: iqamah,
             kind: PrayerAlertKind.iqamah,
             showKind: true,
+            width: iqamahWidth,
+          )
+        else if (named)
+          SizedBox(
+            width:
+                iqamahWidth +
+                (isDesktopPlatform
+                    ? AppSpacing.sm + ScheduleAlertPicker.triggerSize
+                    : 0),
           ),
       ],
     );
@@ -241,7 +296,24 @@ class _AlertTime extends StatelessWidget {
     required this.time,
     required this.kind,
     required this.showKind,
+    required this.width,
   });
+
+  /// How a time is set.
+  static TextStyle timeStyle(BuildContext context) =>
+      context.theme.typography.body.md.copyWith(
+        fontWeight: FontWeight.w600,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        height: 1.25,
+      );
+
+  /// How the name over a time is set.
+  static TextStyle nameStyle(BuildContext context) => context
+      .theme
+      .typography
+      .body
+      .xs
+      .copyWith(color: context.theme.colors.mutedForeground, height: 1.2);
 
   final PrayerScheduleRow row;
   final String time;
@@ -250,35 +322,39 @@ class _AlertTime extends StatelessWidget {
   /// Whether to name the time. Only needed beside an iqamah time.
   final bool showKind;
 
+  /// Space for the widest time of the list.
+  final double width;
+
   @override
   Widget build(BuildContext context) {
-    final theme = context.theme;
     final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.sm,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (showKind)
-              Text(
-                kind == PrayerAlertKind.iqamah ? l10n.iqamah : l10n.adhan,
-                style: theme.typography.body.xs.copyWith(
-                  color: theme.colors.mutedForeground,
-                  height: 1.2,
+        SizedBox(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showKind)
+                Text(
+                  kind == PrayerAlertKind.iqamah ? l10n.iqamah : l10n.adhan,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                  style: nameStyle(context),
                 ),
+              Text(
+                time,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: timeStyle(context),
               ),
-            Text(
-              time,
-              style: theme.typography.body.md.copyWith(
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                height: 1.25,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         PrayerAlertButton(row: row, kind: kind),
       ],

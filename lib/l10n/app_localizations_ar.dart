@@ -684,7 +684,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithBooks => 'الكتب';
 
   @override
-  String get hadithClearAllFilters => 'مسح جميع المرشّحات';
+  String get hadithClearAllFilters => 'مسح التصفية';
 
   @override
   String get hadithClearAllRecents => 'مسح الكل';
@@ -752,13 +752,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hadithNarrators => 'الرواة';
 
   @override
-  String get hadithOpenFilters => 'التصفية';
-
-  @override
   String get hadithRecentSearches => 'عمليات البحث الأخيرة';
 
   @override
-  String get hadithResetFilters => 'إعادة ضبط الفلاتر';
+  String get hadithResetFilters => 'إعادة ضبط التصفية';
 
   @override
   String hadithResultIdentity(int number) {
@@ -770,7 +767,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hadithScholars => 'المحدث';
+  String get hadithScholars => 'المحدثون';
 
   @override
   String get hadithScope => 'نطاق البحث';
@@ -1047,9 +1044,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuAddBookmark => 'إضافة إلى المحفوظات';
 
   @override
-  String get menuAddFavorite => 'إضافة إلى المحفوظات';
-
-  @override
   String get menuCopyText => 'نسخ النص';
 
   @override
@@ -1057,9 +1051,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get menuRemoveBookmark => 'إزالة من المحفوظات';
-
-  @override
-  String get menuRemoveFavorite => 'إزالة من المحفوظات';
 
   @override
   String get midnight => 'منتصف الليل';
@@ -1126,7 +1117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quranReflection => 'الخاطرة';
 
   @override
-  String get noReflectionsYetHint => 'حدّد آية واكتب خاطرة لتظهر هنا.';
+  String get noReflectionsYetHint => 'حدّد آية لتكتب خاطرة.';
 
   @override
   String get noResults => 'لا توجد نتائج.';
@@ -2732,9 +2723,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get fortressStudyPaused => 'العد متوقف';
-
-  @override
   String get fortressReachedEnd => 'وصلت إلى نهاية الباب';
 
   @override
@@ -2812,19 +2800,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shortcutFortressUndoLabel => 'التراجع عن العد';
-
-  @override
-  String fortressItemPosition(int item, int total) {
-    final intl.NumberFormat itemNumberFormat = intl.NumberFormat.decimalPattern(
-      localeName,
-    );
-    final String itemString = itemNumberFormat.format(item);
-    final intl.NumberFormat totalNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String totalString = totalNumberFormat.format(total);
-
-    return 'الذكر $itemString من $totalString';
-  }
 
   @override
   String fortressItemIdentity(int item) {

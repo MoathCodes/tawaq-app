@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Tells the pages below it whether something in the shell hides them.
+/// Tells the pages below it whether something in the shell is over them.
 class PageCover extends InheritedWidget {
   /// Creates a [PageCover].
   const new({required this.covered, required super.child, super.key});
 
-  /// Whether the pages are hidden.
+  /// Whether something in the shell is over the pages.
   final bool covered;
 
   /// Whether the page around [context] is the one on screen.
