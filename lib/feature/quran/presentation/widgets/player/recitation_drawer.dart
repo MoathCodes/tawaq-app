@@ -113,7 +113,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   @override
   void initState() {
     super.initState();
-    HardwareKeyboard.instance.addHandler(_onKey);
+    FocusManager.instance.addEarlyKeyEventHandler(_onKey);
     _controller = AnimationController(
       vsync: this,
       duration: widget.duration,
@@ -127,16 +127,17 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
   }
 
   /// Escape closes the player wherever focus is, unless one of its dialogs is
-  /// on top and should take the key first.
-  bool _onKey(KeyEvent event) {
+  /// on top and should take the key first. The control that has the focus does
+  /// not hear that key.
+  KeyEventResult _onKey(KeyEvent event) {
     if (!widget.open ||
         event is! KeyDownEvent ||
         event.logicalKey != LogicalKeyboardKey.escape ||
         ModalRoute.of(context)?.isCurrent == false) {
-      return false;
+      return KeyEventResult.ignored;
     }
     widget.onClose();
-    return true;
+    return KeyEventResult.handled;
   }
 
   @override
@@ -162,7 +163,7 @@ class RecitationDrawerSurfaceState extends State<RecitationDrawerSurface>
 
   @override
   void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onKey);
+    FocusManager.instance.removeEarlyKeyEventHandler(_onKey);
     _fade.dispose();
     _controller.dispose();
     super.dispose();

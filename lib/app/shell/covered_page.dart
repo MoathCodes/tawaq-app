@@ -4,7 +4,7 @@ import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 import 'package:tawaq/feature/quran/presentation/providers/recitation_provider.dart';
 
 /// Keeps the keyboard and the screen reader off the page that the listening view
-/// hides.
+/// hides, and tells the page when that view or the player is over it.
 class CoveredPage extends ConsumerWidget {
   /// Creates a [CoveredPage].
   const new({required this.child, super.key});
@@ -19,7 +19,10 @@ class CoveredPage extends ConsumerWidget {
       excluding: hidden,
       child: ExcludeSemantics(
         excluding: hidden,
-        child: PageCover(covered: hidden, child: child),
+        child: PageCover(
+          covered: hidden || ref.watch(recitationDrawerProvider),
+          child: child,
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
@@ -96,62 +97,71 @@ class SegmentedChoice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    return Opacity(
-      opacity: onChange == null ? 0.55 : 1,
-      child: DecoratedBox(
-        decoration: theme.tabsStyle.decoration,
-        child: Padding(
-          padding: const EdgeInsets.all(_padding),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final (needs, rowHeight) = _measure(context, [
-                for (final option in options) option.label,
-              ], icons: options.any((option) => option.icon != null));
-              final widest = needs.reduce(math.max);
-              final natural = widest * needs.length + _gap * 2 * needs.length;
-              final width = shrink || !constraints.hasBoundedWidth
-                  ? math.min(natural, constraints.maxWidth)
-                  : constraints.maxWidth;
-              final slots = _slots(needs, widest, width, rowHeight);
-              final selected = options.indexWhere((o) => o.value == value);
-              return SizedBox(
-                width: width,
-                height: slots.last.bottom,
-                child: Stack(
-                  children: [
-                    if (selected >= 0)
-                      AnimatedPositionedDirectional(
-                        duration: reduceMotion(context)
-                            ? Duration.zero
-                            : theme.durations.normal,
-                        curve: Curves.easeOutCubic,
-                        start: slots[selected].left,
-                        top: slots[selected].top,
-                        width: slots[selected].width,
-                        height: slots[selected].height,
-                        child: DecoratedBox(
-                          decoration: theme.tabsStyle.indicatorDecoration,
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.tabBar,
+      child: Opacity(
+        opacity: onChange == null ? 0.55 : 1,
+        child: DecoratedBox(
+          decoration: theme.tabsStyle.decoration,
+          child: Padding(
+            padding: const EdgeInsets.all(_padding),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final (needs, rowHeight) = _measure(context, [
+                  for (final option in options) option.label,
+                ], icons: options.any((option) => option.icon != null));
+                final widest = needs.reduce(math.max);
+                final natural = widest * needs.length + _gap * 2 * needs.length;
+                final width = shrink || !constraints.hasBoundedWidth
+                    ? math.min(natural, constraints.maxWidth)
+                    : constraints.maxWidth;
+                final slots = _slots(needs, widest, width, rowHeight);
+                final selected = options.indexWhere((o) => o.value == value);
+                return SizedBox(
+                  width: width,
+                  height: slots.last.bottom,
+                  child: Stack(
+                    children: [
+                      if (selected >= 0)
+                        AnimatedPositionedDirectional(
+                          duration: reduceMotion(context)
+                              ? Duration.zero
+                              : theme.durations.normal,
+                          curve: Curves.easeOutCubic,
+                          start: slots[selected].left,
+                          top: slots[selected].top,
+                          width: slots[selected].width,
+                          height: slots[selected].height,
+                          child: DecoratedBox(
+                            decoration: theme.tabsStyle.indicatorDecoration,
+                          ),
                         ),
-                      ),
-                    for (final (i, option) in options.indexed)
-                      PositionedDirectional(
-                        start: slots[i].left,
-                        top: slots[i].top,
-                        width: slots[i].width,
-                        height: slots[i].height,
-                        child: _Segment(
-                          label: option.label,
-                          icon: option.icon,
-                          selected: i == selected,
-                          onPress: onChange == null || i == selected
-                              ? null
-                              : () => onChange!(option.value),
+                      for (final (i, option) in options.indexed)
+                        PositionedDirectional(
+                          start: slots[i].left,
+                          top: slots[i].top,
+                          width: slots[i].width,
+                          height: slots[i].height,
+                          child: _Segment(
+                            label: option.label,
+                            icon: option.icon,
+                            selected: i == selected,
+                            // The chosen one keeps its press, or it would lose
+                            // the keyboard and read as switched off.
+                            onPress: onChange == null
+                                ? null
+                                : () {
+                                    if (i != selected) onChange!(option.value);
+                                  },
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-              );
-            },
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -228,6 +238,7 @@ class _Segment extends StatelessWidget {
     return FTappable.static(
       selected: selected,
       semanticsLabel: label,
+      semanticsRole: SemanticsRole.tab,
       excludeSemantics: true,
       onPress: onPress,
       builder: (context, states, _) {

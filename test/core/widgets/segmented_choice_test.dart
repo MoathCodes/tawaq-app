@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,5 +91,46 @@ void main() {
     await tester.tap(find.text(labels.first));
     await tester.pumpAndSettle();
     expect(picked, [3]);
+  });
+
+  testWidgets('the keyboard stays on the tab it chose', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final picked = <int>[];
+    var value = 0;
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => bar(
+          1900,
+          value: value,
+          onChange: (next) {
+            picked.add(next);
+            setState(() => value = next);
+          },
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, [1]);
+    final tab = tester.getSemantics(find.bySemanticsLabel(labels[1]));
+    expect(
+      tab,
+      isSemantics(
+        role: SemanticsRole.tab,
+        isSelected: true,
+        isEnabled: true,
+        isFocused: true,
+      ),
+    );
+    expect(tab.parent?.role, SemanticsRole.tabBar);
+
+    // The next Tab goes on from here.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(picked, [1, 2]);
+    semantics.dispose();
   });
 }

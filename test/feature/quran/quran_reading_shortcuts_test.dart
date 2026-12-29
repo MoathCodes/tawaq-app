@@ -195,6 +195,7 @@ void main() {
     await tester.pumpWidget(host(const SizedBox()));
     await tester.pump();
     container.read(recitationDrawerProvider.notifier).open();
+    await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     verifyNever(() => controller.nextPage());
     container.read(recitationDrawerProvider.notifier).close();
@@ -202,6 +203,32 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     verifyNever(() => controller.nextPage());
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('the Escape that closes the player or the listening view stops '
+      'there', (tester) async {
+    var closed = 0;
+    await tester.pumpWidget(host(const SizedBox(), onEscape: () => closed++));
+    RecitationDrawer drawer() =>
+        container.read(recitationDrawerProvider.notifier);
+    ListeningView listening() => container.read(listeningViewProvider.notifier);
+    // Both close themselves before the page hears the key.
+    bool closeFirst(KeyEvent event) {
+      drawer().close();
+      listening().close();
+      return true;
+    }
+
+    HardwareKeyboard.instance.addHandler(closeFirst);
+    addTearDown(() => HardwareKeyboard.instance.removeHandler(closeFirst));
+    for (final open in [drawer().open, listening().open]) {
+      open();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      expect(closed, 0);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(closed, 1);
   });
   testWidgets('late ayah load cannot overwrite a newer selection', (
     tester,

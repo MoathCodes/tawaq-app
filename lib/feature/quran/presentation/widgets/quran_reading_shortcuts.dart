@@ -50,6 +50,12 @@ class QuranReadingShortcuts extends HookConsumerWidget {
     final escape = useRef(onEscape)..value = onEscape;
     final contents = useRef(onContents)..value = onContents;
 
+    // The player and the listening view close themselves on Escape before the
+    // key gets here, so this goes by what was on screen when it was pressed.
+    final player = ref.watch(recitationDrawerProvider);
+    final listening = ref.watch(listeningViewProvider);
+    final covered = useRef(false)..value = player || listening;
+
     void movePage(int delta) => turnMushafPage(controller, delta);
 
     Future<void> moveAyah(int delta) async {
@@ -84,8 +90,7 @@ class QuranReadingShortcuts extends HookConsumerWidget {
       KeyEventResult handle(KeyEvent event) {
         if ((event is! KeyDownEvent && event is! KeyRepeatEvent) ||
             ModalRoute.of(context)?.isCurrent == false ||
-            ref.read(recitationDrawerProvider) ||
-            ref.read(listeningViewProvider)) {
+            covered.value) {
           return KeyEventResult.ignored;
         }
         final primary = FocusManager.instance.primaryFocus;
