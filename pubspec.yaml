@@ -69,7 +69,7 @@ dependencies:
   mushaf_reader:
     git:
       url: https://github.com/MoathCodes/mushaf_reader.git
-      ref: 8b3bbfe359f9016102c23fa2d73ca7dcdb9af6be
+      ref: 3de02a42fc88d524ead69914a628af6d4ddc3496
   riverpod_annotation: ^4.0.7
   skeletonizer: ^3.0.0
   sqlite3: ^3.6.0
