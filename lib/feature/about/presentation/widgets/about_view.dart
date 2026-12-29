@@ -47,7 +47,7 @@ class AboutView extends ConsumerWidget {
       ),
       if (ref.watch(newVersionProvider).value case final update?)
         FTileGroup(
-          divider: .indented,
+          divider: .full,
           children: [
             _linkTile(
               context,
@@ -64,7 +64,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.links.resolve(context),
           child: FTileGroup(
-            divider: .indented,
+            divider: .full,
             children: [
               for (final link in content.links) _linkTile(context, link),
             ],
@@ -74,7 +74,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.credits.resolve(context),
           child: FTileGroup(
-            divider: .indented,
+            divider: .full,
             children: [
               for (final credit in content.credits)
                 _creditTile(context, credit),
@@ -85,7 +85,7 @@ class AboutView extends ConsumerWidget {
         _AboutSection(
           title: AboutStrings.acknowledgements.resolve(context),
           child: FTileGroup(
-            divider: .indented,
+            divider: .full,
             children: [
               for (final ack in content.acknowledgements)
                 _acknowledgementTile(context, ack),

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
+import 'package:tawaq/core/widgets/sheet_surface.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_dua_item.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_commentary_text.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_study_panel.dart';
@@ -47,20 +48,23 @@ class _FortressStudyHostState extends State<FortressStudyHost> {
       },
       builder: (context, controller) => SizedBox(
         width: math.min(
-          math.max(480, FortressStudyPanel.minimumWidth(context, dua)),
+          math.max(480, FortressStudyPanel.minimumWidth(context, [dua])),
           MediaQuery.sizeOf(context).width,
         ),
         height: double.infinity,
-        child: ValueListenableBuilder(
-          valueListenable: selected,
-          builder: (_, kind, _) => FortressStudyPanel(
-            dua: dua,
-            kind: kind,
-            bucket: _bucket,
-            onKindChanged: (kind) {
-              selected.value = kind;
-            },
-            onClose: close,
+        child: SheetSurface(
+          atEnd: true,
+          child: ValueListenableBuilder(
+            valueListenable: selected,
+            builder: (_, kind, _) => FortressStudyPanel(
+              dua: dua,
+              kind: kind,
+              bucket: _bucket,
+              onKindChanged: (kind) {
+                selected.value = kind;
+              },
+              onClose: close,
+            ),
           ),
         ),
       ),

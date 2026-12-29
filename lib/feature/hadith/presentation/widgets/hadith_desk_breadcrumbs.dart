@@ -3,6 +3,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
+import 'package:tawaq/theme/theme.dart';
+
+/// A topic's name on one line. Dorar sends some with a space in front, or with
+/// empty lines inside. The words stay as they are.
+String topicLabel(String name) => name.trim().replaceAll(RegExp(r'\s+'), ' ');
 
 /// The topics above the open one, each a way back to it.
 class HadithDeskBreadcrumbs extends ConsumerWidget {
@@ -18,8 +23,15 @@ class HadithDeskBreadcrumbs extends ConsumerWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: FBreadcrumb(
-        style: const .delta(
-          padding: .value(EdgeInsetsDirectional.only(end: 6)),
+        style: const .delta(padding: .value(EdgeInsets.zero)),
+        // The same arrow and gaps as the one before the page's title.
+        divider: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Icon(
+            FLucideIcons.chevronRight,
+            size: 14,
+            color: context.theme.colors.mutedForeground,
+          ),
         ),
         children: [
           FBreadcrumbItem(
@@ -30,7 +42,7 @@ class HadithDeskBreadcrumbs extends ConsumerWidget {
             FBreadcrumbItem(
               onPress: () =>
                   controller.navigateTopics(path.take(index + 1).toList()),
-              child: Text(step.label.trim()),
+              child: Text(topicLabel(step.label)),
             ),
         ],
       ),

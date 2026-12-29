@@ -74,10 +74,6 @@ class HadithFilterPanel extends ConsumerWidget {
               ),
             ),
           const Expanded(child: HadithFilterForm()),
-          const Padding(
-            padding: EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.sm),
-            child: FDivider(),
-          ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.sm,

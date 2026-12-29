@@ -139,7 +139,10 @@ class FortressShareWindow extends HookConsumerWidget {
         children: [
           for (final include in FortressShareInclude.values)
             if (items.any((item) => _has(item, include)))
-              FSelectTile(value: include, title: Text(_label(include, l10n))),
+              FSelectTile.suffix(
+                value: include,
+                title: Text(_label(include, l10n)),
+              ),
         ],
       ),
     );

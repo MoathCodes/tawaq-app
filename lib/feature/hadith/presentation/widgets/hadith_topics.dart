@@ -21,10 +21,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Dorar's topics, as a part of the search page.
 class HadithTopics extends HookWidget {
   /// Creates [HadithTopics].
-  const HadithTopics({this.limit = 40, super.key});
-
-  /// Most topics shown before a search.
-  final int limit;
+  const HadithTopics({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +34,7 @@ class HadithTopics extends HookWidget {
           title: context.l10n.hadithTopics,
           search: _TopicSearch(submitted: submitted),
         ),
-        _TopicCatalogue(query: submitted.value, limit: limit),
+        _TopicCatalogue(query: submitted.value),
       ],
     );
   }
@@ -68,7 +65,7 @@ class HadithTopicsPage extends HookConsumerWidget {
           child: PageHeader(
             title: path.isEmpty
                 ? context.l10n.hadithTopics
-                : path.last.label.trim(),
+                : topicLabel(path.last.label),
             path: path.isEmpty ? null : const HadithDeskBreadcrumbs(),
             onBack: path.isEmpty
                 ? null
@@ -81,9 +78,7 @@ class HadithTopicsPage extends HookConsumerWidget {
             child: SingleChildScrollView(
               controller: controller,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: PageColumn(
-                child: _TopicCatalogue(query: submitted.value, limit: 40),
-              ),
+              child: PageColumn(child: _TopicCatalogue(query: submitted.value)),
             ),
           ),
         ),
@@ -116,9 +111,11 @@ class _TopicSearch extends HookWidget {
 }
 
 class _TopicCatalogue extends ConsumerWidget {
-  const _TopicCatalogue({required this.query, required this.limit});
+  const _TopicCatalogue({required this.query});
   final String query;
-  final int limit;
+
+  /// Enough empty tiles to fill a window while the topics load.
+  static const _loading = 32;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,14 +155,14 @@ class _TopicCatalogue extends ConsumerWidget {
     }
     return HadithAsyncDetailsSection<ApiResponse<List<ThematicRoot>>>(
       page: true,
-      loading: _LoadingTopics(count: limit, minWidth: 160),
+      loading: const _LoadingTopics(count: _loading, minWidth: 160),
       value: ref.watch(hadithTopicRootsProvider),
       onRetry: () {
         controller.retryInitialization();
         ref.invalidate(hadithTopicRootsProvider);
       },
       dataBuilder: (response) {
-        final roots = _familiarFirst(response.data, limit);
+        final roots = _familiarFirst(response.data);
         return roots.isEmpty
             ? const HadithSectionPlaceholder()
             : _TopicGrid(
@@ -186,7 +183,7 @@ class _TopicCatalogue extends ConsumerWidget {
 
   /// Puts familiar entry points first when Dorar has them. Labels and
   /// selectors stay exactly as supplied, and no topic is made up.
-  static List<ThematicRoot> _familiarFirst(List<ThematicRoot> all, int limit) {
+  static List<ThematicRoot> _familiarFirst(List<ThematicRoot> all) {
     const preferred = [
       'صلاة',
       'إيمان',
@@ -204,11 +201,11 @@ class _TopicCatalogue extends ConsumerWidget {
             ..sort((a, b) => a.name.length.compareTo(b.name.length));
       if (matches.isNotEmpty) roots.add(matches.first);
     }
-    for (final root in all) {
-      if (roots.length >= limit) break;
-      if (!roots.contains(root)) roots.add(root);
-    }
-    return roots.take(limit).toList();
+    return [
+      ...roots,
+      for (final root in all)
+        if (!roots.contains(root)) root,
+    ];
   }
 }
 
@@ -307,8 +304,7 @@ class _TopicTile extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 child: ExcludeSemantics(
                   child: Text(
-                    // Some names come with a space in front.
-                    name.trim(),
+                    topicLabel(name),
                     style: theme.typography.body.md.copyWith(
                       fontWeight: FontWeight.w600,
                       height: 1.5,

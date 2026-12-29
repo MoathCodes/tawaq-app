@@ -404,6 +404,7 @@ class _ResultTools extends ConsumerWidget {
         PopoverFocus(
           builder: (focus) => FPopoverMenu(
             focusNode: focus,
+            groupId: focus,
             menuBuilder: (_, popover, _) => [
               FItemGroup(
                 children: [
@@ -523,6 +524,7 @@ class _TopicFilters extends StatelessWidget {
     return PopoverFocus(
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
         style: const .delta(maxWidth: 360),
         menuBuilder: (_, popover, _) => [
           FItemGroup(

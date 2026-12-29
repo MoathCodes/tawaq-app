@@ -41,23 +41,32 @@ class ChoiceTile extends StatelessWidget {
       semanticsLabel: label,
       excludeSemantics: true,
       onPress: onPress,
-      builder: (context, states, child) => FFocusedOutline(
-        focused: states.contains(FTappableVariant.primaryFocused),
-        child: AnimatedBox(
-          duration: theme.durations.fast,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: selected
-                ? theme.surfaces.selected
-                : theme.colors.foreground.withValues(
-                    alpha: states.contains(FTappableVariant.hovered) ? 0.05 : 0,
-                  ),
-            borderRadius: theme.radii.md,
-            border: Border.all(
-              color: selected ? theme.colors.primary : theme.surfaces.hairline,
+      builder: (context, states, child) => Opacity(
+        opacity: onPress == null ? 0.4 : 1,
+        child: FFocusedOutline(
+          focused: states.contains(FTappableVariant.primaryFocused),
+          child: AnimatedBox(
+            duration: theme.durations.fast,
+            padding: padding,
+            decoration: BoxDecoration(
+              color: selected
+                  ? theme.surfaces.selected
+                  : theme.colors.foreground.withValues(
+                      alpha:
+                          onPress != null &&
+                              states.contains(FTappableVariant.hovered)
+                          ? 0.05
+                          : 0,
+                    ),
+              borderRadius: theme.radii.md,
+              border: Border.all(
+                color: selected
+                    ? theme.colors.primary
+                    : theme.surfaces.hairline,
+              ),
             ),
+            child: child,
           ),
-          child: child,
         ),
       ),
       child: NonSelectable(child: child),

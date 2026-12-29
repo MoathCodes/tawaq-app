@@ -11,6 +11,7 @@ import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/settings_screen_settings_provider.dart';
@@ -32,6 +33,10 @@ class SettingsScreen extends HookConsumerWidget {
 
   static const _navWidth = 216.0;
   static const _contentWidth = 720.0;
+  static const _gap = AppSpacing.xl;
+
+  /// Puts a section's first heading on one line with the page's title.
+  static const _headingTop = 19.0;
 
   /// Below this the sections sit in a row above the open one.
   static const _splitWidth = 760.0;
@@ -104,39 +109,28 @@ class SettingsScreen extends HookConsumerWidget {
           child: SizedBox(
             width: math.min(
               constraints.maxWidth,
-              _navWidth + _contentWidth + AppSpacing.xl * 3,
+              _navWidth + _gap + _contentWidth + AppSpacing.lg * 2,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: _navWidth + AppSpacing.xl,
+                  // The open section brings a part of the gap itself.
+                  width: AppSpacing.lg + _navWidth + _gap - AppSpacing.lg,
                   child: ScrollEdgeFade(
                     child: SingleChildScrollView(
                       padding: const EdgeInsetsDirectional.only(
-                        start: AppSpacing.xl,
-                        // Puts the title on one line with the first heading.
-                        top: AppSpacing.lg + 6,
+                        start: AppSpacing.lg,
+                        top: AppSpacing.md,
+                        end: _gap - AppSpacing.lg,
                         bottom: AppSpacing.xl,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: AppSpacing.xs,
                         children: [
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: AppSpacing.md,
-                              bottom: AppSpacing.md,
-                            ),
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                l10n.settings,
-                                style: context.theme.typography.body.xl
-                                    .copyWith(fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ),
+                          PageHeader(title: l10n.settings),
+                          const SizedBox(height: AppSpacing.xs),
                           ...items,
                         ],
                       ),
@@ -250,7 +244,10 @@ class _SectionBody extends StatelessWidget {
     return AnimationEntry(
       child: ScrollEdgeFade(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+          padding: const EdgeInsets.only(
+            top: SettingsScreen._headingTop,
+            bottom: AppSpacing.xl,
+          ),
           child: PageColumn(width: SettingsScreen._contentWidth, child: child),
         ),
       ),

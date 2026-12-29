@@ -11,6 +11,7 @@ import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -100,27 +101,50 @@ class StudyPanelHeader extends HookConsumerWidget {
         collapseHandleInset,
         AppSpacing.sm,
       ),
-      child: Row(
-        spacing: 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
         children: [
-          Expanded(
-            child: QuranSemantics.sectionHeader(
-              label: headerLabel,
-              child: QuranSemantics.decorative(contextLabelWidget),
+          Row(
+            spacing: 2,
+            children: [
+              Expanded(
+                child: QuranSemantics.sectionHeader(
+                  label: headerLabel,
+                  child: QuranSemantics.decorative(contextLabelWidget),
+                ),
+              ),
+              step(
+                name: l10n.back,
+                icon: FLucideIcons.arrowLeft,
+                enabled: !atFirstAyah,
+                delta: -1,
+              ),
+              step(
+                name: l10n.next,
+                icon: FLucideIcons.arrowRight,
+                enabled: !atLastAyah,
+                delta: 1,
+              ),
+            ],
+          ),
+          if (selectedAyah != null)
+            // Their icons start where the name above them does.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Transform.translate(
+                offset: Offset(
+                  Directionality.of(context) == TextDirection.rtl ? 9 : -9,
+                  0,
+                ),
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  label: l10n.ayahActions,
+                  child: AyahActionButtons(ayah: selectedAyah),
+                ),
+              ),
             ),
-          ),
-          step(
-            name: l10n.back,
-            icon: FLucideIcons.arrowLeft,
-            enabled: !atFirstAyah,
-            delta: -1,
-          ),
-          step(
-            name: l10n.next,
-            icon: FLucideIcons.arrowRight,
-            enabled: !atLastAyah,
-            delta: 1,
-          ),
         ],
       ),
     );

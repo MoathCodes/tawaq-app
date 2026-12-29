@@ -125,4 +125,35 @@ void main() {
       expect(edges(tester), (1, 0));
     });
   }
+
+  testWidgets('a list over a picture fades itself and paints nothing over it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      FTheme(
+        data: buildAppTheme(
+          palette: AppPalette.manuscript,
+          themeMode: ThemeMode.light,
+          touch: false,
+          textScale: 1,
+        ),
+        child: MaterialApp(
+          home: ScrollEdgeFade.masked(
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: const SizedBox(height: 2000),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ShaderMask), findsOneWidget);
+    expect(find.byKey(const ValueKey('scroll-fade-bottom')), findsNothing);
+    scroll.jumpTo(400);
+    await tester.pumpAndSettle();
+    // The same scrollable: its place survives the fade.
+    expect(scroll.offset, 400);
+    expect(tester.takeException(), isNull);
+  });
 }

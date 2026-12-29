@@ -21,6 +21,11 @@ class _Session extends HadithSessionController {
 }
 
 void main() {
+  test('a topic name is one line, with its own words', () {
+    expect(topicLabel(' هبة\r\n\n  وهدية '), 'هبة وهدية');
+    expect(topicLabel('صلاة'), 'صلاة');
+  });
+
   testWidgets(
     'bounded roots, searched categories and breadcrumb ancestors preserve exact selectors',
     (tester) async {
@@ -70,7 +75,7 @@ void main() {
               home: const Scaffold(
                 body: SingleChildScrollView(
                   child: Column(
-                    children: [HadithDeskBreadcrumbs(), HadithTopics(limit: 8)],
+                    children: [HadithDeskBreadcrumbs(), HadithTopics()],
                   ),
                 ),
               ),
@@ -79,8 +84,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('Fixture root'), findsNWidgets(8));
-      expect(find.text('Fixture root 14'), findsNothing);
+      // Every topic is listed. A list that stops early has no way to the rest.
+      expect(find.text('Fixture root 0'), findsOneWidget);
+      expect(find.text('Fixture root 14'), findsOneWidget);
       await tester.tap(find.text('Fixture root 0'));
       await tester.pumpAndSettle();
       expect(requestedSelector, 'selector 0 ');

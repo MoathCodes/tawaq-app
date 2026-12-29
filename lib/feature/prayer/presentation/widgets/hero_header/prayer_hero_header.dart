@@ -66,18 +66,33 @@ class _HeroBody extends ConsumerWidget {
         );
     final windowHeight = MediaQuery.sizeOf(context).height;
     final shortWindow = windowHeight <= 700;
+    // From fajr on, the prayers under the sky have a row to log them in.
+    final logging = ref.watch(
+      prayerMinuteSnapshotProvider.select(
+        (day) => day != null && !day.now.isBefore(day.timeline.fajrToday),
+      ),
+    );
     // The sky takes the height the rest of the page leaves free.
-    final freeHeight = (windowHeight - 492).clamp(256.0, 520.0);
+    final freeHeight = (windowHeight - (logging ? 492 : 450)).clamp(
+      120.0,
+      520.0,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final stacked =
             constraints.maxWidth < 520 ||
             MediaQuery.textScalerOf(context).scale(16) > 22;
-        final showPath = !stacked && !shortWindow;
-        final skyHeight = constraints.maxWidth < kPrayerSkyRoomBesidePath
+        final beside = constraints.maxWidth >= kPrayerSkyRoomBesidePath;
+        // Beside the text the path needs little height. Under it, much more.
+        final showPath =
+            !stacked && (beside ? freeHeight >= 200 : !shortWindow);
+        final skyHeight = showPath && !beside
             ? math.max<double>(freeHeight, 324)
             : freeHeight;
+
+        // In a low sky the large words would reach the names on the path.
+        final low = skyHeight < 280;
 
         final identity = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,8 +103,7 @@ class _HeroBody extends ConsumerWidget {
             ConstrainedBox(
               // A long name shrinks before it reaches the path beside it.
               constraints: BoxConstraints(
-                maxWidth:
-                    showPath && constraints.maxWidth >= kPrayerSkyRoomBesidePath
+                maxWidth: showPath && beside
                     ? constraints.maxWidth * 0.3
                     : double.infinity,
               ),
@@ -98,9 +112,11 @@ class _HeroBody extends ConsumerWidget {
                 child: Text(
                   card.prayer.getLocaleName(l10n),
                   style:
-                      (showPath
-                              ? theme.typography.body.xl5
-                              : theme.typography.body.xl2)
+                      (!showPath
+                              ? theme.typography.body.xl2
+                              : low
+                              ? theme.typography.body.xl4
+                              : theme.typography.body.xl5)
                           .copyWith(
                             color: surfaces.skyInk,
                             fontWeight: FontWeight.w700,
@@ -130,6 +146,9 @@ class _HeroBody extends ConsumerWidget {
         );
         final countdown = _HeroCountdownLabel(
           prayer: card.prayer,
+          style: showPath && low
+              ? theme.typography.body.xl4
+              : theme.typography.body.xl5,
           alignment: stacked
               ? CrossAxisAlignment.start
               : CrossAxisAlignment.end,
@@ -140,7 +159,7 @@ class _HeroBody extends ConsumerWidget {
           ground: theme.colors.card,
           showPath: showPath,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: showPath ? skyHeight : 0),
+            constraints: BoxConstraints(minHeight: stacked ? 0 : skyHeight),
             child: Padding(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.xl,
@@ -163,9 +182,7 @@ class _HeroBody extends ConsumerWidget {
                       ],
                     )
                   : Row(
-                      crossAxisAlignment: shortWindow
-                          ? CrossAxisAlignment.center
-                          : CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: identity),
                         const SizedBox(width: AppSpacing.xl),
@@ -221,9 +238,16 @@ class _HeroScheduledTime extends StatelessWidget {
 
 /// Isolates the 1 Hz countdown so the hero chrome does not rebuild each tick.
 class _HeroCountdownLabel extends ConsumerWidget {
-  const new({required this.prayer, required this.alignment});
+  const new({
+    required this.prayer,
+    required this.style,
+    required this.alignment,
+  });
 
   final Prayer prayer;
+
+  /// Size of the running time.
+  final TextStyle style;
   final CrossAxisAlignment alignment;
 
   @override
@@ -256,7 +280,7 @@ class _HeroCountdownLabel extends ConsumerWidget {
             maxLines: 1,
             textDirection: TextDirection.ltr,
             key: const ValueKey('prayer-hero-countdown'),
-            style: theme.typography.body.xl5.copyWith(
+            style: style.copyWith(
               height: 1.2,
               color: surfaces.skyAccent,
               fontWeight: FontWeight.w700,
@@ -368,6 +392,7 @@ class _HeroStatusPopover extends ConsumerWidget {
     return PopoverFocus(
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
         menuBuilder: (_, popover, _) => [
           FItemGroup(
             children: selectableCompletionStatuses

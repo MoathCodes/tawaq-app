@@ -125,33 +125,34 @@ class _MonthPicker extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final focus = useMemoized(PopoverFocusScope.new);
-    useEffect(() => focus.dispose, [focus]);
-    return FPopover(
-      focusNode: focus,
-      // Grows away from the sidebar, which would cover a centred picker.
-      popoverAnchor: AlignmentDirectional.topStart,
-      childAnchor: AlignmentDirectional.bottomStart,
-      semanticsLabel: labels.l10n.prayerCalendarChooseMonth,
-      popoverBuilder: (context, popover) => _MonthGrid(
-        month: month,
-        labels: labels,
-        onChoose: (month) {
-          unawaited(popover.hide());
-          ref.read(prayerCalendarControllerProvider.notifier).open(month);
-        },
-      ),
-      builder: (context, popover, _) => AppTooltip(
-        tipBuilder: (_, _) => Text(labels.l10n.prayerCalendarChooseMonth),
-        child: FButton(
-          key: const ValueKey('prayer-calendar-month'),
-          variant: .outline,
-          mainAxisSize: MainAxisSize.min,
-          onPress: () => focus.toggle(popover),
-          suffix: const Icon(FLucideIcons.chevronDown),
-          child: Semantics(
-            liveRegion: true,
-            child: Text(labels.monthTitle(month)),
+    return PopoverFocus(
+      builder: (focus) => FPopover(
+        focusNode: focus,
+        groupId: focus,
+        // Grows away from the sidebar, which would cover a centred picker.
+        popoverAnchor: AlignmentDirectional.topStart,
+        childAnchor: AlignmentDirectional.bottomStart,
+        semanticsLabel: labels.l10n.prayerCalendarChooseMonth,
+        popoverBuilder: (context, popover) => _MonthGrid(
+          month: month,
+          labels: labels,
+          onChoose: (month) {
+            unawaited(popover.hide());
+            ref.read(prayerCalendarControllerProvider.notifier).open(month);
+          },
+        ),
+        builder: (context, popover, _) => AppTooltip(
+          tipBuilder: (_, _) => Text(labels.l10n.prayerCalendarChooseMonth),
+          child: FButton(
+            key: const ValueKey('prayer-calendar-month'),
+            variant: .outline,
+            mainAxisSize: MainAxisSize.min,
+            onPress: () => focus.toggle(popover),
+            suffix: const Icon(FLucideIcons.chevronDown),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(labels.monthTitle(month)),
+            ),
           ),
         ),
       ),

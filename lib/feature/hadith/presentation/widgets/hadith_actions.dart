@@ -213,6 +213,7 @@ class _TopicsMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PopoverFocus(
     builder: (focus) => FPopoverMenu(
       focusNode: focus,
+      groupId: focus,
       // Topic names are long and must read in full.
       style: const .delta(maxWidth: 420),
       menuAnchor: AlignmentDirectional.topEnd,

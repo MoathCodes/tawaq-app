@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
-import 'package:tawaq/feature/muslim_fortress/presentation/widgets/pulse_ring.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/widgets/thin_ring.dart';
 
 /// Beads on the string when there is no target to count to.
 const kEndlessBeads = 33;
@@ -169,7 +169,7 @@ class _BeadsPainter extends CustomPainter {
 
     if (pulse.value < 1) {
       final t = Curves.easeOutCubic.transform(pulse.value);
-      paintPulseRing(
+      paintThinRing(
         canvas,
         centre: centre,
         radius: radius + (full ? 64 : 34) * t,
@@ -177,15 +177,12 @@ class _BeadsPainter extends CustomPainter {
         color: accent.withValues(alpha: 0.45 * (1 - t)),
       );
     }
-    canvas.drawCircle(
-      centre,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = (focused ? accent : ink).withValues(
-          alpha: focused ? 0.8 : 0.3,
-        ),
+    paintThinRing(
+      canvas,
+      centre: centre,
+      radius: radius,
+      width: 1.2,
+      color: (focused ? accent : ink).withValues(alpha: focused ? 0.8 : 0.3),
     );
     _paintTassel(canvas, at(0));
 
@@ -233,11 +230,7 @@ class _BeadsPainter extends CustomPainter {
       paint,
     );
     for (final spread in const [-4.0, 0.0, 4.0]) {
-      canvas.drawLine(
-        at.translate(0, 9),
-        at.translate(spread, 19),
-        paint,
-      );
+      canvas.drawLine(at.translate(0, 9), at.translate(spread, 19), paint);
     }
   }
 

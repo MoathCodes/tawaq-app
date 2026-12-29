@@ -153,6 +153,7 @@ class ScheduleAlertPicker extends StatelessWidget {
     return PopoverFocus(
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
         menuAnchor: AlignmentDirectional.topEnd,
         childAnchor: AlignmentDirectional.bottomEnd,
         menuBuilder: (_, popover, _) => [

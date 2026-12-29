@@ -71,14 +71,16 @@ class HadithCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (ruling != null || actions != null) ...[
-            Row(
+            // A ruling too long to share the row gets one of its own.
+            OverflowBar(
+              alignment: MainAxisAlignment.spaceBetween,
+              overflowAlignment: OverflowBarAlignment.end,
+              overflowSpacing: AppSpacing.xs,
               children: [
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ExcludeSemantics(child: ruling),
-                  ),
-                ),
+                if (ruling case final ruling?)
+                  ExcludeSemantics(child: ruling)
+                else
+                  const SizedBox.shrink(),
                 if (actions case final actions?) FlushEnd(child: actions),
               ],
             ),

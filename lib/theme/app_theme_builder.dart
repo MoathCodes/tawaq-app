@@ -87,7 +87,17 @@ FThemeData buildAppTheme({
     switchStyle: _switchStyle(colors, style),
     extensions: [radii, const AppDurations.standard(), surfaces],
   );
+  final hover = Color.alphaBlend(
+    colors.foreground.withValues(alpha: 0.05),
+    colors.card,
+  );
   final tile = FTileStyleDelta.delta(
+    // Forui's own tint would make the row under the pointer stronger than the
+    // chosen one.
+    contentDecoration: .delta([
+      .match({.hovered}, .shapeDelta(color: hover)),
+      .match({.pressed}, .shapeDelta(color: hover)),
+    ]),
     // Forui sets the second line of a row in 10 px, below every other text.
     contentStyle: .delta(
       subtitleTextStyle: .delta([

@@ -60,14 +60,7 @@ enum _Format {
 
 class _PrayerCalendarExportMenuState
     extends ConsumerState<PrayerCalendarExportMenu> {
-  final _focus = PopoverFocusScope();
   bool _busy = false;
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
 
   PrayerCalendarPrintPage _page() {
     final labels = PrayerCalendarLabels(context.l10n);
@@ -227,57 +220,64 @@ class _PrayerCalendarExportMenuState
         FItem(prefix: Icon(icon), title: Text(label), onPress: onPress);
 
     return NonSelectable(
-      child: FPopoverMenu(
-        focusNode: _focus,
-        menuAnchor: AlignmentDirectional.topEnd,
-        childAnchor: AlignmentDirectional.bottomEnd,
-        menuBuilder: (_, popover, _) {
-          VoidCallback then(Future<void> Function() action) => () {
-            unawaited(popover.hide());
-            unawaited(action());
-          };
-          return [
-            FItemGroup(
-              children: [
-                item(FLucideIcons.copy, l10n.shareCopyImage, then(_copyImage)),
-                item(FLucideIcons.type, l10n.menuCopyText, then(_copyText)),
-              ],
-            ),
-            FItemGroup(
-              children: [
-                item(
-                  FLucideIcons.image,
-                  l10n.shareSaveImage,
-                  then(() => _save(_Format.image)),
-                ),
-                item(
-                  FLucideIcons.printer,
-                  l10n.prayerCalendarExportPdf,
-                  then(() => _save(_Format.pdf)),
-                ),
-                item(
-                  FLucideIcons.table,
-                  l10n.prayerCalendarExportCsv,
-                  then(() => _save(_Format.csv)),
-                ),
-                item(
-                  FLucideIcons.calendarPlus,
-                  l10n.prayerCalendarExportIcs,
-                  then(() => _save(_Format.ics)),
-                ),
-              ],
-            ),
-          ];
-        },
-        builder: (_, popover, _) => FButton(
-          key: const ValueKey('prayer-calendar-export'),
-          variant: .outline,
-          mainAxisSize: MainAxisSize.min,
-          onPress: enabled ? () => _focus.toggle(popover) : null,
-          prefix: _busy
-              ? const FCircularProgress()
-              : const Icon(FLucideIcons.download),
-          child: Text(l10n.prayerCalendarExport),
+      child: PopoverFocus(
+        builder: (focus) => FPopoverMenu(
+          focusNode: focus,
+          groupId: focus,
+          menuAnchor: AlignmentDirectional.topEnd,
+          childAnchor: AlignmentDirectional.bottomEnd,
+          menuBuilder: (_, popover, _) {
+            VoidCallback then(Future<void> Function() action) => () {
+              unawaited(popover.hide());
+              unawaited(action());
+            };
+            return [
+              FItemGroup(
+                children: [
+                  item(
+                    FLucideIcons.copy,
+                    l10n.shareCopyImage,
+                    then(_copyImage),
+                  ),
+                  item(FLucideIcons.type, l10n.menuCopyText, then(_copyText)),
+                ],
+              ),
+              FItemGroup(
+                children: [
+                  item(
+                    FLucideIcons.image,
+                    l10n.shareSaveImage,
+                    then(() => _save(_Format.image)),
+                  ),
+                  item(
+                    FLucideIcons.printer,
+                    l10n.prayerCalendarExportPdf,
+                    then(() => _save(_Format.pdf)),
+                  ),
+                  item(
+                    FLucideIcons.table,
+                    l10n.prayerCalendarExportCsv,
+                    then(() => _save(_Format.csv)),
+                  ),
+                  item(
+                    FLucideIcons.calendarPlus,
+                    l10n.prayerCalendarExportIcs,
+                    then(() => _save(_Format.ics)),
+                  ),
+                ],
+              ),
+            ];
+          },
+          builder: (_, popover, _) => FButton(
+            key: const ValueKey('prayer-calendar-export'),
+            variant: .outline,
+            mainAxisSize: MainAxisSize.min,
+            onPress: enabled ? () => focus.toggle(popover) : null,
+            prefix: _busy
+                ? const FCircularProgress()
+                : const Icon(FLucideIcons.download),
+            child: Text(l10n.prayerCalendarExport),
+          ),
         ),
       ),
     );

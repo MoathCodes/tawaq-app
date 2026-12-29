@@ -70,8 +70,6 @@ import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/share/fortress_share_window.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/study/fortress_dua_insights.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
-import 'package:tawaq/feature/prayer/presentation/provider/location_service_provider.dart';
-import 'package:tawaq/feature/settings/presentation/provider/settings_screen_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/widgets/custom_parameters_content.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/feature/settings/data/models/app_text_scale.dart';
@@ -175,8 +173,6 @@ Future<void> captureMain() async {
     overrides: [
       if (const bool.fromEnvironment('HADITH_DESK_REVIEW'))
         hadithSessionControllerProvider.overrideWith(_DeskReviewSession.new),
-      if (const bool.fromEnvironment('FINAL_FIXES_REVIEW'))
-        deviceLocationAvailableProvider.overrideWith((ref) async => false),
       if (const bool.fromEnvironment('DORAR_ADOPTION_REVIEW'))
         hadithUsulProvider.overrideWith((ref, id) async {
           final json = jsonDecode(
@@ -326,16 +322,6 @@ Future<void> captureMain() async {
     errors.add('Scenario: $scenario\nOwners: ${owners.join(' → ')}\n$details');
     originalError?.call(details);
   };
-  if (const bool.fromEnvironment('FINAL_FIXES_REVIEW')) {
-    await reviewFinalFixes(
-      container,
-      output,
-      errors,
-      (value) => scenario = value,
-    );
-    container.dispose();
-    exit(errors.isEmpty ? 0 : 1);
-  }
   if (const bool.fromEnvironment('QURAN_REVIEW') ||
       const bool.fromEnvironment('QURAN_PERFORMANCE') ||
       const bool.fromEnvironment('QURAN_MOTION')) {
@@ -2700,173 +2686,4 @@ Future<void> reviewHadith(
   );
   subscription.close();
   settings.close();
-}
-
-Future<void> reviewFinalFixes(
-  ProviderContainer container,
-  Directory output,
-  List<String> errors,
-  void Function(String) scenario,
-) async {
-  const confirmation = bool.fromEnvironment('FINAL_FIXES_CONFIRM');
-  final router = container.read(appRouterProvider);
-  final preferences = container.listen(quranScreenSettingsProvider, (_, _) {});
-  await container.read(quranScreenSettingsProvider.future);
-  final repository = await container.read(fortressRepositoryProvider.future);
-  final chapters = repository.loadChapters();
-  final virtueChapter = chapters.firstWhere(
-    (c) => repository.loadDuas(c.chapterId).any((d) => d.hasDistinctVirtue),
-  );
-  final quranDua = chapters
-      .expand((c) => repository.loadDuas(c.chapterId))
-      .firstWhere((d) => d.isQuranicPassage && d.hasDistinctVirtue);
-  final captures = <String>[];
-  List<Element> elements(Type type, [Element? scope]) {
-    final found = <Element>[];
-    void visit(Element e) {
-      if (e.widget case Offstage(offstage: true)) return;
-      if (e.widget.runtimeType == type ||
-          type == FTappable && e.widget is FTappable)
-        found.add(e);
-      e.visitChildren(visit);
-    }
-
-    visit(scope ?? _captureKey.currentContext! as Element);
-    return found;
-  }
-
-  Future<void> settle() async {
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    await WidgetsBinding.instance.endOfFrame;
-  }
-
-  Future<void> snap(String name) async {
-    scenario(name);
-    await settle();
-    final boundary =
-        _captureKey.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-    final image = await boundary.toImage();
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    await File('${output.path}/$name.png')
-        .writeAsBytes(bytes!.buffer.asUint8List());
-    image.dispose();
-    captures.add(name);
-    stdout.writeln('Captured $name');
-  }
-
-  for (final language in ['ar', 'en']) {
-    container.read(localeProvider.notifier).setLocale(Locale(language));
-    for (final compact in [false, true]) {
-      final prefix =
-          '$language-${compact ? '800-light-xl' : '1200-dark-normal'}';
-      router.go('/prayer');
-      container.read(themeProvider.notifier)
-        ..setThemeMode(compact ? ThemeMode.light : ThemeMode.dark)
-        ..setAppTextScale(
-          compact ? AppTextScale.extraLarge : AppTextScale.normal,
-        );
-      await resizeOwnedWindow(
-        compact ? const Size(800, 600) : const Size(1200, 860),
-      );
-      if (!confirmation) await snap('$prefix-prayer');
-      router.go('/quran');
-      await settle();
-      final controller = container.read(quranMushafControllerProvider);
-      final ayah = await controller.getAyahBySurah(2, 255);
-      container.read(quranScreenSettingsProvider.notifier)
-        ..setSpread(QuranPageSpread.one)
-        ..setSidePanelCollapsed(collapsed: true);
-      container.read(quranSelectedAyahIdProvider.notifier).select(ayah.ayahId);
-      await controller.jumpToAyah(ayah.ayahId, select: true);
-      await settle();
-      if (!confirmation) await snap('$prefix-quran');
-      final actions = elements(FButton)
-          .where(
-            (e) => elements(Icon, e).any(
-              (icon) => (icon.widget as Icon).icon == FLucideIcons.ellipsis,
-            ),
-          )
-          .single;
-      (actions.widget as FButton).onPress!();
-      await snap('$prefix-ayah-actions');
-      (actions.widget as FButton).onPress!();
-      if (!confirmation) {
-        router.go('/muslim_fortress');
-        await settle();
-        container
-            .read(fortressScreenControllerProvider.notifier)
-            .openChapter(virtueChapter.chapterId);
-        await snap('$prefix-virtue-preview');
-        final dialog = showFortressShareDialog(
-          elements(MuslimFortressScreen).single,
-          quranDua,
-          number: 1,
-        );
-        await snap('$prefix-quran-share');
-        Navigator.of(elements(ShareCardWindow).single).pop();
-        await dialog;
-        router.go('/settings?tab=location');
-        await container.read(settingsScreenSettingsProvider.future);
-        container
-            .read(settingsScreenSettingsProvider.notifier)
-            .setActiveTabKey('location');
-        await snap('$prefix-location');
-        router.go('/settings?tab=appearance');
-        await snap('$prefix-appearance');
-        router.go('/about');
-        await snap('$prefix-about');
-      } else {
-        router.go('/settings?tab=appearance');
-        await snap('$prefix-appearance');
-      }
-    }
-  }
-  if (!confirmation) {
-    // Leave a real reader mounted for exact-target native key delivery. The
-    // external marker requests observations only; it never triggers UI actions.
-    container.read(localeProvider.notifier).setLocale(const Locale('ar'));
-    container.read(themeProvider.notifier)
-      ..setThemeMode(ThemeMode.dark)
-      ..setAppTextScale(AppTextScale.normal);
-    router.go('/prayer');
-    await resizeOwnedWindow(const Size(1200, 860));
-    router.go('/quran');
-    await settle();
-    container.read(quranSelectedAyahIdProvider.notifier).select(null);
-    final controller = container.read(quranMushafControllerProvider);
-    await controller.animateToPage(50);
-    await settle();
-    await File('${output.path}/native-ready').writeAsString('$pid');
-    var sample = 0;
-    final deadline = DateTime.now().add(const Duration(minutes: 8));
-    while (!File('${output.path}/native-done').existsSync() &&
-        DateTime.now().isBefore(deadline)) {
-      final request = File('${output.path}/observe');
-      if (request.existsSync()) {
-        final label = request.readAsStringSync().trim();
-        request.deleteSync();
-        await snap('native-$sample-$label');
-        await File('${output.path}/native-$sample-$label.json').writeAsString(
-          jsonEncode({
-            'page': controller.currentPage,
-            'selection': container.read(quranSelectedAyahIdProvider),
-            'primary_focus': FocusManager.instance.primaryFocus?.debugLabel,
-            'route': router.routeInformationProvider.value.uri.toString(),
-          }),
-        );
-        sample++;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
-  }
-  await File('${output.path}/errors.txt').writeAsString(errors.join('\n\n'));
-  await File('${output.path}/final-fixes-review.json').writeAsString(
-    jsonEncode({
-      'captures': captures,
-      'errors': errors,
-      'scope': 'Actual Linux route and share surfaces; unavailable location fixture; native input observations separately recorded.',
-    }),
-  );
-  preferences.close();
 }

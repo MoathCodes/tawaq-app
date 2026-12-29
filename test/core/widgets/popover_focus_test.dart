@@ -54,4 +54,70 @@ void main() {
       expect(find.text('Choice'), findsNothing);
     }
   });
+
+  testWidgets('a click outside only closes the menu', (tester) async {
+    var pressed = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FTheme(
+          data: buildAppTheme(
+            palette: AppPalette.neutral,
+            themeMode: ThemeMode.light,
+            touch: false,
+            textScale: 1,
+          ),
+          child: Column(
+            children: [
+              PopoverFocus(
+                builder: (focus) => FPopoverMenu(
+                  focusNode: focus,
+                  groupId: focus,
+                  menuBuilder: (_, popover, _) => [
+                    FItemGroup(
+                      children: [
+                        FItem(
+                          title: const Text('Choice'),
+                          onPress: () {
+                            pressed += 10;
+                            popover.hide();
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                  builder: (_, popover, _) => GestureDetector(
+                    onTap: () => focus.toggle(popover),
+                    child: const Text('Open'),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 300),
+              GestureDetector(
+                onTap: () => pressed++,
+                child: const Text('Under the menu'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Future<void> click(String text) async {
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    await click('Open');
+    await click('Under the menu');
+    expect(find.text('Choice'), findsNothing);
+    expect(pressed, 0);
+    await click('Under the menu');
+    expect(pressed, 1);
+    // Its own choices and its button still hear the click.
+    await click('Open');
+    await click('Choice');
+    expect(pressed, 11);
+    await click('Open');
+    await click('Open');
+    expect(find.text('Choice'), findsNothing);
+  });
 }

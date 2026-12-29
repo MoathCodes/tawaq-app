@@ -147,10 +147,9 @@ void main() {
                   alignment: Alignment.topLeft,
                   child: Builder(
                     builder: (context) => SizedBox(
-                      width: FortressStudyPanel.minimumWidth(
-                        context,
+                      width: FortressStudyPanel.minimumWidth(context, [
                         dua,
-                      ).clamp(420, 1200),
+                      ]).clamp(420, 1200),
                       height: 900,
                       child: FortressStudyPanel(
                         dua: dua,
