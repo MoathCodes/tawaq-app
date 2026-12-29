@@ -14,6 +14,8 @@ import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
+import 'package:tawaq/feature/quran/domain/services/recitation_state_machine.dart';
+import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
 import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
@@ -113,6 +115,36 @@ void main() {
     recitation.moveTo(286);
     await tester.pumpAndSettle();
     expect(tester.getCenter(ayah(286)).dy, inInclusiveRange(100, 650));
+  });
+
+  testWidgets('stays on the recited ayah in the pause after it', (
+    tester,
+  ) async {
+    await open(tester, state: _playing.copyWith(currentAyah: 112));
+    Color? ink(int number) {
+      final rich = tester.widget<RichText>(
+        find.descendant(of: ayah(number), matching: find.byType(RichText)),
+      );
+      return rich.text.style?.color;
+    }
+
+    recitation.playTo(const Duration(milliseconds: 1119000));
+    await tester.pumpAndSettle();
+    final place = tester.getCenter(ayah(112));
+    final (lit, dim) = (ink(112), ink(113));
+    expect(lit, isNot(dim));
+
+    recitation.playTo(const Duration(milliseconds: 1119700));
+    await tester.pumpAndSettle();
+    expect(ayah(112), findsOneWidget);
+    expect(tester.getCenter(ayah(112)), place);
+    expect(ink(112), lit);
+    expect(ink(113), dim);
+
+    recitation.playTo(const Duration(milliseconds: 1120000));
+    await tester.pumpAndSettle();
+    expect(ink(112), dim);
+    expect(ink(113), lit);
   });
 
   for (final (name, scroll) in [
@@ -245,6 +277,15 @@ class _Recitation extends RecitationController {
 
   void moveTo(int ayah) => state = state.copyWith(currentAyah: ayah);
 
+  /// Moves the player to [position], as its position ticks do.
+  void playTo(Duration position) => state = transition(
+    state.copyWith(status: RecitationStatus.playing),
+    AudioPosition(position),
+    timeline: timelineFor(state, currentTiming),
+    defaultAyahRepeatCount: 1,
+    defaultRangeRepeatCount: 1,
+  ).state;
+
   @override
   SurahTiming get currentTiming => SurahTiming(
     surah: 2,
@@ -254,7 +295,8 @@ class _Recitation extends RecitationController {
         AyahTiming(
           ayah: ayah,
           startMs: (ayah - 1) * 10000,
-          endMs: ayah * 10000,
+          // A pause before the next ayah, as in most real timings.
+          endMs: ayah * 10000 - 500,
         ),
     ],
   );

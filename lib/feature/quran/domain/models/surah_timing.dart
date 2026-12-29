@@ -23,6 +23,26 @@ abstract class AyahTiming with _$AyahTiming {
       _$AyahTimingFromJson(json);
 }
 
+/// Index of the last of [length] items, sorted by start, that has started at
+/// [positionMs], or -1 before the first one.
+int lastStartedIndex(
+  int length,
+  int Function(int index) startMs,
+  int positionMs,
+) {
+  var low = 0;
+  var high = length - 1;
+  while (low <= high) {
+    final middle = (low + high) >> 1;
+    if (positionMs < startMs(middle)) {
+      high = middle - 1;
+    } else {
+      low = middle + 1;
+    }
+  }
+  return high;
+}
+
 /// Ayah timing for a whole surah from a specific `read`.
 @freezed
 abstract class SurahTiming with _$SurahTiming {
@@ -52,29 +72,20 @@ abstract class SurahTiming with _$SurahTiming {
     return null;
   }
 
-  /// The ayah (number > 0) whose window contains [positionMs], or null.
+  /// The last ayah (number > 0) that has started at [positionMs], or null
+  /// before the first one.
   ///
-  /// Ignores the optional ayah-0 intro so highlighting starts at ayah 1.
-  /// Uses binary search over playable ayat (assumes non-overlapping windows
-  /// sorted by [AyahTiming.startMs]).
+  /// Reciters pause between ayat, so most timings leave a gap there. The ayah
+  /// just recited stays current until the next one starts. The optional ayah-0
+  /// intro is ignored, so highlighting starts at ayah 1.
   int? ayahAt(int positionMs) {
     final playable = _playableAyat;
-    if (playable.isEmpty) return null;
-
-    var lo = 0;
-    var hi = playable.length - 1;
-    while (lo <= hi) {
-      final mid = (lo + hi) >> 1;
-      final timing = playable[mid];
-      if (positionMs < timing.startMs) {
-        hi = mid - 1;
-      } else if (positionMs >= timing.endMs) {
-        lo = mid + 1;
-      } else {
-        return timing.ayah;
-      }
-    }
-    return null;
+    final index = lastStartedIndex(
+      playable.length,
+      (i) => playable[i].startMs,
+      positionMs,
+    );
+    return index < 0 ? null : playable[index].ayah;
   }
 
   /// Total audio length in milliseconds: the largest ayah `endMs`. Used as a

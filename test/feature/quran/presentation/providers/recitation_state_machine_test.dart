@@ -824,6 +824,139 @@ void main() {
     });
   });
 
+  group('A pause between two ayat', () {
+    // Read 282, surah 20, moved to surah 1 for the test moshaf.
+    final timeline = _timeline(
+      ayat: [
+        const AyahTiming(ayah: 1, startMs: 4490, endMs: 5505),
+        const AyahTiming(ayah: 2, startMs: 5870, endMs: 11110),
+        const AyahTiming(ayah: 3, startMs: 11535, endMs: 15000),
+      ],
+    );
+    const pause = Duration(milliseconds: 11300);
+    const inSecond = RecitationState(
+      status: RecitationStatus.playing,
+      reciter: _reciter,
+      moshaf: _moshaf,
+      surah: 1,
+      position: Duration(seconds: 11),
+      duration: Duration(seconds: 16),
+      currentAyah: 2,
+      active: true,
+    );
+    final inPause = inSecond.copyWith(position: pause);
+
+    RecitationState at(int ms, {RecitationState from = inSecond}) => _run(
+      from,
+      AudioPosition(Duration(milliseconds: ms)),
+      timeline: timeline,
+    ).state;
+
+    test('keeps the ayah just recited until the next one starts', () {
+      expect(at(11110).currentAyah, 2);
+      expect(at(11534).currentAyah, 2);
+      expect(at(11535).currentAyah, 3);
+      expect(at(15900).currentAyah, 3, reason: 'after the last ayah');
+    });
+
+    test('has no ayah before the first one, also after seeking back', () {
+      final back = _run(
+        inSecond,
+        const Seek(Duration(seconds: 2)),
+        timeline: timeline,
+      );
+      expect(
+        back.effects.whereType<SeekAudio>().single.position,
+        const Duration(seconds: 2),
+      );
+      expect(at(2000, from: back.state).currentAyah, isNull);
+    });
+
+    test('has no ayah without timings', () {
+      final untimed = _run(
+        inSecond.copyWith(currentAyah: null),
+        const AudioPosition(pause),
+      );
+      expect(untimed.state.currentAyah, isNull);
+    });
+
+    test('a seek into it goes to the start of the ayah before it', () {
+      for (final from in [1, 3]) {
+        final result = _run(
+          inSecond.copyWith(currentAyah: from),
+          const Seek(pause),
+          timeline: timeline,
+        );
+        expect(result.state.currentAyah, 2);
+        expect(
+          result.effects.whereType<SeekAudio>().single.position,
+          const Duration(milliseconds: 5870),
+        );
+      }
+    });
+
+    test('next and previous go to the ayat around it', () {
+      expect(
+        _run(
+          inPause,
+          const SkipAyahNext(),
+          timeline: timeline,
+        ).state.currentAyah,
+        3,
+      );
+      expect(
+        _run(
+          inPause,
+          const SkipAyahPrevious(),
+          timeline: timeline,
+        ).state.currentAyah,
+        1,
+      );
+    });
+
+    test('a range still ends at the end of its last ayah', () {
+      final range = inSecond.copyWith(
+        rangeFrom: const AyahReference(surah: 1, ayah: 1),
+        rangeTo: const AyahReference(surah: 1, ayah: 2),
+      );
+      final ranged = RecitationTimeline(
+        timing: timeline.timing,
+        rangeStartAyah: 1,
+        rangeEndAyah: 2,
+      );
+      RecitationState tick(int ms) => _run(
+        range,
+        AudioPosition(Duration(milliseconds: ms)),
+        timeline: ranged,
+      ).state;
+      expect(tick(5600).currentAyah, 1);
+      expect(tick(11109).isEnded, isFalse);
+      expect(tick(11110).isEnded, isTrue);
+    });
+
+    test('sleeping at the end of an ayah stays on that ayah', () {
+      final slept = at(
+        11110,
+        from: inSecond.copyWith(sleep: RecitationSleep.endOfAyah),
+      );
+      expect(slept.isPaused, isTrue);
+      expect(slept.currentAyah, 2);
+    });
+
+    test('the last repeat of an ayah moves on over the pause', () {
+      final result = _run(
+        inSecond.copyWith(ayahRepeatCount: 3, ayahLoopExiting: true),
+        const AudioPosition(Duration(milliseconds: 11110)),
+        timeline: timeline,
+      );
+      expect(result.state.currentAyah, 3);
+      expect(
+        result.effects.whereType<SeekAudio>().single.position,
+        const Duration(milliseconds: 11535),
+      );
+    });
+  });
+
   group('End-of-selection', () {
     final timeline = _timeline(
       ayat: [
