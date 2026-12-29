@@ -844,7 +844,6 @@ void main() {
       currentAyah: 2,
       active: true,
     );
-    final inPause = inSecond.copyWith(position: pause);
 
     RecitationState at(int ms, {RecitationState from = inSecond}) => _run(
       from,
@@ -896,6 +895,7 @@ void main() {
     });
 
     test('next and previous go to the ayat around it', () {
+      final inPause = at(11300);
       expect(
         _run(
           inPause,
