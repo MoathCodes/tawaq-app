@@ -76,11 +76,14 @@ class ColorThemeSelectorContent extends ConsumerWidget {
           stacked: true,
           control: LayoutBuilder(
             builder: (context, constraints) {
-              // Every palette on one line, or two even lines.
+              // One line, two lines, or pairs: the widest that shows every
+              // name whole at the chosen text size.
               final count = visiblePalettes.length;
-              final columns = constraints.maxWidth >= count * 120
-                  ? count
-                  : (count / 2).ceil();
+              final textScale = context.theme.typography.body.sm.fontSize! / 14;
+              final columns = [count, (count / 2).ceil(), 2].firstWhere(
+                (columns) => constraints.maxWidth >= columns * 120 * textScale,
+                orElse: () => 2,
+              );
               final width =
                   (constraints.maxWidth - AppSpacing.md * (columns - 1)) /
                   columns;

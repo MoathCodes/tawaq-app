@@ -42,7 +42,9 @@ Color _onColor(Color background) =>
     ? Colors.white
     : Colors.black;
 
-Color _readableForeground({
+/// The first of [candidates] with a 4.5:1 contrast on [background], or black or
+/// white when none has it.
+Color readableForeground({
   required Color background,
   required Iterable<Color> candidates,
 }) {
@@ -88,11 +90,11 @@ FColors buildOmarchyColors(OmarchyThemeSnapshot theme) {
     const ['selection_foreground'],
     _onColor(accent),
   );
-  final secondaryForeground = _readableForeground(
+  final secondaryForeground = readableForeground(
     background: card,
     candidates: [foreground, _onColor(card)],
   );
-  final mutedForeground = _readableForeground(
+  final mutedForeground = readableForeground(
     background: background,
     candidates: [
       _token(theme, const [

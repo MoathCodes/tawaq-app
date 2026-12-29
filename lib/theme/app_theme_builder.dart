@@ -108,7 +108,16 @@ FThemeData buildAppTheme({
     ),
   );
   // Forui deepens a delete button under the pointer but not its label.
-  final deleting = Color.lerp(colors.destructive, colors.foreground, 0.35)!;
+  final deletingFill = theme.buttonStyles.destructive.base.decoration.resolve({
+    FTappableVariant.hovered,
+  }) as ShapeDecoration;
+  final deleting = readableForeground(
+    background: Color.alphaBlend(deletingFill.color!, colors.card),
+    candidates: [
+      Color.lerp(colors.destructive, colors.foreground, 0.35)!,
+      colors.foreground,
+    ],
+  );
   return theme.copyWith(
     buttonStyles: theme.buttonStyles.apply([
       .exact(

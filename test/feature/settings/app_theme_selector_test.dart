@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
+import 'package:tawaq/feature/settings/data/models/app_text_scale.dart';
 import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/theme/app_theme_selector.dart';
@@ -33,24 +34,27 @@ const _availableTheme = OmarchyThemeSnapshot(
   },
 );
 
-Widget _host(ProviderContainer container, {Locale? locale}) =>
-    UncontrolledProviderScope(
-      container: container,
-      child: FTheme(
-        data: buildAppTheme(
-          palette: AppPalette.manuscript,
-          themeMode: ThemeMode.light,
-          touch: false,
-          textScale: 1,
-        ),
-        child: MaterialApp(
-          locale: locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: ColorThemeSelectorContent()),
-        ),
-      ),
-    );
+Widget _host(
+  ProviderContainer container, {
+  Locale? locale,
+  double textScale = 1,
+}) => UncontrolledProviderScope(
+  container: container,
+  child: FTheme(
+    data: buildAppTheme(
+      palette: AppPalette.manuscript,
+      themeMode: ThemeMode.light,
+      touch: false,
+      textScale: textScale,
+    ),
+    child: MaterialApp(
+      locale: locale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const Scaffold(body: ColorThemeSelectorContent()),
+    ),
+  ),
+);
 
 ProviderContainer _container({required bool available}) => ProviderContainer(
   overrides: [
@@ -78,15 +82,23 @@ void main() {
   });
 
   for (final locale in ['ar', 'en']) {
-    for (final width in [360.0, 560.0, 760.0]) {
-      testWidgets('six palettes fit $width px in $locale', (tester) async {
-        tester.view.physicalSize = Size(width, 640);
+    for (final (width, scale) in [
+      for (final width in [296.0, 360.0, 560.0, 656.0, 760.0])
+        for (final scale in [1.0, AppTextScale.extraLarge.scalar])
+          (width, scale),
+    ]) {
+      testWidgets('six palettes fit $width px in $locale at $scale', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 900);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final container = _container(available: true);
         addTearDown(container.dispose);
-        await tester.pumpWidget(_host(container, locale: Locale(locale)));
+        await tester.pumpWidget(
+          _host(container, locale: Locale(locale), textScale: scale),
+        );
         await tester.pumpAndSettle();
         final l10n = lookupAppLocalizations(Locale(locale));
         for (final palette in AppPalette.values) {

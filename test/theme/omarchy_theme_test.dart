@@ -3,11 +3,49 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
+import 'package:tawaq/core/share_card/share_card_look.dart'
+    show contrastBetween;
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/omarchy_theme.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
 void main() {
+  // Nord's red is almost as light as its cards.
+  test('a delete button under the pointer is readable in Nord', () {
+    final theme = buildAppTheme(
+      palette: AppPalette.omarchy,
+      themeMode: ThemeMode.dark,
+      touch: false,
+      textScale: 1,
+      omarchyTheme: const OmarchyThemeSnapshot(
+        isAvailable: true,
+        values: {
+          'mode': 'dark',
+          'accent': '#81a1c1',
+          'background': '#2e3440',
+          'lighter_background': '#3b4252',
+          'foreground': '#d8dee9',
+          'muted': '#4c566a',
+          'red': '#bf616a',
+        },
+      ),
+    );
+    final style = theme.buttonStyles.destructive.base;
+    final fill = Color.alphaBlend(
+      (style.decoration.resolve({
+        FTappableVariant.hovered,
+      }) as ShapeDecoration).color!,
+      theme.colors.card,
+    );
+    expect(
+      contrastBetween(
+        style.contentStyle.textStyle.resolve({FTappableVariant.hovered}).color!,
+        fill,
+      ),
+      greaterThanOrEqualTo(4.5),
+    );
+  });
+
   test('maps modern Omarchy tokens to Forui roles', () {
     final colors = buildOmarchyColors(
       const OmarchyThemeSnapshot(
