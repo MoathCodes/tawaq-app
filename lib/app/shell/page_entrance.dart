@@ -37,8 +37,10 @@ class PageEntrance extends HookWidget {
         final next = delegate.currentConfiguration.uri.path;
         if (next == path) return;
         path = next;
+        // Without the fade, a page that fills up in steps would be seen.
+        if (still) return;
         arrival.start();
-        if (!still) controller.forward(from: 0);
+        controller.forward(from: 0);
       }
 
       delegate.addListener(moved);

@@ -72,6 +72,7 @@ class _RecitationEqualizerState extends State<RecitationEqualizer> {
         color: widget.color,
         barWidth: widget.barWidth,
         gap: widget.gap,
+        direction: Directionality.of(context),
       ),
     ),
   );
@@ -86,6 +87,7 @@ class _BarsPainter extends CustomPainter {
     required this.color,
     required this.barWidth,
     required this.gap,
+    required this.direction,
   }) : super(repaint: loop);
 
   static const _phases = [0.0, 0.2, 0.4];
@@ -96,6 +98,9 @@ class _BarsPainter extends CustomPainter {
   final double barWidth;
   final double gap;
 
+  /// The first bar stands where a line of text begins.
+  final TextDirection direction;
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
@@ -103,10 +108,13 @@ class _BarsPainter extends CustomPainter {
       final t = (loop.value + phase) % 1.0;
       final scale = moving ? 0.3 + 0.7 * (t < 0.5 ? t * 2 : (1 - t) * 2) : 0.45;
       final height = size.height * scale;
+      final along = i * (barWidth + gap);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(
-            i * (barWidth + gap),
+            direction == TextDirection.ltr
+                ? along
+                : size.width - along - barWidth,
             size.height - height,
             barWidth,
             height,
@@ -124,5 +132,6 @@ class _BarsPainter extends CustomPainter {
       old.moving != moving ||
       old.color != color ||
       old.barWidth != barWidth ||
-      old.gap != gap;
+      old.gap != gap ||
+      old.direction != direction;
 }

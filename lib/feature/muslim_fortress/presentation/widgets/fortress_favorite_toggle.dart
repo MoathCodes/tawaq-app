@@ -11,13 +11,21 @@ import 'package:tawaq/theme/theme.dart';
 /// Bookmark control shared by the browse sidebar and chapter detail header.
 class FortressFavoriteToggle extends ConsumerWidget {
   /// Creates a chapter favorite toggle.
-  const new({required this.chapterId, this.iconSize = 18, super.key});
+  const new({
+    required this.chapterId,
+    this.iconSize = 18,
+    this.focusNode,
+    super.key,
+  });
 
   /// Hisn chapter id to favorite.
   final int chapterId;
 
   /// Icon size for sidebar vs detail header layouts.
   final double iconSize;
+
+  /// The button's Tab stop, when its parent keeps one.
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +50,7 @@ class FortressFavoriteToggle extends ConsumerWidget {
       onClick: () => ref
           .read(fortressScreenSettingsProvider.notifier)
           .toggleFavorite(chapterId),
+      focusNode: focusNode,
       semanticsLabel: label,
       child: AppTooltip(
         tipBuilder: (_, _) => Text(label),

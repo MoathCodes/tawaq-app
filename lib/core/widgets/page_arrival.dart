@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:tawaq/core/utils/reduce_motion.dart';
 
 /// Tells a page how many frames it has had since the user went to it.
 ///
@@ -70,7 +71,10 @@ class ArrivingView extends StatefulWidget {
 }
 
 class _ArrivingViewState extends State<ArrivingView> {
-  final _frames = ArrivalFrames()..start(frame: 1);
+  /// With reduced motion the view is whole from its first frame.
+  late final _frames = reduceMotion(context)
+      ? ArrivalFrames()
+      : (ArrivalFrames()..start(frame: 1));
 
   @override
   void dispose() {

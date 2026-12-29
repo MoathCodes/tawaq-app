@@ -125,6 +125,9 @@ class TawaqAudioService {
   final PlayerApi Function() _startPlayer;
   final _started = Completer<PlayerApi>();
 
+  /// Starts the engine for a sound that must not wait for it.
+  void prepare() => _player;
+
   PlayerApi get _player {
     final running = _engine;
     if (running != null) return running;

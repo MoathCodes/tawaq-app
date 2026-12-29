@@ -13,6 +13,7 @@ class MouseClick extends StatelessWidget {
     this.builder,
     this.onHoverChange,
     this.disabled,
+    this.focusNode,
     this.semanticsLabel,
     this.semanticsTooltip,
   });
@@ -28,6 +29,9 @@ class MouseClick extends StatelessWidget {
 
   /// Whether the widget is disabled.
   final bool? disabled;
+
+  /// The Tab stop, when the parent keeps one.
+  final FocusNode? focusNode;
 
   /// Merged accessibility label when this control should be announced.
   final String? semanticsLabel;
@@ -58,6 +62,7 @@ class MouseClick extends StatelessWidget {
           ),
         ]),
       ),
+      focusNode: focusNode,
       shortcuts: interactive
           ? const {
               SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),

@@ -222,6 +222,10 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
   /// late, for buttons nobody could see.
   bool _hasBookmark = false;
 
+  /// The bookmark's place among the Tab stops, also before it exists. Focus
+  /// brings the row near, and the button takes this node over.
+  final _bookmarkFocus = FocusNode();
+
   @override
   void initState() {
     super.initState();
@@ -231,6 +235,7 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
   @override
   void dispose() {
     SemanticsBinding.instance.removeSemanticsEnabledListener(_readerChanged);
+    _bookmarkFocus.dispose();
     super.dispose();
   }
 
@@ -350,8 +355,15 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                       saved ||
                           _hasBookmark ||
                           SemanticsBinding.instance.semanticsEnabled
-                      ? FortressFavoriteToggle(chapterId: id, iconSize: 16)
-                      : null,
+                      ? FortressFavoriteToggle(
+                          chapterId: id,
+                          iconSize: 16,
+                          focusNode: _bookmarkFocus,
+                        )
+                      : Focus(
+                          focusNode: _bookmarkFocus,
+                          child: const SizedBox.square(dimension: 16),
+                        ),
                 ),
               ),
             ),

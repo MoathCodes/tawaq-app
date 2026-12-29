@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/domain/models/fortress_screen_state.dart';
+import 'package:tawaq/feature/muslim_fortress/presentation/provider/fortress_screen_settings_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortress_provider.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/browse/fortress_category_detail.dart';
 import 'package:tawaq/feature/muslim_fortress/presentation/widgets/fortress_favorite_toggle.dart';
@@ -44,6 +47,56 @@ void main() {
     await mouse.moveTo(tester.getCenter(chapter));
     await tester.pumpAndSettle();
     expect(inLibrary, findsOneWidget);
+  }, semanticsEnabled: false);
+
+  testWidgets('Shift+Tab stops at a bookmark button that was not built yet', (
+    tester,
+  ) async {
+    final app = await FortressHarness.pump(
+      tester,
+      client: client,
+      settings: settings,
+    );
+    final chapters = find.descendant(
+      of: find.byType(FortressLibrary),
+      matching: find.bySubtype<FTappable>(),
+    );
+    // Stand on the second chapter and go back.
+    final second = find.descendant(
+      of: chapters.at(1),
+      matching: find.byType(Text),
+    );
+    await tester.ensureVisible(second.first);
+    await tester.pumpAndSettle();
+    Focus.of(tester.element(second.first)).requestFocus();
+    await tester.pumpAndSettle();
+    final toggles = find.descendant(
+      of: find.byType(FortressLibrary),
+      matching: find.byType(FortressFavoriteToggle),
+    );
+    expect(toggles, findsOneWidget);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+    await tester.pumpAndSettle();
+    // The stop before it is the button of a chapter in the next column.
+    expect(toggles, findsNWidgets(2));
+    expect(
+      primaryFocus!.context!
+          .findAncestorWidgetOfExactType<FortressFavoriteToggle>(),
+      isNotNull,
+    );
+
+    Set<int> saved() => app.container
+        .read(fortressScreenSettingsProvider)
+        .requireValue
+        .favoriteChapterIds
+        .toSet();
+    final before = saved();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(saved().difference(before), hasLength(1));
   }, semanticsEnabled: false);
 
   testWidgets('a screen reader started later finds every bookmark button', (

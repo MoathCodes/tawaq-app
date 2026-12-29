@@ -102,6 +102,32 @@ void main() {
       expect(around.count, painted);
     });
 
+    testWidgets('begin where the text begins', (tester) async {
+      Future<List<double>> places(TextDirection direction) async {
+        await tester.pumpWidget(_bars(animating: true, direction: direction));
+        await tester.pump();
+        final places = <double>[];
+        final bars = tester.renderObject(find.byType(CustomPaint).last);
+        expect(
+          bars,
+          paints..everything((method, arguments) {
+            if (method == #drawRRect) {
+              final bar = arguments.first as RRect;
+              places.add(bar.left);
+            }
+            return true;
+          }),
+        );
+        return places;
+      }
+
+      final english = await places(TextDirection.ltr);
+      final arabic = await places(TextDirection.rtl);
+      expect(english, hasLength(3));
+      expect(english.first, lessThan(english.last));
+      expect(arabic, english.reversed);
+    });
+
     testWidgets('stand still when they should', (tester) async {
       Future<bool> moves(Widget widget) async {
         await tester.pumpWidget(widget);
@@ -169,9 +195,13 @@ Widget _scope(Widget child) => ProviderScope(
   child: child,
 );
 
-Widget _bars({required bool animating, CustomPainter? around}) =>
+Widget _bars({
+  required bool animating,
+  CustomPainter? around,
+  TextDirection direction = TextDirection.rtl,
+}) =>
     Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: direction,
       child: CustomPaint(
         painter: around,
         child: Center(
