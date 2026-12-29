@@ -56,11 +56,11 @@ _Avoid_: preview
 ## Content sharing
 
 **Share card**:
-A PNG image of selected religious content, always four by five (1620 by 2025 pixels). The text is set as large as it fits. The source is on every card and cannot be left out: surah and ayah numbers, or book, ruling, scholar and narrator, or the reference of a dhikr.
+A PNG image of selected religious content, always four by five (1620 by 2025 pixels). The text is set as large as it fits. The source is on every card and cannot be left out: surah and ayah numbers, or book, ruling, scholar and narrator, or the reference of a dhikr. A hadith's ruling has a coloured box of its own on every card, in the words of the source, large enough to read in a chat.
 _Avoid_: social post, visual template
 
 **Share set**:
-An ordered group of share cards, created only when the selected content cannot remain readable on one card. It splits where an ayah or a sentence ends, and never cuts text off. Every card of the set carries the source. Each card of a range of ayat can be read alone: it holds whole ayat with their own translation under them, and names only those. A range may run on into later surahs, each under its own name. Only an ayah too long for one card continues on the next.
+An ordered group of share cards, created only when the selected content cannot remain readable on one card. It splits where an ayah or a sentence ends, or between two surahs in one dhikr, and never cuts text off. Every card of the set carries the source. Each card of a range of ayat can be read alone: it holds whole ayat with their own translation under them, and names only those. A range may run on into later surahs, each under its own name. Only an ayah too long for one card continues on the next.
 _Avoid_: document, carousel
 
 **Share look**:

@@ -55,6 +55,24 @@ void _open(
   ),
 );
 
+/// Sends saved files to a folder of their own, and keeps the drag plugin, which
+/// a test does not have, from answering.
+Directory _downloads() {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('dev.irondash.engine_context'),
+        (_) => Completer<Object?>().future,
+      );
+  final oldPaths = PathProviderPlatform.instance;
+  final folder = Directory.systemTemp.createTempSync('share-window-');
+  PathProviderPlatform.instance = _Downloads(folder.path);
+  addTearDown(() {
+    PathProviderPlatform.instance = oldPaths;
+    folder.deleteSync(recursive: true);
+  });
+  return folder;
+}
+
 int _shownPage(WidgetTester tester) =>
     tester.widget<ShareCardPreview>(find.byType(ShareCardPreview)).index;
 
@@ -218,18 +236,7 @@ void main() {
     tester,
   ) async {
     useWindow(tester, const Size(1440, 900));
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          const MethodChannel('dev.irondash.engine_context'),
-          (_) => Completer<Object?>().future,
-        );
-    final oldPaths = PathProviderPlatform.instance;
-    final folder = Directory.systemTemp.createTempSync('share-drag-');
-    PathProviderPlatform.instance = _Downloads(folder.path);
-    addTearDown(() {
-      PathProviderPlatform.instance = oldPaths;
-      folder.deleteSync(recursive: true);
-    });
+    final folder = _downloads();
     final loading = ValueNotifier(false);
     addTearDown(loading.dispose);
     final content = _content(125);
@@ -270,5 +277,56 @@ void main() {
     await tester.pump();
     expect(shareButton(tester, l10n.shareSaveImages(count)).onPress, isNull);
     expect(finder, findsNothing);
+  });
+
+  testWidgets('a save can be cancelled after the choice changes to one card', (
+    tester,
+  ) async {
+    useWindow(tester, const Size(1440, 900));
+    final folder = _downloads();
+    final content = ValueNotifier(_content(400));
+    addTearDown(content.dispose);
+    await tester.pumpWidget(
+      shareWindowApp((context) {
+        showAppDialog<void>(
+          context: context,
+          builder: (_) => ValueListenableBuilder(
+            valueListenable: content,
+            builder: (_, content, _) => ShareCardWindow(
+              title: 'Share',
+              content: content,
+              fileName: 'Fixture',
+              loading: false,
+            ),
+          ),
+        );
+      }),
+    );
+    await openShareWindow(tester);
+    final count = shownSet(tester).pages.length;
+    expect(count, greaterThan(2));
+    // The files are written in real time, so the save stands still meanwhile.
+    await tester.tap(find.text(l10n.shareSaveImages(count)));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.cancel), findsOneWidget);
+
+    content.value = _content(3);
+    await tester.pumpAndSettle();
+    expect(shownSet(tester).pages, hasLength(1));
+    expect(find.text(l10n.shareCopyImage), findsNothing);
+    await tester.tap(find.text(l10n.cancel));
+    for (
+      var i = 0;
+      i < 100 && find.text(l10n.cancel).evaluate().isNotEmpty;
+      i++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(shareButton(tester, l10n.shareCopyImage).onPress, isNotNull);
+    expect(folder.listSync(), isEmpty);
   });
 }

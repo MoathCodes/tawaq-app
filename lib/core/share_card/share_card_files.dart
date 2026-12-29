@@ -38,13 +38,15 @@ class ShareCardFiles {
     void Function(double done)? onProgress,
   }) async {
     if (set.pages.length == 1) {
-      final bytes = await set.png(0);
-      _check();
-      final file = unusedFile(directory, name, 'png');
-      await file.writeAsBytes(bytes, flush: true);
-      return [file];
+      return [
+        await saveFile(directory, name, 'png', (made) async {
+          final bytes = await set.png(0);
+          _check();
+          await made.writeAsBytes(bytes, flush: true);
+        }),
+      ];
     }
-    return await _staged(directory, (staging) async {
+    return await inStagingFolder(directory, (staging) async {
       final files = await _pages(staging, onProgress ?? (_) {});
       _check();
       final folder = await staging.rename(_unusedFolder(directory).path);
@@ -59,19 +61,16 @@ class ShareCardFiles {
   Future<File> pdf(
     Directory directory, {
     void Function(double done)? onProgress,
-  }) => _staged(directory, (staging) async {
-    final report = onProgress ?? (_) {};
-    final files = await _pages(staging, (done) => report(done * 0.6));
-    _check();
+  }) => saveFile(directory, name, 'pdf', (made) async {
     final job = _pdf = ImagePdfExport();
-    final made = p.join(staging.path, 'cards.pdf');
     try {
       await job.run(
-        pages: [for (final file in files) file.path],
-        destination: made,
+        count: set.pages.length,
+        draw: set.image,
+        destination: made.path,
         // Four by five, six inches wide.
         pageSize: (width: 432, height: 540),
-        onProgress: (count) => report(0.6 + 0.4 * count / files.length),
+        onProgress: (done) => onProgress?.call(done / set.pages.length),
       );
     } on ImagePdfCancelled {
       throw const ShareCardCancelled();
@@ -79,20 +78,7 @@ class ShareCardFiles {
       _pdf = null;
     }
     _check();
-    return File(made).rename(unusedFile(directory, name, 'pdf').path);
   });
-
-  Future<T> _staged<T>(
-    Directory directory,
-    Future<T> Function(Directory staging) work,
-  ) async {
-    final staging = await directory.createTemp('.tawaq-share-');
-    try {
-      return await work(staging);
-    } finally {
-      if (staging.existsSync()) await staging.delete(recursive: true);
-    }
-  }
 
   Future<List<File>> _pages(
     Directory folder,
@@ -126,7 +112,13 @@ class ShareCardFiles {
   /// Arabic loses its vowel marks, which nobody types to find a file.
   static String safeName(String name) {
     final clean = name
-        .replaceAll(RegExp('[\u0610-\u061A\u064B-\u065F\u0670\u0640]'), '')
+        .replaceAll(
+          RegExp(
+            '[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06DC'
+            '\u06DF-\u06E8\u06EA-\u06ED]',
+          ),
+          '',
+        )
         .replaceAll('\u0671', '\u0627')
         .replaceAll(RegExp(r'[/\\\x00-\x1f<>:"|?*]'), '-')
         .replaceAll(RegExp(r'\s+'), ' ')

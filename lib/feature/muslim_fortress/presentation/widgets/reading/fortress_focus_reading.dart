@@ -402,6 +402,7 @@ class _FocusState extends State<FortressFocusReadingSurface>
       await showFortressShareDialog(
         context,
         widget.duas[session.index],
+        number: session.index + 1,
         chapter: widget.duas,
         entireChapter: chapter,
       );

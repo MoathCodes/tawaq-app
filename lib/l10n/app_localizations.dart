@@ -956,7 +956,7 @@ abstract class AppLocalizations {
   /// No description provided for @fortressShare.
   ///
   /// In en, this message translates to:
-  /// **'Share dua'**
+  /// **'Share dhikr'**
   String get fortressShare;
 
   /// No description provided for @fortressRepetition.
@@ -3482,7 +3482,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareImageCopied.
   ///
   /// In en, this message translates to:
-  /// **'Image copied to clipboard'**
+  /// **'Image copied'**
   String get shareImageCopied;
 
   /// No description provided for @shareImageCopyFailed.
@@ -4547,12 +4547,6 @@ abstract class AppLocalizations {
   /// **'Study edition'**
   String get fortressStudyEdition;
 
-  /// No description provided for @fortressBooklet.
-  ///
-  /// In en, this message translates to:
-  /// **'Chapter booklet'**
-  String get fortressBooklet;
-
   /// No description provided for @fortressSavePdf.
   ///
   /// In en, this message translates to:
@@ -5266,12 +5260,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export'**
   String get prayerCalendarExport;
-
-  /// No description provided for @prayerCalendarCopyText.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy as text'**
-  String get prayerCalendarCopyText;
 
   /// No description provided for @prayerCalendarExportCsv.
   ///

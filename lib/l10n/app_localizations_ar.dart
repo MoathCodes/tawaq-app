@@ -502,7 +502,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل تفاصيل الدراسة المحددة. أعد المحاولة، أو ألغِ تحديدها لمشاركة الذكر.';
 
   @override
-  String get fortressShare => 'مشاركة الدعاء';
+  String get fortressShare => 'مشاركة الذكر';
 
   @override
   String get fortressRepetition => 'عدد التكرار';
@@ -2145,7 +2145,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get shareImageCopied => 'تم نسخ الصورة إلى الحافظة';
+  String get shareImageCopied => 'نُسخت الصورة';
 
   @override
   String shareImageCopyFailed(String error) {
@@ -2153,7 +2153,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get shareImageSavedTitle => 'تم حفظ الصورة';
+  String get shareImageSavedTitle => 'حُفظت الصورة';
 
   @override
   String get shareIncludeInImage => 'تضمين في الصورة';
@@ -2780,9 +2780,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fortressStudyEdition => 'نسخة الدراسة';
 
   @override
-  String get fortressBooklet => 'كتيّب الأذكار';
-
-  @override
   String get fortressSavePdf => 'حفظ PDF';
 
   @override
@@ -3268,9 +3265,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerCalendarExport => 'تصدير';
 
   @override
-  String get prayerCalendarCopyText => 'نسخ كنص';
-
-  @override
   String get prayerCalendarExportCsv => 'جدول بيانات (CSV)';
 
   @override
@@ -3280,13 +3274,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerCalendarExportPdf => 'صفحة للطباعة (PDF)';
 
   @override
-  String get prayerCalendarCopied => 'تم نسخ الشهر';
+  String get prayerCalendarCopied => 'نُسخ الشهر';
 
   @override
   String get prayerCalendarCopyFailed => 'تعذّر نسخ الشهر. حاول مرة أخرى.';
 
   @override
-  String get prayerCalendarSaved => 'تم حفظ التقويم';
+  String get prayerCalendarSaved => 'حُفظ التقويم';
 
   @override
   String get prayerCalendarExportFailed => 'تعذّر حفظ الملف. حاول مرة أخرى.';

@@ -1,18 +1,34 @@
 import 'dart:convert';
+import 'dart:ui' show Paragraph;
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_day.dart';
 import 'package:tawaq/feature/prayer/domain/calendar/prayer_calendar_month.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_time_inputs.dart';
 import 'package:tawaq/feature/prayer/presentation/export/prayer_calendar_export.dart';
+import 'package:tawaq/feature/prayer/presentation/export/prayer_calendar_print_page.dart';
 import 'package:tawaq/feature/prayer/presentation/prayer_calendar_labels.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
+import 'package:tawaq/theme/app_theme_builder.dart';
+import 'package:tawaq/theme/theme_model.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart';
+
+/// Counts the texts that are drawn.
+class _TextCounter extends Fake implements Canvas {
+  int texts = 0;
+
+  @override
+  void drawParagraph(Paragraph paragraph, Offset offset) => texts++;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 void main() {
   setUpAll(() async {
@@ -185,5 +201,51 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  test('a printed Hijri month names an occasion beside the full date', () {
+    const month = PrayerCalendarMonth(
+      paging: PrayerCalendarPaging.hijri,
+      year: 1455,
+      month: 1,
+    );
+    final days = computePrayerCalendarMonth(
+      inputs: PrayerTimeInputs(
+        method: CalculationMethod.ummAlQura,
+        coordinates: Coordinates(24.7136, 46.6753),
+        location: getLocation('Asia/Riyadh'),
+      ),
+      month: month,
+    );
+    // The ninth of the one month is the ninth of the other.
+    expect(days[8].hijriDay, 9);
+    expect(days[8].date.day, 9);
+    expect(
+      labels('en').occasion(days[8].occasions.single),
+      startsWith('9 Muharram'),
+    );
+    int texts(List<PrayerCalendarDay> days) {
+      final canvas = _TextCounter();
+      PrayerCalendarPrintPage(
+        month: month,
+        place: 'Riyadh',
+        notes: '',
+        days: days,
+        labels: labels('en'),
+        timeFormat: DateFormat.jm('en'),
+        theme: buildAppTheme(
+          palette: AppPalette.manuscript,
+          themeMode: ThemeMode.light,
+          touch: false,
+          textScale: 1,
+        ),
+      ).paint(canvas);
+      return canvas.texts;
+    }
+
+    // The day before has no name. A named day has one text more than it.
+    final [..., plain, named] = days.sublist(0, 9);
+    expect(plain.occasions, isEmpty);
+    expect(texts([plain, named]), texts([plain, plain]) + 1);
   });
 }

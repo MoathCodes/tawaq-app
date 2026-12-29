@@ -360,7 +360,7 @@ void main() {
     tester,
   ) async {
     final page = await PrayerPageHarness.pump(tester, size: _narrow);
-    final item = find.text('Copy as text');
+    final item = find.text('Copy text');
     for (final close in [
       () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
       () => tester.tapAt(const Offset(300, 700)),
@@ -530,7 +530,7 @@ void main() {
       await PrayerPageHarness.pump(tester);
       await tester.tap(_exportButton);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Copy as text'));
+      await tester.tap(find.text('Copy text'));
       await tester.pumpAndSettle();
       expect(copied, contains('Sat 26 Dec (17 Rajab): '));
       await tester.pump(const Duration(seconds: 10));
