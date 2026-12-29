@@ -795,7 +795,18 @@ class RecitationController extends _$RecitationController {
     Duration? resumeFrom;
     final currentAyah = s.currentAyah;
     if (moshaf.hasTiming && currentAyah != null) {
+      // Whatever the listener plays while the times load uses the new reciter,
+      // and this switch must not take them back from it.
+      _acceptUserSelection(reciter: reciter, moshaf: moshaf);
       final timing = await _repo.timing(surah, moshaf.timingReadId!);
+      final now = state;
+      if (now.surah != surah ||
+          now.loadGeneration != s.loadGeneration ||
+          now.userStopped != s.userStopped ||
+          now.reciter != reciter ||
+          now.moshaf != moshaf) {
+        return autoHighlight;
+      }
       if (timing != null) {
         final segment = timing.forAyah(currentAyah);
         if (segment != null) {
@@ -1350,12 +1361,7 @@ class RecitationController extends _$RecitationController {
     final s = state;
     if (s.surah == null || s.userStopped || s.isEnded) return;
 
-    Duration position;
-    if (s.moshaf?.hasTiming == true && s.currentAyah != null) {
-      position = _session.timeline.startOfAyah(s.currentAyah!) ?? s.position;
-    } else {
-      position = s.position;
-    }
+    final position = checkpointPosition(s, _session.timeline);
     if (position <= Duration.zero) return;
 
     ref

@@ -4,6 +4,7 @@ import 'package:tawaq/feature/quran/domain/models/recitation_models.dart';
 import 'package:tawaq/feature/quran/domain/models/recitation_state.dart';
 import 'package:tawaq/feature/quran/domain/models/reciter.dart';
 import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
+import 'package:tawaq/feature/quran/domain/services/recitation_playback_policy.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_range.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_state_machine.dart';
 import 'package:tawaq/feature/quran/domain/services/recitation_timeline.dart';
@@ -941,6 +942,29 @@ void main() {
       );
       expect(slept.isPaused, isTrue);
       expect(slept.currentAyah, 2);
+    });
+
+    test('a sleep timer set in it waits for the end of the next ayah', () {
+      final armed = at(11300).copyWith(sleep: RecitationSleep.endOfAyah);
+      final later = at(11400, from: armed);
+      expect(later.isPlaying, isTrue);
+      expect(later.sleep, RecitationSleep.endOfAyah);
+
+      final third = at(11600, from: later);
+      expect(third.isPlaying, isTrue);
+      final slept = at(15000, from: third);
+      expect(slept.isPaused, isTrue);
+      expect(slept.currentAyah, 3);
+    });
+
+    test('continuing later does not recite the finished ayah again', () {
+      final timed = _moshaf.copyWith(timingReadId: 282);
+      Duration saved(int ms) =>
+          checkpointPosition(at(ms).copyWith(moshaf: timed), timeline);
+      expect(saved(11000), const Duration(milliseconds: 5870));
+      expect(saved(11110), const Duration(milliseconds: 11110));
+      expect(saved(11300), pause);
+      expect(saved(11600), const Duration(milliseconds: 11535));
     });
 
     test('the last repeat of an ayah moves on over the pause', () {
