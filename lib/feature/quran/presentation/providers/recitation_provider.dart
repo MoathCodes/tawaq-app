@@ -286,28 +286,64 @@ class RecitationViewState {
       session.isEnded ||
       (ownsAudio && audio.lifecycle == AudioSessionLifecycle.completed);
 
-  /// Canonical live position, or the frozen session position while preempted.
-  Duration get position => ownsAudio ? audio.position : session.position;
-
   /// Timing-aware duration composed without writing another transport field.
   Duration get duration => ownsAudio && audio.duration > session.duration
       ? audio.duration
       : session.duration;
-
-  /// Seekable ranges for the active recitation lease.
-  List<PlaybackBufferRange> get bufferedRanges =>
-      ownsAudio ? audio.bufferedRanges : const [];
 }
 
+/// The session without the playhead, which moves up to 30 times a second.
+///
+/// A provider that depends on something that moves that often makes Riverpod
+/// ask for a frame each time, and a frame draws the whole window again. So no
+/// provider may watch the playhead. A widget that shows it reads it with
+/// [watchPlayhead].
+RecitationState _atRest(RecitationState session) =>
+    session.copyWith(position: Duration.zero);
+
 /// Canonical transport view; no field in this provider is writable.
+///
+/// Its positions stand still. See [_atRest].
 @riverpod
-RecitationViewState recitationView(Ref ref) => RecitationViewState(
-  session: ref.watch(recitationControllerProvider),
-  preferences:
-      ref.watch(recitationSettingsProvider).value ??
-      RecitationSettings.initial(),
-  audio: ref.watch(audioSessionProvider),
-);
+RecitationViewState recitationView(Ref ref) {
+  final (owner, lifecycle, playIntent, duration) = ref.watch(
+    audioSessionProvider.select(
+      (audio) =>
+          (audio.owner, audio.lifecycle, audio.playIntent, audio.duration),
+    ),
+  );
+  return RecitationViewState(
+    session: ref.watch(recitationControllerProvider.select(_atRest)),
+    preferences:
+        ref.watch(recitationSettingsProvider).value ??
+        RecitationSettings.initial(),
+    audio: AudioSessionSnapshot(
+      owner: owner,
+      lifecycle: lifecycle,
+      playIntent: playIntent,
+      duration: duration,
+    ),
+  );
+}
+
+/// Where the recitation is: the live position, or the frozen one of the
+/// session while an alert has the player.
+///
+/// Rebuilds the widget of [ref] once every [step] of the recitation, and at a
+/// jump. In between nothing it shows would have changed.
+Duration watchPlayhead(WidgetRef ref, {required Duration step}) {
+  int steps(Duration position) =>
+      position.inMicroseconds ~/ step.inMicroseconds;
+  final live = ref.watch(
+    audioSessionProvider.select(
+      (audio) =>
+          audio.owner == kRecitationLeaseOwner ? steps(audio.position) : null,
+    ),
+  );
+  if (live != null) return ref.read(audioSessionProvider).position;
+  ref.watch(recitationControllerProvider.select((p) => steps(p.position)));
+  return ref.read(recitationControllerProvider).position;
+}
 
 /// Whether the loaded surah can be moved through ayah by ayah.
 ///
@@ -315,7 +351,7 @@ RecitationViewState recitationView(Ref ref) => RecitationViewState(
 /// asking the controller once.
 @riverpod
 bool recitationHasAyahTiming(Ref ref) {
-  ref.watch(recitationControllerProvider);
+  ref.watch(recitationControllerProvider.select(_atRest));
   return ref.read(recitationControllerProvider.notifier).hasAyahTiming;
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/stepped_loop.dart';
 
 /// A small three-bar "now playing" equalizer that animates while audio plays.
 ///
@@ -19,7 +20,7 @@ class RecitationEqualizer extends StatefulWidget {
   /// Bar color.
   final Color color;
 
-  /// When false, bars stay static and the animation controller is paused.
+  /// When false, bars stay static.
   final bool animating;
 
   /// Overall height of the tallest bar.
@@ -35,92 +36,93 @@ class RecitationEqualizer extends StatefulWidget {
   State<RecitationEqualizer> createState() => _RecitationEqualizerState();
 }
 
-class _RecitationEqualizerState extends State<RecitationEqualizer>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
+class _RecitationEqualizerState extends State<RecitationEqualizer> {
+  final _loop = SteppedLoop(period: const Duration(milliseconds: 900));
 
-  static const _phases = [0.0, 0.2, 0.4];
-  bool _reducedMotion = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _syncAnimation();
-  }
+  bool get _moving => widget.animating && !reduceMotion(context);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reducedMotion = reduceMotion(context);
-    _syncAnimation();
+    _syncLoop();
   }
 
   @override
   void didUpdateWidget(covariant RecitationEqualizer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.animating != widget.animating) {
-      _syncAnimation();
-    }
+    _syncLoop();
   }
 
-  void _syncAnimation() {
-    if (widget.animating && !_reducedMotion) {
-      if (!_controller.isAnimating) {
-        _controller.repeat(reverse: true);
-      }
-    } else {
-      _controller.stop();
-    }
-  }
+  void _syncLoop() =>
+      _loop.run(_moving && TickerMode.valuesOf(context).enabled);
 
   @override
   void dispose() {
-    _controller.dispose();
+    _loop.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: SizedBox(
-        height: widget.height,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < _phases.length; i++) ...[
-                  if (i > 0) SizedBox(width: widget.gap),
-                  _bar(_phases[i]),
-                ],
-              ],
-            );
-          },
-        ),
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(
+      size: Size(widget.barWidth * 3 + widget.gap * 2, widget.height),
+      painter: _BarsPainter(
+        loop: _loop,
+        moving: _moving,
+        color: widget.color,
+        barWidth: widget.barWidth,
+        gap: widget.gap,
       ),
-    );
+    ),
+  );
+}
+
+/// Draws the bars inside a box that never changes size, so a step repaints the
+/// bars and nothing around them.
+class _BarsPainter extends CustomPainter {
+  new({
+    required this.loop,
+    required this.moving,
+    required this.color,
+    required this.barWidth,
+    required this.gap,
+  }) : super(repaint: loop);
+
+  static const _phases = [0.0, 0.2, 0.4];
+
+  final SteppedLoop loop;
+  final bool moving;
+  final Color color;
+  final double barWidth;
+  final double gap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final (i, phase) in _phases.indexed) {
+      final t = (loop.value + phase) % 1.0;
+      final scale = moving ? 0.3 + 0.7 * (t < 0.5 ? t * 2 : (1 - t) * 2) : 0.45;
+      final height = size.height * scale;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(
+            i * (barWidth + gap),
+            size.height - height,
+            barWidth,
+            height,
+          ),
+          const Radius.circular(2),
+        ),
+        paint,
+      );
+    }
   }
 
-  Widget _bar(double phase) {
-    final t = (_controller.value + phase) % 1.0;
-    final scale = widget.animating && !_reducedMotion
-        ? 0.3 + 0.7 * (t < 0.5 ? t * 2 : (1 - t) * 2)
-        : 0.45;
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Container(
-        width: widget.barWidth,
-        height: widget.height * scale,
-        decoration: BoxDecoration(
-          color: widget.color,
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
-    );
-  }
+  @override
+  bool shouldRepaint(_BarsPainter old) =>
+      old.loop != loop ||
+      old.moving != moving ||
+      old.color != color ||
+      old.barWidth != barWidth ||
+      old.gap != gap;
 }

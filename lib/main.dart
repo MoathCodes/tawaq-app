@@ -15,6 +15,7 @@ import 'package:tawaq/app/debug/marionette_setup.dart';
 import 'package:tawaq/app/desktop/alerts/adhan_alert_host.dart';
 import 'package:tawaq/app/desktop/desktop_quit_failure_host.dart';
 import 'package:tawaq/app/desktop/desktop_shell.dart';
+import 'package:tawaq/app/desktop/semantics_on_demand.dart';
 import 'package:tawaq/app/routing/route_provider.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
@@ -43,7 +44,7 @@ Future<void> main() async {
   } else if (kDebugMode) {
     debugLogOutput = ensureMarionetteInitialized();
   } else {
-    WidgetsFlutterBinding.ensureInitialized();
+    OnDemandSemanticsBinding.ensureInitialized();
   }
   logUncaughtErrors();
   LicenseRegistry.addLicense(() async* {

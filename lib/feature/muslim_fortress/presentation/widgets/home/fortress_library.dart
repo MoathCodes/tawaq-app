@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -217,6 +218,15 @@ class _ChapterRow extends ConsumerStatefulWidget {
 class _ChapterRowState extends ConsumerState<_ChapterRow> {
   bool _near = false;
 
+  /// Whether the bookmark exists yet. Building one for every chapter took a
+  /// third of the page's opening time, for buttons nobody could see.
+  bool _hasBookmark = false;
+
+  void _setNear(bool near) => setState(() {
+    _near = near;
+    _hasBookmark |= near;
+  });
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -235,12 +245,12 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
     final author = fortressChapterAuthor(chapter, l10n);
 
     return MouseRegion(
-      onEnter: (_) => setState(() => _near = true),
-      onExit: (_) => setState(() => _near = false),
+      onEnter: (_) => _setNear(true),
+      onExit: (_) => _setNear(false),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        onFocusChange: (inside) => setState(() => _near = inside),
+        onFocusChange: _setNear,
         child: Stack(
           children: [
             FTappable(
@@ -320,7 +330,13 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                   duration: reduceMotion(context)
                       ? Duration.zero
                       : theme.durations.instant,
-                  child: FortressFavoriteToggle(chapterId: id, iconSize: 16),
+                  // A screen reader finds the button without a pointer.
+                  child:
+                      saved ||
+                          _hasBookmark ||
+                          SemanticsBinding.instance.semanticsEnabled
+                      ? FortressFavoriteToggle(chapterId: id, iconSize: 16)
+                      : null,
                 ),
               ),
             ),

@@ -1,6 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 
+import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:dorar_hadith_flutter/dorar_hadith_flutter.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hivez_flutter/hivez_flutter.dart';
 import 'package:local_notifier/local_notifier.dart';
@@ -56,14 +61,53 @@ Future<void> hiveCoreInit(Ref ref) async {
   await ref.read(storageRecoveryProvider)();
 }
 
-/// Initializes the Dorar hadith client.
+/// Installs the books, scholars and narrators that ship with the app.
+///
+/// `DorarHadithFlutter.ensureInitialized` does the same on the main isolate,
+/// where checking the files froze the window.
 @Riverpod(keepAlive: true)
 Future<void> dorarInit(Ref ref) async {
-  final storagePaths = await AppStoragePaths.resolve();
-  await DorarHadithFlutter.ensureInitialized(
-    databaseDirectory: storagePaths.dorar,
+  const assets = 'packages/dorar_hadith/assets';
+  Future<Uint8List> load(String asset) async =>
+      Uint8List.sublistView(await rootBundle.load('$assets/$asset'));
+
+  final directory = (await AppStoragePaths.resolve()).dorar;
+  final installed = await _installReferences(
+    directory,
+    manifest: await load('data/reference_manifest.json'),
+    books: await load('data/book.json'),
+    scholars: await load('data/mohdith.json'),
+    narrators: await load('database/rawi.db'),
+  );
+  configureFlutterAssetLoader(bundleLoader: rootBundle.loadString);
+  RawiDatabase.configureConnection(
+    createFlutterConnectionFactory(
+      targetDirectory: directory,
+      databaseFileName: installed,
+      loadDatabaseBytes: () => load('database/rawi.db'),
+    ),
   );
 }
+
+/// Checks the files against their manifest and installs the narrators.
+/// Returns the name of the installed file.
+Future<String> _installReferences(
+  Directory directory, {
+  required Uint8List manifest,
+  required Uint8List books,
+  required Uint8List scholars,
+  required Uint8List narrators,
+}) => Isolate.run(() async {
+  final expected = ReferenceManifest.decode(utf8.decode(manifest))
+    ..validateBytes('book', books)
+    ..validateBytes('mohdith', scholars);
+  await installManagedReferenceSnapshot(
+    directory: directory,
+    manifest: expected,
+    bytes: narrators,
+  );
+  return expected.databaseFileName;
+});
 
 /// Initializes desktop window manager, notifications, tray hooks, and MPV.
 @Riverpod(keepAlive: true)

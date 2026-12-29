@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -344,76 +345,88 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
       return () => scroll.removeListener(place);
     }, [scroll]);
 
-    final list = FSkeletonizer(
-      enabled: isLoading,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: List.generate(isLoading ? 4 : duas.length, (index) {
-          if (isLoading) {
-            return FortressDuaPreviewPlaceholder(index: index);
-          }
-          final dua = duas[index];
-          final isExpanded = expandedContentId.value == dua.contentId;
-
-          return FContextMenu(
-            menuBuilder: (context, menuController, _) => [
-              FItemGroup(
+    // Only the cards on the screen are built. A chapter can have dozens.
+    final cards = isLoading
+        ? SliverToBoxAdapter(
+            child: FSkeletonizer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.md,
                 children: [
-                  contextMenuAction(
-                    controller: menuController,
-                    icon: FLucideIcons.copy,
-                    label: l10n.menuCopyText,
-                    onPressed: () {
-                      unawaited(
-                        Clipboard.setData(ClipboardData(text: dua.text.trim())),
-                      );
-                      showFToast(
-                        context: context,
-                        title: Text(l10n.fortressDhikrCopied),
-                      );
-                    },
-                  ),
-                  if (dua.isOwn)
-                    contextMenuAction(
-                      controller: menuController,
-                      icon: FLucideIcons.trash2,
-                      label: l10n.fortressOwnDelete,
-                      onPressed: () =>
-                          unawaited(deleteOwnDhikr(context, dua.contentId)),
-                    ),
-                  contextMenuAction(
-                    controller: menuController,
-                    icon: FLucideIcons.bookOpen,
-                    label: l10n.fortressStartReading,
-                    onPressed: () =>
-                        controller.startFocusReading(initialIndex: index),
-                  ),
+                  for (var i = 0; i < 4; i++)
+                    FortressDuaPreviewPlaceholder(index: i),
                 ],
               ),
-            ],
-            child: OwnContextMenu(
-              child: FortressDuaPreviewCard(
-                key: ValueKey(dua.contentId),
-                index: index,
-                dua: dua,
-                isExpanded: isExpanded,
-                actions: dua.isOwn
-                    ? OwnDhikrActions(
-                        id: dua.contentId,
-                        index: index,
-                        total: duas.length,
-                      )
-                    : null,
-                onToggleExpanded: () {
-                  expandedContentId.value = isExpanded ? null : dua.contentId;
-                },
-              ),
             ),
+          )
+        : SliverList.separated(
+            itemCount: duas.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (context, index) {
+              final dua = duas[index];
+              final isExpanded = expandedContentId.value == dua.contentId;
+
+              return FContextMenu(
+                menuBuilder: (context, menuController, _) => [
+                  FItemGroup(
+                    children: [
+                      contextMenuAction(
+                        controller: menuController,
+                        icon: FLucideIcons.copy,
+                        label: l10n.menuCopyText,
+                        onPressed: () {
+                          unawaited(
+                            Clipboard.setData(
+                              ClipboardData(text: dua.text.trim()),
+                            ),
+                          );
+                          showFToast(
+                            context: context,
+                            title: Text(l10n.fortressDhikrCopied),
+                          );
+                        },
+                      ),
+                      if (dua.isOwn)
+                        contextMenuAction(
+                          controller: menuController,
+                          icon: FLucideIcons.trash2,
+                          label: l10n.fortressOwnDelete,
+                          onPressed: () =>
+                              unawaited(deleteOwnDhikr(context, dua.contentId)),
+                        ),
+                      contextMenuAction(
+                        controller: menuController,
+                        icon: FLucideIcons.bookOpen,
+                        label: l10n.fortressStartReading,
+                        onPressed: () =>
+                            controller.startFocusReading(initialIndex: index),
+                      ),
+                    ],
+                  ),
+                ],
+                child: OwnContextMenu(
+                  child: FortressDuaPreviewCard(
+                    key: ValueKey(dua.contentId),
+                    index: index,
+                    dua: dua,
+                    isExpanded: isExpanded,
+                    actions: dua.isOwn
+                        ? OwnDhikrActions(
+                            id: dua.contentId,
+                            index: index,
+                            total: duas.length,
+                          )
+                        : null,
+                    onToggleExpanded: () {
+                      expandedContentId.value = isExpanded
+                          ? null
+                          : dua.contentId;
+                    },
+                  ),
+                ),
+              );
+            },
           );
-        }),
-      ),
-    );
     return Stack(
       children: [
         Positioned.fill(
@@ -445,24 +458,24 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
                     ),
                   )
                 else
-                  SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth:
-                              kFortressReadingMaxWidth + AppSpacing.lg * 2,
+                  SliverLayoutBuilder(
+                    builder: (context, constraints) {
+                      final side = math.max(
+                        AppSpacing.lg,
+                        (constraints.crossAxisExtent -
+                                kFortressReadingMaxWidth) /
+                            2,
+                      );
+                      return SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          side,
+                          AppSpacing.md,
+                          side,
+                          AppSpacing.xxl,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.md,
-                            AppSpacing.lg,
-                            AppSpacing.xxl,
-                          ),
-                          child: list,
-                        ),
-                      ),
-                    ),
+                        sliver: cards,
+                      );
+                    },
                   ),
               ],
             ),
