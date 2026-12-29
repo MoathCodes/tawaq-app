@@ -87,7 +87,17 @@ FThemeData buildAppTheme({
     switchStyle: _switchStyle(colors, style),
     extensions: [radii, const AppDurations.standard(), surfaces],
   );
+  final hover = Color.alphaBlend(
+    colors.foreground.withValues(alpha: 0.05),
+    colors.card,
+  );
   final tile = FTileStyleDelta.delta(
+    // Forui's own tint would make the row under the pointer stronger than the
+    // chosen one.
+    contentDecoration: .delta([
+      .match({.hovered}, .shapeDelta(color: hover)),
+      .match({.pressed}, .shapeDelta(color: hover)),
+    ]),
     // Forui sets the second line of a row in 10 px, below every other text.
     contentStyle: .delta(
       subtitleTextStyle: .delta([
@@ -110,6 +120,16 @@ FThemeData buildAppTheme({
         }, .delta(color: colors.foreground, fontWeight: FontWeight.w600)),
       ]),
     ),
+    // Forui's own track is the secondary colour, which some cards have too.
+    sliderStyles: .delta([
+      .all(
+        .delta(
+          inactiveColor: .delta([
+            .all(Color.lerp(colors.secondary, colors.foreground, 0.1)!),
+          ]),
+        ),
+      ),
+    ]),
     tileStyles: .delta([.all(tile)]),
     // A group carries its own copy of the tile style.
     tileGroupStyle: .delta(tileStyles: .delta([.all(tile)])),

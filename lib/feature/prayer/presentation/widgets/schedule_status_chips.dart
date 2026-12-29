@@ -229,6 +229,7 @@ class _LoggedStatus extends StatelessWidget {
     return PopoverFocus(
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
         menuBuilder: (_, popover, _) => [
           FItemGroup(
             children: [

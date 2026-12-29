@@ -11,6 +11,7 @@ import 'package:tawaq/feature/quran/domain/services/ayah_reference_logic.dart';
 import 'package:tawaq/feature/quran/presentation/hooks/quran_ayah_selection.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_semantics.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/surah_name_text.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -18,7 +19,10 @@ import 'package:tawaq/theme/theme.dart';
 /// Header widget for the study panel.
 class StudyPanelHeader extends HookConsumerWidget {
   /// Creates a [StudyPanelHeader] instance.
-  const new({super.key});
+  const new({required this.collapsible, super.key});
+
+  /// Whether the split pane lays its collapse button over the corner.
+  final bool collapsible;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,9 +74,6 @@ class StudyPanelHeader extends HookConsumerWidget {
         ? '${l10n.studyMode}, ${l10n.surahAyahInfo(surahName, ayahNumber)}'
         : l10n.studyMode;
 
-    // Room for the collapse button that the split pane lays over this corner.
-    const collapseHandleInset = 44.0;
-
     Widget step({
       required String name,
       required IconData icon,
@@ -94,33 +95,56 @@ class StudyPanelHeader extends HookConsumerWidget {
     );
 
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         AppSpacing.md,
-        collapseHandleInset,
+        collapsible ? 44 : AppSpacing.sm,
         AppSpacing.sm,
       ),
-      child: Row(
-        spacing: 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
         children: [
-          Expanded(
-            child: QuranSemantics.sectionHeader(
-              label: headerLabel,
-              child: QuranSemantics.decorative(contextLabelWidget),
+          Row(
+            spacing: 2,
+            children: [
+              Expanded(
+                child: QuranSemantics.sectionHeader(
+                  label: headerLabel,
+                  child: QuranSemantics.decorative(contextLabelWidget),
+                ),
+              ),
+              step(
+                name: l10n.back,
+                icon: FLucideIcons.arrowLeft,
+                enabled: !atFirstAyah,
+                delta: -1,
+              ),
+              step(
+                name: l10n.next,
+                icon: FLucideIcons.arrowRight,
+                enabled: !atLastAyah,
+                delta: 1,
+              ),
+            ],
+          ),
+          if (selectedAyah != null)
+            // Their icons start where the name above them does.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Transform.translate(
+                offset: Offset(
+                  Directionality.of(context) == TextDirection.rtl ? 9 : -9,
+                  0,
+                ),
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  label: l10n.ayahActions,
+                  child: AyahActionButtons(ayah: selectedAyah),
+                ),
+              ),
             ),
-          ),
-          step(
-            name: l10n.back,
-            icon: FLucideIcons.arrowLeft,
-            enabled: !atFirstAyah,
-            delta: -1,
-          ),
-          step(
-            name: l10n.next,
-            icon: FLucideIcons.arrowRight,
-            enabled: !atLastAyah,
-            delta: 1,
-          ),
         ],
       ),
     );

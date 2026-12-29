@@ -132,7 +132,12 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: _theme(
-          const Center(child: SizedBox(width: 880, child: HadithTopics())),
+          const Center(
+            child: SizedBox(
+              width: 880,
+              child: CustomScrollView(slivers: [HadithTopics()]),
+            ),
+          ),
         ),
       ),
     );
@@ -224,10 +229,27 @@ void main() {
         expect(find.byType(HadithFilterPanel), findsNothing);
         await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
         await tester.pumpAndSettle();
-        final surface = tester.widget<ColoredBox>(
-          find.byKey(const ValueKey('hadith-filter-sheet-surface')),
+        final surface = find.byKey(
+          const ValueKey('hadith-filter-sheet-surface'),
         );
-        expect(surface.color.a, 1);
+        final decoration =
+            tester
+                    .widget<DecoratedBox>(
+                      find
+                          .descendant(
+                            of: surface,
+                            matching: find.byType(DecoratedBox),
+                          )
+                          .first,
+                    )
+                    .decoration
+                as BoxDecoration;
+        expect(decoration.color!.a, 1);
+
+        // Opened with the mouse, so nothing in the panel was pressed yet.
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(surface, findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -465,6 +487,41 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('choosing another result closes the filters over it', (
+    tester,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        hadithSessionControllerProvider.overrideWith(_Session.new),
+        hadithScreenSettingsProvider.overrideWith(_Settings.new),
+        hadithFavoritesProvider.overrideWith((ref) async => []),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.binding.setSurfaceSize(const Size(900, 800));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: _theme(const HadithPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_record.hadith));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(FLucideIcons.slidersHorizontal));
+    await tester.pumpAndSettle();
+    final surface = find.byKey(const ValueKey('hadith-filter-sheet-surface'));
+    expect(surface, findsOneWidget);
+
+    await container
+        .read(hadithSessionControllerProvider.notifier)
+        .selectHadith(_record.copyWith(hadithId: 'another'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HadithSelectedDetailsPane), findsOneWidget);
+    expect(surface, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'resize preserves selection and compact Back restores result focus',
     (tester) async {

@@ -179,22 +179,22 @@ class AyahShareWindow extends HookConsumerWidget {
           onChange: (next) => includes.value = {...next},
         ),
         children: [
-          FSelectTile(
+          FSelectTile.suffix(
             value: AyahShareInclude.surahHeader,
             title: Text(l10n.shareSurahHeader),
           ),
           if (opensSurah)
-            FSelectTile(
+            FSelectTile.suffix(
               value: AyahShareInclude.basmalah,
               title: Text(l10n.shareBasmalah),
             ),
           if (hasTranslation)
-            FSelectTile(
+            FSelectTile.suffix(
               value: AyahShareInclude.translation,
               title: Text(l10n.translation),
               subtitle: Text(edition.label(isArabic: isArabic)),
             ),
-          FSelectTile(
+          FSelectTile.suffix(
             value: AyahShareInclude.appName,
             title: Text(l10n.shareAppName),
           ),

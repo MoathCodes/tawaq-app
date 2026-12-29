@@ -9,7 +9,6 @@ import 'package:tawaq/core/hooks/hooks.dart';
 import 'package:tawaq/core/layout/split_pane_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
-import 'package:tawaq/core/utils/reduce_motion.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
@@ -30,8 +29,7 @@ import 'package:tawaq/theme/theme.dart';
 /// Room on both sides of the book for the page arrows.
 const _kArrowRoom = 56.0;
 
-/// The strip under the book: the page slider, or the ayah actions while the
-/// study panel is open.
+/// The strip under the book, for the page slider.
 const _kFootHeight = 56.0;
 
 /// Stable mushaf subtree shared across reading layouts.
@@ -54,7 +52,7 @@ class QuranMushafPane extends HookConsumerWidget {
   /// Opens the tafsir and translation of the selected ayah.
   final VoidCallback? onStudy;
 
-  /// Whether they are open, so the actions stay clear of the text.
+  /// Whether they are open. The panel then has the actions of its ayah.
   final bool studyOpen;
 
   /// Opens the page being recited, or null while it is open.
@@ -106,6 +104,7 @@ class QuranMushafPane extends HookConsumerWidget {
       () => controller.currentPage,
     );
     final readerKey = useMemoized(GlobalKey.new);
+    final shownPages = useRef(0);
     final scrolled = useValueNotifier(0);
     final style = ref.watch(mushafStyleProvider);
     useListenable(controller.sessionReadingBoost);
@@ -118,19 +117,6 @@ class QuranMushafPane extends HookConsumerWidget {
         selected != null &&
         (chosen.value == selected.ayahId ||
             recited != (selected.surahNumber, selected.numberInSurah));
-    // Beside the open study panel a person reads on, so they stay below.
-    final besideText = actionable && !studyOpen;
-
-    // Someone away from the reciter still has the last ayah they followed. It
-    // is on another page, and they did not choose it.
-    final footActions =
-        actionable &&
-        studyOpen &&
-        (onBackToRecitation == null || chosen.value == selected.ayahId);
-
-    Widget actions(Ayah ayah) =>
-        AyahActionsCard(ayah: ayah, onStudy: studyOpen ? null : onStudy);
-
     return AppShortcutScope(
       shortcuts: {
         AppShortcut.quranZoomIn,
@@ -157,14 +143,14 @@ class QuranMushafPane extends HookConsumerWidget {
           controller.resetSessionReadingBoost();
         },
       },
-      child: Column(
-        children: [
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, space) => Stack(
-                fit: StackFit.expand,
-                children: [
-                  LayoutBuilder(
+      child: LayoutBuilder(
+        builder: (context, space) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
                     key: readerKey,
                     builder: (context, constraints) {
                       final pages =
@@ -172,6 +158,16 @@ class QuranMushafPane extends HookConsumerWidget {
                               constraints.maxWidth >= 2 * kMushafPaneMinExtent
                           ? 2
                           : 1;
+                      // One page is left of the two, such as when the study
+                      // panel opens. It is the one with the chosen ayah.
+                      final page = selected?.page;
+                      if (pages < shownPages.value &&
+                          page == controller.currentPage + 1) {
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => controller.jumpToPage(page!),
+                        );
+                      }
+                      shownPages.value = pages;
                       final zoom = controller.effectiveReadingBoost(
                         scale: style.scale,
                       );
@@ -231,57 +227,41 @@ class QuranMushafPane extends HookConsumerWidget {
                       );
                     },
                   ),
-                  if (besideText)
-                    BesideAyah(
-                      // Another page has the ayah elsewhere, or not at all.
-                      key: ValueKey((selected.ayahId, openPage)),
-                      reader: readerKey,
-                      scrolled: scrolled,
-                      highlight: quranHighlightColor(
-                        context.theme,
-                        paper: context.theme.colors.card,
-                      ),
-                      layoutKey: (
-                        openPage,
-                        space.biggest,
-                        controller.effectiveReadingBoost(scale: style.scale),
-                      ),
-                      child: actions(selected),
-                    ),
-                ],
-              ),
+                ),
+                SizedBox(
+                  height: _kFootHeight,
+                  child: _Foot(onBackToRecitation: onBackToRecitation),
+                ),
+              ],
             ),
-          ),
-          SizedBox(
-            height: _kFootHeight,
-            child: AnimatedSwitcher(
-              duration: reduceMotion(context)
-                  ? Duration.zero
-                  : context.theme.durations.fast,
-              child: _Foot(
-                key: ValueKey(footActions),
-                actions: footActions ? actions(selected) : null,
-                onBackToRecitation: onBackToRecitation,
+            // Over the slider as well, so it has a place under the last line.
+            if (actionable && !studyOpen)
+              BesideAyah(
+                // Another page has the ayah elsewhere, or not at all.
+                key: ValueKey((selected.ayahId, openPage)),
+                reader: readerKey,
+                scrolled: scrolled,
+                highlight: quranHighlightColor(
+                  context.theme,
+                  paper: context.theme.colors.card,
+                ),
+                layoutKey: (
+                  openPage,
+                  space.biggest,
+                  controller.effectiveReadingBoost(scale: style.scale),
+                ),
+                child: AyahActionsCard(ayah: selected, onStudy: onStudy),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Where the reader is in the Mushaf or what can be done with the chosen ayah,
-/// and the way back to the reciter.
+/// Where the reader is in the Mushaf, and the way back to the reciter.
 class _Foot extends StatelessWidget {
-  const new({
-    required this.actions,
-    required this.onBackToRecitation,
-    super.key,
-  });
-
-  /// Takes the place of the slider.
-  final Widget? actions;
+  const new({required this.onBackToRecitation});
 
   final VoidCallback? onBackToRecitation;
 
@@ -315,7 +295,6 @@ class _Foot extends StatelessWidget {
           ),
         };
         return Padding(
-          // Keeps the ayah's actions off the edge of the page.
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
             0,
@@ -327,14 +306,13 @@ class _Foot extends StatelessWidget {
             children: [
               // As wide as the other side, so the slider never moves.
               const Expanded(child: SizedBox(width: 40)),
-              actions ??
-                  SizedBox(
-                    width: math.min(
-                      592,
-                      constraints.maxWidth - 2 * (40 + AppSpacing.lg + 12),
-                    ),
-                    child: const QuranPageSlider(),
-                  ),
+              SizedBox(
+                width: math.min(
+                  592,
+                  constraints.maxWidth - 2 * (40 + AppSpacing.lg + 12),
+                ),
+                child: const QuranPageSlider(),
+              ),
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,

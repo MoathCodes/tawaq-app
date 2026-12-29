@@ -16,6 +16,7 @@ import 'package:tawaq/core/widgets/directional_content_switcher.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/page_shell/page_cover.dart';
 import 'package:tawaq/core/widgets/progress_mark.dart';
+import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
 import 'package:tawaq/feature/muslim_fortress/data/sources/tasbih_counts.dart';
@@ -363,36 +364,40 @@ class _FocusState extends State<FortressFocusReadingSurface>
     });
   }
 
-  Widget _panel({bool compact = false}) => _detail == null
-      ? const SizedBox.shrink()
-      : CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.escape): _closeDetails,
+  Widget _panel({bool compact = false}) {
+    if (_detail == null) return const SizedBox.shrink();
+    final beside = _reserveSheet && !_expanded;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): _closeDetails,
+      },
+      child: Focus(
+        autofocus: true,
+        child: FortressStudyPanel(
+          dua: widget.duas[session.index],
+          kind: _detail!,
+          bucket: _bucket,
+          beside: beside,
+          position: '${session.index + 1} / ${widget.duas.length}',
+          expanded: _expanded,
+          onKindChanged: (kind) {
+            setState(() => _detail = kind);
+            _sheetRevision.value++;
           },
-          child: Focus(
-            autofocus: true,
-            child: FortressStudyPanel(
-              dua: widget.duas[session.index],
-              kind: _detail!,
-              bucket: _bucket,
-              beside: !compact && !_expanded,
-              expanded: _expanded,
-              onKindChanged: (kind) {
-                setState(() => _detail = kind);
-                _sheetRevision.value++;
-              },
-              onClose: _closeDetails,
-              onExpand: () {
-                setState(() => _expanded = !_expanded);
-                _hideSheet();
-              },
-              onPrevious: compact && session.index > 0
-                  ? session.previous
-                  : null,
-              onNext: compact ? session.next : null,
-            ),
-          ),
-        );
+          onClose: _closeDetails,
+          onExpand: () {
+            setState(() => _expanded = !_expanded);
+            _hideSheet();
+          },
+          // The reading beside it has its own.
+          onPrevious: compact && !beside && session.index > 0
+              ? session.previous
+              : null,
+          onNext: compact && !beside ? session.next : null,
+        ),
+      ),
+    );
+  }
 
   Future<void> _share({bool chapter = false}) async {
     session.pause(FortressFocusPause.share, true);
@@ -503,19 +508,23 @@ class _FocusState extends State<FortressFocusReadingSurface>
               _compact =
                   constraints.maxWidth < 1040 ||
                   MediaQuery.textScalerOf(context).scale(18) > 27;
+              // One width for the whole chapter, so moving on never resizes it.
               final paneWidth = math.max(
                 420.0,
-                session.ended || widget.duas.isEmpty
-                    ? 0.0
-                    : FortressStudyPanel.minimumWidth(
-                        context,
-                        widget.duas[session.index],
-                      ),
+                FortressStudyPanel.minimumWidth(context, widget.duas),
               );
               _reserveSheet =
                   constraints.maxWidth >= 720 &&
                   constraints.maxWidth - paneWidth >= 280;
-              _dockWidth = _reserveSheet ? paneWidth : constraints.maxWidth;
+              final dockWidth = _reserveSheet
+                  ? paneWidth
+                  : constraints.maxWidth;
+              if (dockWidth != _dockWidth) {
+                _dockWidth = dockWidth;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _sheetRevision.value++;
+                });
+              }
               _syncSheet(sheetContext);
               final content = AnimatedPadding(
                 duration: reduceMotion(context)
@@ -912,26 +921,28 @@ class _FocusState extends State<FortressFocusReadingSurface>
                           },
                     child: Scrollbar(
                       controller: _scroll,
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 32,
-                          vertical: 24,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: math.max(0, stage.maxHeight - 48),
+                      child: ScrollEdgeFade.masked(
+                        child: SingleChildScrollView(
+                          controller: _scroll,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 24,
                           ),
-                          child: Align(
-                            alignment: short
-                                ? Alignment.center
-                                : Alignment.topCenter,
-                            child: SizedBox(
-                              width: width,
-                              child: DirectionalContentSwitcher(
-                                currentKey: dua.contentId,
-                                slideDirection: session.direction,
-                                child: _stageContent!,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: math.max(0, stage.maxHeight - 48),
+                            ),
+                            child: Align(
+                              alignment: short
+                                  ? Alignment.center
+                                  : Alignment.topCenter,
+                              child: SizedBox(
+                                width: width,
+                                child: DirectionalContentSwitcher(
+                                  currentKey: dua.contentId,
+                                  slideDirection: session.direction,
+                                  child: _stageContent!,
+                                ),
                               ),
                             ),
                           ),
@@ -947,27 +958,30 @@ class _FocusState extends State<FortressFocusReadingSurface>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: LayoutBuilder(
-            builder: (context, rail) => SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minWidth: rail.maxWidth),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 8,
-                  children: [
-                    for (final kind in FortressDetailKind.available(dua))
+            builder: (context, rail) => ScrollEdgeFade.masked(
+              axis: Axis.horizontal,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: rail.maxWidth),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    spacing: 8,
+                    children: [
+                      for (final kind in FortressDetailKind.available(dua))
+                        FButton(
+                          variant: _detail == kind ? .secondary : .ghost,
+                          onPress: () => _openDetails(kind),
+                          child: Text(kind.label(l10n)),
+                        ),
                       FButton(
-                        variant: _detail == kind ? .secondary : .ghost,
-                        onPress: () => _openDetails(kind),
-                        child: Text(kind.label(l10n)),
+                        variant: .ghost,
+                        prefix: const Icon(FLucideIcons.share2, size: 16),
+                        onPress: _share,
+                        child: Text(l10n.fortressShare),
                       ),
-                    FButton(
-                      variant: .ghost,
-                      prefix: const Icon(FLucideIcons.share2, size: 16),
-                      onPress: _share,
-                      child: Text(l10n.fortressShare),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -86,6 +86,7 @@ class QuranHeaderWidget extends ConsumerWidget {
         PopoverFocus(
           builder: (focus) => FPopover(
             focusNode: focus,
+            groupId: focus,
             popoverAnchor: AlignmentDirectional.topEnd,
             childAnchor: AlignmentDirectional.bottomEnd,
             semanticsLabel: l10n.quranNavigation,

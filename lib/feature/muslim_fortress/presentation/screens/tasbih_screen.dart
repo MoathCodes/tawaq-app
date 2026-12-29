@@ -490,6 +490,7 @@ class _TargetMenu extends StatelessWidget {
     return PopoverFocus(
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
         // The button is at the foot of the page.
         menuAnchor: .bottomCenter,
         childAnchor: .topCenter,

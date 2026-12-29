@@ -661,4 +661,36 @@ void main() {
       }
     },
   );
+
+  testWidgets('a long ruling takes a row of its own, above the buttons', (
+    tester,
+  ) async {
+    Future<(Rect, Rect)> place(String ruling) async {
+      await tester.pumpWidget(
+        _wrapCard(
+          HadithResultCard(
+            key: ValueKey(ruling),
+            hadith: _fixtureHadith(ruling),
+            isFavorite: false,
+            onSelect: () {},
+          ),
+          themeMode: ThemeMode.light,
+          locale: const Locale('en'),
+          textScale: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      return (
+        tester.getRect(find.byType(HadithSourceRuling)),
+        tester.getRect(find.byIcon(FLucideIcons.copy)),
+      );
+    }
+
+    final (short, beside) = await place('Fix');
+    expect(beside.center.dy, closeTo(short.center.dy, 2));
+    final (long, below) = await place(_longJudgmentFixture);
+    expect(below.top, greaterThanOrEqualTo(long.bottom));
+    expect(long.width, greaterThan(220));
+  });
 }

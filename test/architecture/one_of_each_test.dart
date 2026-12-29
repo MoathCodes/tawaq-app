@@ -27,13 +27,26 @@ void main() {
 
   test('every tick stands at the end of its row', () {
     expect(
-      // The share windows pick several at once, with a box before each.
-      offenders(
-        RegExp(r'\bFSelectTile\('),
-        except: const ['_share_window.dart'],
-      ),
+      offenders(RegExp(r'\bFSelectTile\(')),
       isEmpty,
       reason: 'It puts the tick first. Use FSelectTile.suffix.',
+    );
+  });
+
+  test('a click outside a menu only closes it', () {
+    expect(
+      offenders(
+        RegExp(r'\bFPopover(Menu)?\((?![^;]{0,80}groupId: focus)'),
+        except: const [
+          // The page stays in use beside these: the study panel while an ayah
+          // is chosen, and the results under a search box.
+          'widgets/quran_header_widget.dart',
+          'selectors/quran_search_field.dart',
+          'location_section/location_controls.dart',
+        ],
+      ),
+      isEmpty,
+      reason: 'Wrap it in PopoverFocus and give it the scope as its groupId.',
     );
   });
 

@@ -128,7 +128,6 @@ class SchedulePrayerRow extends ConsumerWidget {
         ),
       ],
     );
-    final times = _TimeRail(row: row, rows: rows.isEmpty ? [row] : rows);
 
     return ColoredBox(
       color: isActive ? theme.surfaces.current : Colors.transparent,
@@ -140,8 +139,16 @@ class SchedulePrayerRow extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final scale = (theme.typography.body.sm.fontSize ?? 14) / 14;
-            final wide = constraints.maxWidth >= 480 * scale;
-            if (!wide) {
+            final hasIqamah =
+                row.formattedIqamahTime != null ||
+                rows.any((row) => row.formattedIqamahTime != null);
+            // Two times stand over each other before the row breaks in two.
+            final times = _TimeRail(
+              row: row,
+              rows: rows.isEmpty ? [row] : rows,
+              stacked: constraints.maxWidth < 520 * scale,
+            );
+            if (constraints.maxWidth < 380 * scale) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.sm,
@@ -157,9 +164,6 @@ class SchedulePrayerRow extends ConsumerWidget {
                 ],
               );
             }
-            final hasIqamah =
-                row.formattedIqamahTime != null ||
-                rows.any((row) => row.formattedIqamahTime != null);
             return Row(
               children: [
                 Expanded(child: identity),
@@ -213,10 +217,13 @@ class _RelativeTimeSubtitle extends ConsumerWidget {
 }
 
 class _TimeRail extends StatelessWidget {
-  const new({required this.row, required this.rows});
+  const new({required this.row, required this.rows, required this.stacked});
 
   final PrayerScheduleRow row;
   final List<PrayerScheduleRow> rows;
+
+  /// Whether the iqamah stands under the adhan, not beside it.
+  final bool stacked;
 
   /// Space the widest of [texts] takes in [style].
   static double _widest(
@@ -256,37 +263,45 @@ class _TimeRail extends StatelessWidget {
       for (final row in rows) row.formattedAdhanTime,
     ], l10n.adhan);
     final iqamahWidth = width(iqamahs, l10n.iqamah);
-    return Wrap(
-      alignment: WrapAlignment.end,
-      spacing: AppSpacing.lg,
-      runSpacing: AppSpacing.sm,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
+    final times = [
+      _AlertTime(
+        row: row,
+        time: row.formattedAdhanTime,
+        kind: PrayerAlertKind.adhan,
+        showKind: named,
+        width: stacked ? math.max(adhanWidth, iqamahWidth) : adhanWidth,
+      ),
+      if (iqamah != null)
         _AlertTime(
           row: row,
-          time: row.formattedAdhanTime,
-          kind: PrayerAlertKind.adhan,
-          showKind: named,
-          width: adhanWidth,
+          time: iqamah,
+          kind: PrayerAlertKind.iqamah,
+          showKind: true,
+          width: stacked ? math.max(adhanWidth, iqamahWidth) : iqamahWidth,
+        )
+      else if (named && !stacked)
+        SizedBox(
+          width:
+              iqamahWidth +
+              (isDesktopPlatform
+                  ? AppSpacing.sm + ScheduleAlertPicker.triggerSize
+                  : 0),
         ),
-        if (iqamah != null)
-          _AlertTime(
-            row: row,
-            time: iqamah,
-            kind: PrayerAlertKind.iqamah,
-            showKind: true,
-            width: iqamahWidth,
+    ];
+    return stacked
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: AppSpacing.xs,
+            children: times,
           )
-        else if (named)
-          SizedBox(
-            width:
-                iqamahWidth +
-                (isDesktopPlatform
-                    ? AppSpacing.sm + ScheduleAlertPicker.triggerSize
-                    : 0),
-          ),
-      ],
-    );
+        : Wrap(
+            alignment: WrapAlignment.end,
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: times,
+          );
   }
 }
 

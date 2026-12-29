@@ -355,4 +355,34 @@ void main() {
     final container = ProviderScope.containerOf(element);
     expect(container.read(quranSelectedAyahIdProvider), 1);
   });
+
+  testWidgets('the play menu closes when its ayah changes', (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        recitationState: const RecitationState(),
+        child: const StudyPanel(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final play = find.descendant(
+      of: find.byType(FPopoverMenu),
+      matching: find.byType(FButton),
+    );
+    await tester.tap(play);
+    await tester.pumpAndSettle();
+    expect(find.text('Play this ayah'), findsOneWidget);
+    // Its icons are not cut off at the page's edge.
+    expect(
+      tester.getTopLeft(find.byType(FItemGroup).first).dx,
+      greaterThanOrEqualTo(tester.getTopLeft(play).dx),
+    );
+
+    ProviderScope.containerOf(tester.element(find.byType(StudyPanel)))
+        .read(quranSelectedAyahIdProvider.notifier)
+        .select(7);
+    await tester.pumpAndSettle();
+    expect(find.text('Play this ayah'), findsNothing);
+    expect(find.byType(FPopoverMenu), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -103,21 +103,21 @@ class HadithShareWindow extends HookConsumerWidget {
         ),
         children: [
           if (hasSourceValue(hadith.takhrij))
-            FSelectTile(
+            FSelectTile.suffix(
               value: HadithShareInclude.takhrij,
               title: Text(l10n.hadithTakhrij),
             ),
           if (explanationId != null)
-            FSelectTile(
+            FSelectTile.suffix(
               value: HadithShareInclude.sharh,
               title: Text(l10n.hadithSharh),
             ),
           if (recordId != null)
-            FSelectTile(
+            FSelectTile.suffix(
               value: HadithShareInclude.usul,
               title: Text(l10n.hadithUsulHadith),
             ),
-          FSelectTile(
+          FSelectTile.suffix(
             value: HadithShareInclude.appName,
             title: Text(l10n.shareAppName),
           ),

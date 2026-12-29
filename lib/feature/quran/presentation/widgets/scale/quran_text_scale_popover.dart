@@ -30,6 +30,7 @@ class QuranTextScalePopover extends ConsumerWidget {
     return PopoverFocus(
       builder: (focus) => FPopover(
         focusNode: focus,
+        groupId: focus,
         popoverBuilder: (context, _) {
           final popoverConstraints = dialogConstraints(
             context,

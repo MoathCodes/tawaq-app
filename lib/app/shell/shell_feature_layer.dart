@@ -51,13 +51,27 @@ class ShellContentOverlay extends HookConsumerWidget {
       WidgetsBinding.instance.addPostFrameCallback((_) => view.close());
       return null;
     }, [location]);
+    // Opened from the player, the listening view covers it. The player would
+    // fade away over the verses otherwise.
+    final playerOpen = ref.watch(recitationDrawerProvider);
+    final listening = ref.watch(listeningViewProvider);
+    final before = usePrevious(listening) ?? false;
+    final covered = useRef(false);
+    if (playerOpen) {
+      covered.value = false;
+    } else if (listening && !before) {
+      covered.value = true;
+    }
+    final player = RecitationDrawerOverlay(
+      key: const ValueKey('player'),
+      onGoToQuran: () => const QuranRoute().go(context),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ListeningViewOverlay(),
-        RecitationDrawerOverlay(
-          onGoToQuran: () => const QuranRoute().go(context),
-        ),
+        if (covered.value) player,
+        const ListeningViewOverlay(key: ValueKey('listening')),
+        if (!covered.value) player,
       ],
     );
   }

@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:forui/forui.dart';
 import 'package:hisn_elmoslem/hisn_elmoslem.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
+import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/loading_bones.dart';
@@ -59,6 +62,7 @@ class FortressStudyPanel extends ConsumerWidget {
     this.onExpand,
     this.expanded = false,
     this.beside = false,
+    this.position,
     this.onNext,
     this.onPrevious,
     super.key,
@@ -77,16 +81,30 @@ class FortressStudyPanel extends ConsumerWidget {
   /// Whether the reading it belongs to stands next to it.
   final bool beside;
 
-  /// Narrowest panel that keeps the parts of [dua] in one row, beside its two
-  /// buttons. A single part has no tab bar.
-  static double minimumWidth(BuildContext context, FortressDuaItem dua) {
-    final kinds = FortressDetailKind.available(dua);
-    if (kinds.length < 2) return 0;
-    return SegmentedChoice.oneRowWidth(context, [
-          for (final kind in kinds) kind.label(context.l10n),
-        ]) +
-        AppSpacing.lg * 2 +
-        88;
+  /// Which dhikr of the chapter this is, shown while the reading is covered.
+  final String? position;
+
+  /// Narrowest panel that keeps the parts of every one of [duas] in one row,
+  /// beside its two buttons. A single part has no tab bar.
+  static double minimumWidth(
+    BuildContext context,
+    Iterable<FortressDuaItem> duas,
+  ) {
+    final rows = <String, List<String>>{};
+    for (final dua in duas) {
+      final labels = [
+        for (final kind in FortressDetailKind.available(dua))
+          kind.label(context.l10n),
+      ];
+      if (labels.length > 1) rows[labels.join('|')] = labels;
+    }
+    return rows.values.fold(
+      0,
+      (widest, labels) => math.max(
+        widest,
+        SegmentedChoice.oneRowWidth(context, labels) + AppSpacing.lg * 2 + 88,
+      ),
+    );
   }
 
   @override
@@ -181,13 +199,28 @@ class FortressStudyPanel extends ConsumerWidget {
                     // Beside the reading, its name is already in view.
                     child: beside
                         ? parts
-                        : Text(
-                            dua.category,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.typography.body.lg.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                        : Row(
+                            spacing: AppSpacing.md,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  dua.category,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.typography.body.lg.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              if (position case final position?)
+                                Text(
+                                  localizedDigits(l10n, position),
+                                  textDirection: TextDirection.ltr,
+                                  style: theme.typography.body.sm.copyWith(
+                                    color: theme.colors.mutedForeground,
+                                  ),
+                                ),
+                            ],
                           ),
                   ),
                   if (onPrevious != null)

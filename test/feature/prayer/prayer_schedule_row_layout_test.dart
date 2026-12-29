@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tawaq/feature/prayer/domain/models/prayer_completion.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_schedule_row.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_completions_for_date_provider.dart';
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
+import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/prayer_icon.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_row/schedule_prayer_row.dart';
 import 'package:tawaq/feature/prayer/presentation/widgets/schedule_status_chips.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
@@ -69,6 +71,69 @@ void main() {
         if (width == 700) expect(heights[1], heights[0]);
       });
     }
+  }
+
+  for (final language in ['ar', 'en']) {
+    testWidgets('a prayer takes one line beside the statistics ($language)', (
+      tester,
+    ) async {
+      // The list's share of a 1000 px window.
+      tester.view
+        ..physicalSize = const Size(475, 700)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final iqamah in [null, '12:29 PM']) {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(iqamah),
+            overrides: [
+              completionStatusProvider.overrideWith(
+                (ref, args) => CompletionStatus.jamaah,
+              ),
+              prayerMinuteSnapshotProvider.overrideWithValue(null),
+            ],
+            child: MaterialApp(
+              locale: Locale(language),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: FTheme(
+                data: buildAppTheme(
+                  palette: AppPalette.manuscript,
+                  themeMode: ThemeMode.light,
+                  touch: false,
+                  textScale: 1,
+                ),
+                child: Scaffold(
+                  body: Column(
+                    children: [
+                      SchedulePrayerRow(
+                        row: PrayerScheduleRow(
+                          prayer: Prayer.dhuhr,
+                          prayerTime: DateTime(2026, 10, 6, 12),
+                          formattedAdhanTime: '12:19 PM',
+                          formattedIqamahTime: iqamah,
+                        ),
+                        isToday: true,
+                        currentPrayer: null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final icon = tester.getRect(find.byType(PrayerIcon));
+        final time = tester.getRect(find.text('12:19 PM'));
+        expect(
+          time.top < icon.bottom && icon.top < time.bottom,
+          isTrue,
+          reason: 'The time stands beside the name.',
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
   }
 
   for (final language in ['ar', 'en']) {

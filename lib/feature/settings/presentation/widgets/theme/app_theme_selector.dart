@@ -47,7 +47,8 @@ class ColorThemeSelectorContent extends ConsumerWidget {
         SettingsRow(
           title: l10n.themeModeLabel,
           control: SegmentedChoice<ThemeMode>(
-            value: selectedMode,
+            // Omarchy's own theme is light or dark, whatever was chosen here.
+            value: omarchySelected ? ThemeMode.system : selectedMode,
             onChange: themeReady && !omarchySelected
                 ? notifier.setThemeMode
                 : null,

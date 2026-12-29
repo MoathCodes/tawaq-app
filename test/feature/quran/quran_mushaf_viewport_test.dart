@@ -10,6 +10,7 @@ import 'package:tawaq/feature/quran/presentation/models/quran_ui_models.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_mushaf_controller_provider.dart';
 import 'package:tawaq/feature/quran/presentation/providers/quran_screen_settings_provider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/quran_mushaf_pane.dart';
+import 'package:tawaq/feature/quran/presentation/widgets/reader/quran_page_slider.dart';
 import 'package:tawaq/feature/quran/presentation/widgets/ayah_selection_actions.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
@@ -19,9 +20,7 @@ import 'package:tawaq/theme/theme_model.dart';
 class _TestQuranScreenSettings extends QuranScreenSettingsNotifier {
   @override
   Future<QuranScreenState> build() async {
-    return QuranScreenState.initial().copyWith(
-      spread: QuranPageSpread.two,
-    );
+    return QuranScreenState.initial().copyWith(spread: QuranPageSpread.two);
   }
 }
 
@@ -137,11 +136,7 @@ void main() {
     controller.dispose();
   });
 
-  Widget wrap({
-    required double width,
-    required Widget child,
-    Ayah? selected,
-  }) {
+  Widget wrap({required double width, required Widget child, Ayah? selected}) {
     final theme = buildAppTheme(
       palette: AppPalette.neutral,
       themeMode: ThemeMode.light,
@@ -171,7 +166,7 @@ void main() {
     );
   }
 
-  testWidgets('the way back stays while the reciter moves on in study mode', (
+  testWidgets('study mode keeps the page slider and the way back', (
     tester,
   ) async {
     var back = 0;
@@ -195,15 +190,50 @@ void main() {
     await tester.pumpWidget(pane(away: true));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    // The study panel has the actions of its ayah, beside its name.
     expect(find.byType(AyahActionsCard), findsNothing);
+    expect(find.byType(QuranPageSlider), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('quran-back-to-recitation')));
     expect(back, 1);
 
     await tester.pumpWidget(pane(away: false));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(AyahActionsCard), findsOneWidget);
+    expect(find.byType(AyahActionsCard), findsNothing);
+    expect(find.byType(QuranPageSlider), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('one page left of two is the page of the chosen ayah', (
+    tester,
+  ) async {
+    for (final (page, kept) in [(4, 4), (3, 3)]) {
+      controller.jumpToPage(3);
+      Widget pane(double width) => wrap(
+        width: width,
+        selected: Ayah(
+          ayahId: 9,
+          juz: 1,
+          page: page,
+          surahNumber: 2,
+          numberInSurah: 2,
+          text: '',
+          textPlain: '',
+        ),
+        child: const QuranMushafPane(studyOpen: true),
+      );
+      await tester.pumpWidget(pane(800));
+      await tester.pump();
+      expect(
+        tester.widget<MushafReader>(find.byType(MushafReader)).pagesPerViewport,
+        2,
+      );
+      await tester.pumpWidget(pane(420));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(controller.currentPage, kept);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   group('QuranMushafPane double-page guard', () {

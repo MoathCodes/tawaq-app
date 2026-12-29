@@ -40,7 +40,7 @@ class HadithReferences extends HookConsumerWidget {
       required Widget Function(T) card,
     }) => HadithAsyncDetailsSection<List<T>>(
       page: true,
-      loading: const _LoadingReferences(),
+      loading: _LoadingReferences(note: note),
       value: ref.watch(provider),
       onRetry: () {
         ref
@@ -194,43 +194,65 @@ class _ReferenceList<T> extends HookWidget {
         itemCount: shown.length + first,
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) => PageColumn(
-          child: index < first
-              ? Text(
-                  note!,
-                  style: context.theme.typography.body.sm.copyWith(
-                    color: context.theme.colors.mutedForeground,
-                  ),
-                )
-              : card(shown[index - first]),
+          child: index < first ? _Note(note!) : card(shown[index - first]),
         ),
       ),
     );
   }
 }
 
-/// Books or scholars that are on their way.
-class _LoadingReferences extends StatelessWidget {
-  const _LoadingReferences();
+/// What a list is, in one line above it.
+class _Note extends StatelessWidget {
+  const _Note(this.text);
+  final String text;
 
   @override
-  Widget build(BuildContext context) => LoadingBones(
-    child: ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      itemCount: 6,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, _) => const PageColumn(
-        child: AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.md,
-            children: [
-              LoadingBone(width: 220, height: 20),
-              LoadingBone(width: 420),
-            ],
+  Widget build(BuildContext context) => Text(
+    text,
+    style: context.theme.typography.body.sm.copyWith(
+      color: context.theme.colors.mutedForeground,
+    ),
+  );
+}
+
+/// Books or scholars that are on their way.
+class _LoadingReferences extends StatelessWidget {
+  const _LoadingReferences({this.note});
+
+  /// Shown already, so the list does not move down when it arrives.
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (note case final note?)
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: PageColumn(child: _Note(note)),
+        ),
+      Expanded(
+        child: LoadingBones(
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            itemCount: 6,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (_, _) => const PageColumn(
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.md,
+                  children: [
+                    LoadingBone(width: 220, height: 20),
+                    LoadingBone(width: 420),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
-    ),
+    ],
   );
 }
 

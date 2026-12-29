@@ -37,7 +37,7 @@ class AyahActionsCard extends ConsumerWidget {
   /// The selected ayah.
   final Ayah ayah;
 
-  /// Opens the tafsir and translation of [ayah]. Null while they are open.
+  /// Opens the tafsir and translation of [ayah].
   final VoidCallback? onStudy;
 
   @override
@@ -51,8 +51,6 @@ class AyahActionsCard extends ConsumerWidget {
       l10n: l10n,
       isArabic: Localizations.localeOf(context).languageCode == 'ar',
     );
-    final onStudy = this.onStudy;
-
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -91,25 +89,8 @@ class AyahActionsCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              _playMenu(context, ref),
-              if (onStudy != null)
-                _iconAction(
-                  label: l10n.studyMode,
-                  icon: FLucideIcons.bookOpenText,
-                  onPress: onStudy,
-                ),
-              AyahBookmarkButton(ayah: ayah, variant: .ghost),
-              _iconAction(
-                label: l10n.ayahCopy,
-                icon: FLucideIcons.copy,
-                onPress: () => copySelectedAyah(context, ref, ayah),
-              ),
-              _iconAction(
-                label: l10n.ayahShare,
-                icon: FLucideIcons.share2,
-                onPress: () => showAyahShareDialog(context, ayah: ayah),
-              ),
-              _iconAction(
+              AyahActionButtons(ayah: ayah, onStudy: onStudy),
+              _AyahAction(
                 label: l10n.quranStudyDismissSelection,
                 icon: FLucideIcons.x,
                 onPress: () => setQuranSelectedAyah(ref, null),
@@ -120,12 +101,60 @@ class AyahActionsCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The buttons for [ayah]: on its floating row, and in the study panel.
+class AyahActionButtons extends ConsumerWidget {
+  /// Creates the buttons.
+  const new({required this.ayah, this.onStudy, super.key});
+
+  /// What they act on.
+  final Ayah ayah;
+
+  /// Opens the tafsir and translation of [ayah]. Null while they are open.
+  final VoidCallback? onStudy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _playMenu(context, ref),
+        if (onStudy case final onStudy?)
+          _AyahAction(
+            label: l10n.studyMode,
+            icon: FLucideIcons.bookOpenText,
+            onPress: onStudy,
+          ),
+        AyahBookmarkButton(ayah: ayah, variant: .ghost),
+        _AyahAction(
+          label: l10n.ayahCopy,
+          icon: FLucideIcons.copy,
+          onPress: () => copySelectedAyah(context, ref, ayah),
+        ),
+        _AyahAction(
+          label: l10n.ayahShare,
+          icon: FLucideIcons.share2,
+          onPress: () => showAyahShareDialog(context, ayah: ayah),
+        ),
+      ],
+    );
+  }
 
   Widget _playMenu(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return PopoverFocus(
+      // The panel's ayah changes while a recitation plays, and an open menu
+      // would play one it was not opened for.
+      key: ValueKey(ayah.ayahId),
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
+        groupId: focus,
+        // The study panel stands at the page's edge, which would cut a menu
+        // that opens past its button.
+        menuAnchor: AlignmentDirectional.topStart,
+        childAnchor: AlignmentDirectional.bottomStart,
         menuBuilder: (_, popover, _) => [
           FItemGroup(
             children: [
@@ -150,34 +179,11 @@ class AyahActionsCard extends ConsumerWidget {
             ],
           ),
         ],
-        builder: (context, controller, _) => _iconAction(
+        builder: (context, controller, _) => _AyahAction(
           label: l10n.quranRecitationPlay,
           icon: TawaqIcons.play,
           onPress: () => focus.toggle(controller),
         ),
-      ),
-    );
-  }
-
-  Widget _iconAction({
-    required String label,
-    required IconData icon,
-    required VoidCallback onPress,
-  }) {
-    final button = FButton.icon(
-      variant: .ghost,
-      onPress: onPress,
-      shortcuts: _actionButtonShortcuts,
-      child: Icon(icon, size: 18),
-    );
-    return AppTooltip(
-      tipBuilder: (_, _) => Text(label, semanticsLabel: label),
-      child: QuranSemantics.labeledControl(
-        name: label,
-        onTap: onPress,
-        button: true,
-        excludeChild: true,
-        child: button,
       ),
     );
   }
@@ -319,6 +325,32 @@ class AyahActionsCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// One icon of the row, named by its tooltip.
+class _AyahAction extends StatelessWidget {
+  const new({required this.label, required this.icon, required this.onPress});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => AppTooltip(
+    tipBuilder: (_, _) => Text(label, semanticsLabel: label),
+    child: QuranSemantics.labeledControl(
+      name: label,
+      onTap: onPress,
+      button: true,
+      excludeChild: true,
+      child: FButton.icon(
+        variant: .ghost,
+        onPress: onPress,
+        shortcuts: _actionButtonShortcuts,
+        child: Icon(icon, size: 18),
+      ),
+    ),
+  );
 }
 
 /// Copies the selected ayah text and reference to the clipboard.

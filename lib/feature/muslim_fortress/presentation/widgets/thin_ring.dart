@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
-/// Draws the ring that a count sends outwards, for a painter.
+/// Draws a thin ring, for a painter.
 ///
-/// It is made of two halves. A whole thin circle of this size comes with
-/// shaded corners around it in Flutter's OpenGL renderer.
-void paintPulseRing(
+/// It is made of two halves. A whole thin circle comes with grey corners around
+/// it in Flutter's OpenGL renderer.
+void paintThinRing(
   Canvas canvas, {
   required Offset centre,
   required double radius,

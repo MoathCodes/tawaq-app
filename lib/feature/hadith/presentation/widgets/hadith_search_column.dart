@@ -75,6 +75,7 @@ class HadithSearchColumn extends HookConsumerWidget {
                 leading: PopoverFocus(
                   builder: (focus) => FPopoverMenu(
                     focusNode: focus,
+                    groupId: focus,
                     menuBuilder: (_, popover, _) => [
                       FItemGroup(
                         children: [

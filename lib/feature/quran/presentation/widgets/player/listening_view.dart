@@ -272,6 +272,9 @@ class _FollowedListState extends State<_FollowedList> {
   var _center = GlobalKey();
   bool _away = false;
 
+  /// Share of the height that fades out at each end.
+  static const _faded = 0.12;
+
   @override
   void initState() {
     super.initState();
@@ -316,6 +319,29 @@ class _FollowedListState extends State<_FollowedList> {
     final item = _items[widget.current]?.currentContext;
     final height = item?.size?.height;
     if (item == null || height == null) return;
+    // The recitation opens with the surah's name, whole and in view, when the
+    // first ayah still fits under it.
+    final box = item.findRenderObject();
+    if (widget.current == 0 && box != null) {
+      final under = RenderAbstractViewport.of(box)
+          .getOffsetToReveal(box, 1 - _faded)
+          .offset;
+      final top = _scroll.position.minScrollExtent;
+      if (under <= top) {
+        if (duration == Duration.zero) {
+          _scroll.jumpTo(top);
+        } else {
+          unawaited(
+            _scroll.animateTo(
+              top,
+              duration: duration,
+              curve: Curves.easeInOutCubic,
+            ),
+          );
+        }
+        return;
+      }
+    }
     // An ayah taller than the screen starts at its first line.
     final fits = height < _scroll.position.viewportDimension;
     unawaited(
@@ -371,7 +397,7 @@ class _FollowedListState extends State<_FollowedList> {
                 Colors.black,
                 Colors.transparent,
               ],
-              stops: [0, 0.12, 0.88, 1],
+              stops: [0, _faded, 1 - _faded, 1],
             ).createShader(bounds),
             child: ScrollConfiguration(
               behavior: ScrollConfiguration.of(context)
@@ -439,8 +465,10 @@ class _SurahOpening extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = context.theme.surfaces.skyInk;
+    // A short window keeps the first ayah under the name.
+    final short = MediaQuery.sizeOf(context).height < 800;
     return Padding(
-      padding: const EdgeInsets.only(top: 96, bottom: AppSpacing.xl),
+      padding: EdgeInsets.only(top: short ? 56 : 96, bottom: AppSpacing.xl),
       child: Column(
         children: [
           SurahNameWidget.fromSurahNumber(

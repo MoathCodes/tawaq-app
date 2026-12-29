@@ -14,7 +14,13 @@ class ScrollEdgeFade extends StatefulWidget {
     this.color,
     this.axis = Axis.vertical,
     super.key,
-  });
+  }) : masked = false;
+
+  /// For a list over a picture, such as the sky: the list itself fades, and
+  /// not a colour over it.
+  const new masked({required this.child, this.axis = Axis.vertical, super.key})
+    : masked = true,
+      color = null;
 
   /// Holds one scrollable that fills it.
   final Widget child;
@@ -25,6 +31,9 @@ class ScrollEdgeFade extends StatefulWidget {
   /// Which way the list scrolls.
   final Axis axis;
 
+  /// Whether the list itself fades out.
+  final bool masked;
+
   @override
   State<ScrollEdgeFade> createState() => _ScrollEdgeFadeState();
 }
@@ -32,6 +41,9 @@ class ScrollEdgeFade extends StatefulWidget {
 class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
   /// Too little left to scroll to be worth a fade.
   static const _least = 4.0;
+
+  static const _top = 20.0;
+  static const _bottom = 36.0;
 
   var _above = false;
   var _below = false;
@@ -77,8 +89,8 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
           end: vertical || !first ? 0 : null,
           top: !vertical || first ? 0 : null,
           bottom: !vertical || !first ? 0 : null,
-          height: vertical ? (first ? 20 : 36) : null,
-          width: vertical ? null : 36,
+          height: vertical ? (first ? _top : _bottom) : null,
+          width: vertical ? null : _bottom,
           child: IgnorePointer(
             child: AnimatedOpacity(
               opacity: shown ? 1 : 0,
@@ -102,12 +114,54 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
         child: Stack(
           fit: StackFit.passthrough,
           children: [
-            widget.child,
-            edge(first: true, shown: _above),
-            edge(first: false, shown: _below),
+            if (widget.masked)
+              _mask(duration, start, end)
+            else ...[
+              widget.child,
+              edge(first: true, shown: _above),
+              edge(first: false, shown: _below),
+            ],
           ],
         ),
       ),
     );
   }
+
+  Widget _mask(
+    Duration duration,
+    AlignmentDirectional start,
+    AlignmentDirectional end,
+  ) => TweenAnimationBuilder<Offset>(
+    // How much of the start and of the end is faded.
+    tween: Tween(end: Offset(_above ? 1 : 0, _below ? 1 : 0)),
+    duration: duration,
+    builder: (context, faded, child) => ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (bounds) => LinearGradient(
+        begin: start,
+        end: end,
+        colors: [
+          Colors.black.withValues(alpha: 1 - faded.dx),
+          Colors.black,
+          Colors.black,
+          Colors.black.withValues(alpha: 1 - faded.dy),
+        ],
+        stops: widget.axis == Axis.vertical
+            ? [
+                0,
+                (_top / bounds.height).clamp(0, 0.5),
+                1 - (_bottom / bounds.height).clamp(0, 0.5),
+                1,
+              ]
+            : [
+                0,
+                (_bottom / bounds.width).clamp(0, 0.5),
+                1 - (_bottom / bounds.width).clamp(0, 0.5),
+                1,
+              ],
+      ).createShader(bounds, textDirection: Directionality.of(context)),
+      child: child,
+    ),
+    child: widget.child,
+  );
 }

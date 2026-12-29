@@ -67,6 +67,11 @@ class PrayerScheduleList extends ConsumerWidget {
         style: theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600),
       ),
     );
+    // Level with the heading of the card beside it.
+    final heading = Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: title,
+    );
     final days = _WeekStrip(
       today: todayDate,
       selectedKey: selectedKey,
@@ -92,12 +97,13 @@ class PrayerScheduleList extends ConsumerWidget {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: AppSpacing.sm,
-                      children: [title, days],
+                      children: [heading, days],
                     )
                   : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.lg,
                       children: [
-                        Expanded(child: title),
+                        Expanded(child: heading),
                         days,
                       ],
                     ),
