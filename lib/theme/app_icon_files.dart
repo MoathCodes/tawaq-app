@@ -15,7 +15,7 @@ extension AppIconFiles on AppIcon {
     return '$_folder/$id-$size.png';
   }
 
-  /// The window and taskbar icon on Windows.
+  /// The window icon on Windows, which an unpinned taskbar button shows too.
   String get windowsWindow => '$_folder/$id.ico';
 
   /// The tray icon on Windows. The accent fills it while an alert sounds.

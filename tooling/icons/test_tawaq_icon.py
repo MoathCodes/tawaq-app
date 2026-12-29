@@ -26,6 +26,7 @@ class InstalledIconsTest(unittest.TestCase):
                         self.assertEqual((fresh / path).read_text(), (REPO / path).read_text())
                         continue
                     ours, theirs = Image.open(fresh / path), Image.open(REPO / path)
+                    self.assertEqual(ours.info.get('Software'), theirs.info.get('Software'))
                     if path.suffix == '.ico':
                         self.assertEqual(ours.ico.sizes(), theirs.ico.sizes())
                     a, b = (np.asarray(i.convert('RGBA'), np.int16) for i in (ours, theirs))

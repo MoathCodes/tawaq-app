@@ -104,13 +104,26 @@ void main() {
     );
   });
 
-  test('a link is replaced, and what it points to is left alone', () async {
-    install(home);
-    final target = File('${root.path}/target.png')..writeAsStringSync('mine');
-    icon(home, 64).deleteSync();
-    Link(icon(home, 64).path).createSync(target.path);
-    await launcher.show(AppIcon.sageDark);
-    expectOwn(AppIcon.sageDark);
-    expect(target.readAsStringSync(), 'mine');
-  }, skip: !Platform.isLinux);
+  for (final (name, dark) in [('chosen look', true), ('default look', false)]) {
+    test("a person's own icon stays with the $name", () async {
+      install(system);
+      final own = icon(home, 256)
+        ..createSync(recursive: true)
+        ..writeAsStringSync('mine');
+      final look = dark ? AppIcon.sageDark : AppIcon.standard;
+      expect(await launcher.show(look), isFalse);
+      expect(own.readAsStringSync(), 'mine');
+
+      // A link counts as well, wherever it points.
+      own.deleteSync();
+      Link(own.path).createSync(icon(system, 256).path);
+      expect(await launcher.show(look), isFalse);
+      expect(FileSystemEntity.isLinkSync(own.path), isTrue);
+      expect(
+        Directory(home).listSync(recursive: true, followLinks: false),
+        hasLength(5),
+        reason: 'the icon and its four folders',
+      );
+    }, skip: !Platform.isLinux);
+  }
 }

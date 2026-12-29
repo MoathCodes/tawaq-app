@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show listEquals;
@@ -23,6 +25,13 @@ class LinuxLauncherIcon {
 
   static const _theme = 'icons/hicolor';
 
+  /// What `tooling/icons` writes at the start of each of our pictures.
+  static const _signature = 'Software\u0000Tawaq';
+
+  static bool _isOurs(Uint8List picture) => latin1
+      .decode(Uint8List.sublistView(picture, 0, min(picture.length, 256)))
+      .contains(_signature);
+
   String? get _dataHome {
     final configured = environment['XDG_DATA_HOME'];
     if (configured != null && p.isAbsolute(configured)) return configured;
@@ -45,7 +54,8 @@ class LinuxLauncherIcon {
   /// Shows [icon] on the launcher, and returns whether that changed anything.
   ///
   /// Every size is replaced, because a desktop takes the size it needs from
-  /// whichever folder has it. Without an installed launcher nothing is written.
+  /// whichever folder has it. Nothing is written without an installed launcher,
+  /// or when the person has put an icon of their own there.
   Future<bool> show(AppIcon icon) async {
     final own = _dataHome;
     if (own == null) return false;
@@ -67,7 +77,9 @@ class LinuxLauncherIcon {
     final changes = <File, Uint8List?>{};
     for (final size in AppIconFiles.sizes) {
       final file = File(_file(own, size));
+      if (FileSystemEntity.isLinkSync(file.path)) return false;
       final now = file.existsSync() ? await file.readAsBytes() : null;
+      if (now != null && !_isOurs(now)) return false;
       final next = packaged
           ? null
           : (await assets.load(icon.picture(size))).buffer.asUint8List();

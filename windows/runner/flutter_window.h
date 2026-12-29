@@ -28,7 +28,8 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
-  // Shows the .ico file at |path| on the window and the taskbar button.
+  // Shows the .ico file at |path| on the window. The taskbar button follows,
+  // unless it is pinned: then Windows shows the icon of the shortcut.
   bool SetAppIcon(const std::string& path);
 
   bool bootstrap_complete_ = false;

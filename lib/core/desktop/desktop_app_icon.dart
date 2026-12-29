@@ -13,7 +13,8 @@ const _channel = MethodChannel('tawaq/app_icon');
 /// the window and taskbar on Windows, the Dock on macOS, and the window and
 /// launcher on Linux. The tray and the media controls have their own owners.
 ///
-/// Windows and macOS go back to the installed icon when the app closes.
+/// Windows and macOS go back to the installed icon when the app closes. A
+/// taskbar button that is pinned on Windows keeps the icon of its shortcut.
 Future<void> showDesktopAppIcon(AppIcon icon) async {
   switch (Platform.operatingSystem) {
     case 'windows':

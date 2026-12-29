@@ -18,7 +18,7 @@ It needs `numpy`, `Pillow` and `rsvg-convert`.
 | Files | Used for |
 | --- | --- |
 | `assets/app_icons/<theme>-<size>.png` | The app's own pages, the media controls, the Dock and the Linux launcher |
-| `assets/app_icons/<theme>.ico` | The window and taskbar on Windows |
+| `assets/app_icons/<theme>.ico` | The window on Windows, and its taskbar button unless it is pinned |
 | `assets/app_icons/<theme>-tray.ico`, `<theme>-tray-alert.ico` | The tray on Windows. The accent fills the tile while an alert sounds |
 | `assets/images/tawaq_tray*.svg`, `tray_template*.png` | The tray on Linux and macOS, one colour, coloured by the system |
 | `linux/icons`, `macos/Runner/Assets.xcassets`, `windows/runner/resources` | The installed icon: `default` in `themes.json` |
@@ -37,6 +37,8 @@ It needs `numpy`, `Pillow` and `rsvg-convert`.
 - 24 px and below, every tray and the signature on share cards use the `small`
   outline: thicker strokes, wider gaps, bigger dots.
 - The macOS files leave empty space around the tile, as Apple's icon grid asks.
+- The app pictures carry `Software: Tawaq` inside. On Linux the app replaces only
+  launcher icons that have it, so an icon that the person chose stays.
 - Do not redraw, round, outline, add gradients to, or add effects to the mark.
 - `status` in `themes.json` says whether Moath approved the colours. The
   `proposal` ones have not been seen.

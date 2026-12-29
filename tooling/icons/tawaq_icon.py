@@ -17,7 +17,7 @@ import argparse, io, json, math, re, shutil, subprocess, tempfile
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, PngImagePlugin
 
 HERE = Path(__file__).resolve().parent
 SHAPES = json.loads((HERE / 'mark.json').read_text())
@@ -264,11 +264,13 @@ const tawaqMarkOffset = Offset({OX:.3f}, {OY:.3f});
 
 
 def install(repo):
+    # The app replaces a launcher icon only when it finds this inside.
+    signed = PngImagePlugin.PngInfo(); signed.add_text('Software', 'Tawaq')
     carver = Carver(); put = lambda path: (path.parent.mkdir(parents=True, exist_ok=True), path)[1]
     assets = repo / 'assets/app_icons'; shutil.rmtree(assets, ignore_errors=True)
     for name in CONFIG['app']:
         theme = THEMES[name]; images = app_images(theme, carver, sorted({*APP_SIZES, *WINDOW_ICO}))
-        for z in APP_SIZES: images[z].save(put(assets / f'{name}-{z}.png'))
+        for z in APP_SIZES: images[z].save(put(assets / f'{name}-{z}.png'), pnginfo=signed)
         write_ico(assets / f'{name}.ico', {z: images[z] for z in WINDOW_ICO})
         for suffix, colours in (('tray', theme), ('tray-alert', alert_colours(theme))):
             write_ico(assets / f'{name}-{suffix}.ico', {z: png(flat(colours, small=True), z) for z in TRAY_ICO})
