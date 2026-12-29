@@ -14,7 +14,7 @@ extension FadedColor on Color {
 /// Surface roles that Forui's [FColors] has no slot for.
 ///
 /// Access via `context.theme.surfaces`. Every value derives from the palette,
-/// so Neutral, Sage and Omarchy themes get matching surfaces.
+/// so every theme gets matching surfaces.
 @immutable
 class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Creates the surface roles.
@@ -28,6 +28,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     required this.skyInk,
     required this.skyInkMuted,
     required this.skyAccent,
+    required this.skyGlow,
     required this.skyDaylight,
     required this.cardShadow,
   });
@@ -47,12 +48,31 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
         const Color(0xFF2C4B36),
         const Color(0xFFD3DE9F),
       ),
+      // The red that stays in the west after sunset.
+      AppPalette.oxblood => (
+        const Color(0xFF250A0B),
+        const Color(0xFF541F1E),
+        const Color(0xFFEFC37E),
+      ),
+      // Deeper than Manuscript's lapis, with a pale moon.
+      AppPalette.midnight => (
+        const Color(0xFF0B1125),
+        const Color(0xFF253359),
+        const Color(0xFFEAD19C),
+      ),
       AppPalette.neutral => (
         const Color(0xFF15161A),
         const Color(0xFF31343D),
         const Color(0xFFF2F2F2),
       ),
       AppPalette.omarchy => _tintedSky(colors.primary),
+    };
+    // Gold light turns a navy sky grey and a red one brown. These two have a
+    // light of their own.
+    final skyGlow = switch (palette) {
+      AppPalette.oxblood => const Color(0xFFD87C58),
+      AppPalette.midnight => const Color(0xFF8FA4DA),
+      _ => skyAccent,
     };
     return AppSurfaces(
       chrome: dark
@@ -66,10 +86,14 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       skyInk: const Color(0xFFFBF5E9),
       skyInkMuted: const Color(0xFFCFD3DC),
       skyAccent: skyAccent,
+      skyGlow: skyGlow,
       skyDaylight: switch (palette) {
         AppPalette.manuscript => 1,
+        AppPalette.midnight => 0.55,
         AppPalette.sage || AppPalette.omarchy => 0.35,
         AppPalette.neutral => 0.2,
+        // More blue than this turns the red sky mauve at noon.
+        AppPalette.oxblood => 0.14,
       },
       cardShadow: [
         BoxShadow(
@@ -109,6 +133,9 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
   /// Highlight on the sky panel: countdown, sun and the travelled path.
   final Color skyAccent;
 
+  /// Light along the horizon and around the sun or the moon.
+  final Color skyGlow;
+
   /// How much of the real sky's colour the palette lets through, 0 to 1.
   final double skyDaylight;
 
@@ -134,6 +161,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     Color? skyInk,
     Color? skyInkMuted,
     Color? skyAccent,
+    Color? skyGlow,
     double? skyDaylight,
     List<BoxShadow>? cardShadow,
   }) => AppSurfaces(
@@ -146,6 +174,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
     skyInk: skyInk ?? this.skyInk,
     skyInkMuted: skyInkMuted ?? this.skyInkMuted,
     skyAccent: skyAccent ?? this.skyAccent,
+    skyGlow: skyGlow ?? this.skyGlow,
     skyDaylight: skyDaylight ?? this.skyDaylight,
     cardShadow: cardShadow ?? this.cardShadow,
   );
@@ -163,6 +192,7 @@ class AppSurfaces extends ThemeExtension<AppSurfaces> {
       skyInk: Color.lerp(skyInk, other.skyInk, t)!,
       skyInkMuted: Color.lerp(skyInkMuted, other.skyInkMuted, t)!,
       skyAccent: Color.lerp(skyAccent, other.skyAccent, t)!,
+      skyGlow: Color.lerp(skyGlow, other.skyGlow, t)!,
       skyDaylight: skyDaylight + (other.skyDaylight - skyDaylight) * t,
       cardShadow: BoxShadow.lerpList(cardShadow, other.cardShadow, t)!,
     );

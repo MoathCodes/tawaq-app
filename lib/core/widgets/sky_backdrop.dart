@@ -30,7 +30,7 @@ class SkyBackdrop extends StatelessWidget {
         painter: _SkyBackdropPainter(
           top: theme.surfaces.skyTop,
           bottom: theme.surfaces.skyBottom,
-          glow: theme.surfaces.skyAccent,
+          glow: theme.surfaces.skyGlow,
           light: light?.resolve(Directionality.of(context)),
         ),
         child: child,

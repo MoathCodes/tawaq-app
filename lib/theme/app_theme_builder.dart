@@ -8,7 +8,6 @@ import 'package:tawaq/core/utils/platform_brightness_provider.dart';
 import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
-import 'package:tawaq/theme/custom_themes.dart';
 import 'package:tawaq/theme/omarchy_theme.dart';
 import 'package:tawaq/theme/omarchy_theme_provider.dart';
 import 'package:tawaq/theme/theme.dart';
@@ -108,7 +107,33 @@ FThemeData buildAppTheme({
       ]),
     ),
   );
+  // Forui deepens a delete button under the pointer but not its label.
+  final deleting = Color.lerp(colors.destructive, colors.foreground, 0.35)!;
   return theme.copyWith(
+    buttonStyles: theme.buttonStyles.apply([
+      .exact(
+        {.destructive},
+        .delta([
+          .all(
+            .delta(
+              contentStyle: .delta(
+                textStyle: .delta([
+                  .exact({.hovered, .pressed}, .delta(color: deleting)),
+                ]),
+                iconStyle: .delta([
+                  .exact({.hovered, .pressed}, .delta(color: deleting)),
+                ]),
+              ),
+              iconContentStyle: .delta(
+                iconStyle: .delta([
+                  .exact({.hovered, .pressed}, .delta(color: deleting)),
+                ]),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    ]),
     // The open page of a list is marked like any other chosen option.
     paginationStyle: .delta(
       itemDecoration: .delta([
@@ -182,14 +207,18 @@ FThemeData appThemeWithTextScale(Ref ref) {
   );
 }
 
-/// Completes Material compatibility roles for Sage's tonal surface hierarchy.
-/// Other palettes retain their existing Forui approximation.
+/// Completes Material compatibility roles for the palettes with tonal surfaces.
+/// The other palettes retain their existing Forui approximation.
 ThemeData buildAppMaterialTheme(
   FThemeData theme, {
   required AppPalette palette,
 }) {
   final material = theme.toApproximateMaterialTheme();
-  if (palette != AppPalette.sage) return material;
+  final tonal = switch (palette) {
+    AppPalette.sage || AppPalette.oxblood || AppPalette.midnight => true,
+    AppPalette.manuscript || AppPalette.neutral || AppPalette.omarchy => false,
+  };
+  if (!tonal) return material;
   final colors = theme.colors;
   return material.copyWith(
     colorScheme: material.colorScheme.copyWith(
@@ -212,9 +241,12 @@ ThemeData buildAppMaterialTheme(
       surfaceTint: colors.primary,
       inverseSurface: colors.foreground,
       onInverseSurface: colors.background,
-      inversePrimary: colors.brightness == Brightness.light
-          ? SageTheme.darkColors.primary
-          : SageTheme.lightColors.primary,
+      inversePrimary: resolveColorScheme(
+        palette,
+        colors.brightness == Brightness.light
+            ? ThemeMode.dark
+            : ThemeMode.light,
+      ).colors.primary,
     ),
     scaffoldBackgroundColor: colors.background,
     dividerColor: colors.border,

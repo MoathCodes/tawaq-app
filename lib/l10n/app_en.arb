@@ -482,6 +482,14 @@
   "@sage": {
     "description": "Sage color palette inspired by the Turning ta icon"
   },
+  "oxbloodTheme": "Oxblood",
+  "@oxbloodTheme": {
+    "description": "Color palette of dark red leather, ivory and brass"
+  },
+  "midnightTheme": "Midnight",
+  "@midnightTheme": {
+    "description": "Color palette of a clear night in navy and ivory"
+  },
   "neutral": "Neutral",
   "omarchy": "Omarchy",
   "next": "Next",

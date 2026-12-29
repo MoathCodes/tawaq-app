@@ -31,8 +31,8 @@ class SkyTone {
   factory palette(AppSurfaces surfaces) => SkyTone(
     top: surfaces.skyTop,
     middle: surfaces.skyBottom,
-    horizon: Color.lerp(surfaces.skyBottom, surfaces.skyAccent, 0.28)!,
-    glow: surfaces.skyAccent,
+    horizon: Color.lerp(surfaces.skyBottom, surfaces.skyGlow, 0.28)!,
+    glow: surfaces.skyGlow,
     stars: 0.5,
   );
 
@@ -148,9 +148,9 @@ class SkyTone {
       ),
       horizon: mix(
         horizon,
-        Color.lerp(surfaces.skyBottom, surfaces.skyAccent, 0.28)!,
+        Color.lerp(surfaces.skyBottom, surfaces.skyGlow, 0.28)!,
       ),
-      glow: mix(glow, surfaces.skyAccent),
+      glow: mix(glow, surfaces.skyGlow),
       stars: stars,
     );
   }

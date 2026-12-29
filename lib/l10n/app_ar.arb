@@ -457,6 +457,14 @@
   "@sage": {
     "description": "Sage color palette inspired by the Turning ta icon"
   },
+  "oxbloodTheme": "العنابي",
+  "@oxbloodTheme": {
+    "description": "Color palette of dark red leather, ivory and brass"
+  },
+  "midnightTheme": "الكحلي",
+  "@midnightTheme": {
+    "description": "Color palette of a clear night in navy and ivory"
+  },
   "neutral": "محايد",
   "omarchy": "أومارتشي",
   "next": "التالي",

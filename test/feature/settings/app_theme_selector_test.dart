@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
@@ -6,6 +8,7 @@ import 'package:tawaq/core/desktop/omarchy_theme_source.dart';
 import 'package:tawaq/feature/settings/data/models/theme_prefs.dart';
 import 'package:tawaq/feature/settings/presentation/provider/theme_settings_provider.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/theme/app_theme_selector.dart';
+import 'package:tawaq/gen/fonts.gen.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
@@ -61,23 +64,47 @@ ProviderContainer _container({required bool available}) => ProviderContainer(
 );
 
 void main() {
-  testWidgets('four palettes fit a narrow Arabic settings viewport', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final container = _container(available: true);
-    addTearDown(container.dispose);
-    await tester.pumpWidget(_host(container, locale: const Locale('ar')));
-    await tester.pumpAndSettle();
-    expect(find.text('المريمية'), findsOneWidget);
-    await tester.tap(find.text('المريمية'));
-    await tester.pumpAndSettle();
-    expect(container.read(themeProvider).value?.appPalette, AppPalette.sage);
-    expect(tester.takeException(), isNull);
+  setUpAll(() async {
+    // The test font is far wider than the app's.
+    final font = FontLoader(FontFamily.iBMPlexSansArabic);
+    for (final weight in ['Regular', 'Medium', 'SemiBold']) {
+      font.addFont(
+        rootBundle.load(
+          'assets/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-$weight.ttf',
+        ),
+      );
+    }
+    await font.load();
   });
+
+  for (final locale in ['ar', 'en']) {
+    for (final width in [360.0, 560.0, 760.0]) {
+      testWidgets('six palettes fit $width px in $locale', (tester) async {
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final container = _container(available: true);
+        addTearDown(container.dispose);
+        await tester.pumpWidget(_host(container, locale: Locale(locale)));
+        await tester.pumpAndSettle();
+        final l10n = lookupAppLocalizations(Locale(locale));
+        for (final palette in AppPalette.values) {
+          final name = find.text(palette.getLocaleName(l10n));
+          expect(name, findsOneWidget);
+          // The whole name shows, on one line.
+          final text = tester.renderObject<RenderParagraph>(
+            find.descendant(of: name, matching: find.byType(RichText)),
+          );
+          expect(text.didExceedMaxLines, isFalse, reason: palette.name);
+          await tester.tap(name);
+          await tester.pumpAndSettle();
+          expect(container.read(themeProvider).value?.appPalette, palette);
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 
   testWidgets('selects Sage alongside existing palettes', (tester) async {
     final container = _container(available: false);

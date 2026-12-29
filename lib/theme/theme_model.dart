@@ -19,6 +19,8 @@ final Map<String, List<FPlatformThemeData>> _palettesData = {
     ManuscriptTheme.lightManuscript,
   ],
   'Sage': [SageTheme.darkSage, SageTheme.lightSage],
+  'Oxblood': [OxbloodTheme.darkOxblood, OxbloodTheme.lightOxblood],
+  'Midnight': [MidnightTheme.darkMidnight, MidnightTheme.lightMidnight],
   'Neutral': [FTheme.neutral.dark, FTheme.neutral.light],
 };
 
@@ -78,6 +80,12 @@ enum AppPalette {
   /// Sage and parchment inspired by the Turning ت icon.
   sage('Sage'),
 
+  /// Leather, ivory and brass.
+  oxblood('Oxblood'),
+
+  /// A clear night in navy, ivory and moonlight.
+  midnight('Midnight'),
+
   /// Uses the active Omarchy desktop palette when running in an Omarchy
   /// session. This option is only exposed on Omarchy.
   omarchy('Omarchy');
@@ -107,6 +115,8 @@ extension AppPaletteLocale on AppPalette {
       AppPalette.manuscript => locale.islamicTheme,
       AppPalette.neutral => locale.neutral,
       AppPalette.sage => locale.sage,
+      AppPalette.oxblood => locale.oxbloodTheme,
+      AppPalette.midnight => locale.midnightTheme,
       AppPalette.omarchy => locale.omarchy,
     };
   }

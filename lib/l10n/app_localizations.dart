@@ -1913,6 +1913,18 @@ abstract class AppLocalizations {
   /// **'Sage'**
   String get sage;
 
+  /// Color palette of dark red leather, ivory and brass
+  ///
+  /// In en, this message translates to:
+  /// **'Oxblood'**
+  String get oxbloodTheme;
+
+  /// Color palette of a clear night in navy and ivory
+  ///
+  /// In en, this message translates to:
+  /// **'Midnight'**
+  String get midnightTheme;
+
   /// No description provided for @neutral.
   ///
   /// In en, this message translates to:
