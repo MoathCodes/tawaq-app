@@ -36,9 +36,15 @@ Future<void> showDesktopAppIcon(AppIcon icon) async {
       await windowManager.setIcon(icon.picture(128));
       // A development run must not repaint the installed app.
       if (kDebugMode) return;
-      await LinuxLauncherIcon(
+      final changed = await LinuxLauncherIcon(
         environment: Platform.environment,
         assets: rootBundle,
       ).show(icon);
+      // Omarchy's dock and launcher keep the picture they have until Omarchy
+      // draws its own icons again. Without its path set, that command would
+      // find no icons to draw and take the drawn ones away.
+      if (changed && Platform.environment['OMARCHY_PATH'] != null) {
+        await Process.run('omarchy-theme-set-icons', const []);
+      }
   }
 }

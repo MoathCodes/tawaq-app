@@ -55,7 +55,7 @@ void main() {
   tearDown(() => root.deleteSync(recursive: true));
 
   test('nothing is written without an installed launcher', () async {
-    await launcher.show(AppIcon.sageDark);
+    expect(await launcher.show(AppIcon.sageDark), isFalse);
     expect(Directory(home).existsSync(), isFalse);
   });
 
@@ -93,9 +93,9 @@ void main() {
     Process.runSync('touch', ['-d', '2020-01-01', top.path]);
     expect(top.statSync().modified.year, old.year);
 
-    await launcher.show(AppIcon.standard);
+    expect(await launcher.show(AppIcon.standard), isFalse);
     expect(top.statSync().modified.year, old.year);
-    await launcher.show(AppIcon.sageLight);
+    expect(await launcher.show(AppIcon.sageLight), isTrue);
     expect(top.statSync().modified.year, isNot(old.year));
     expect(neighbour.readAsStringSync(), 'other');
     expect(

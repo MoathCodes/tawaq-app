@@ -35,6 +35,7 @@ import 'package:tawaq/feature/muslim_fortress/presentation/provider/muslim_fortr
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 import 'package:tawaq/l10n/app_localizations_delegates.dart';
+import 'package:tawaq/theme/app_icon.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
@@ -169,6 +170,7 @@ class FortressHarness {
       retry: (_, _) => null,
       overrides: [
         localeProvider.overrideWith(() => _Locale(language)),
+        appIconProvider.overrideWithValue(AppIcon.standard),
         sidebarSettingsProvider.overrideWith(_Sidebar.new),
         // The sidebar shows no next prayer before a location is set.
         prayerMinuteSnapshotProvider.overrideWithValue(null),

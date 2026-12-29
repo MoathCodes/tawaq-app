@@ -42,13 +42,13 @@ class LinuxLauncherIcon {
   static String _file(String folder, int size) =>
       p.join(folder, _theme, '${size}x$size', 'apps', 'tawaq.png');
 
-  /// Shows [icon] on the launcher.
+  /// Shows [icon] on the launcher, and returns whether that changed anything.
   ///
   /// Every size is replaced, because a desktop takes the size it needs from
   /// whichever folder has it. Without an installed launcher nothing is written.
-  Future<void> show(AppIcon icon) async {
+  Future<bool> show(AppIcon icon) async {
     final own = _dataHome;
-    if (own == null) return;
+    if (own == null) return false;
     final system = [
       for (final folder in _systemFolders)
         if (!p.equals(folder, own)) folder,
@@ -57,7 +57,7 @@ class LinuxLauncherIcon {
       (folder) =>
           File(p.join(folder, 'applications/tawaq.desktop')).existsSync(),
     )) {
-      return;
+      return false;
     }
 
     // The package already has this one, so the person's folder can be clean.
@@ -73,7 +73,7 @@ class LinuxLauncherIcon {
           : (await assets.load(icon.picture(size))).buffer.asUint8List();
       if (!listEquals(now, next)) changes[file] = next;
     }
-    if (changes.isEmpty) return;
+    if (changes.isEmpty) return false;
 
     // Desktops look again when the top folder has changed. Preparing the files
     // there does that, and lets each one replace the old in a single step.
@@ -94,5 +94,6 @@ class LinuxLauncherIcon {
     } finally {
       await staging.delete(recursive: true);
     }
+    return true;
   }
 }
