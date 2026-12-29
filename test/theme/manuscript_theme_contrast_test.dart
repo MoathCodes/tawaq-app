@@ -146,7 +146,9 @@ void _expectPaletteContrast(FThemeData theme) {
   );
 
   // A delete button, on its own tint and under the pointer.
-  final delete = theme.buttonStyles.destructive.resolve({FButtonSizeVariant.md});
+  final delete = theme.buttonStyles.destructive.resolve({
+    FButtonSizeVariant.md,
+  });
   for (final states in <Set<FTappableVariant>>[
     {},
     {.hovered},
