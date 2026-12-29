@@ -320,8 +320,8 @@ class _ShareCardWindowState extends ConsumerState<ShareCardWindow> {
     final set = _set;
     final many = set != null && set.pages.length > 1;
     // One card is done in a moment. To swap the buttons for that long would
-    // only make them flicker.
-    final busy = _progress != null && many && _job != null;
+    // only make them flicker. The cards on show may have changed since.
+    final busy = _progress != null && (_job?.set.pages.length ?? 0) > 1;
     final ready =
         set != null && !_composing && !widget.loading && widget.problem == null;
     final hasText =

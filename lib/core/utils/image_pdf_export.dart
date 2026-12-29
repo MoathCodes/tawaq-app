@@ -47,6 +47,8 @@ class ImagePdfExport {
           onProgress(done);
         case 'ready':
           _done.complete();
+        case final FileSystemException error:
+          _done.completeError(error);
         case [final String error, String _]:
           _done.completeError(StateError(error));
         case null:
@@ -139,8 +141,15 @@ Future<void> _writePdf(_PdfRequest request) async {
     messages.send(++done);
   }
   pages.close();
-  await File(destination).writeAsBytes(await document.save(), flush: true);
-  messages.send('ready');
+  final bytes = await document.save();
+  try {
+    await File(destination).writeAsBytes(bytes, flush: true);
+    messages.send('ready');
+  } on FileSystemException catch (error) {
+    // An uncaught error arrives as text only, and the caller has to know that
+    // it was the disk to offer another folder.
+    messages.send(error);
+  }
 }
 
 /// The colours of [pixels] without their alpha, compressed.

@@ -345,8 +345,9 @@ class PrayerCalendarPrintPage {
           color: _muted,
         );
       }
-      // Some names begin with the date itself, such as the ninth of Muharram.
-      final named = name?.plainText.startsWith(date.plainText) ?? false;
+      // Some names begin with the Hijri date, such as the ninth of Muharram.
+      final named =
+          !hijri && (name?.plainText.startsWith(date.plainText) ?? false);
       if (!named) from(date, dateStart, center);
       if (name != null) {
         from(name, named ? dateStart : dateStart + date.width + 6, center);

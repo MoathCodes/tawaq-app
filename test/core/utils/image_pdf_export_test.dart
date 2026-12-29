@@ -114,7 +114,7 @@ void main() {
         pageSize: (width: 432, height: 540),
         onProgress: (_) {},
       ),
-      throwsA(isA<StateError>()),
+      throwsA(isA<FileSystemException>()),
     );
   });
 }
