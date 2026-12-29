@@ -15,6 +15,7 @@ import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
@@ -334,6 +335,7 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
     final scroll = useScrollController();
     final header = useMemoized(GlobalKey.new);
     final onSky = useState(true);
+    final cacheExtent = usePageCacheExtent();
     useEffect(() {
       void place() {
         final height = header.currentContext?.size?.height;
@@ -431,53 +433,56 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
       children: [
         Positioned.fill(
           child: ScrollEdgeFade(
-            child: CustomScrollView(
-              controller: scroll,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: FortressCategoryDetailHeader(
-                    key: header,
-                    category: category,
-                    duaCount: duas.length,
-                    progress: ref.watch(
-                      chapterProgressProvider(category.chapterId),
+            child: ArrivingList(
+              child: CustomScrollView(
+                controller: scroll,
+                scrollCacheExtent: cacheExtent,
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: FortressCategoryDetailHeader(
+                      key: header,
+                      category: category,
+                      duaCount: duas.length,
+                      progress: ref.watch(
+                        chapterProgressProvider(category.chapterId),
+                      ),
+                      onStartReading: duas.isEmpty
+                          ? null
+                          : controller.startFocusReading,
                     ),
-                    onStartReading: duas.isEmpty
-                        ? null
-                        : controller.startFocusReading,
                   ),
-                ),
-                if (duas.isEmpty && !isLoading)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: EmptyStatePanel(
-                      icon: FLucideIcons.notebookPen,
-                      title: category.collection == FortressCollection.own
-                          ? l10n.fortressOwnEmptyTitle
-                          : l10n.noResultsFound,
+                  if (duas.isEmpty && !isLoading)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: EmptyStatePanel(
+                        icon: FLucideIcons.notebookPen,
+                        title: category.collection == FortressCollection.own
+                            ? l10n.fortressOwnEmptyTitle
+                            : l10n.noResultsFound,
+                      ),
+                    )
+                  else
+                    SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        final side = math.max(
+                          AppSpacing.lg,
+                          (constraints.crossAxisExtent -
+                                  kFortressReadingMaxWidth) /
+                              2,
+                        );
+                        return SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            side,
+                            AppSpacing.md,
+                            side,
+                            AppSpacing.xxl,
+                          ),
+                          sliver: cards,
+                        );
+                      },
                     ),
-                  )
-                else
-                  SliverLayoutBuilder(
-                    builder: (context, constraints) {
-                      final side = math.max(
-                        AppSpacing.lg,
-                        (constraints.crossAxisExtent -
-                                kFortressReadingMaxWidth) /
-                            2,
-                      );
-                      return SliverPadding(
-                        padding: EdgeInsets.fromLTRB(
-                          side,
-                          AppSpacing.md,
-                          side,
-                          AppSpacing.xxl,
-                        ),
-                        sliver: cards,
-                      );
-                    },
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -11,6 +11,7 @@ import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/loading_bones.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/segmented_choice.dart';
@@ -188,7 +189,7 @@ class _ReferenceList<T> extends HookWidget {
       );
     final first = note == null ? 0 : 1;
     return ScrollEdgeFade(
-      child: ListView.separated(
+      child: ArrivingList(child: ListView.separated(
         key: ValueKey(needle),
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         itemCount: shown.length + first,
@@ -196,7 +197,7 @@ class _ReferenceList<T> extends HookWidget {
         itemBuilder: (context, index) => PageColumn(
           child: index < first ? _Note(note!) : card(shown[index - first]),
         ),
-      ),
+      ),),
     );
   }
 }

@@ -165,6 +165,8 @@ class _AboutHeader extends StatelessWidget {
 
   final AboutContent content;
 
+  static const _iconSize = 48.0;
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -176,7 +178,14 @@ class _AboutHeader extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: theme.radii.md,
-          child: Assets.images.appIcon.image(width: 48, height: 48),
+          child: Assets.images.appIcon.image(
+            width: _iconSize,
+            height: _iconSize,
+            // The file is far larger than it is shown, and an opened picture
+            // stays in memory.
+            cacheWidth: (_iconSize * MediaQuery.devicePixelRatioOf(context))
+                .ceil(),
+          ),
         ),
         Expanded(
           child: Column(

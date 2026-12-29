@@ -218,9 +218,24 @@ class _ChapterRow extends ConsumerStatefulWidget {
 class _ChapterRowState extends ConsumerState<_ChapterRow> {
   bool _near = false;
 
-  /// Whether the bookmark exists yet. Building one for every chapter took a
-  /// third of the page's opening time, for buttons nobody could see.
+  /// Whether the bookmark exists yet. One for every chapter made the page open
+  /// late, for buttons nobody could see.
   bool _hasBookmark = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SemanticsBinding.instance.addSemanticsEnabledListener(_readerChanged);
+  }
+
+  @override
+  void dispose() {
+    SemanticsBinding.instance.removeSemanticsEnabledListener(_readerChanged);
+    super.dispose();
+  }
+
+  /// A screen reader started on the open page needs every bookmark.
+  void _readerChanged() => setState(() {});
 
   void _setNear(bool near) => setState(() {
     _near = near;

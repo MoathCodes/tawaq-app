@@ -215,11 +215,61 @@ class _PageSurface extends ConsumerWidget {
           borderRadius: theme.radii.lg,
           border: Border.all(color: theme.surfaces.hairline),
         ),
-        child: ClipRRect(
-          borderRadius: theme.radii.lg,
-          child: ColoredBox(color: theme.colors.background, child: child),
+        child: ClipRect(
+          child: CustomPaint(
+            foregroundPainter: _SheetCorners(
+              radius: theme.radii.lg.topLeft.x,
+              color: theme.surfaces.chrome,
+            ),
+            child: ColoredBox(color: theme.colors.background, child: child),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Rounds the sheet by painting the chrome over its corners.
+///
+/// A rounded clip around the page would reach everything drawn on it: the
+/// graphics driver builds a second program for each kind of shape that touches
+/// a corner. That was memory, and a slow first frame for every page.
+class _SheetCorners extends CustomPainter {
+  const new({required this.radius, required this.color});
+
+  final double radius;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final corner = Path()
+      ..lineTo(radius, 0)
+      ..arcToPoint(
+        Offset(0, radius),
+        radius: Radius.circular(radius),
+        clockwise: false,
+      )
+      ..close();
+    final paint = Paint()..color = color;
+    for (final (x, y) in const [
+      (1.0, 1.0),
+      (-1.0, 1.0),
+      (1.0, -1.0),
+      (-1.0, -1.0),
+    ]) {
+      canvas
+        ..save()
+        ..translate(x > 0 ? 0 : size.width, y > 0 ? 0 : size.height)
+        ..scale(x, y)
+        ..drawPath(corner, paint)
+        ..restore();
+    }
+  }
+
+  @override
+  bool? hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_SheetCorners old) =>
+      old.radius != radius || old.color != color;
 }

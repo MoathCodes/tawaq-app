@@ -67,6 +67,8 @@ class MediaSessionPublishMetadata {
   final String album;
 }
 
+PlayerApi _startMpv() => Player(configuration: kTawaqPlayerConfiguration);
+
 /// Memory for the undecoded stream. mpv's 150 MiB default holds a whole surah.
 const _demuxerSettings = DemuxerSettings(
   maxBytes: 32 * 1024 * 1024,
@@ -91,9 +93,10 @@ class TawaqAudioService {
   /// path keeps the production watchdog→engine-clear hook.
   new({
     PlayerApi? player,
+    this._startPlayer = _startMpv,
     AudioLeaseRegistry? leaseRegistry,
     Duration watchdogTimeout = const Duration(seconds: 30),
-  }) : _player = player ?? Player(configuration: kTawaqPlayerConfiguration) {
+  }) {
     // Watchdog must stop the engine — releasing ownership alone leaves an
     // orphaned loaded track that fights the next owner.
     _leases =
@@ -109,22 +112,45 @@ class TawaqAudioService {
             unawaited(_clearEngineAfterWatchdog());
           },
         );
+    if (player != null) _attach(player);
+    _stateController.add(_state);
+  }
+
+  /// The mpv engine, or null until something is played.
+  ///
+  /// Its library and threads take memory that most launches never use, so
+  /// reading [_player] starts it, and anything that only quietens or describes
+  /// the engine reads this field.
+  PlayerApi? _engine;
+  final PlayerApi Function() _startPlayer;
+  final _started = Completer<PlayerApi>();
+
+  PlayerApi get _player {
+    final running = _engine;
+    if (running != null) return running;
+    final player = _startPlayer();
+    _attach(player);
+    return player;
+  }
+
+  void _attach(PlayerApi player) {
+    _engine = player;
     // autoPlay defaults to false: open(play: false) never starts playback
     // until play() is called explicitly, so seeks complete before audio.
     // Identify the audio client once; it never changes for the lifetime of
     // the process.
-    unawaited(_player.setAudioClientName('Tawaq'));
-    unawaited(_player.setDemuxer(_demuxerSettings));
-    unawaited(_player.setNetworkTimeout(_networkTimeout));
+    unawaited(player.setAudioClientName('Tawaq'));
+    unawaited(player.setDemuxer(_demuxerSettings));
+    unawaited(player.setNetworkTimeout(_networkTimeout));
     unawaited(_reportNetworkErrorsAtOnce());
     _subscriptions.addAll([
       // State is emitted only on real lifecycle transitions. Position/duration
       // ticks are intentionally NOT bridged here — UI that needs them watches
       // [positionStream]/[durationStream] directly, which avoids reallocating
       // and re-broadcasting a full [PlaybackState] many times per second.
-      _player.stream.playing.listen((_) => _emitState()),
-      _player.stream.playWhenReady.listen((_) => _emitState()),
-      _player.stream.completed.listen((completed) {
+      player.stream.playing.listen((_) => _emitState()),
+      player.stream.playWhenReady.listen((_) => _emitState()),
+      player.stream.completed.listen((completed) {
         if (completed) {
           _onNaturalCompletion();
         } else {
@@ -132,27 +158,27 @@ class TawaqAudioService {
           _emitState();
         }
       }),
-      _player.stream.eofReached.listen((reached) {
+      player.stream.eofReached.listen((reached) {
         if (reached) {
           _onNaturalCompletion();
         }
       }),
-      _player.stream.duration.listen(
+      player.stream.duration.listen(
         (_) => unawaited(_refreshPublishedSession()),
       ),
       // Carries every error-level log line, most of which mpv recovers from.
       // [PlayerStream.endFile] below decides when playback has really failed.
-      _player.stream.error.listen(
+      player.stream.error.listen(
         (error) => developer.log(error.message, name: 'tawaq.audio'),
       ),
       // mpv plays on in silence when it cannot open a speaker.
-      _player.stream.audioOutputState.listen((output) {
+      player.stream.audioOutputState.listen((output) {
         if (output != AudioOutputState.failed || _activeTrack == null) return;
         _failActiveTrack('audio output failed');
-        unawaited(_player.stop());
+        unawaited(player.stop());
       }),
-      _player.stream.seekCompleted.listen((_) => _settleSeekLanding(true)),
-      _player.stream.endFile.listen((endFile) {
+      player.stream.seekCompleted.listen((_) => _settleSeekLanding(true)),
+      player.stream.endFile.listen((endFile) {
         switch (endFile.reason) {
           case MpvEndFileReason.eof:
             _onNaturalCompletion();
@@ -166,14 +192,21 @@ class TawaqAudioService {
             break;
         }
       }),
-      _player.stream.buffering.listen(_onBuffering),
-      _player.stream.pausedForCache.listen(_onBuffering),
-      _player.stream.position.listen(_refreshLeaseKeepAliveFromPlayback),
+      player.stream.buffering.listen(_onBuffering),
+      player.stream.pausedForCache.listen(_onBuffering),
+      player.stream.position.listen(_refreshLeaseKeepAliveFromPlayback),
     ]);
-    _stateController.add(_state);
+    _started.complete(player);
   }
 
-  final PlayerApi _player;
+  /// A stream of the engine, silent until the engine has started.
+  Stream<T> _whenStarted<T>(Stream<T> Function(PlayerStream stream) pick) {
+    final running = _engine;
+    if (running != null) return pick(running.stream);
+    return Stream.fromFuture(_started.future)
+        .asyncExpand((player) => pick(player.stream));
+  }
+
   final _stateController = StreamController<PlaybackState>.broadcast();
   final _completionController = StreamController<void>.broadcast();
   final _subscriptions = <StreamSubscription<dynamic>>[];
@@ -220,18 +253,21 @@ class TawaqAudioService {
   bool get hasActiveTrack => _activeTrack != null;
 
   /// Whether the user/play intent axis is set (stable across seeks/buffering).
-  bool get playWhenReady => _player.state.playback.playWhenReady;
+  bool get playWhenReady => _engine?.state.playback.playWhenReady ?? false;
 
   /// Emits whenever [playWhenReady] changes.
-  Stream<bool> get playWhenReadyStream => _player.stream.playWhenReady;
+  Stream<bool> get playWhenReadyStream =>
+      _whenStarted((stream) => stream.playWhenReady);
 
-  Stream<Duration> get positionStream => _player.stream.position;
+  Stream<Duration> get positionStream =>
+      _whenStarted((stream) => stream.position);
 
-  Stream<Duration> get durationStream => _player.stream.duration;
+  Stream<Duration> get durationStream =>
+      _whenStarted((stream) => stream.duration);
 
   /// Seekable cache intervals without exposing the platform player to UI.
   Stream<List<PlaybackBufferRange>> get bufferedRangesStream =>
-      _player.stream.demuxerCacheState.map(
+      _whenStarted((stream) => stream.demuxerCacheState).map(
         (state) => [
           for (final range in state.seekableRanges)
             (start: range.start, end: range.end),
@@ -241,7 +277,8 @@ class TawaqAudioService {
   /// Emits the currently active playlist index (0-based) whenever it
   /// changes. Derived from [PlayerStream.playlist].
   Stream<int> get currentIndexStream =>
-      _player.stream.playlist.map((playlist) => playlist.index);
+      _whenStarted((stream) => stream.playlist)
+          .map((playlist) => playlist.index);
 
   /// Incoming commands issued by the OS media session (lockscreen taps,
   /// Bluetooth headset buttons, Siri / Google Assistant, Android Auto /
@@ -251,7 +288,7 @@ class TawaqAudioService {
   /// `next` command to recitation's ayah/surah skip logic instead of the
   /// raw mpv playlist.
   Stream<MediaSessionCommand> get mediaSessionCommands =>
-      _player.stream.mediaSessionCommands;
+      _whenStarted((stream) => stream.mediaSessionCommands);
 
   /// The advertised capabilities + metadata published to the OS media
   /// session. Exposed so the command router can reason about which
@@ -422,6 +459,7 @@ class TawaqAudioService {
   /// Called automatically on [stop], [play], [openAll], and [openAndSeekTo].
   /// Controllers should also call this when tearing down gapless recitation.
   Future<void> resetPlaybackModes() async {
+    if (_engine == null) return;
     await _player.setLoop(Loop.off);
     await _player.setGapless(Gapless.weak);
     await _player.setPrefetchPlaylist(false);
@@ -801,7 +839,7 @@ class TawaqAudioService {
   /// Returns `false` when [owner] is omitted/wrong and [force] is false.
   Future<bool> pause({String? owner, bool force = false}) async {
     if (!_mayControlTransport(owner: owner, force: force)) return false;
-    await _player.pause();
+    await _engine?.pause();
     _emitState();
     return true;
   }
@@ -811,7 +849,7 @@ class TawaqAudioService {
   /// Returns `false` when [owner] is omitted/wrong and [force] is false.
   Future<bool> resume({String? owner, bool force = false}) async {
     if (!_mayControlTransport(owner: owner, force: force)) return false;
-    await _player.play();
+    await _engine?.play();
     _trackCompleted = false;
     _emitState();
     return true;
@@ -858,7 +896,7 @@ class TawaqAudioService {
     // target on completion.
     if (_activeFade == null) {
       _actualVolume = _targetVolume;
-      await _player.setVolume(_targetVolume);
+      await _engine?.setVolume(_targetVolume);
     }
   }
 
@@ -921,6 +959,7 @@ class TawaqAudioService {
   /// Clears mpv A-B loop markers so a new track (e.g. adhan) does not inherit
   /// recitation per-ayah loop state.
   Future<void> clearAbLoop() async {
+    if (_engine == null) return;
     await setAbLoopA(null);
     await setAbLoopB(null);
     await setAbLoopCount(null);
@@ -936,7 +975,8 @@ class TawaqAudioService {
   Future<void> setAbLoopCount(int? count) => _player.setAbLoopCount(count);
 
   /// Remaining A-B loop iterations (null when no loop or infinite).
-  Stream<int?> get remainingAbLoopsStream => _player.stream.remainingAbLoops;
+  Stream<int?> get remainingAbLoopsStream =>
+      _whenStarted((stream) => stream.remainingAbLoops);
 
   /// Enables or disables prefetching the next playlist entry during
   /// playback.
@@ -968,7 +1008,7 @@ class TawaqAudioService {
     _beginSession();
     _publishedMetadata = null;
     _stopLeaseKeepAliveTimer();
-    await _player.setMediaSession(null);
+    await _engine?.setMediaSession(null);
     _leases.releaseCurrent();
     _leaseOwnerController.add(null);
   }
@@ -988,7 +1028,7 @@ class TawaqAudioService {
       await sub.cancel();
     }
     await _stateController.close();
-    await _player.dispose();
+    await _engine?.dispose();
   }
 
   // ---- Lease API ------------------------------------------------------------
@@ -1023,6 +1063,17 @@ class TawaqAudioService {
     _trackCompleted = false;
     _publishedMetadata = null;
     _stopLeaseKeepAliveTimer();
+    await _emptyEngine();
+    _emit(const PlaybackIdle());
+    if (releaseLease) {
+      _leases.releaseCurrent();
+      _leaseOwnerController.add(null);
+    }
+  }
+
+  Future<void> _emptyEngine() async {
+    _actualVolume = _targetVolume;
+    if (_engine == null) return;
     await _clearWatchLater();
     await clearAbLoop();
     await resetPlaybackModes();
@@ -1030,11 +1081,6 @@ class TawaqAudioService {
     await _player.setMediaSession(null);
     _actualVolume = _targetVolume;
     await _player.setVolume(_targetVolume);
-    _emit(const PlaybackIdle());
-    if (releaseLease) {
-      _leases.releaseCurrent();
-      _leaseOwnerController.add(null);
-    }
   }
 
   /// A failed track is reported here and retried by its owner, so the player
@@ -1060,13 +1106,7 @@ class TawaqAudioService {
     _publishedMetadata = null;
     _stopLeaseKeepAliveTimer();
     try {
-      await _clearWatchLater();
-      await clearAbLoop();
-      await resetPlaybackModes();
-      await _player.stop();
-      await _player.setMediaSession(null);
-      _actualVolume = _targetVolume;
-      await _player.setVolume(_targetVolume);
+      await _emptyEngine();
     } on Object catch (error) {
       developer.log(
         'Watchdog engine clear failed: $error',

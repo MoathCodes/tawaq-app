@@ -13,6 +13,7 @@ import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/dialog_shell.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_numbers.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
@@ -291,9 +292,15 @@ class HadithResultsColumn extends HookConsumerWidget {
             ),
           );
     } else if (session.context is TopicsCollection) {
-      return HadithTopicsPage(controller: scroll);
+      return ArrivingView(
+        key: const ValueKey('topics'),
+        child: HadithTopicsPage(controller: scroll),
+      );
     } else if (session.context is ReferencesCollection) {
-      return const HadithReferences();
+      return const ArrivingView(
+        key: ValueKey('references'),
+        child: HadithReferences(),
+      );
     } else {
       body = session.searchPage != null
           ? renderPage(session.searchPage!)

@@ -12,6 +12,7 @@ import 'package:tawaq/core/locale/localized_digits.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/app_card.dart';
 import 'package:tawaq/core/widgets/app_search_field.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -45,36 +46,40 @@ class FortressHome extends HookConsumerWidget {
     final chapters = repository?.loadChapters();
     // Already there, they come in with the page.
     final waited = useRef(repository == null).value;
+    final cacheExtent = usePageCacheExtent();
     Widget library(List<FortressCategory> chapters) => ScrollEdgeFade(
-      child: LayoutBuilder(
-        builder: (context, constraints) => CustomScrollView(
-          // Coming back from a chapter finds the same place.
-          key: const PageStorageKey('fortress-home'),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                pageGutter(constraints.maxWidth),
-                AppSpacing.xs,
-                pageGutter(constraints.maxWidth),
-                AppSpacing.xl,
-              ),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  const SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpacing.lg,
-                        children: [FortressDayCard(), _Tools()],
+      child: ArrivingList(
+        child: LayoutBuilder(
+          builder: (context, constraints) => CustomScrollView(
+            // Coming back from a chapter finds the same place.
+            key: const PageStorageKey('fortress-home'),
+            scrollCacheExtent: cacheExtent,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  pageGutter(constraints.maxWidth),
+                  AppSpacing.xs,
+                  pageGutter(constraints.maxWidth),
+                  AppSpacing.xl,
+                ),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.lg,
+                          children: [FortressDayCard(), _Tools()],
+                        ),
                       ),
                     ),
-                  ),
-                  FortressLibrary(chapters: chapters),
-                ],
+                    FortressLibrary(chapters: chapters),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

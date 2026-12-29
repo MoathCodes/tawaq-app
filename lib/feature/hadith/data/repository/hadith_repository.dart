@@ -13,9 +13,7 @@ part 'hadith_repository.g.dart';
 /// Reads Dorar's website, away from the isolate that draws the app.
 @Riverpod(keepAlive: true)
 Future<DorarReader> dorarReader(Ref ref) async {
-  final worker = await DorarWorker.start(
-    (await AppStoragePaths.resolve()).dorar,
-  );
+  final worker = DorarWorker((await AppStoragePaths.resolve()).dorar);
   ref.onDispose(worker.stop);
   return worker;
 }

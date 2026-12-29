@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/sky_theme.dart';
@@ -58,4 +59,25 @@ void main() {
       });
     }
   }
+
+  test('a sky theme is made once, and no more than a few are kept', () {
+    final base = buildAppTheme(
+      palette: AppPalette.neutral,
+      themeMode: ThemeMode.light,
+      touch: false,
+      textScale: 1,
+    );
+    FThemeData at(double t) => buildSkyTheme(
+      base,
+      touch: false,
+      tone: SkyTone.lerp(SkyTone.night, SkyTone.noon, t),
+    );
+    final first = at(0);
+    expect(at(0), same(first));
+    for (final t in [0.2, 0.4, 0.6, 0.8]) {
+      at(t);
+    }
+    expect(at(0), isNot(same(first)));
+    expect(at(0.8).colors, isNot(first.colors));
+  });
 }

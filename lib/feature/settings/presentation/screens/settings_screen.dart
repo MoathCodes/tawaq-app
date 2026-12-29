@@ -11,6 +11,7 @@ import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/merged_action_semantics.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/settings/presentation/models/settings_tabs.dart';
@@ -84,12 +85,16 @@ class SettingsScreen extends HookConsumerWidget {
               onPress: () => remember(tab.key),
             ),
         ];
-        final body = _SectionBody(
-          key: ValueKey('settings-tab-${active.key}'),
-          child: switch (about) {
-            final about? when active.id == SettingsTabId.about => about,
-            _ => active.builder(l10n),
-          },
+        // After the list of sections, which takes a frame of its own.
+        final body = ArrivesLater(
+          frame: 2,
+          child: _SectionBody(
+            key: ValueKey('settings-tab-${active.key}'),
+            child: switch (about) {
+              final about? when active.id == SettingsTabId.about => about,
+              _ => active.builder(l10n),
+            },
+          ),
         );
 
         if (!split) {
@@ -118,21 +123,23 @@ class SettingsScreen extends HookConsumerWidget {
                   // The open section brings a part of the gap itself.
                   width: AppSpacing.lg + _navWidth + _gap - AppSpacing.lg,
                   child: ScrollEdgeFade(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: AppSpacing.lg,
-                        top: AppSpacing.md,
-                        end: _gap - AppSpacing.lg,
-                        bottom: AppSpacing.xl,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpacing.xs,
-                        children: [
-                          PageHeader(title: l10n.settings),
-                          const SizedBox(height: AppSpacing.xs),
-                          ...items,
-                        ],
+                    child: ArrivingList(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: AppSpacing.lg,
+                          top: AppSpacing.md,
+                          end: _gap - AppSpacing.lg,
+                          bottom: AppSpacing.xl,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.xs,
+                          children: [
+                            PageHeader(title: l10n.settings),
+                            const SizedBox(height: AppSpacing.xs),
+                            ...items,
+                          ],
+                        ),
                       ),
                     ),
                   ),

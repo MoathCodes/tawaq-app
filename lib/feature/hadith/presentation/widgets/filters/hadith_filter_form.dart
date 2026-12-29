@@ -9,6 +9,7 @@ import 'package:tawaq/core/layout/viewport_dialog_constraints.dart';
 import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/text/arabic_search_normalize.dart';
 import 'package:tawaq/core/widgets/accordion_chevron.dart';
+import 'package:tawaq/core/widgets/built_once_open.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/select_empty_content.dart';
@@ -342,40 +343,52 @@ class HadithFilterForm extends HookConsumerWidget {
                 FAccordionItem(
                   title: Text(l10n.hadithScholars),
                   icon: chevron,
-                  child: HadithLookupSection(
-                    title: l10n.hadithScholars,
-                    hint: l10n.hadithTypeToSearch,
-                    kind: HadithLookupKind.scholars,
-                    selected: (f) => f.scholars,
-                    withSelected: (f, v) => f.copyWith(scholars: v),
+                  child: BuiltOnceOpen(
+                    open: expanded.contains(0),
+                    child: HadithLookupSection(
+                      title: l10n.hadithScholars,
+                      hint: l10n.hadithTypeToSearch,
+                      kind: HadithLookupKind.scholars,
+                      selected: (f) => f.scholars,
+                      withSelected: (f, v) => f.copyWith(scholars: v),
+                    ),
                   ),
                 ),
                 FAccordionItem(
                   title: Text(l10n.hadithBooks),
                   icon: chevron,
-                  child: HadithLookupSection(
-                    title: l10n.hadithBooks,
-                    hint: l10n.hadithTypeToSearch,
-                    kind: HadithLookupKind.books,
-                    selected: (f) => f.books,
-                    withSelected: (f, v) => f.copyWith(books: v),
+                  child: BuiltOnceOpen(
+                    open: expanded.contains(1),
+                    child: HadithLookupSection(
+                      title: l10n.hadithBooks,
+                      hint: l10n.hadithTypeToSearch,
+                      kind: HadithLookupKind.books,
+                      selected: (f) => f.books,
+                      withSelected: (f, v) => f.copyWith(books: v),
+                    ),
                   ),
                 ),
                 FAccordionItem(
                   title: Text(l10n.hadithNarrators),
                   icon: chevron,
-                  child: HadithLookupSection(
-                    title: l10n.hadithNarrators,
-                    hint: l10n.hadithTypeToSearch,
-                    kind: HadithLookupKind.rawi,
-                    selected: (f) => f.rawi,
-                    withSelected: (f, v) => f.copyWith(rawi: v),
+                  child: BuiltOnceOpen(
+                    open: expanded.contains(2),
+                    child: HadithLookupSection(
+                      title: l10n.hadithNarrators,
+                      hint: l10n.hadithTypeToSearch,
+                      kind: HadithLookupKind.rawi,
+                      selected: (f) => f.rawi,
+                      withSelected: (f, v) => f.copyWith(rawi: v),
+                    ),
                   ),
                 ),
                 FAccordionItem(
                   title: Text(l10n.hadithAdvanced),
                   icon: chevron,
-                  child: const _AdvancedFilters(),
+                  child: BuiltOnceOpen(
+                    open: expanded.contains(3),
+                    child: const _AdvancedFilters(),
+                  ),
                 ),
               ],
             ),

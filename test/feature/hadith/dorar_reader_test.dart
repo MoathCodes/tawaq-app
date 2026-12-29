@@ -34,7 +34,7 @@ void main() {
 
     setUp(() async {
       directory = await Directory.systemTemp.createTemp('dorar_reader');
-      worker = await DorarWorker.start(directory);
+      worker = DorarWorker(directory, rest: const Duration(milliseconds: 50));
     });
     tearDown(() async {
       worker.stop();
@@ -46,6 +46,15 @@ void main() {
         await worker.read((_) async => Isolate.current.debugName),
         'dorar',
       );
+    });
+
+    test('rests when nothing is asked, and starts again', () async {
+      Future<int> isolate() =>
+          worker.read((_) async => Isolate.current.hashCode);
+      final first = await isolate();
+      expect(await isolate(), first);
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(await isolate(), isNot(first));
     });
 
     test('keeps the kind of failure, which decides what the page says', () {
@@ -67,7 +76,8 @@ void main() {
       overrides: [dorarReaderProvider.overrideWith((ref) async => border)],
     );
     addTearDown(container.dispose);
-    const record = HadithRecordId('1');
+    final record = HadithRecordId('1');
+    final topic = CategorySelector('1');
     final repository = HadithRepository.lazy(
       client: () => throw UnimplementedError(),
       reader: () async => border,
@@ -75,15 +85,13 @@ void main() {
       log: Logger(level: Level.off),
     );
     final questions = <Future<Object?> Function()>[
-      () => container.read(hadithSharhProvider(const SharhId('1')).future),
+      () => container.read(hadithSharhProvider(SharhId('1')).future),
       () => container.read(hadithUsulProvider(record).future),
       for (final kind in RelatedHadithKind.values)
         () => container.read(hadithRelatedProvider(record, kind).future),
       () => container.read(hadithAsbabProvider(record).future),
       () => container.read(hadithTopicRootsProvider.future),
-      () => container.read(
-        hadithTopicChildrenProvider(CategorySelector('1')).future,
-      ),
+      () => container.read(hadithTopicChildrenProvider(topic).future),
       () => container.read(hadithTopicSearchProvider('نية').future),
       () => container.read(hadithInauthenticAlternativesProvider('1').future),
       () => container.read(hadithEditionsProvider.future),
