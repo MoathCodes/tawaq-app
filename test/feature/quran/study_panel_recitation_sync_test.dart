@@ -364,14 +364,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(FPopoverMenu),
-        matching: find.byType(FButton),
-      ),
+    final play = find.descendant(
+      of: find.byType(FPopoverMenu),
+      matching: find.byType(FButton),
     );
+    await tester.tap(play);
     await tester.pumpAndSettle();
     expect(find.text('Play this ayah'), findsOneWidget);
+    // Its icons are not cut off at the page's edge.
+    expect(
+      tester.getTopLeft(find.byType(FItemGroup).first).dx,
+      greaterThanOrEqualTo(tester.getTopLeft(play).dx),
+    );
 
     ProviderScope.containerOf(tester.element(find.byType(StudyPanel)))
         .read(quranSelectedAyahIdProvider.notifier)

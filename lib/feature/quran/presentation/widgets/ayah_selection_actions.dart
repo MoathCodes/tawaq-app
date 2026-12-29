@@ -151,6 +151,10 @@ class AyahActionButtons extends ConsumerWidget {
       builder: (focus) => FPopoverMenu(
         focusNode: focus,
         groupId: focus,
+        // The study panel stands at the page's edge, which would cut a menu
+        // that opens past its button.
+        menuAnchor: AlignmentDirectional.topStart,
+        childAnchor: AlignmentDirectional.bottomStart,
         menuBuilder: (_, popover, _) => [
           FItemGroup(
             children: [
