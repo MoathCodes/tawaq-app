@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/widgets/animated_box.dart';
 import 'package:tawaq/core/utils/playback_duration.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/stepped_loop.dart';
 import 'package:tawaq/feature/quran/domain/models/surah_timing.dart';
 import 'package:tawaq/gen/fonts.gen.dart';
 
@@ -207,6 +208,12 @@ class SegmentedSeekBarStyle {
   final Duration ayahGlowDuration;
 }
 
+/// Builds the part of a [SegmentedSeekBar] that follows the playhead, again
+/// each time it moves.
+typedef PlayheadBuilder = Widget Function(
+  Widget Function(Duration position) build,
+);
+
 /// A continuous seek bar with timing-aware ayah previews.
 class SegmentedSeekBar extends StatefulWidget {
   /// Creates a [SegmentedSeekBar].
@@ -224,6 +231,7 @@ class SegmentedSeekBar extends StatefulWidget {
     this.segmentNumberLabel,
     this.segmentUthmaniExcerpt,
     this.segmentContentKey,
+    this.moving,
     this.enabled = true,
     this.bufferedRanges = const [],
     this.repeat,
@@ -232,6 +240,10 @@ class SegmentedSeekBar extends StatefulWidget {
 
   /// Current audio position supplied by the player.
   final Duration position;
+
+  /// Moves the thumb between two values of [position], without building the
+  /// rest of the bar again. Without it the thumb stays at [position].
+  final PlayheadBuilder? moving;
 
   /// Total seekable audio duration.
   final Duration duration;
@@ -283,7 +295,7 @@ class SegmentedSeekBar extends StatefulWidget {
 }
 
 class _SegmentedSeekBarState extends State<SegmentedSeekBar>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   bool _dragging = false;
   bool _mouseInside = false;
   double _dragValue = 0;
@@ -295,18 +307,18 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
   late Map<int, SeekBarSegment> _segmentsByIndex;
   late List<(double, double)> _bufferedRanges;
 
-  late final AnimationController _pulseController;
+  late final _pulse = SteppedLoop(period: widget.style.pulseDuration);
   late final AnimationController _snapController;
   late final Animation<double> _snapScale;
   bool _reducedMotion = false;
 
+  /// Where the thumb was last put, and whether it is still on its way there.
+  double? _thumbCenter;
+  bool _thumbGliding = false;
+
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: widget.style.pulseDuration,
-    );
     _snapController = AnimationController(
       vsync: this,
       duration: widget.style.snapScaleDuration,
@@ -318,7 +330,6 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
       end: 1.22,
     ).animate(CurvedAnimation(parent: _snapController, curve: Curves.easeOut));
     _syncFocusedSegmentFromPosition();
-    _updateAnimations();
   }
 
   @override
@@ -346,7 +357,7 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
       _cacheBufferedRanges();
     }
     if (oldWidget.style.pulseDuration != widget.style.pulseDuration) {
-      _pulseController.duration = widget.style.pulseDuration;
+      _pulse.period = widget.style.pulseDuration;
     }
     if (oldWidget.position != widget.position ||
         oldWidget.segments != widget.segments) {
@@ -357,16 +368,27 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
 
   @override
   void dispose() {
-    _pulseController.dispose();
+    _pulse.dispose();
     _snapController.dispose();
     super.dispose();
   }
 
   bool get _isPreviewing => _dragging || _hoverValue != null;
 
-  double get _playbackValue => _valueForPosition(widget.position);
+  /// Time the thumb takes to reach [center]. A step of playback is about a
+  /// pixel: it moves there at once, because gliding would draw nine frames for
+  /// it. A seek still glides.
+  Duration _thumbGlide(double center) {
+    final distance = (center - (_thumbCenter ?? center)).abs();
+    _thumbCenter = center;
+    if (distance > 2) _thumbGliding = true;
+    return _dragging || _reducedMotion || !_thumbGliding
+        ? Duration.zero
+        : widget.style.thumbTweenDuration;
+  }
 
-  double get _displayValue => _dragging ? _dragValue : _playbackValue;
+  double _displayValue(Duration position) =>
+      _dragging ? _dragValue : _valueForPosition(position);
 
   double? get _previewValue => _dragging ? _dragValue : _hoverValue;
 
@@ -381,13 +403,9 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
 
   void _updateAnimations() {
     if (!_reducedMotion && widget.repeat != null && widget.repeat!.total > 1) {
-      if (!_pulseController.isAnimating) {
-        _pulseController.repeat(reverse: true);
-      }
+      _pulse.run(TickerMode.valuesOf(context).enabled);
     } else {
-      _pulseController
-        ..stop()
-        ..value = 0;
+      _pulse.reset();
     }
   }
 
@@ -661,8 +679,6 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
             final width = constraints.maxWidth;
             final radius = widget.style.thumbRadius;
             final trackWidth = max(0, width - radius * 2).toDouble();
-            final displayValue = _displayValue.clamp(0.0, 1.0);
-            final thumbCenter = _widgetXForValue(displayValue, width);
             final previewTrackX = previewValue == null
                 ? null
                 : _trackXForValue(previewValue, trackWidth);
@@ -688,6 +704,95 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
                 ? null
                 : '${widget.remainingLabel(repeat.remaining)} · '
                       '${widget.repeatLabel(repeat.current, repeat.total)}';
+
+            Widget track(Duration position) {
+              final value = _displayValue(position).clamp(0.0, 1.0);
+              final thumbCenter = _widgetXForValue(value, width);
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: radius,
+                    right: radius,
+                    top: 8,
+                    bottom: 8,
+                    child: AnimatedBuilder(
+                      animation: _pulse,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          key: const Key('continuous-seek-track'),
+                          painter: SegmentedTrackPainter(
+                            progress: value,
+                            bufferedRanges: _bufferedRanges,
+                            activeColor: widget.style.activeColor,
+                            inactiveColor: widget.style.inactiveColor,
+                            bufferedColor: widget.style.bufferedColor,
+                            repeatPulseColor: widget.style.repeatPulseColor,
+                            ayahGlowColor: widget.style.ayahGlowColor,
+                            enabled: enabled,
+                            segments: _segments,
+                            totalDurationMs: widget.duration.inMilliseconds,
+                            trackHeight: widget.style.trackHeight,
+                            pulseSegmentIndex:
+                                repeat != null && repeat.total > 1
+                                ? repeat.segmentIndex
+                                : null,
+                            pulsePhase: _pulse.value,
+                            currentAyahIndex: !_isPreviewing
+                                ? playbackIndex
+                                : null,
+                            previewSegmentIndex: previewIndex,
+                            previewX: previewTrackX,
+                            isRtl: _isRtl,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  // With no known length there is no place to put it.
+                  if (widget.duration > Duration.zero)
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: thumbCenter),
+                      duration: _thumbGlide(thumbCenter),
+                      onEnd: () => _thumbGliding = false,
+                      curve: Curves.easeOutCubic,
+                      builder: (context, center, child) => Positioned(
+                        left: center - radius,
+                        top: 0,
+                        bottom: 0,
+                        child: Center(
+                          child: ScaleTransition(
+                            scale: _snapScale,
+                            child: child,
+                          ),
+                        ),
+                      ),
+                      child: Container(
+                        key: const Key('seek-thumb'),
+                        width: radius * 2,
+                        height: radius * 2,
+                        decoration: BoxDecoration(
+                          color: widget.style.thumbColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.style.thumbBorderColor,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: widget.style.thumbColor.withValues(
+                                alpha: 0.35,
+                              ),
+                              blurRadius: 6,
+                              spreadRadius: 0.5,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            }
 
             return MouseRegion(
               cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
@@ -734,86 +839,13 @@ class _SegmentedSeekBarState extends State<SegmentedSeekBar>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Positioned(
-                        left: radius,
-                        right: radius,
-                        top: 8,
-                        bottom: 8,
-                        child: AnimatedBuilder(
-                          animation: _pulseController,
-                          builder: (context, _) {
-                            return CustomPaint(
-                              key: const Key('continuous-seek-track'),
-                              painter: SegmentedTrackPainter(
-                                progress: displayValue,
-                                bufferedRanges: _bufferedRanges,
-                                activeColor: widget.style.activeColor,
-                                inactiveColor: widget.style.inactiveColor,
-                                bufferedColor: widget.style.bufferedColor,
-                                repeatPulseColor: widget.style.repeatPulseColor,
-                                ayahGlowColor: widget.style.ayahGlowColor,
-                                enabled: enabled,
-                                segments: _segments,
-                                totalDurationMs: widget.duration.inMilliseconds,
-                                trackHeight: widget.style.trackHeight,
-                                pulseSegmentIndex:
-                                    repeat != null && repeat.total > 1
-                                    ? repeat.segmentIndex
-                                    : null,
-                                pulsePhase: _pulseController.value,
-                                currentAyahIndex: !_isPreviewing
-                                    ? playbackIndex
-                                    : null,
-                                previewSegmentIndex: previewIndex,
-                                previewX: previewTrackX,
-                                isRtl: _isRtl,
-                              ),
-                            );
-                          },
+                      Positioned.fill(
+                        child: RepaintBoundary(
+                          child:
+                              widget.moving?.call(track) ??
+                              track(widget.position),
                         ),
                       ),
-                      // With no known length there is no place to put it.
-                      if (widget.duration > Duration.zero)
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(end: thumbCenter),
-                          duration: _dragging || _reducedMotion
-                              ? Duration.zero
-                              : widget.style.thumbTweenDuration,
-                          curve: Curves.easeOutCubic,
-                          builder: (context, center, child) => Positioned(
-                            left: center - radius,
-                            top: 0,
-                            bottom: 0,
-                            child: Center(
-                              child: ScaleTransition(
-                                scale: _snapScale,
-                                child: child,
-                              ),
-                            ),
-                          ),
-                          child: Container(
-                            key: const Key('seek-thumb'),
-                            width: radius * 2,
-                            height: radius * 2,
-                            decoration: BoxDecoration(
-                              color: widget.style.thumbColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: widget.style.thumbBorderColor,
-                                width: 2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: widget.style.thumbColor.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                  blurRadius: 6,
-                                  spreadRadius: 0.5,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       if (widget.segments.isNotEmpty &&
                           previewAnchor != null &&
                           previewPosition != null)

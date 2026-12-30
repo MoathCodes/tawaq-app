@@ -11,6 +11,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/popover_focus.dart';
@@ -546,7 +547,7 @@ class _DeskReader extends ConsumerWidget {
   }
 }
 
-class _Landing extends ConsumerWidget {
+class _Landing extends HookConsumerWidget {
   const _Landing({required this.onFilters});
   final VoidCallback onFilters;
 
@@ -555,6 +556,7 @@ class _Landing extends ConsumerWidget {
     final theme = context.theme;
     final l10n = context.l10n;
     final controller = ref.read(hadithSessionControllerProvider.notifier);
+    final cacheExtent = usePageCacheExtent();
     final saved = [
       for (final entry
           in ref.watch(hadithFavoritesStoreProvider).value?.values ??
@@ -562,7 +564,8 @@ class _Landing extends ConsumerWidget {
         if (entry.hadith != null) entry,
     ]..sort((a, b) => b.savedAt.compareTo(a.savedAt));
     return ScrollEdgeFade(
-      child: CustomScrollView(
+      child: ArrivingList(child: CustomScrollView(
+        scrollCacheExtent: cacheExtent,
         slivers: [
           SliverToBoxAdapter(
             child: PageColumn(
@@ -631,7 +634,7 @@ class _Landing extends ConsumerWidget {
           const HadithTopics(),
           const SliverPadding(padding: EdgeInsets.only(bottom: AppSpacing.md)),
         ],
-      ),
+      ),),
     );
   }
 }

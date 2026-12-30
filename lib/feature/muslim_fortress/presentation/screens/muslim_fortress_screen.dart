@@ -6,6 +6,7 @@ import 'package:tawaq/core/locale/locale_extension.dart';
 import 'package:tawaq/core/shortcuts/shortcuts.dart';
 import 'package:tawaq/core/widgets/animation_entry.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_keys.dart';
 import 'package:tawaq/core/widgets/page_shell/use_whole_page.dart';
 import 'package:tawaq/feature/muslim_fortress/data/repository/fortress_repository.dart';
@@ -82,7 +83,9 @@ class MuslimFortressScreen extends HookConsumerWidget {
           const SingleActivator(LogicalKeyboardKey.escape):
               controller.closeChapter,
         },
-        child: FortressCategoryDetailView(chapterId: chapterId),
+        child: ArrivingView(
+          child: FortressCategoryDetailView(chapterId: chapterId),
+        ),
       );
     } else {
       view = null;

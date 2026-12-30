@@ -3,13 +3,17 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/app/shell/page_entrance.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/theme/app_theme_builder.dart';
 import 'package:tawaq/theme/theme_model.dart';
 
 void main() {
   Future<GoRouter> show(WidgetTester tester, {bool reduced = false}) async {
     Page<void> page(BuildContext _, GoRouterState state) =>
-        NoTransitionPage(key: state.pageKey, child: Text(state.uri.toString()));
+        NoTransitionPage(
+          key: state.pageKey,
+          child: ArrivesLater(frame: 2, child: Text(state.uri.toString())),
+        );
     final router = GoRouter(
       initialLocation: '/a',
       routes: [
@@ -67,18 +71,21 @@ void main() {
 
     router.go('/b');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
+    for (var frame = 0; frame < 2; frame++) {
+      expect(find.text('/b'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
     expect(find.text('/b'), findsOneWidget);
     expect(opacity(tester), lessThan(0.6));
     await tester.pumpAndSettle();
     expect(opacity(tester), 1);
   });
 
-  testWidgets('nothing moves with reduced motion', (tester) async {
+  testWidgets('with reduced motion a page is there whole and still at once', (tester) async {
     final router = await show(tester, reduced: true);
     router.go('/b');
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
+    // The fade that would hide a page filling up is off, so it comes whole.
     expect(find.text('/b'), findsOneWidget);
     expect(opacity(tester), 1);
   });

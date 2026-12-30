@@ -403,7 +403,13 @@ jobs:
       # Flutter Build (Manual 'build')
       - name: Candidate build (no upload)
         if: github.event.inputs.action == 'build'
-        run: flutter build linux --release --build-number ${{ env.BUILD_NUMBER }}
+        # The app keeps what names its functions in memory: 8 MB. It goes into
+        # a file of its own instead. To read an error from someone's log:
+        # flutter symbolize -i error.txt -d app.linux-x64.symbols
+        run: >-
+          flutter build linux --release
+          --build-number ${{ env.BUILD_NUMBER }}
+          --split-debug-info=build/symbols
 
       # Packaging (.deb, .rpm, .pkg.tar.zst, portable ZIP) - Only for release or build (not patch)
       - name: Package Linux installers and portable ZIP
@@ -444,6 +450,14 @@ jobs:
             dist/toolchain-*.json
           if-no-files-found: error
           retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        if: github.event.inputs.action == 'build'
+        with:
+          name: symbols-linux
+          path: build/symbols
+          if-no-files-found: error
+          retention-days: 90
 
   # ---------------------------------------------------------------------------
   # Beta installers (action=beta). Manual only. They build with plain Flutter

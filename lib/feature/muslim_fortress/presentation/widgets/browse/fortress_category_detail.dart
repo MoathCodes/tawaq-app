@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -14,6 +15,7 @@ import 'package:tawaq/core/widgets/context_menu_action.dart';
 import 'package:tawaq/core/widgets/desktop_selection.dart';
 import 'package:tawaq/core/widgets/empty_state_panel.dart';
 import 'package:tawaq/core/widgets/f_skeletonizer.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/core/widgets/sky/sky_scene.dart';
@@ -333,6 +335,7 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
     final scroll = useScrollController();
     final header = useMemoized(GlobalKey.new);
     final onSky = useState(true);
+    final cacheExtent = usePageCacheExtent();
     useEffect(() {
       void place() {
         final height = header.currentContext?.size?.height;
@@ -344,127 +347,142 @@ class _FortressCategoryDetailBody extends HookConsumerWidget {
       return () => scroll.removeListener(place);
     }, [scroll]);
 
-    final list = FSkeletonizer(
-      enabled: isLoading,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.md,
-        children: List.generate(isLoading ? 4 : duas.length, (index) {
-          if (isLoading) {
-            return FortressDuaPreviewPlaceholder(index: index);
-          }
-          final dua = duas[index];
-          final isExpanded = expandedContentId.value == dua.contentId;
-
-          return FContextMenu(
-            menuBuilder: (context, menuController, _) => [
-              FItemGroup(
+    // Only the cards on the screen are built. A chapter can have dozens.
+    final cards = isLoading
+        ? SliverToBoxAdapter(
+            child: FSkeletonizer(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.md,
                 children: [
-                  contextMenuAction(
-                    controller: menuController,
-                    icon: FLucideIcons.copy,
-                    label: l10n.menuCopyText,
-                    onPressed: () {
-                      unawaited(
-                        Clipboard.setData(ClipboardData(text: dua.text.trim())),
-                      );
-                      showFToast(
-                        context: context,
-                        title: Text(l10n.fortressDhikrCopied),
-                      );
-                    },
-                  ),
-                  if (dua.isOwn)
-                    contextMenuAction(
-                      controller: menuController,
-                      icon: FLucideIcons.trash2,
-                      label: l10n.fortressOwnDelete,
-                      onPressed: () =>
-                          unawaited(deleteOwnDhikr(context, dua.contentId)),
-                    ),
-                  contextMenuAction(
-                    controller: menuController,
-                    icon: FLucideIcons.bookOpen,
-                    label: l10n.fortressStartReading,
-                    onPressed: () =>
-                        controller.startFocusReading(initialIndex: index),
-                  ),
+                  for (var i = 0; i < 4; i++)
+                    FortressDuaPreviewPlaceholder(index: i),
                 ],
               ),
-            ],
-            child: OwnContextMenu(
-              child: FortressDuaPreviewCard(
-                key: ValueKey(dua.contentId),
-                index: index,
-                dua: dua,
-                isExpanded: isExpanded,
-                actions: dua.isOwn
-                    ? OwnDhikrActions(
-                        id: dua.contentId,
-                        index: index,
-                        total: duas.length,
-                      )
-                    : null,
-                onToggleExpanded: () {
-                  expandedContentId.value = isExpanded ? null : dua.contentId;
-                },
-              ),
             ),
+          )
+        : SliverList.separated(
+            itemCount: duas.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (context, index) {
+              final dua = duas[index];
+              final isExpanded = expandedContentId.value == dua.contentId;
+
+              return FContextMenu(
+                menuBuilder: (context, menuController, _) => [
+                  FItemGroup(
+                    children: [
+                      contextMenuAction(
+                        controller: menuController,
+                        icon: FLucideIcons.copy,
+                        label: l10n.menuCopyText,
+                        onPressed: () {
+                          unawaited(
+                            Clipboard.setData(
+                              ClipboardData(text: dua.text.trim()),
+                            ),
+                          );
+                          showFToast(
+                            context: context,
+                            title: Text(l10n.fortressDhikrCopied),
+                          );
+                        },
+                      ),
+                      if (dua.isOwn)
+                        contextMenuAction(
+                          controller: menuController,
+                          icon: FLucideIcons.trash2,
+                          label: l10n.fortressOwnDelete,
+                          onPressed: () =>
+                              unawaited(deleteOwnDhikr(context, dua.contentId)),
+                        ),
+                      contextMenuAction(
+                        controller: menuController,
+                        icon: FLucideIcons.bookOpen,
+                        label: l10n.fortressStartReading,
+                        onPressed: () =>
+                            controller.startFocusReading(initialIndex: index),
+                      ),
+                    ],
+                  ),
+                ],
+                child: OwnContextMenu(
+                  child: FortressDuaPreviewCard(
+                    key: ValueKey(dua.contentId),
+                    index: index,
+                    dua: dua,
+                    isExpanded: isExpanded,
+                    actions: dua.isOwn
+                        ? OwnDhikrActions(
+                            id: dua.contentId,
+                            index: index,
+                            total: duas.length,
+                          )
+                        : null,
+                    onToggleExpanded: () {
+                      expandedContentId.value = isExpanded
+                          ? null
+                          : dua.contentId;
+                    },
+                  ),
+                ),
+              );
+            },
           );
-        }),
-      ),
-    );
     return Stack(
       children: [
         Positioned.fill(
           child: ScrollEdgeFade(
-            child: CustomScrollView(
-              controller: scroll,
-              slivers: [
-                SliverToBoxAdapter(
-                  child: FortressCategoryDetailHeader(
-                    key: header,
-                    category: category,
-                    duaCount: duas.length,
-                    progress: ref.watch(
-                      chapterProgressProvider(category.chapterId),
-                    ),
-                    onStartReading: duas.isEmpty
-                        ? null
-                        : controller.startFocusReading,
-                  ),
-                ),
-                if (duas.isEmpty && !isLoading)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: EmptyStatePanel(
-                      icon: FLucideIcons.notebookPen,
-                      title: category.collection == FortressCollection.own
-                          ? l10n.fortressOwnEmptyTitle
-                          : l10n.noResultsFound,
-                    ),
-                  )
-                else
+            child: ArrivingList(
+              child: CustomScrollView(
+                controller: scroll,
+                scrollCacheExtent: cacheExtent,
+                slivers: [
                   SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth:
-                              kFortressReadingMaxWidth + AppSpacing.lg * 2,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
+                    child: FortressCategoryDetailHeader(
+                      key: header,
+                      category: category,
+                      duaCount: duas.length,
+                      progress: ref.watch(
+                        chapterProgressProvider(category.chapterId),
+                      ),
+                      onStartReading: duas.isEmpty
+                          ? null
+                          : controller.startFocusReading,
+                    ),
+                  ),
+                  if (duas.isEmpty && !isLoading)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: EmptyStatePanel(
+                        icon: FLucideIcons.notebookPen,
+                        title: category.collection == FortressCollection.own
+                            ? l10n.fortressOwnEmptyTitle
+                            : l10n.noResultsFound,
+                      ),
+                    )
+                  else
+                    SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        final side = math.max(
+                          AppSpacing.lg,
+                          (constraints.crossAxisExtent -
+                                  kFortressReadingMaxWidth) /
+                              2,
+                        );
+                        return SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            side,
                             AppSpacing.md,
-                            AppSpacing.lg,
+                            side,
                             AppSpacing.xxl,
                           ),
-                          child: list,
-                        ),
-                      ),
+                          sliver: cards,
+                        );
+                      },
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
+import 'package:tawaq/feature/hadith/data/dorar_reader.dart';
 import 'package:tawaq/feature/hadith/data/repository/hadith_repository.dart';
 import 'package:tawaq/feature/hadith/domain/models/hadith_filters.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
@@ -42,6 +43,10 @@ void main() {
             await ref.watch(dorarInitProvider.future);
             return client;
           }),
+          dorarReaderProvider.overrideWith(
+            (ref) async =>
+                DirectDorarReader(await ref.watch(dorarClientProvider.future)),
+          ),
           hadithLocalDatabaseProvider.overrideWithValue(local),
         ],
       );

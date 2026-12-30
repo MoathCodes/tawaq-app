@@ -7,6 +7,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_readiness.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_scheduler_provider.dart';
+import 'package:tawaq/core/audio/audio_player_provider.dart';
+import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_event.dart';
@@ -22,6 +24,8 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
 
 class _MockCoordinator extends Mock implements PrayerAlertCoordinator {}
+
+class _MockAudio extends Mock implements TawaqAudioService {}
 
 class _RecordingDispatcher extends PrayerAlertDispatcher {
   final fired = <PrayerAlertEvent>[];
@@ -76,6 +80,7 @@ Future<List<PrayerAlertEvent>> _runScheduler({
       adhanSettingsProvider.overrideWith(_DefaultAdhan.new),
       localeProvider.overrideWith(_English.new),
       prayerAlertDispatcherProvider.overrideWith(() => dispatcher),
+      tawaqAudioServiceProvider.overrideWithValue(_MockAudio()),
     ],
   );
   addTearDown(container.dispose);

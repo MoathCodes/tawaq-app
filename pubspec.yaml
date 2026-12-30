@@ -33,6 +33,7 @@ dependencies:
     path: packages/hisn_elmoslem
   adhan_dart:
     path: packages/adhan_dart
+  dbus: ^0.7.15
   # Both are pinned to the 0.8.0 commit until it is on pub.dev. Then these
   # become ^0.8.0 and dependency_overrides goes.
   dorar_hadith: ^0.8.0

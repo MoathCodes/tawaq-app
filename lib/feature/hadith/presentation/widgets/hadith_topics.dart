@@ -10,6 +10,7 @@ import 'package:tawaq/core/widgets/app_search_field.dart';
 import 'package:tawaq/core/widgets/app_tooltip.dart';
 import 'package:tawaq/core/widgets/flush_end.dart';
 import 'package:tawaq/core/widgets/loading_bones.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/core/widgets/page_header.dart';
 import 'package:tawaq/core/widgets/scroll_edge_fade.dart';
 import 'package:tawaq/feature/hadith/presentation/models/hadith_session_state.dart';
@@ -59,6 +60,7 @@ class HadithTopicsPage extends HookConsumerWidget {
       hadithSessionControllerProvider.select((s) => s.topicPath),
     );
     final submitted = useState('');
+    final cacheExtent = usePageCacheExtent();
     useEffect(() {
       submitted.value = '';
       return null;
@@ -80,15 +82,16 @@ class HadithTopicsPage extends HookConsumerWidget {
         ),
         Expanded(
           child: ScrollEdgeFade(
-            child: CustomScrollView(
+            child: ArrivingList(child: CustomScrollView(
               controller: controller,
+              scrollCacheExtent: cacheExtent,
               slivers: [
                 const SliverPadding(
                   padding: EdgeInsets.only(top: AppSpacing.md),
                 ),
                 _TopicCatalogue(query: submitted.value),
               ],
-            ),
+            ),),
           ),
         ),
       ],

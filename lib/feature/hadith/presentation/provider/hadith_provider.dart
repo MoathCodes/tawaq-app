@@ -540,15 +540,15 @@ Future<List<ReferenceChoice>> hadithLookup(
 /// Loads an explanation without discarding its provenance.
 @riverpod
 Future<Sharh> hadithSharh(Ref ref, SharhId id) async {
-  final client = await ref.watch(dorarClientProvider.future);
-  return client.getSharhById(id.value);
+  final reader = await ref.watch(dorarReaderProvider.future);
+  return reader.read((dorar) => dorar.getSharhById(id.value));
 }
 
 /// Loads source documents and retains the SDK response diagnostics.
 @riverpod
 Future<ApiResponse<UsulHadith>> hadithUsul(Ref ref, HadithRecordId id) async {
-  final client = await ref.watch(dorarClientProvider.future);
-  return client.getUsulHadith(id.value);
+  final reader = await ref.watch(dorarReaderProvider.future);
+  return reader.read((dorar) => dorar.getUsulHadith(id.value));
 }
 
 /// Loads the complete ordered collection, with its independent seed context.
@@ -558,18 +558,22 @@ Future<ApiResponse<RelatedHadithResult>> hadithRelated(
   HadithRecordId id,
   RelatedHadithKind kind,
 ) async {
-  final client = await ref.watch(dorarClientProvider.future);
-  return switch (kind) {
-    RelatedHadithKind.alternate => client.getAlternates(id.value),
-    RelatedHadithKind.similar => client.getSimilarResult(id.value),
-  };
+  final reader = await ref.watch(dorarReaderProvider.future);
+  return reader.read(
+    (dorar) => switch (kind) {
+      RelatedHadithKind.alternate => dorar.getAlternates(id.value),
+      RelatedHadithKind.similar => dorar.getSimilarResult(id.value),
+    },
+  );
 }
 
 @riverpod
 Future<ApiResponse<AsbabResult>> hadithAsbab(
   Ref ref,
   HadithRecordId id,
-) async => (await ref.watch(dorarClientProvider.future)).getAsbab(id.value);
+) async =>
+    (await ref.watch(dorarReaderProvider.future))
+        .read((dorar) => dorar.getAsbab(id.value));
 
 /// Topics already read stay for the session, so going back shows them at once.
 /// A failed read is not kept.
@@ -581,8 +585,8 @@ Future<T> _kept<T>(Ref ref, Future<T> read) async {
 
 @riverpod
 Future<ApiResponse<List<ThematicRoot>>> hadithTopicRoots(Ref ref) async {
-  final client = await ref.watch(dorarClientProvider.future);
-  return _kept(ref, client.categories.getRoots());
+  final reader = await ref.watch(dorarReaderProvider.future);
+  return _kept(ref, reader.read((dorar) => dorar.categories.getRoots()));
 }
 
 @riverpod
@@ -590,8 +594,11 @@ Future<ApiResponse<List<ThematicCategory>>> hadithTopicChildren(
   Ref ref,
   CategorySelector parent,
 ) async {
-  final client = await ref.watch(dorarClientProvider.future);
-  return _kept(ref, client.categories.getChildren(parent));
+  final reader = await ref.watch(dorarReaderProvider.future);
+  return _kept(
+    ref,
+    reader.read((dorar) => dorar.categories.getChildren(parent)),
+  );
 }
 
 @riverpod
@@ -599,7 +606,8 @@ Future<ApiResponse<List<ThematicCategory>>> hadithTopicSearch(
   Ref ref,
   String query,
 ) async =>
-    (await ref.watch(dorarClientProvider.future)).categories.search(query);
+    (await ref.watch(dorarReaderProvider.future))
+        .read((dorar) => dorar.categories.search(query));
 
 /// The authentic hadiths Dorar offers in place of a widespread saying.
 @riverpod
@@ -607,8 +615,8 @@ Future<ApiResponse<AuthenticAlternatives>> hadithInauthenticAlternatives(
   Ref ref,
   String id,
 ) async =>
-    (await ref.watch(dorarClientProvider.future)).inauthentic
-        .getAlternatives(id);
+    (await ref.watch(dorarReaderProvider.future))
+        .read((dorar) => dorar.inauthentic.getAlternatives(id));
 
 /// The printed editions that hadith page numbers refer to.
 ///
@@ -616,27 +624,29 @@ Future<ApiResponse<AuthenticAlternatives>> hadithInauthenticAlternatives(
 /// going back to a tab must not read it again.
 @Riverpod(keepAlive: true)
 Future<List<SourceEdition>> hadithEditions(Ref ref) async =>
-    (await (await ref.watch(
-      dorarClientProvider.future,
-    )).catalogue.getHadithEditions()).data;
+    (await (await ref.watch(dorarReaderProvider.future))
+            .read((dorar) => dorar.catalogue.getHadithEditions()))
+        .data;
 
 /// The books Dorar draws its explanations from.
 @Riverpod(keepAlive: true)
 Future<List<SourceEdition>> hadithExplanationSources(Ref ref) async =>
-    (await (await ref.watch(
-      dorarClientProvider.future,
-    )).catalogue.getExplanationSources()).data;
+    (await (await ref.watch(dorarReaderProvider.future))
+            .read((dorar) => dorar.catalogue.getExplanationSources()))
+        .data;
 
 /// Short biographies of the scholars whose rulings Dorar cites.
 @Riverpod(keepAlive: true)
 Future<List<ScholarBiography>> hadithScholarBiographies(Ref ref) async =>
-    (await (await ref.watch(
-      dorarClientProvider.future,
-    )).catalogue.getScholarBiographies()).data;
+    (await (await ref.watch(dorarReaderProvider.future))
+            .read((dorar) => dorar.catalogue.getScholarBiographies()))
+        .data;
 
 @riverpod
 Future<MohdithInfo> hadithScholar(Ref ref, String id) async =>
-    (await ref.watch(dorarClientProvider.future)).mohdith.getById(id);
+    (await ref.watch(dorarReaderProvider.future))
+        .read((dorar) => dorar.mohdith.getById(id));
 @riverpod
 Future<BookInfo> hadithBook(Ref ref, String id) async =>
-    (await ref.watch(dorarClientProvider.future)).book.getById(id);
+    (await ref.watch(dorarReaderProvider.future))
+        .read((dorar) => dorar.book.getById(id));

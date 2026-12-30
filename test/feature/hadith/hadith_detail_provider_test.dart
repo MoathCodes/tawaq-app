@@ -2,6 +2,7 @@ import 'package:dorar_hadith/dorar_hadith.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tawaq/feature/hadith/data/dorar_reader.dart';
 import 'package:tawaq/feature/hadith/data/repository/hadith_repository.dart';
 import 'package:tawaq/feature/hadith/presentation/provider/hadith_provider.dart';
 
@@ -40,7 +41,11 @@ void main() {
     setUp(() {
       client = CountingDorarClient();
       container = ProviderContainer.test(
-        overrides: [dorarClientProvider.overrideWith((ref) async => client)],
+        overrides: [
+          dorarReaderProvider.overrideWith(
+            (ref) async => DirectDorarReader(client),
+          ),
+        ],
       );
     });
 

@@ -3,6 +3,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/utils/reduce_motion.dart';
+import 'package:tawaq/core/widgets/page_arrival.dart';
 import 'package:tawaq/theme/theme.dart';
 
 /// Lets a page settle in when the user goes to another one.
@@ -26,6 +27,8 @@ class PageEntrance extends HookWidget {
       duration: context.theme.durations.normal,
       initialValue: 1,
     );
+    final arrival = useMemoized(ArrivalFrames.new);
+    useEffect(() => arrival.dispose, [arrival]);
     final delegate = GoRouter.of(context).routerDelegate;
 
     useEffect(() {
@@ -34,12 +37,15 @@ class PageEntrance extends HookWidget {
         final next = delegate.currentConfiguration.uri.path;
         if (next == path) return;
         path = next;
-        if (!still) controller.forward(from: 0);
+        // Without the fade, a page that fills up in steps would be seen.
+        if (still) return;
+        arrival.start();
+        controller.forward(from: 0);
       }
 
       delegate.addListener(moved);
       return () => delegate.removeListener(moved);
-    }, [delegate, controller, still]);
+    }, [delegate, controller, arrival, still]);
 
     return AnimatedBuilder(
       animation: controller,
@@ -53,7 +59,9 @@ class PageEntrance extends HookWidget {
           ),
         );
       },
-      child: RepaintBoundary(child: child),
+      child: RepaintBoundary(
+        child: PageArrival(notifier: arrival, child: child),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tawaq/core/shortcuts/app_shortcut_platform.dart';
+import 'package:tawaq/core/widgets/column_in_steps.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/keyboard_shortcuts/keyboard_shortcuts_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/adhan_section.dart';
 import 'package:tawaq/feature/settings/presentation/widgets/prayer_section/sections/location_section/prayer_location_settings.dart';
@@ -145,8 +146,7 @@ String _aboutLabel(AppLocalizations l10n) => l10n.about;
 
 Widget _appearanceBody(AppLocalizations l10n) => const SettingsAppearanceTab();
 
-Widget _prayerTimesBody(AppLocalizations l10n) => const Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
+Widget _prayerTimesBody(AppLocalizations l10n) => const ColumnInSteps(
   spacing: AppSpacing.xl,
   children: [
     PrayerTimeSettings(),

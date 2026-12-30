@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:forui/forui.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -217,6 +218,35 @@ class _ChapterRow extends ConsumerStatefulWidget {
 class _ChapterRowState extends ConsumerState<_ChapterRow> {
   bool _near = false;
 
+  /// Whether the bookmark exists yet. One for every chapter made the page open
+  /// late, for buttons nobody could see.
+  bool _hasBookmark = false;
+
+  /// The bookmark's place among the Tab stops, also before it exists. Focus
+  /// brings the row near, and the button takes this node over.
+  final _bookmarkFocus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    SemanticsBinding.instance.addSemanticsEnabledListener(_readerChanged);
+  }
+
+  @override
+  void dispose() {
+    SemanticsBinding.instance.removeSemanticsEnabledListener(_readerChanged);
+    _bookmarkFocus.dispose();
+    super.dispose();
+  }
+
+  /// A screen reader started on the open page needs every bookmark.
+  void _readerChanged() => setState(() {});
+
+  void _setNear(bool near) => setState(() {
+    _near = near;
+    _hasBookmark |= near;
+  });
+
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
@@ -233,14 +263,29 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
       chapterProgressProvider(id).select((p) => p?.done ?? false),
     );
     final author = fortressChapterAuthor(chapter, l10n);
+    // A screen reader finds the button without a pointer.
+    final built =
+        saved || _hasBookmark || SemanticsBinding.instance.semanticsEnabled;
+    final bookmark = !FortressFavoriteToggle.offeredFor(ref, id)
+        ? null
+        : built
+        ? FortressFavoriteToggle(
+            chapterId: id,
+            iconSize: 16,
+            focusNode: _bookmarkFocus,
+          )
+        : Focus(
+            focusNode: _bookmarkFocus,
+            child: const SizedBox.square(dimension: 16),
+          );
 
     return MouseRegion(
-      onEnter: (_) => setState(() => _near = true),
-      onExit: (_) => setState(() => _near = false),
+      onEnter: (_) => _setNear(true),
+      onExit: (_) => _setNear(false),
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        onFocusChange: (inside) => setState(() => _near = inside),
+        onFocusChange: _setNear,
         child: Stack(
           children: [
             FTappable(
@@ -320,7 +365,7 @@ class _ChapterRowState extends ConsumerState<_ChapterRow> {
                   duration: reduceMotion(context)
                       ? Duration.zero
                       : theme.durations.instant,
-                  child: FortressFavoriteToggle(chapterId: id, iconSize: 16),
+                  child: bookmark,
                 ),
               ),
             ),

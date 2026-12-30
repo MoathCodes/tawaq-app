@@ -276,7 +276,6 @@ class _DrawerTransportSection extends HookConsumerWidget {
           canPlay: view.canPlay,
           isEnded: view.isEnded,
           isPlaying: view.isPlaying,
-          bufferedRanges: view.bufferedRanges,
           surah: view.session.surah,
           reciter: view.session.reciter,
           moshaf: view.session.moshaf,
@@ -355,10 +354,7 @@ class _DrawerTransportSection extends HookConsumerWidget {
           ayahRightSlot: ayahRightSlot,
         ),
         const SizedBox(height: AppSpacing.lg),
-        _DrawerSeekAndTime(
-          bufferedRanges: chrome.bufferedRanges,
-          onSeek: controller.seekTo,
-        ),
+        _DrawerSeekAndTime(onSeek: controller.seekTo),
       ],
     );
   }
@@ -366,32 +362,69 @@ class _DrawerTransportSection extends HookConsumerWidget {
 
 /// Seek bar + elapsed/duration labels — the only drawer subtree that watches
 /// position so chrome does not rebuild on every tick.
+///
+/// It is built again once a second, for the time. In between only the thumb
+/// and the played part of the bar move.
 class _DrawerSeekAndTime extends ConsumerWidget {
-  const new({required this.bufferedRanges, required this.onSeek});
+  const new({required this.onSeek});
 
-  final List<PlaybackBufferRange> bufferedRanges;
   final ValueChanged<Duration> onSeek;
+
+  /// How far the recitation must get for the thumb to move one pixel.
+  ///
+  /// Each step is a whole part of a second, so the bar and the time beside it
+  /// change in the same frame.
+  static Duration _stepFor(Duration duration, double pixelRatio) {
+    // The bar is never wider than this.
+    final pixel = duration.inMilliseconds / (680 * pixelRatio);
+    return Duration(
+      milliseconds: const [
+        1000,
+        500,
+        250,
+        125,
+      ].firstWhere((step) => step <= pixel, orElse: () => 125),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final view = ref.watch(recitationViewProvider);
     final playback = view.session;
+    final position = watchPlayhead(ref, step: const Duration(seconds: 1));
+    final bufferedRanges = ref.watch(
+      audioSessionProvider.select(
+        (audio) => audio.owner == kRecitationLeaseOwner
+            ? audio.bufferedRanges
+            : const <PlaybackBufferRange>[],
+      ),
+    );
     final controller = ref.read(recitationControllerProvider.notifier);
     final timing = controller.currentTiming;
     final timeline = timing != null ? timelineFor(playback, timing) : null;
+
+    Duration onBar(Duration position) =>
+        playback.pendingSeekTarget ??
+        (playback.isEnded && timeline != null
+            ? timeline.beforeRangeEnd(position)
+            : timeline?.landedOn(playback.currentAyah, position) ?? position);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _RecitationSegmentedSeekBar(
           playback: playback,
-          position:
-              playback.pendingSeekTarget ??
-              (playback.isEnded && timeline != null
-                  ? timeline.beforeRangeEnd(view.position)
-                  : timeline?.landedOn(playback.currentAyah, view.position) ??
-                        view.position),
+          position: onBar(position),
+          moving: (build) => Consumer(
+            builder: (context, ref, _) {
+              final step = _stepFor(
+                view.duration,
+                MediaQuery.devicePixelRatioOf(context),
+              );
+              return build(onBar(watchPlayhead(ref, step: step)));
+            },
+          ),
           duration: view.duration,
           timeline: timeline,
           bufferedRanges: bufferedRanges,
@@ -405,10 +438,7 @@ class _DrawerSeekAndTime extends ConsumerWidget {
             _DrawerTimeLabel(
               playback.isEnded
                   ? l10n.quranRecitationEnded
-                  : localizedDigits(
-                      l10n,
-                      formatPlaybackDuration(view.position),
-                    ),
+                  : localizedDigits(l10n, formatPlaybackDuration(position)),
             ),
             _DrawerTimeLabel(
               view.duration > Duration.zero
@@ -429,6 +459,7 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
   const new({
     required this.playback,
     required this.position,
+    required this.moving,
     required this.duration,
     required this.timeline,
     required this.bufferedRanges,
@@ -438,6 +469,7 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
 
   final RecitationState playback;
   final Duration position;
+  final PlayheadBuilder moving;
   final Duration duration;
   final RecitationTimeline? timeline;
   final List<PlaybackBufferRange> bufferedRanges;
@@ -523,6 +555,7 @@ class _RecitationSegmentedSeekBar extends HookConsumerWidget {
 
     return SegmentedSeekBar(
       position: position,
+      moving: moving,
       duration: duration,
       enabled: duration.inMilliseconds > 0 && !isLoading,
       segments: segments,

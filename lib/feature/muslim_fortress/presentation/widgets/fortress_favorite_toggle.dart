@@ -11,13 +11,29 @@ import 'package:tawaq/theme/theme.dart';
 /// Bookmark control shared by the browse sidebar and chapter detail header.
 class FortressFavoriteToggle extends ConsumerWidget {
   /// Creates a chapter favorite toggle.
-  const new({required this.chapterId, this.iconSize = 18, super.key});
+  const new({
+    required this.chapterId,
+    this.iconSize = 18,
+    this.focusNode,
+    super.key,
+  });
 
   /// Hisn chapter id to favorite.
   final int chapterId;
 
   /// Icon size for sidebar vs detail header layouts.
   final double iconSize;
+
+  /// The button's Tab stop, when its parent keeps one.
+  final FocusNode? focusNode;
+
+  /// Whether [chapterId] can be saved. The daily chapters are always at the top
+  /// of the Fortress, so there is nothing to keep.
+  static bool offeredFor(WidgetRef ref, int chapterId) => ref.watch(
+    fortressDailyCategoriesProvider.select(
+      (daily) => daily.every((chapter) => chapter.chapterId != chapterId),
+    ),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,19 +45,14 @@ class FortressFavoriteToggle extends ConsumerWidget {
       ),
     );
 
-    // Always at the top of the Fortress, so there is nothing to keep.
-    final daily = ref.watch(
-      fortressDailyCategoriesProvider.select(
-        (daily) => daily.any((chapter) => chapter.chapterId == chapterId),
-      ),
-    );
-    if (daily) return const SizedBox.shrink();
+    if (!offeredFor(ref, chapterId)) return const SizedBox.shrink();
     final label = isFavorite ? l10n.menuRemoveBookmark : l10n.menuAddBookmark;
 
     return MouseClick(
       onClick: () => ref
           .read(fortressScreenSettingsProvider.notifier)
           .toggleFavorite(chapterId),
+      focusNode: focusNode,
       semanticsLabel: label,
       child: AppTooltip(
         tipBuilder: (_, _) => Text(label),

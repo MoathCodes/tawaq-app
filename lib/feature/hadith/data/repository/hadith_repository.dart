@@ -3,15 +3,26 @@ import 'package:logger/logger.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/core/bootstrap/app_init_providers.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
+import 'package:tawaq/core/storage/app_storage_paths.dart';
 import 'package:tawaq/feature/hadith/data/database/hadith_local_database.dart';
+import 'package:tawaq/feature/hadith/data/dorar_reader.dart';
 import 'package:tawaq/feature/hadith/data/models/hadith_recent_search.dart';
 
 part 'hadith_repository.g.dart';
 
-/// Provides the shared Dorar client.
+/// Reads Dorar's website, away from the isolate that draws the app.
+@Riverpod(keepAlive: true)
+Future<DorarReader> dorarReader(Ref ref) async {
+  final worker = DorarWorker((await AppStoragePaths.resolve()).dorar);
+  ref.onDispose(worker.stop);
+  return worker;
+}
+
+/// Provides the client for the books, scholars and narrators that ship with
+/// the app. Ask [dorarReaderProvider] for anything on Dorar's website.
 ///
-/// Dorar is initialized lazily on first Hadith route use. Construction waits
-/// for [dorarInitProvider] so the cache path is configured first.
+/// Construction waits for [dorarInitProvider], which installs those lists on
+/// their first use.
 @Riverpod(keepAlive: true)
 Future<DorarClient> dorarClient(Ref ref) async {
   await ref.watch(dorarInitProvider.future);
@@ -30,6 +41,7 @@ Future<HadithRepository> hadithRepository(Ref ref) async {
   final local = ref.read(hadithLocalDatabaseProvider);
   return HadithRepository.lazy(
     client: () => ref.read(dorarClientProvider.future),
+    reader: () => ref.read(dorarReaderProvider.future),
     local: local,
     log: log,
   );
@@ -42,11 +54,14 @@ void retryFailedHadithInitialization(Ref ref) {
       ref.exists(dorarInitProvider) && ref.read(dorarInitProvider).hasError;
   final clientFailed =
       ref.exists(dorarClientProvider) && ref.read(dorarClientProvider).hasError;
+  final readerFailed =
+      ref.exists(dorarReaderProvider) && ref.read(dorarReaderProvider).hasError;
   final repositoryFailed =
       ref.exists(hadithRepositoryProvider) &&
       ref.read(hadithRepositoryProvider).hasError;
   if (initFailed) ref.invalidate(dorarInitProvider);
   if (clientFailed) ref.invalidate(dorarClientProvider);
+  if (readerFailed) ref.invalidate(dorarReaderProvider);
   if (repositoryFailed) ref.invalidate(hadithRepositoryProvider);
 }
 
@@ -58,17 +73,21 @@ class HadithRepository {
     required HadithLocalDatabase local,
     required Logger log,
   }) : _resolveClient = (() async => client),
+       _resolveReader = (() async => DirectDorarReader(client)),
        _local = local,
        _log = log;
   HadithRepository.lazy({
     required Future<DorarClient> Function() client,
+    required Future<DorarReader> Function() reader,
     required HadithLocalDatabase local,
     required Logger log,
   }) : _resolveClient = client,
+       _resolveReader = reader,
        _local = local,
        _log = log;
 
   final Future<DorarClient> Function() _resolveClient;
+  final Future<DorarReader> Function() _resolveReader;
   final HadithLocalDatabase _local;
   final Logger _log;
 
@@ -134,7 +153,8 @@ class HadithRepository {
   /// Searches explanation prose with the endpoint's own paging contract.
   Future<ApiResponse<List<SharhSnippet>>> searchProse(
     SharhTextSearchParams params,
-  ) async => (await _resolveClient()).searchSharhText(params);
+  ) async =>
+      (await _resolveReader()).read((dorar) => dorar.searchSharhText(params));
 
   /// Runs the detailed hadith search endpoint.
   Future<ApiResponse<List<DetailedHadith>>> searchDetailed(
@@ -143,7 +163,9 @@ class HadithRepository {
     const logPrefix = '[HadithRepository.searchDetailed] ';
     try {
       _log.d('$logPrefix query="${params.value}" page=${params.page}');
-      return await (await _resolveClient()).searchHadithDetailed(params);
+      return await (await _resolveReader()).read(
+        (dorar) => dorar.searchHadithDetailed(params),
+      );
     } catch (e, stackTrace) {
       _log.e('$logPrefix Error', error: e, stackTrace: stackTrace);
       rethrow;
@@ -164,12 +186,15 @@ class HadithRepository {
 
   Future<ApiResponse<List<DetailedHadith>>> browseCategory(
     CategoryBrowseParams params,
-  ) async => (await _resolveClient()).categories.browse(params);
+  ) async =>
+      (await _resolveReader()).read((dorar) => dorar.categories.browse(params));
 
   /// Loads one page of Dorar's widespread sayings that are not authentic.
   Future<ApiResponse<List<InauthenticNarration>>> browseInauthentic(
     int page,
-  ) async => (await _resolveClient()).inauthentic.browse(page: page);
+  ) async => (await _resolveReader()).read(
+    (dorar) => dorar.inauthentic.browse(page: page),
+  );
 
   /// Toggles a detailed record using its existing stored key when present.
   Future<void> toggleFavorite(DetailedHadith hadith) async {

@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tawaq/app/desktop/alerts/muted_prayers_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_readiness.dart';
+import 'package:tawaq/core/audio/audio_player_provider.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/core/logging/logger_provider.dart';
 import 'package:tawaq/core/utils/platform.dart';
@@ -25,6 +26,10 @@ import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:tawaq/l10n/app_localizations.dart';
 
 part 'prayer_alert_scheduler_provider.g.dart';
+
+/// How long before an alert with sound the sound engine starts, so the adhan
+/// does not wait for it.
+const _soundLead = Duration(seconds: 30);
 
 /// Keeps prayer alert scheduling alive for the desktop app lifetime.
 ///
@@ -151,6 +156,21 @@ void prayerAlertScheduler(Ref ref) {
         target.prayer,
       );
       if (mode == ScheduleAlertMode.off) continue;
+
+      final left = target.scheduledTime.difference(now);
+      if (mode == ScheduleAlertMode.sound &&
+          !left.isNegative &&
+          left <= _soundLead) {
+        try {
+          ref.read(tawaqAudioServiceProvider).prepare();
+        } on Object catch (error, stack) {
+          log.w(
+            'Sound engine did not start early',
+            error: error,
+            stackTrace: stack,
+          );
+        }
+      }
 
       if (!didCrossPrayerTime(
         previous: lastNow,

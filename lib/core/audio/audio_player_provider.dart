@@ -36,11 +36,11 @@ class AudioSession extends _$AudioSession {
       service.durationStream.listen(
         (duration) => state = state.copyWith(duration: duration),
       ),
-      service.bufferedRangesStream.listen(
-        (ranges) => state = state.copyWith(
-          bufferedRanges: List.unmodifiable(ranges),
-        ),
-      ),
+      service.bufferedRangesStream.listen((ranges) {
+        // The player reports them several times a second while it loads.
+        if (!_reachesFurther(ranges, state)) return;
+        state = state.copyWith(bufferedRanges: List.unmodifiable(ranges));
+      }),
       service.currentIndexStream.listen(
         (index) => state = state.copyWith(playlistIndex: index),
       ),
@@ -57,6 +57,23 @@ class AudioSession extends _$AudioSession {
       }
     });
     return _snapshotFrom(service, service.state);
+  }
+
+  /// Whether [ranges] differ enough from those in [state] to show it: by a
+  /// second, or by reaching the end.
+  static bool _reachesFurther(
+    List<PlaybackBufferRange> ranges,
+    AudioSessionSnapshot state,
+  ) {
+    final shown = state.bufferedRanges;
+    if (ranges.length != shown.length) return true;
+    bool moved(Duration a, Duration b) =>
+        a != b &&
+        ((a - b).abs() >= const Duration(seconds: 1) || a >= state.duration);
+    return [
+      for (final (i, range) in ranges.indexed)
+        moved(range.start, shown[i].start) || moved(range.end, shown[i].end),
+    ].contains(true);
   }
 
   void _applyLifecycle(TawaqAudioService service, PlaybackState next) {

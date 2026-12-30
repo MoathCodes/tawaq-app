@@ -8,6 +8,8 @@ import 'package:tawaq/app/desktop/alerts/muted_prayers_provider.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_readiness.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_dispatcher.dart';
 import 'package:tawaq/app/desktop/alerts/prayer_alert_scheduler_provider.dart';
+import 'package:tawaq/core/audio/audio_player_provider.dart';
+import 'package:tawaq/core/audio/audio_service.dart';
 import 'package:tawaq/core/locale/locale_provider.dart';
 import 'package:tawaq/feature/prayer/domain/models/adhan_settings.dart';
 import 'package:tawaq/feature/prayer/domain/models/prayer_alert_event.dart';
@@ -19,6 +21,8 @@ import 'package:tawaq/feature/prayer/presentation/provider/adhan_settings_provid
 import 'package:tawaq/feature/prayer/presentation/provider/prayer_day.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart';
+
+import '../../core/audio/fake_audio_player.dart';
 
 class _MockCoordinator extends Mock implements PrayerAlertCoordinator {}
 
@@ -77,13 +81,18 @@ class _DelayedAdhanOverride extends AdhanSettingsNotifier {
 }
 
 void main() {
-  setUpAll(tz.initializeTimeZones);
+  setUpAll(() {
+    tz.initializeTimeZones();
+    registerAudioServiceFallbacks();
+  });
 
   late Location location;
   late PrayerSettings settings;
   late PrayerDaySnapshot Function(TZDateTime now) snapshotAt;
   late _CountingDispatcher dispatcher;
   late ProviderContainer container;
+  late int engineStarts;
+  late TawaqAudioService audio;
 
   setUp(() {
     location = getLocation('Asia/Riyadh');
@@ -108,6 +117,13 @@ void main() {
     );
 
     dispatcher = _CountingDispatcher();
+    engineStarts = 0;
+    audio = TawaqAudioService(
+      startPlayer: () {
+        engineStarts++;
+        return buildFakeAudioPlayer().player;
+      },
+    );
     container = ProviderContainer(
       overrides: [
         prayerAlertsReadyProvider.overrideWithValue(true),
@@ -116,6 +132,7 @@ void main() {
         adhanSettingsProvider.overrideWith(_AdhanOverride.new),
         localeProvider.overrideWith(_LocaleOverride.new),
         prayerAlertDispatcherProvider.overrideWith(() => dispatcher),
+        tawaqAudioServiceProvider.overrideWithValue(audio),
       ],
     );
   });
@@ -158,6 +175,7 @@ void main() {
         adhanSettingsProvider.overrideWith(() => delayed),
         localeProvider.overrideWith(_LocaleOverride.new),
         prayerAlertDispatcherProvider.overrideWith(() => localDispatcher),
+        tawaqAudioServiceProvider.overrideWithValue(audio),
       ],
     );
     addTearDown(local.dispose);
@@ -235,5 +253,27 @@ void main() {
       {Prayer.dhuhr: false, Prayer.asr: true},
     );
     expect(adhans.first.showInApp, isTrue);
+  });
+
+  test('the sound engine starts shortly before the adhan', () async {
+    await container.read(adhanSettingsProvider.future);
+    container.listen(prayerAlertSchedulerProvider, (_, _) {});
+    final day = container.read(prayerDayProvider.notifier) as _ManualPrayerDay;
+    final dhuhr = snapshotAt(
+      TZDateTime(location, 2026, 6, 18, 12),
+    ).timeline.dhuhrToday;
+    Future<void> at(Duration before) async {
+      day.push(snapshotAt(TZDateTime.from(dhuhr.subtract(before), location)));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    await at(const Duration(minutes: 3));
+    await at(const Duration(minutes: 2));
+    expect(engineStarts, 0);
+
+    await at(const Duration(seconds: 25));
+    await at(const Duration(seconds: 24));
+    expect(engineStarts, 1);
+    expect(dispatcher.fired, isEmpty);
   });
 }
